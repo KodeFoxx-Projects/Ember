@@ -2,7 +2,7 @@
 
 [Startpagina](../README.md) · [Mac-build](BUILD-macOS.md) · [Windows-build](BUILD-Windows.md) · [Ondertekening](SIGNING.md) · [Bord](BOARD.md)
 
-**0.4 · `20261215-0836` is in ontwikkeling.** De [publieke bèta 0.2](https://github.com/KodeFoxx-Projects/Ember/releases/tag/v0.2-beta.20261215-0516) blijft de huidige download. Het [bord van 0.2](https://github.com/KodeFoxx-Projects/Ember/issues/5) is gearchiveerd. Houd verdere controles bij op het [ontwikkelbord](BOARD.md).
+**0.4 · `20261215-1112` staat op `main`.** Het concept op `codex/draft/0.4-beta` bevat nog 0836. De correctie voor wisselende beeldkwaliteit zit in 1112. Controleer de doelcommit voor je een concept kiest. De [publieke bèta 0.2](https://github.com/KodeFoxx-Projects/Ember/releases/tag/v0.2-beta.20261215-0516) blijft de huidige download. Het [bord van 0.2](https://github.com/KodeFoxx-Projects/Ember/issues/5) is gearchiveerd. Houd verdere controles bij op het [ontwikkelbord](BOARD.md).
 
 Gebruik `main` voor de geïntegreerde ontwikkeling van 0.4. De gepubliceerde branches voor 0.1 en 0.2 blijven bestaan. Een correctie binnen dezelfde reeks krijgt een nieuw buildnummer in de tijdzone Europe/Brussels.
 

@@ -61,6 +61,10 @@ public partial class Valley : Node3D
     }
     private void Enter(int id){
         arrival=crossing=0;doorway=-1;
+        if(id!=world){
+            autoScale.NewRegion();
+            frames=0;measured=0;
+        }
         LoadLand(id);
         location=new(0,13);vel=Vector2.Zero;
         angle=-.95f;pitch=.09f;yaw=0;distance=5.24f;

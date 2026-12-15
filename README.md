@@ -6,7 +6,7 @@
 
 ![Een vlinder landt op de neus van de rode vos onder de bloesems](docs/media/blossom.jpg)
 
-## Ember 0.4 · concept voor de Mac-test · 20261215-0836
+## Ember 0.4 · ontwikkelbuild · 20261215-1112
 
 Je kunt de desktopgame met een Xbox-controller spelen. Kies je vos met het richtingspad en druk op **A**. Met **Y** ga je zitten. Gebruik **X** op het startscherm om je vos met de controller een naam te geven. [Bekijk de bediening](docs/MANUAL.md#xbox-controller).
 

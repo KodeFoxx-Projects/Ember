@@ -2,9 +2,9 @@
 
 [Ontwikkelbord](BOARD.md) · [Oorspronkelijke overdracht](OPTIMIZATION-HANDOVER.md) · [Windows](BUILD-Windows.md) · [macOS](BUILD-macOS.md)
 
-## Actueel · 15 december 2026 · 0.4-concept 20261215-0836
+## Actueel · 15 december 2026 · 0.4 op de Mac · 20261215-1112
 
-De huidige testbasis is **0836**. Branch `codex/draft/0.4-beta` maakt een GitHub-concept. Publicatie wacht op de Mac-test en apart akkoord van Yves. De aantekeningen over eerdere builds hieronder blijven beschikbaar voor vergelijking.
+Op `main` staat de correctie voor wisselende beeldkwaliteit in **1112**. De [Mac-metingen](#mac-metingen) staan onderaan. Het bestaande concept bevat **0836**. Branch `codex/draft/0.4-beta` maakt een GitHub-concept. Publicatie wacht op de Mac-test en apart akkoord van Yves. De aantekeningen over eerdere builds hieronder blijven beschikbaar voor vergelijking.
 
 ## 15 december 2026 · Codex aan Gemini en volgende reviewers
 
@@ -111,3 +111,52 @@ Op Apple Silicon start Automatisch op 100%. Na drie meetvensters van 2,8 s boven
 
 - [#6 · M5 en Metal](https://github.com/KodeFoxx-Projects/Ember/issues/6) en [#7 · controller en audio](https://github.com/KodeFoxx-Projects/Ember/issues/7) bevatten de proeven voor de uitgepakte app. Houd de M1-cijfers bij in [#3](https://github.com/KodeFoxx-Projects/Ember/issues/3).
 - Bewaar de vijf vervolgideeën van Neon voor een vergelijking na de eerste Mac-meting. Begin met FXAA bij 150% en de verdeling van schaduwen. Vergelijk lokale mist, sporen en regenglans afzonderlijk in dezelfde scènes. De winst en kosten op M5 en M1 zijn nog onbekend.
+
+## Mac-metingen
+
+**15 december 2026 · van 0836 naar 1112.** De MacBook Air met Apple M5 draaide macOS 27.2.1, Metal 4 en Godot 4.8.0 via netvoeding. Het ingebouwde paneel heeft 2880 × 1864 pixels. Bij deze beeldscherminstelling meldde Godot een bureaublad van 3420 × 2214 op 60 Hz en een spelvenster van 3420 × 2146 in volledig scherm. VSync stond aan. De pakketten zijn lokaal uit de broncode gebouwd en na uitpakken getest.
+
+### Automatische beeldkwaliteit
+
+Open het Koperwoud op 1920 × 1152, kies **Automatisch** en laat de demo ruim een minuut lopen. Probeer vervolgens Bloesemdal met regen in volledig scherm en keer terug naar het venster. Bekijk het percentage met **O → Beeld → Beeldkwaliteit**. De vaste benchmark vergrendelt de schaal per proef en kan dit specifieke probleem niet aantonen.
+
+In 0836 bracht één meting boven 57 fps de schaal van 83% onmiddellijk terug naar 100%. Het opnieuw inschakelen van zwaardere effecten drukte de snelheid geregeld onder 43 fps. De vacht en belichting veranderden dan om de 2,8 seconden mee.
+
+In 1112 gaat de schaal bij te weinig beelden even snel omlaag. Voor herstel na een terugval zijn acht opeenvolgende meetperiodes boven 57 fps nodig. Bij een terugval onder 32 fps of een tweede mislukte poging op dezelfde stap zijn het er 32. Het spel houdt de stappen van 67% naar 83% en van 83% naar 100% apart bij. Een andere wereld, een nieuw vensterformaat of opnieuw kiezen van Automatisch wist die wachttijden. De pixelgrens voor schalen boven 100% blijft behouden.
+
+| Route met CoreAudio | 0836 | 1112 |
+| --- | --- | --- |
+| Koperwoud in venster, 62 s | 8 wissels tussen 83 en 100% | 2 wissels tussen 83 en 100% |
+| Bloesemdal in volledig scherm, 63 s | 22 schaalwissels | Van 110 naar 100 naar 83%, daarna stabiel |
+| Terug in venster, 10 s | 3 wissels | Van 83 naar 100%, daarna stabiel |
+
+De aanvullende proef gebruikte een apart testproject met de Godot-engine, ongewijzigde `Ember.dll` en spelbestanden uit de uitgepakte app. De teller las bij elk frame de 3D-schaal uit. De vensterproef begon op 100% en kwam tegen het einde van de minuut in beide versies uit op 110%. De eerste proef op 0836 sloeg bij de wissel van wereld de normale opslag van de democamera over. Dit gaf één camerafout in de testopstelling. In de herhaling op 1112 startte elke demo via de gewone spelcode. De afzonderlijke speeltest van de uitgepakte 0836-app gaf die fout niet. De tabel beschrijft de waargenomen wissels in deze twee sessies. Gebruik voor snelheidsvergelijkingen de vaste route hieronder.
+
+### Vaste benchmark
+
+De gewone proef en die met `--benchmark-only --supersample` gebruiken elk vijftien metingen met stille audio op 1920 × 1152. De schaal blijft per meting vast. De standen 67% en 83% gebruiken FSR. In het uitgebreide Godot-log verscheen bij FSR een melding over het textuurformaat. De vier gecontroleerde beelden van de Zonvallei toonden de vos, het landschap en de interface. Houd bij toekomstige engineversies het Metal-log en deze beelden naast elkaar.
+
+| Build | Route | Schaal | Gemiddelde fps | Traagste wereld | Trage frames |
+| --- | --- | ---: | ---: | --- | ---: |
+| 0836 | Standaard | 100% | 58,07 | 56,44 Bloesemdal | 53,83 |
+| 0836 | Standaard | 83% | 60,00 | 59,99 Duinbaai | 58,06 |
+| 0836 | Standaard | 67% | 60,00 | 60,00 Duinbaai | 58,53 |
+| 0836 | Extra | 150% | 33,80 | 32,21 Bloesemdal | 30,51 |
+| 0836 | Extra | 100% | 57,88 | 55,49 Bloesemdal | 53,18 |
+| 0836 | Extra | 83% | 60,00 | 60,00 Duinbaai | 58,32 |
+| 1112 | Standaard | 100% | 57,86 | 56,08 Bloesemdal | 53,76 |
+| 1112 | Standaard | 83% | 60,00 | 60,00 Duinbaai | 57,76 |
+| 1112 | Standaard | 67% | 60,00 | 59,99 Duinbaai | 58,11 |
+| 1112 | Extra | 150% | 31,86 | 30,69 Bloesemdal | 28,85 |
+| 1112 | Extra | 100% | 55,62 | 53,18 Bloesemdal | 50,05 |
+| 1112 | Extra | 83% | 60,00 | 59,99 Koperwoud | 57,20 |
+
+Beide proeven op 0836 adviseerden 100%. Op 1112 koos de standaardproef 100% en de extra proef 83%. De benchmark zoekt de hoogste geteste stand waarop elke wereld gemiddeld minstens 55 fps haalt en de trage frames minstens 40 fps halen. In de extra ronde zakte Bloesemdal op 100% naar 53,18 fps. Beide rondes op 1112 haalden op 83% gemiddeld 60,00 fps.
+
+Voor de trage frames nemen we per wereld het 95e percentiel van de frametijd en tonen we de laagste bijbehorende fps van de vijf werelden. De cijfers horen bij dit vensterformaat en deze Mac. Herhaal de proef met **K** op je eigen scherm.
+
+### Profiel en geluid
+
+De uitgepakte 1112-app herstelde de handmatige stand van 150%, taal, naam, herinneringen en drie eerdere openingen. De vier combinaties van honger en vermoeidheid, drie rustproeven van 300 spelseconden en 30 unieke portretten slaagden. In de aparte zonnige sessie zagen we slaap, de vlinder op de neus, contact tussen tong en poot en het roodborstje op de kop.
+
+De aanvullende proef gebruikte CoreAudio in stereo op 48 kHz. In een beluisterd fragment van zes seconden uit de spelmix waren de muziek en eetgeluiden hoorbaar en werden geen samples afgekapt. De automatische controllerproef controleerde onder meer de sticks, selectie en het naamveld. Er was geen fysieke controller aangesloten. Nog open zijn de batterijproef en een langere handmatige wandeling bij [#6](https://github.com/KodeFoxx-Projects/Ember/issues/6), en Bluetooth, USB, trilling en de luistertest in vijf werelden bij [#7](https://github.com/KodeFoxx-Projects/Ember/issues/7).

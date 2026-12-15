@@ -109,7 +109,7 @@ Heb je een krachtige videokaart? Kies met **O → Beeld → Beeldkwaliteit** de 
 
 - **Advies toepassen** of **Enter** bewaart de aanbevolen **vaste** beeldkwaliteit.
 - **Terug** of **Esc** behoudt je vorige keuze. **K** herhaalt de test.
-- **Automatisch** in **Instellingen → Beeld → Beeldkwaliteit** toont de actuele 3D-schaal. De Mac start op 100%. Bij een stabiele beeldsnelheid verhoogt Ember de schaal in kleine stappen tot maximaal 150%, afhankelijk van de schermresolutie. Bij haperingen schakelt het spel terug. Na een verandering van venstergrootte meet Ember opnieuw. Automatisch staat standaard aan. Menu’s en tekst blijven scherp.
+- **Automatisch** in **Instellingen → Beeld → Beeldkwaliteit** toont de actuele 3D-schaal. De Mac start op 100%. Bij een stabiele beeldsnelheid verhoogt Ember de schaal in kleine stappen tot maximaal 150%, afhankelijk van de schermresolutie. Bij haperingen schakelt het spel terug. Het wacht daarna tot de beeldsnelheid langere tijd hoog blijft, zodat de vacht en belichting rustig in beeld blijven. Na een verandering van venstergrootte meet Ember opnieuw. Automatisch staat standaard aan. Menu’s en tekst blijven scherp.
 
 De beeldkwaliteit bepaalt ook de vacht, de veren, de schaduwafstand en de waterreflecties. Op 83% blijft een dunnere vacht over. Op 67% schakelt Ember de extra haren en veren uit. Menu’s behouden in elke stand hun eigen resolutie.
 

@@ -203,10 +203,16 @@ public partial class Valley
     private readonly bool discrete=RenderingServer.GetVideoAdapterType()==RenderingDevice.DeviceType.DiscreteGpu;
     private struct AutoScale {
         private int fastWindows,ceiling;
+        // Keep the two FSR steps independent. A light frame at 83% does not
+        // predict the cost of restoring indirect light and the full coat.
+        private int nativeWait,mediumWait;
+        internal void NewRegion(){
+            fastWindows=nativeWait=mediumWait=0;
+        }
         // Above native resolution, keep the 3D target within 9.216 MP. Metal can
         // use intermediate steps on Retina screens irrespective of the chip name.
         internal int Reset(Vector2I size,bool mac,bool discreteGpu){
-            fastWindows=0;
+            NewRegion();
             long pixels=(long)size.X*size.Y;
             ceiling=mac&&pixels>0
                 ?Math.Clamp((int)(Math.Sqrt(9_216_000d/pixels)*20)*5,100,150)
@@ -222,11 +228,17 @@ public partial class Valley
             }
             if(fps<=57){
                 fastWindows=0;
-                return fps<43?(percent>83?83:67):percent;
+                if(fps>=43||percent<=67)return percent;
+                // Drop immediately. After a large miss or a second failed
+                // attempt, require a longer stretch of smooth play to retry.
+                ref int wait=ref (percent>83?ref nativeWait:ref mediumWait);
+                wait=fps<32||wait!=0?32:8;
+                return percent>83?83:67;
             }
-            if(percent<100)return percent<83?83:100;
-            if(percent>=ceiling||++fastWindows<3)return percent;
+            int needed=percent<83?mediumWait:percent<100?nativeWait:0;
+            if(percent>=ceiling||++fastWindows<Math.Max(3,needed))return percent;
             fastWindows=0;
+            if(percent<100)return percent<83?83:100;
             return Math.Min(percent+10,ceiling);
         }
     }

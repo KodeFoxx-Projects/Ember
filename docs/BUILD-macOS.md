@@ -4,9 +4,9 @@
 
 Deze gids is voor een **Mac met Apple Silicon**. Het app-pakket richt zich op macOS 14 of hoger en gebruikt Metal. Wil je alleen spelen, pak dan de [Mac-download](https://github.com/KodeFoxx-Projects/Ember/releases) uit. De engine en de .NET-runtime zitten in de app.
 
-Deze gids volgt **0.4 · concept voor de Mac-test · `20261215-0836`**. De openbare download is nog 0.2. Controleer bij een lokale build in **Over Ember** met **I** of je de verwachte versie en het juiste buildnummer ziet.
+Deze gids volgt **0.4 · ontwikkelbuild · `20261215-1112`**. De openbare download is nog 0.2. Controleer bij een lokale build in **Over Ember** met **I** of je de verwachte versie en het juiste buildnummer ziet.
 
-Voor de M5-proef open je als beheerder het concept op [GitHub Releases](https://github.com/KodeFoxx-Projects/Ember/releases) en pak je de Mac-zip uit. Controleer onder **O → Beeld → Beeldkwaliteit** het percentage bij Automatisch, eerst in een venster en daarna op volledig scherm. Laat in elke stand minstens een minuut speeltijd voorbijgaan. Noteer de uitkomst in [#6](https://github.com/KodeFoxx-Projects/Ember/issues/6). De Bluetooth- en CoreAudio-proef staat in [#7](https://github.com/KodeFoxx-Projects/Ember/issues/7).
+Het [GitHub-concept](https://github.com/KodeFoxx-Projects/Ember/releases) hoort bij 0836. Bouw voor de correctie in 1112 vanaf `main` en pak de bijbehorende lokale Mac-zip uit. Lees het buildnummer af met **I**. Controleer onder **O → Beeld → Beeldkwaliteit** het percentage bij Automatisch, eerst in een venster en daarna op volledig scherm. Laat in elke stand minstens een minuut speeltijd voorbijgaan. Noteer de uitkomst in [#6](https://github.com/KodeFoxx-Projects/Ember/issues/6). De Bluetooth- en CoreAudio-proef staat in [#7](https://github.com/KodeFoxx-Projects/Ember/issues/7).
 
 De eerste volledige build haalt ook de ARM64-versie van FFmpeg op. Het script codeert de muzieklagen met `libvorbis`. Voor een Windows-zip op de Mac gebruikt het script Zig om de x64-starter te compileren. De [downloadadressen en controlesommen](../tools/desktop-tools.mjs) liggen vast. Beide programma’s blijven in `.tools/`. Volg de [controle voor Metal, geluid en controller](COMMS-DEV.md) voordat je deze build als getest op de Mac markeert.
 

@@ -4,7 +4,7 @@
 
 Mac en Windows gebruiken dezelfde C#-game, shaders, modellen, muziek en vertalingen. Het Windows-pakket bevat de x64-versies van Godot .NET en de .NET-runtime. De pakketstructuur en de uitvoerbare bestanden worden tijdens de build gecontroleerd. Zie het [ontwikkelbord](BOARD.md) voor de automatische Windows-test en de resterende speelproeven.
 
-Deze gids volgt **0.4 · concept voor de Mac-test · `20261215-0836`**. De openbare download is nog 0.2.
+Deze gids volgt **0.4 · ontwikkelbuild · `20261215-1112`**. De openbare download is nog 0.2.
 
 Start de uitgepakte 0.4-game met **`Ember.exe`**. Deze gebruikt de meegeleverde .NET-runtime en geeft extra argumenten zoals `--gpu-index 1` door aan Godot. Controleer het GPU-nummer op je eigen pc. De voorkeurssymbolen voor NVIDIA en AMD in de starter garanderen geen adapterkeuze in het aparte Godot-proces. Bij problemen met Vulkan kun je `Ember-D3D12.cmd` proberen. `Ember.cmd` blijft de directe Godot-route.
 

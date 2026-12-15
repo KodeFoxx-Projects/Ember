@@ -1,7 +1,8 @@
-# Ember 0.4 bèta · build 20261215-0836
+# Ember 0.4 bèta · build 20261215-1112
 
 Ga bij het meer staan en kijk hoe de zon over het ondiepe water beweegt. Blijf tot de avond om te horen hoe de fluit plaatsmaakt voor strijkers en de nachtelijke melodie.
 
+- Bij wisselende belasting in een bos of op volledig scherm blijft de beeldkwaliteit stabieler. Ember wacht na een terugval langer voordat het opnieuw meer detail probeert.
 - Met een Xbox-controller kies je een vos met het richtingspad en start je met **A**. Gebruik **X** op het startscherm om je vos een naam te geven. Met **Y** ga je tijdens het wandelen zitten. Je kunt tussendoor je toetsenbord en muis gebruiken.
 - De vijf werelden hebben elk vijf muzieklagen en twee arrangementen voor de rustmodus. De lagen volgen de zon en het weer.
 - Het terrein en de vossen delen hoekpunten. Verre esdoorns krijgen een eenvoudiger kroon. Vooral in Bloesemdal scheelt dat tekenwerk.
@@ -18,7 +19,7 @@ Ga bij het meer staan en kijk hoe de zon over het ondiepe water beweegt. Blijf t
 
 ## Spelen
 
-Kies hieronder de download voor je platform. De bouwgidsen voor [Mac](https://github.com/KodeFoxx-Projects/Ember/blob/main/docs/BUILD-macOS.md) en [Windows](https://github.com/KodeFoxx-Projects/Ember/blob/main/docs/BUILD-Windows.md) beschrijven de controles.
+Gebruik het pakket voor jouw platform en controleer met **I** dat je de gewenste build hebt. De bouwgidsen voor [Mac](https://github.com/KodeFoxx-Projects/Ember/blob/main/docs/BUILD-macOS.md) en [Windows](https://github.com/KodeFoxx-Projects/Ember/blob/main/docs/BUILD-Windows.md) beschrijven de controles.
 
 | Platform | Starten |
 | --- | --- |
@@ -26,6 +27,6 @@ Kies hieronder de download voor je platform. De bouwgidsen voor [Mac](https://gi
 | Windows x64 | Pak de volledige zip uit en open Ember.exe. Bij problemen met Vulkan kun je Ember-D3D12.cmd gebruiken. |
 | WebGL 2 | Open het HTML-bestand in je browser. Deze lichtere versie bevat de vijf werelden, kaart, grotten, fruit, muziek en demo. De uitgebreide dieren, weerscyclus, zenmodus en benchmark horen bij de desktopgame. |
 
-Op Windows 11 met een RTX 4080 en Vulkan doorliep de uitgepakte game alle vijf werelden en de herstarttest. De vijftien standaardmetingen bij 1920 × 1061 met VSync en stille audio gaven 100% als advies. De fysieke [M5-test](https://github.com/KodeFoxx-Projects/Ember/issues/6) en de [controller- en geluidsproef](https://github.com/KodeFoxx-Projects/Ember/issues/7) staan nog open. Bekijk de [testresultaten](https://github.com/KodeFoxx-Projects/Ember/blob/main/docs/BOARD.md).
+Op Windows 11 met een RTX 4080 en Vulkan doorliep de uitgepakte build 0836 alle vijf werelden en de herstarttest. De vijftien standaardmetingen bij 1920 × 1061 met VSync en stille audio gaven 100% als advies. Op de [Mac met M5](https://github.com/KodeFoxx-Projects/Ember/issues/6) hebben we de automatische schaal en de geluidsuitvoer getest. De [Xbox-proef en de luistertest in alle werelden](https://github.com/KodeFoxx-Projects/Ember/issues/7) staan nog open. Bekijk de [testresultaten](https://github.com/KodeFoxx-Projects/Ember/blob/main/docs/BOARD.md).
 
 [Handleiding](https://github.com/KodeFoxx-Projects/Ember/blob/main/docs/MANUAL.md) · [Wijzigingen](https://github.com/KodeFoxx-Projects/Ember/blob/main/CHANGELOG.md) · [Probleem melden](https://github.com/KodeFoxx-Projects/Ember/issues/new/choose)

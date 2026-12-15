@@ -47,7 +47,22 @@ public partial class Valley
         Measure(49,1);Check(100);Measure(60,9);Check(100);
         current=auto.Reset(new Vector2I(1920,1152),true,false);
         Measure(60,15);Check(150);Measure(35,1);Check(100);
-        Measure(32,2);Check(67);Measure(60,2);Check(100);
+        Measure(32,2);Check(67);
+        Measure(60,7);Check(67);Measure(60,1);Check(83);
+        Measure(60,7);Check(83);Measure(60,1);Check(100);
+        // A 60 Hz M5 alternated between native at 41 fps and FSR at 60 fps.
+        // Test the first retry, interrupted recovery and a failed second probe.
+        current=auto.Reset(new Vector2I(1920,1152),true,false);
+        Measure(41,1);Check(83);Measure(60,7);Check(83);
+        Measure(55,1);Measure(60,7);Check(83);Measure(60,1);Check(100);
+        Measure(40,1);Check(83);Measure(60,31);Check(83);
+        Measure(60,1);Check(100);
+        current=auto.Reset(new Vector2I(3420,2146),true,false);
+        Measure(24,1);Check(83);Measure(60,22);Check(83);
+        auto.NewRegion();Measure(60,2);Check(83);Measure(60,1);Check(100);
+        Measure(24,1);Check(83);
+        current=auto.Reset(new Vector2I(1920,1152),true,false);
+        Measure(60,3);Check(110);
         current=auto.Reset(new Vector2I(1920,1080),false,false);
         Measure(60,15);Check(100);
         current=auto.Reset(new Vector2I(1920,1080),false,true);Check(150);

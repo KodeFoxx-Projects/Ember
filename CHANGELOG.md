@@ -1,5 +1,11 @@
 # Wijzigingen in Ember
 
+## 0.4 · ontwikkelbuild 20261215-1112
+
+- De automatische beeldkwaliteit wisselde in het Koperwoud en op een volledig Retina-scherm soms om de 2,8 seconden tussen 83% en 100%. Na een terugval wacht Ember op aanhoudend hoge prestaties voordat het opnieuw opschaalt. De wachttijd geldt apart voor 67% en 83%.
+- Bij een nieuw gebied of vensterformaat mag de game opnieuw meten. Handmatige standen en bestaande dagboeken behouden hun waarden.
+- De speeltest controleert nu ook herhaald terugschakelen, onderbroken herstel en het wisselen van gebied en schermformaat. Zie de [Mac-metingen](docs/COMMS-DEV.md).
+
 ## 0.4 · concept voor de Mac-test · 20261215-0836
 
 - De Mac kiest de 3D-schaal op basis van gemeten beeldsnelheid en schermgrootte. De instellingen tonen het actieve percentage. Op Retina-schermen kan de game ook een tussenstand boven 100% kiezen.
