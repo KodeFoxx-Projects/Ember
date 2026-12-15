@@ -15,7 +15,9 @@ public partial class Valley
     internal string WaypointName{
         get{
             if(pin!=5)return entries[target][0];
-            for(int i=0;i<secrets.Length;i++)if(Cairn(i)==destination)return CairnName(i);
+            if(MineDoor&&destination==MineEntry)return Tr("De verlaten mijn");
+            if(Underground){for(int i=0;i<5;i++)if(Below(i)==destination)return BelowName(i);}
+            for(int i=0;i<=secrets.Length;i++)if(Cairn(i)==destination)return CairnName(i);
             return destinationName;
         }
     }
@@ -39,6 +41,7 @@ public partial class Valley
         if(pin>=0){target=pin;Chime(0);}
     }
     private void OpenAtlas(){
+        if(Underground){row=0;return;}
         row=pin>=0&&pin<5?pin:0;
         atlas??=mapCache[world];
         if(atlas!=null)return;
@@ -50,17 +53,18 @@ public partial class Valley
         var deep=new Color("174862");var shore=new Color("5fb9b4");var sand=new Color("f5cf82");
         System.Threading.Tasks.Parallel.For(0,n,i=>{
             for(int j=0;j<n;j++){
-                float x=(j-n/2)*320f/n,z=(i-n/2)*320f/n;
+                float x=(j-n/2)*400f/n,z=(i-n/2)*400f/n;
                 float radius=Sqrt(x*x+z*z);
                 float border=Boundary(Atan2(z,x));
                 if(radius>border+2.3f)continue;
                 float h=Height(x,z);
                 float light=Height(x+.28f,z+.31f)-h;
-                float path=(world<3?1:-1)*(3.2f*Sin((z-13)*.24f)-.21f*(13-z)+(world%3)*.65f*Sin(z*.37f));
+                float path=TrailX(z);
                 var col=h<0?deep.Lerp(shore,Exp(h*1.13f)):low.Lerp(high,Ease(.6f,4.7f,h));
                 if(h>=0)col=col.Lerp(sand,.68f*(1-Ease(.39f,.79f,Abs(x-path))));
                 float contour=Abs(h*1.28f-Round(h*1.28f));
                 col*=.94f+light*.64f+.081f*Sin(i*13.8f+j*1.53f)*Cos(j*2.35f)+.109f*(1-Ease(0,.1f,contour));
+                if(OnIce(x,z))col=col.Lerp(new Color("95ecff"),.88f);
                 if(Abs(h)<.066f)col=col.Lerp(sand,.64f);
                 int k=(i*n+j)*4;
                 pixels[k]=(byte)Math.Clamp(col.R8,0,255);pixels[k+1]=(byte)Math.Clamp(col.G8,0,255);pixels[k+2]=(byte)Math.Clamp(col.B8,0,255);pixels[k+3]=(byte)(255*(1-Ease(border,border+2.3f,radius)));
@@ -74,7 +78,7 @@ public partial class Valley
 public partial class Hud
 {
     private Vector2 MapCenter=>new(cx-264,cy+21);
-    private Vector2 MapPoint(Vector2 p)=>MapCenter+p*(650.48f/320f);
+    private Vector2 MapPoint(Vector2 p)=>MapCenter+p*(650.48f/400f);
     private Vector2 MapAnchor(int i)=>MapPoint(new(Game.places[i].X,Game.places[i].Z));
     // The first two memories sit on opposite banks, only a few metres apart.
     private Vector2 MapSpot(int i){
@@ -92,7 +96,7 @@ public partial class Hud
         Text(Game.worldName,x+228,y+72,31,Gold,false,true);
         Panel(x+440,y+34,230,54,Over(x+440,y+34,230,54)?Moss:new Color("27463e"),17);
         ControlBadge("H",PadGlyph.Y,"Veldgids",x+452,y+69);
-        Text(Game.NoteCount+"/50",x+637,y+68,17,Gold,true);
+        Text(Game.NoteCount+"/105",x+632,y+68,15,Gold,true);
         Text("×",x+1162,y+61,34,Paper,true);
         if(Game.atlas!=null)DrawTextureRect(Game.atlas,new Rect2(center-Vector2.One*325.24f,Vector2.One*650.48f),false);
         Vector2 Rim(float a)=>MapPoint(Vector2.FromAngle(a)*Game.Boundary(a));
@@ -130,11 +134,17 @@ public partial class Hud
             Line(cave+new Vector2(-10,6),cave+new Vector2(10,6),Gold,2);
             if(hover){fruitName=Valley.Regions[(int)entry.Z];hovered=cave;}
         }
-        for(int i=0;i<Game.secrets.Length;i++){
+        for(int i=0;i<=Game.secrets.Length;i++){
             var p=MapPoint(Game.Cairn(i));
-            bool found=Game.Known(Game.world+1,i);
+            bool found=Game.SiteKnown(i);
             DrawCircle(p,13,Ink,true,-1,true);
-            Gem(p.X,p.Y,9,found?Gold:Paper,found);
+            if(i==5){
+                DrawArc(p+Vector2.Down*3,7,PI,Tau,18,new Color("a6effa"),3,true);
+                Gem(p.X,p.Y+3,4,Gold,true);
+            }else if(i==10){
+                DrawArc(p,7,0,Tau,18,new Color("a6effa"),2,true);
+                if(found)DrawCircle(p,4,Gold);
+            }else Gem(p.X,p.Y,9,found?Gold:Paper,found);
             if(p.DistanceTo(GetLocalMousePosition())<16){fruitName=Game.CairnName(i);hovered=p;}
         }
         var player=MapPoint(Game.Pos);
@@ -162,7 +172,9 @@ public partial class Hud
         }
         Text("Dagboek",x+699,y+77,44,Paper,false,true);
         Text(Game.Score(Game.world)+" / 5",x+1081,y+74,21,Gold,true);
-        Text("Kies een plek om te volgen",x+700,y+126,19,Dim);
+        Panel(x+928,y+90,227,46,Over(x+928,y+90,227,46)?Moss:new Color("315749"),13);
+        ControlBadge("G",PadGlyph.R3,"Snelreizen",x+940,y+122);
+        Text("Kiezen",x+700,y+122,19,Dim);
         for(int i=0;i<5;i++){
             float a=y+146+i*63;
             Panel(x+692,a,467,57,selected==i?new Color("365a49"):new Color("1d3632"),12);
@@ -202,8 +214,9 @@ public partial class Hud
     }
     private void AtlasClick(Vector2 p){
         float x=p.X-cx+609,y=p.Y-cy+416;
+        if(x>=928&&x<=1155&&y>=90&&y<=136){Game.Command(Key.G);return;}
         if(x>=440&&x<670&&y>=34&&y<88){Game.Command(Key.H);return;}
-        for(int i=0;i<Game.secrets.Length;i++)if(p.DistanceTo(MapPoint(Game.Cairn(i)))<16){Game.FollowCairn(i);return;}
+        for(int i=0;i<=Game.secrets.Length;i++)if(p.DistanceTo(MapPoint(Game.Cairn(i)))<(i==10?8:16)){Game.FollowCairn(i);return;}
         for(int i=0;i<5;i++)if(p.DistanceTo(MapSpot(i))<21||x>=692&&x<=1159&&y>=146+i*63&&y<203+i*63){Game.Mark(i);return;}
         foreach(var entry in Game.passages){
             var point=Valley.Gate(entry);

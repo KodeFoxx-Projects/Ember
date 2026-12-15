@@ -18,6 +18,7 @@ public partial class Valley
         if(profileTest=="--write-profile"){
             Select(2);LeaveDen(true);
             DiscoverNote("w3b");DiscoverNote("w3b");RequireProfile(learned.Count==2&&HasMeditation(3),"field observations");
+            DiscoverNote("w3f");DiscoverNote("w3k");DiscoverNote("w3o");DiscoverNote("w1t");
             names[Featured.Id]="Étoile";language=2;friends=13;memories=0x1007fff;
             hungerOn=false;staminaOn=true;energy=28.75f;food=31.75f;
             for(int i=0;i<3;i++){
@@ -42,7 +43,7 @@ public partial class Valley
             RequireProfile(quality==SuperQuality&&GetViewport().Scaling3DScale==1.5f,"restore 150%");
             Adjust(4,1);
             RequireProfile(quality==AutoQuality&&GetViewport().Scaling3DScale==1,"restore automatic");
-            RequireProfile(learned.Count==2&&learned.Contains("arctic")&&HasMeditation(3)&&Unlocked==1&&NewTitle==NoteName(4,1),"restore guide and meditation");
+            RequireProfile(learned.Count==6&&learned.Contains("arctic")&&HasMeditation(3)&&Unlocked==1&&Known(13,0)&&Known(18,0)&&Known(18,4)&&NewTitle==NoteName(20,4),"restore guide and meditation");
             RequireProfile(fox==2&&names[Featured.Id]=="Étoile"&&language==2&&friends==13&&memories==0x1007fff,"identity");
             RequireProfile(!hungerOn&&!Hungry&&Tired&&energy==28.75f&&food==31.75f,"condition");
             GD.Print($"Ember profile: {Build} {string.Join(",",openings)} {musicPhrase}");

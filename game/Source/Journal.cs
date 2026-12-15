@@ -119,7 +119,7 @@ public partial class Hud : Control
         Text(Game.Score(Game.world)+" / 5",w-332,72,21,Paper);
         DrawCircle(new(w-222,64),27,Fade(Ink,.55f),true,-1,true);
         foreach(int i in new[]{-1,1})Line(new(w-222+i*5,55),new(w-222+i*5,73),Paper,4);
-        for(int i=0;i<Game.places.Length;i++){
+        for(int i=0;!Game.Underground&&i<Game.places.Length;i++){
             if(Game.Done(i)&&Game.pin!=i||Game.nearest==i||(Game.Tracking&&(Game.pin==5||Game.target!=i)))continue;
             var p=Game.places[i]+Vector3.Up*(i==4?2.45f:1.55f+.08f*Sin(Game.tick*2+i));
             if(!Game.cam.IsPositionInFrustum(p)||(!Game.Tracking&&Game.pin!=i&&Game.DistanceTo(i)>12))continue;
@@ -127,7 +127,7 @@ public partial class Hud : Control
             if(xy.Y<138||xy.Y>h-128)continue;
             Gem(xy.X,xy.Y,15,Fade(Ink,.48f),true);Gem(xy.X,xy.Y,12,Gold,false);Gem(xy.X,xy.Y,5,Paper,true);
         }
-        if(Game.messageTimer>0){
+        if(Game.messageTimer>0&&Game.DoorPrompt==""){
             float length=Max(450,sans.GetStringSize(Game.Tr(Game.line),HorizontalAlignment.Left,-1,20).X+64);
             Panel(cx-length/2,h-224,length,104,Fade(Ink,.8f),26);
             Text(Game.message,cx,h-181,32,Gold,true,true);
@@ -205,7 +205,7 @@ public partial class Hud : Control
             if(p.DistanceTo(new(w-222,64))<31||(p.Y>h-94&&p.X>w-200)){Game.Command(Key.M);return true;}
             return false;
         }
-        if(Game.Reading)GuideClick(p);else AtlasClick(p);return true;
+        if(Game.Reading)GuideClick(p);else if(Game.Underground)BelowClick(p);else AtlasClick(p);return true;
     }
     public override void _Draw(){
         w=Size.X;h=Size.Y;cx=w/2;cy=h/2;
@@ -214,9 +214,9 @@ public partial class Hud : Control
         else if(Game.benchmark||Game.report)Performance();
         else if(Game.choosing)StartScreen();
         else if(Game.demo)Demonstration();
-        else if(Game.journal){if(Game.Reading)GuideScreen();else Menu();UtilityButtons();}
+        else if(Game.journal){if(Game.Reading)GuideScreen();else if(Game.Underground)BelowMap();else Menu();UtilityButtons();}
         else if(Game.zen)Cinema();else InGame();
         if(Game.Naming)Personalize();
-        if(Game.crossing>0)DrawRect(new Rect2(0,0,w,h),Fade(new Color("0d0e18"),Game.crossing));
+        if(Game.crossing>0&&!Game.journal&&!Game.settings&&!Game.about)DrawRect(new Rect2(0,0,w,h),Fade(new Color("0d0e18"),Game.crossing));
     }
 }

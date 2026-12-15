@@ -5,7 +5,7 @@ namespace kf.ember.game;
 
 public partial class Valley
 {
-    internal string SkyLabel=>Rain>.72f&&Snow>.5f?"Dichte sneeuw":
+    internal string SkyLabel=>Underground?CaveTitle:Rain>.72f&&Snow>.5f?"Dichte sneeuw":
         Rain>.44f?(Snow>.5f?"Sneeuwval":"Regenbui"):
         Rain>.055f?(Snow>.5f?"Lichte sneeuw":"Motregen"):
         Nightfall>.76f?(world==2?hour:"Maanlicht"):Nightfall>.22f?"Schemering":world==2||forecast==4?"Daglicht":hour;
@@ -88,7 +88,7 @@ public partial class Valley
             fireTailMat.SetShaderParameter(ClockParam,tick);
         }
         matFox.SetShaderParameter(ClockParam,tick);
-        if(level==2)matGround.SetShaderParameter(ClockParam,tick);
+        if(level==2||puddleWet>.01f)matGround.SetShaderParameter(ClockParam,tick);
         CoatDetail(dt);
         beams.Visible=zen&&!choosing;
         if(beams.Visible){
@@ -113,6 +113,10 @@ public partial class Valley
         pillar.SetShaderParameter(AmountParam,strength);
         Vector3 PathAt(float f){
             var v=location.Lerp(end,f)+side*(.42f*Sin(f*15+tick*.81f)*Sin(PI*f));
+            if(Underground){
+                v.X+=TunnelX(v.Y)-Smooth(TunnelX(location.Y),TunnelX(end.Y),f);
+                v=Confine(v,1.3f);
+            }
             return XZ(v,Max(0,Height(v.X,v.Y))+.51f+.114f*Sin(19*f-tick*1.2f));
         }
         pathLight.ClearSurfaces();

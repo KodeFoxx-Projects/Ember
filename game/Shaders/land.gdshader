@@ -7,6 +7,9 @@ uniform float darkness;
 uniform float detail;
 uniform float clock;
 uniform vec4 weather;
+// Accumulated rain, fresh snow, current rainfall and the glacial island.
+uniform vec4 soil_state;
+uniform vec3 paw_splash;
 uniform bool flame=false;
 uniform vec3 fox_pos;
 uniform vec3 mouse_pos;
@@ -212,8 +215,45 @@ void fragment(){
     (c*.42+vec3(.044,.056,.079)*sheen+vec3(.02,.031,.05)*rim)*exposed;
   }
  } else if(kind==4){
-  ALBEDO*=1.-weather.w*.13;
+  ALBEDO*=1.-soil_state.x*.21;
   EMISSION=c*.047;
+  vec2 ground=world.xz;
+  float frozen=soil_state.w*(1.-smoothstep(11.45,12.,length(ground-vec2(70.,-54.))));
+  if(frozen>.0 || soil_state.x>.08 || soil_state.y>.02){
+   float wet=soil_state.x;
+   float x=ground.x,z=ground.y;
+   float basin=.48+.19*sin(1.71*x+.86*sin(2.42*z))+.21*cos(2.33*z+.91*sin(.79*x))+.12*sin(3.2*x-2.9*z);
+   vec3 up=(VIEW_MATRIX*vec4(0.,1.,0.,0.)).xyz;
+   float flatness=smoothstep(.945,.982,abs(dot(up,NORMAL)));
+   float pool=smoothstep(.04,.18,wet)*flatness*smoothstep(.04,.13,world.y)*smoothstep(1.01,1.06,basin+.44*wet)*(1.-frozen);
+   float powder=soil_state.y*(1.-.94*frozen)*(1.-pool)*smoothstep(.15,.83,basin+.4*soil_state.y);
+   ALBEDO=mix(ALBEDO,vec3(.76,.87,.96),.67*powder);
+   if(pool+frozen>.001){
+    vec3 eye=normalize(world-CAMERA_POSITION_WORLD);
+    float gleam=pow(1.-clamp(-eye.y,0.,1.),3.);
+    vec3 sky=mix(vec3(.29,.55,.72),vec3(.023,.055,.14),darkness);
+    float glint=pow(max(0.,dot(reflect(eye,vec3(0.,1.,0.)),sun)),96.);
+    float shine=.0;
+    if(frozen>.0){
+     vec2 q=vec2(ground.x+.27*ground.y,ground.y-ground.x*.42);
+     float vein=abs(sin(q.x+.12*sin(q.y*4.)+.06*sin(q.y*1.6)+.02*sin(q.y*18.)));
+     shine+=.27*(1.-smoothstep(.0,.034+fwidth(vein),vein))*mottling(ground*.63);
+    }
+    if(pool>.0){
+     float age=clock-paw_splash.z;
+     float ring=length(ground-paw_splash.xy)-age*.85;
+     shine+=.64*exp(-690.*ring*ring)*(1.-smoothstep(.05,.64,age));
+     if(soil_state.z>.0&&detail>.5){
+      vec2 cell=ground*1.9;
+      float life=fract(clock*1.3+fleck(floor(cell)));
+      float diff=length(fract(cell)-.5)-life*.45;
+      shine+=.32*soil_state.z*(1.-smoothstep(.0,.055,abs(diff)))*(1.-life);
+     }
+    }
+    ALBEDO=mix(ALBEDO,vec3(.065,.14,.17),pool*.78);
+    EMISSION+=(pool+.69*frozen)*(sky*(.14+.52*gleam)+vec3(.81,.92,1.)*shine+vec3(1.,.84,.62)*glint);
+   }
+  }
  } else if(kind==1 || kind==2) {
   EMISSION=c*(.13+glow*.26);
  } else if(kind==3){

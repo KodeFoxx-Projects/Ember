@@ -321,3 +321,28 @@ Reis en volg|Travel and track|Voyager et suivre
 Ga rustig op ontdekking|Take your time|Prends ton temps
 Volg op de kaart een ruit naar een stapel stenen. Elk eiland heeft een eigen meditatie.|Follow a diamond on the map to a cairn. Each island has its own meditation.|Suis un losange sur la carte jusqu’à un cairn. Chaque île a sa propre méditation.
 Hoofdstuk|Chapter|Chapitre
+Het vossenhol|The fox den|Le terrier du renard
+Het wortelgewelf|The root vault|La voûte des racines
+De ijsgrot|The ice cave|La grotte de glace
+De kristalgrot|The crystal cave|La grotte de cristal
+De zeegrot|The sea cave|La grotte marine
+Naar buiten|Back outside|À la surface
+Vindplaats|Discovery site|Site
+Daal af|Go underground|Descendre
+Volg de lichtjes of open de kaart.|Follow the lights or open the map.|Suis les lumières ou ouvre la carte.
+Je bent weer buiten.|You’re back outside.|Te voilà dehors.
+Bij de bron|By the spring|Près de la source
+Langs de rivier|Along the river|Au bord de la rivière
+Het gletsjerdal|The glacial valley|La vallée glaciaire
+De eilandjes|The islets|Les îlots
+Aan de kust|By the coast|Sur la côte
+Aan het water|By the water|Au bord de l’eau
+Kijk aan het water naar wat er voorbijdrijft.|See what drifts by at the water’s edge.|Regarde ce qui flotte au bord de l’eau.
+Zoek de ingang en daal af. Volg het licht in de gang naar deze vondst.|Find the entrance and head down. Follow the lights in the tunnel to this find.|Trouve l’entrée et descends. Suis les lumières du tunnel pour faire cette découverte.
+Volg het spoor naar de verlichte ingang. Je kunt er ook naar binnen.|Follow the trail to the glowing entrance. You can go inside.|Suis la piste jusqu’à l’entrée éclairée. Tu peux y entrer.
+Zoek het gouden blad aan de rand van het eiland.|Look for the golden leaf at the edge of the island.|Cherche la feuille dorée au bord de l’île.
+Onder de grond|Underground|Sous terre
+De verlaten mijn|The abandoned mine|La mine abandonnée
+Naar het wortelgewelf|To the root vault|Vers la voûte des racines
+Snelreizen|Fast travel|Voyage rapide
+Achter in het wortelgewelf gaat een tweede deur open. Zoek het blauwe licht.|A second door opens at the back of the root vault. Look for the blue light.|Une seconde porte s’ouvre au fond de la voûte des racines. Cherche la lumière bleue.

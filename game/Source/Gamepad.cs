@@ -154,6 +154,7 @@ public partial class Valley
             else if(btn==JoyButton.Start)Command(Key.O);
             return;
         }
+        if(journal&&!settings&&btn==JoyButton.RightStick){Command(Key.G);return;}
         if(Reading){
             Command(btn switch{
                 JoyButton.DpadLeft or JoyButton.LeftShoulder=>Key.Left,

@@ -16,11 +16,13 @@ public partial class Valley
     private int musicWorld=-1;
     private AudioStreamPlayer strings=null!,restAccent=null!,voice=null!,foley=null!,steps=null!,rainfall=null!;
     private readonly System.Collections.Generic.Dictionary<string,AudioStreamWav> sounds=[];
-    private void PlayClip(AudioStreamPlayer player,string clip){
+    private AudioStreamWav ClipFor(string clip){
         if(!sounds.TryGetValue(clip,out var wav))sounds[clip]=wav=Sound("Sound/"+clip,false);
-        player.Stream=wav;player.PitchScale=1+.047f*Sin(tick*11);player.Play();
+        return wav;
     }
-    private void Voice(string mood)=>PlayClip(voice,Featured.Id+"-"+mood);
+    private void PlayClip(AudioStreamPlayer player,string clip){
+        player.Stream=ClipFor(clip);player.PitchScale=1+.047f*Sin(tick*11);player.Play();
+    }
     private void Foley(string kind)=>PlayClip(foley,kind);
     private readonly AudioStreamWav[] notes=new AudioStreamWav[6];
     private AudioStreamWav Sound(string name,bool loop=true){
@@ -62,7 +64,8 @@ public partial class Valley
         if(music==null){
             Bus(MusicBus,tone,hall);Bus(AmbienceBus);Bus(SfxBus);
             restAccent=Player();
-            rumble=Player("Sound/purr");snore=Player("Sound/snore");rainfall=Player("Sound/rain");steps=Player();strings=Player();voice=Player();foley=Player();music=Player();river=Player();den=Player();air=Player("breeze");water=Player("brook");bells=Player();
+            rumble=Player();rumble.Stream=Sound("Sound/purr",false);
+            snore=Player("Sound/snore");rainfall=Player("Sound/rain");steps=Player();strings=Player();voice=Player();foley=Player();music=Player();river=Player();den=Player();air=Player("breeze");water=Player("brook");bells=Player();
             for(int i=0;i<6;i++)notes[i]=Sound("bell"+i,false);
             foreach(var p in new[]{music,strings,restAccent,river,den})p.Bus=MusicBus;
             foreach(var p in new[]{air,water,rainfall})p.Bus=AmbienceBus;
@@ -122,7 +125,8 @@ public partial class Valley
     }
     private void MixAudio(float dt){
         float stream=Math.Clamp(1-Height(location.X,location.Y)*.51f,0,1);
-        float home=Math.Clamp(1-DistanceTo(4)/8,0,1);
+        float home=Underground?0:Math.Clamp(1-DistanceTo(4)/8,0,1);
+        if(Underground)stream=0;
         float hushed=(zen?38:0)+(journal||settings?5:0)+(rest>0?18:home*7);
         float Gain(int level)=>muted||level==0?-80:20*Log10(level/8f);
         float song=Gain(musicLevel),ambient=Gain(ambientLevel);
@@ -138,6 +142,7 @@ public partial class Valley
         float hushScore=22*ForestSound+11*Dreaming;
         river.VolumeDb=Smooth(river.VolumeDb,song+(-52+stream*38-(zen?5:hushed))-hushScore,dt*1.35f);
         den.VolumeDb=Smooth(den.VolumeDb,song+(rest>0?-11:-52+home*40)-hushScore,dt*1.7f);
+        hushed+=Foundry?28:Underground?7:0;
         music.VolumeDb=Smooth(music.VolumeDb,song-10-stream*4-hushed,dt*2);
         void Layer(int i,float db)=>layers.SetSyncStreamVolume(i,Smooth(layers.GetSyncStreamVolume(i),db,Damp(1.4f,dt)));
         Layer(0,-deepNight*6.5f-Rain*3);
@@ -146,14 +151,16 @@ public partial class Valley
         Layer(3,-44+nightMix*39);
         Layer(4,-44+Rain*37);
         float colour=Smooth(19000-8400*deepNight-4700*Rain,2900,Dreaming);
-        tone.CutoffHz=Smooth(tone.CutoffHz,settings||journal?4200:colour,Damp(2,dt));
-        hall.Wet=Smooth(hall.Wet,.025f+(zen?.086f:0)+Snow*Rain*.047f+.13f*Soaring,Damp(1.5f,dt));
+        tone.CutoffHz=Smooth(tone.CutoffHz,settings||journal?4200:Underground?Min(colour,5100):colour,Damp(2,dt));
+        hall.Wet=Smooth(hall.Wet,.025f+(Underground?.24f:0)+(zen?.086f:0)+Snow*Rain*.047f+.13f*Soaring,Damp(1.5f,dt));
         water.VolumeDb=Smooth(water.VolumeDb,ambient+(-52+stream*34-hushed+38*ForestSound),dt*3);
-        air.VolumeDb=Smooth(air.VolumeDb,ambient+(world==2?-36:-29)+13*Breeze-.22f*hushed+12*ForestSound+6*Soaring,dt*2);
+        air.VolumeDb=Smooth(air.VolumeDb,ambient+(Underground?-53:world==2?-36:-29)+13*Breeze-.22f*hushed+12*ForestSound+6*Soaring,dt*2);
         rainfall.VolumeDb=Smooth(rainfall.VolumeDb,ambient-66+Rain*(53-16*Snow),dt*2);
         steps.VolumeDb=ambient-22+5*sprint;
-        bells.VolumeDb=ambient-11;voice.VolumeDb=ambient-9;foley.VolumeDb=ambient-11;
-        rumble.VolumeDb=Smooth(rumble.VolumeDb,ambient+(zen||Meeting?-22+Wash*6-Doze*48+5*Macro-9*ForestSound:-72),Min(1,dt*3));
+        bells.VolumeDb=ambient-11;foley.VolumeDb=ambient-11;
+        if(Underground)MixDeepMusic(dt,ambient,song);
+        if(Underground&&!Foundry)MixCave(dt,ambient);
+        MixFoxVoice(dt,ambient);
         snore.VolumeDb=Smooth(snore.VolumeDb,ambient-72+Doze*54,Min(1,dt*4));
         MixRest(dt,song);
     }
@@ -163,12 +170,12 @@ public partial class Valley
     private MultiMesh scent=null!;
     private ShaderMaterial drift=null!;
     private MultiMeshInstance3D lights=null!;
-    private MultiMesh Sparks(int count,Color color){
+    private MultiMesh Sparks(int count,Color color,Node3D? parent=null){
         var mat=new StandardMaterial3D{ShadingMode=BaseMaterial3D.ShadingModeEnum.Unshaded,
             AlbedoColor=color,EmissionEnabled=true,Emission=color,EmissionEnergyMultiplier=3.4f};
         var shape=new SphereMesh{Radius=1,Height=2,RadialSegments=6,Rings=3,Material=mat};
         var batch=new MultiMesh{TransformFormat=MultiMesh.TransformFormatEnum.Transform3D,Mesh=shape,InstanceCount=count};
-        land.AddChild(new MultiMeshInstance3D{Multimesh=batch,CastShadow=GeometryInstance3D.ShadowCastingSetting.Off});
+        (parent??land).AddChild(new MultiMeshInstance3D{Multimesh=batch,CastShadow=GeometryInstance3D.ShadowCastingSetting.Off});
         return batch;
     }
     private void SetupEffects(){
@@ -189,6 +196,7 @@ public partial class Valley
     }
     private void Effects(float dt){
         PondStep(photo?0:dt);
+        GreetingStep(photo?0:dt);
         Wildlife(photo?0:dt);
         Visitors(photo?0:dt);
         lake.SetShaderParameter(ClockParam,tick);

@@ -167,7 +167,7 @@ public partial class Hud
             return true;
         }
         if(p.DistanceTo(new(w-68,64))<31){Game.Command(Key.O);return true;}
-        if(p.DistanceTo(new(w-138,64))<31){Game.Command(Key.G);return true;}
+        if(p.DistanceTo(new(w-138,64))<31){Game.Command(Key.F11);return true;}
         if(Game.report){
             if(p.Y>=cy+209&&p.Y<cy+276&&p.X>=cx-357&&p.X<=cx+357)Game.Command(p.X<cx-94?Key.Escape:Key.Enter);
             return true;

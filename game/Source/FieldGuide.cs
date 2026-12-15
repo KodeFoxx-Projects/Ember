@@ -14,8 +14,21 @@ public partial class Valley
         "blackberry","rosehip","winterfruit","cherry","seaberry",
         "blueberry","plum","apple","pear","raspberry",
         "dogwood","cloudberry","hare","mouse","fish",
-        "wash","nap","moth","robin","deer"];
-    private static readonly string[] Chapters=["Vossen","Zonvallei","Koperwoud","Maanmeer","Bloesemdal","Duinbaai","Eilandfruit","In de boomgaard","Langs het pad","Van dichtbij"];
+        "wash","nap","moth","robin","deer",
+        "w0f","w0g","w0h","w0i","w0j",
+        "w1f","w1g","w1h","w1i","w1j",
+        "w2f","w2g","w2h","w2i","w2j",
+        "w3f","w3g","w3h","w3i","w3j",
+        "w4f","w4g","w4h","w4i","w4j",
+        "w0k","w0l","w0m","w0n","w0o",
+        "w1k","w1l","w1m","w1n","w1o",
+        "w2k","w2l","w2m","w2n","w2o",
+        "w3k","w3l","w3m","w3n","w3o",
+        "w4k","w4l","w4m","w4n","w4o",
+        "w1p","w1q","w1r","w1s","w1t"];
+    private static readonly string[] Chapters=["Vossen","Zonvallei","Koperwoud","Maanmeer","Bloesemdal","Duinbaai","Eilandfruit","In de boomgaard","Langs het pad","Van dichtbij",
+        "Bij de bron","Langs de rivier","Het gletsjerdal","De eilandjes","Aan de kust",
+        "Het vossenhol","Het wortelgewelf","De ijsgrot","De kristalgrot","De zeegrot","De verlaten mijn"];
     private static readonly string[] Clues=[
         "Proef de eerste vrucht op de kaart.","Proef de eerste vrucht op de kaart.","Proef de eerste vrucht op de kaart.","Proef de eerste vrucht op de kaart.","Proef de eerste vrucht op de kaart.",
         "Zoek de blauwe bessen aan een struik.","Zoek paarse pruimen in het Koperwoud.","Schud een appel uit een boom.","Schud een peer los in het Koperwoud.","Zoek frambozen in de Zonvallei.",
@@ -41,12 +54,15 @@ public partial class Valley
     internal int NoteCount=>learned.Count;
     internal int Chapter=>guidePage;
     internal int Slot=>guideSlot;
-    internal bool IslandPage=>guidePage is >=1 and <=5;
+    internal bool IslandPage=>guidePage is >=1 and <=5 or >=10;
+    internal int PageWorld=>guidePage==20?1:guidePage>=10?guidePage%5:guidePage-1;
+    internal int SiteChapter(int index)=>index<5?world+1:index<10?10+world:15+world;
+    internal bool SiteKnown(int index)=>Known(SiteChapter(index),index%5);
     internal string ChapterName(int page)=>Chapters[page];
     internal int ChapterCount=>Chapters.Length;
     internal bool Known(int page,int slot)=>learned.Contains(Notes[page*5+slot]);
     internal bool HasMeditation(int region){
-        for(int i=0;i<5;i++)if(Known(region+1,i))return true;
+        for(int i=0;i<5;i++)if(Known(region+1,i)||Known(10+region,i))return true;
         return false;
     }
     internal int Unlocked{get{
@@ -61,11 +77,19 @@ public partial class Valley
     internal string NoteClue=>guidePage switch{
         0=>Tr("Kies deze vos op het startscherm."),
         <=5=>Tr("Volg de geur naar de stapel stenen met het gouden blad. Bij de eerste vondst op dit eiland leer je een nieuwe manier om te rusten."),
+        20=>Tr("Achter in het wortelgewelf gaat een tweede deur open. Zoek het blauwe licht."),
+        >=15 when guideSlot==0=>Tr("Kijk aan het water naar wat er voorbijdrijft."),
+        >=15=>Tr("Zoek de ingang en daal af. Volg het licht in de gang naar deze vondst."),
+        >=10 when guideSlot==0=>Tr("Volg het spoor naar de verlichte ingang. Je kunt er ook naar binnen."),
+        >=10=>Tr("Zoek het gouden blad aan de rand van het eiland."),
         _=>Tr(Clues[(guidePage-6)*5+guideSlot])};
     internal string LockedLabel(int slot)=>guidePage switch{
         0=>Tr(foxes[slot].Name),
         <=5=>Tr("Stenen")+$"  ·  0{slot+1}",
         6=>Tr(Regions[slot]),
+        20=>slot==0?Tr("De verlaten mijn"):Tr("Vindplaats")+" "+slot,
+        >=15=>slot==0?Tr("Aan het water"):Tr("Vindplaats")+" "+slot,
+        >=10=>slot==0?Tr(Depths[PageWorld]):Tr("Stenen")+$"  ·  {slot+6:00}",
         _=>Tr("Nog te ontdekken")+$"  ·  0{slot+1}"};
     internal string NewTitle=>Pages[Notes[latest]][2+language];
     internal bool ShowNotice=>noteTime>0&&!demo&&!zen&&!Meeting;
@@ -89,18 +113,24 @@ public partial class Valley
         var index=kind switch{0=>30+world,1=>world==1?36:35,2=>world==1?38:37,_=>world==1?40:world==2?41:39};
         DiscoverNote(Notes[index],false);
     }
-    internal Vector2 Cairn(int slot)=>new(secrets[slot].X,secrets[slot].Z);
-    internal string CairnName(int slot)=>Known(world+1,slot)?NoteName(world+1,slot):Tr("Stenen")+$"  ·  0{slot+1}";
+    internal Vector2 Cairn(int slot)=>slot==10?FloatSite:new(secrets[slot].X,secrets[slot].Z);
+    internal string CairnName(int slot)=>slot==5?Tr(Depths[world]):SiteKnown(slot)?NoteName(SiteChapter(slot),slot%5):
+        slot==10?Tr("Aan het water"):Tr("Stenen")+$"  ·  {slot+1:00}";
     private void ObserveNature(float dt){
         if(!CanDiscover||zen)return;
         if(!Meeting)noteTime=Max(0,noteTime-dt);
         observeDelay-=dt;
         if(observeDelay>0)return;
         observeDelay=.18f;
+        if(Underground)return;
+        if(!SiteKnown(10)&&ByFloats){
+            DiscoverNote(Notes[75+world*5]);
+            if(pin==5&&destination==FloatSite){pin=-1;sniff=0;}
+        }
         for(int i=0;i<secrets.Length;i++){
-            if(location.DistanceSquaredTo(Cairn(i))>9||Known(world+1,i))continue;
+            if(location.DistanceSquaredTo(Cairn(i))>(i==5?14:9)||SiteKnown(i))continue;
             bool first=!HasMeditation(world);
-            DiscoverNote(Notes[(world+1)*5+i]);
+            DiscoverNote(Notes[SiteChapter(i)*5+i%5]);
             if(pin==5&&destination==Cairn(i)){pin=-1;sniff=0;}
             Chime(3);PulsePad(.14f,.08f,.18f);
             if(first)Say(MeditationTitle(world+1),"Ga zitten en wissel van meditatie.",5.5f);
@@ -116,13 +146,14 @@ public partial class Valley
     internal void FollowCairn(int i){
         guideOpen=false;
         MarkFruit(Cairn(i),CairnName(i));
-        if(pin==5)sniff=9;
+        if(i!=5){chamberGoal=-1;toMine=false;}
+        if(pin==5)sniff=8;
     }
     private void GuideKey(Key key){
         if(!Reading){
             guideFromMap=journal;
-            guidePage=guideFromMap?world+1:latest/5;
-            guideSlot=guideFromMap?0:latest%5;
+            guidePage=guideFromMap?(Underground?DeepChapter:world+1):latest/5;
+            guideSlot=guideFromMap?(Underground?row:0):latest%5;
             guideOpen=journal=true;noteTime=0;
             return;
         }
@@ -135,10 +166,25 @@ public partial class Valley
             case Key.Down:guideSlot=(guideSlot+1)%5;break;
             case Key.Left:case Key.Right:
                 guidePage=(guidePage+ChapterCount+(key==Key.Left?-1:1))%ChapterCount;guideSlot=0;break;
+            case Key.G:if(IslandPage)QuickTravel();break;
             case Key.Enter:case Key.KpEnter:
                 if(IslandPage){
-                    if(world!=guidePage-1){Enter(guidePage-1);Save();}
-                    FollowCairn(guideSlot);
+                    int region=PageWorld;
+                    if(world!=region){Enter(region);Save();}
+                    toMine=guidePage==20;
+                    if(toMine){
+                        guideOpen=journal=false;
+                        if(Foundry){TrackBelow(guideSlot);break;}
+                        chamberGoal=guideSlot;
+                        if(Underground){pin=-1;MarkFruit(MineEntry,Tr("De verlaten mijn"));sniff=8;}
+                        else{pin=-1;FollowCairn(5);}
+                        break;
+                    }
+                    if(guidePage>=15&&guideSlot>0&&Underground&&!Foundry){TrackBelow(guideSlot);break;}
+                    if(Underground)ReturnOutside();
+                    chamberGoal=guidePage>=15&&guideSlot>0?guideSlot:-1;
+                    if(chamberGoal>0&&pin==5&&destination==Cairn(5))pin=-1;
+                    FollowCairn(guidePage<10?guideSlot:guidePage<15?guideSlot+5:guideSlot==0?10:5);
                 }
                 break;
             case Key.U:
@@ -147,4 +193,5 @@ public partial class Valley
         }
     }
     internal void SelectNote(int slot)=>guideSlot=slot;
+    internal void SelectChapter(int page){guidePage=Math.Clamp(page,0,ChapterCount-1);guideSlot=0;}
 }

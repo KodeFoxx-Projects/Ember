@@ -1,16 +1,34 @@
 # De veldgids van Ember
 
-Wat hoort een poolvos onder de sneeuw? En wat voelt een vlinder met de pootjes die op je neus landen? In Ember 0.4 verzamel je **50 natuurkaarten** door de wereld te verkennen, fruit te proeven en af en toe gewoon te blijven zitten.
+Wat hoort een poolvos onder de sneeuw? En wat voelt een vlinder met de pootjes die op je neus landen? In Ember 0.4 voor macOS en Windows verzamel je **105 kaarten in 21 hoofdstukken** door de wereld te verkennen, fruit te proeven en af en toe gewoon te blijven zitten.
 
 ## Je eerste wandeling
 
 1. Kies een vos op het startscherm. Druk tijdens je wandeling op **H** om je recentste vondst te lezen. Via **M** en daarna **H** kom je meteen bij het huidige eiland.
-2. Blader met **← →** door de tien hoofdstukken en met **↑ ↓** door de vijf kaarten van elk hoofdstuk. Een gesloten kaart geeft een aanwijzing.
-3. Kies in een eilandhoofdstuk een stapel stenen en druk op **Enter**. Als je een ander eiland koos, reis je daar meteen naartoe. Volg het geurspoor naar het gouden blad.
-4. Met je eerste vondst op elk eiland leer je een meditatie. Ga met **X** zitten. Wissel met **Z** tussen vrije rust en de ontdekte meditaties. Probeer een meditatie ook eens op een ander eiland.
+2. Blader met **← →** door de 21 hoofdstukken en met **↑ ↓** door de vijf kaarten van elk hoofdstuk. Of klik op een van de 21 streepjes boven de hoofdstuktitel. Een gesloten kaart geeft een aanwijzing.
+3. Kies in een eilandhoofdstuk een stapel stenen en druk op **Enter**. Als je een ander eiland koos, reis je daar meteen naartoe. Volg het geurspoor naar het gouden blad. Met **F** vernieuw je het spoor. Wil je direct naar een vindplaats of ingang? Druk dan in het eilandhoofdstuk op **G**.
+4. De eerste stapel stenen of verlichte ingang die je op een eiland vindt, geeft je een nieuwe meditatie. Ga met **X** zitten. Wissel met **Z** tussen vrije rust en de ontdekte meditaties. Probeer een meditatie ook eens op een ander eiland.
 5. Druk op **U** bij een ontdekte kaart om de bron in je browser te openen. De kaarten zelf lees je offline in het Nederlands, Engels of Frans.
 
+Met een **Xbox-controller** open je de kaart met **View** en daarna de gids met **Y**. Wissel van hoofdstuk met **LB/RB** en kies een kaart met **↑ ↓**. Druk op **A** om het spoor te volgen, de rechterstick (**R3**) om meteen te reizen, **X** voor de bron of **B** om terug te gaan.
+
 De gids bewaart je vondsten als je van vos of taal wisselt. In de demo en de benchmark blijft je eigen verzameling ongewijzigd.
+
+## Van waterkant tot ondergrond
+
+Elk eiland heeft drie hoofdstukken met vindplaatsen. Het Koperwoud heeft er nog een vierde onder de grond. **Enter** bij zo’n kaart wijst je de weg, ook als je de kaart nog moet ontdekken.
+
+| Eiland | Eerste vijf vindplaatsen | Ingang en vier plekken verderop | Waterkant en vier plekken onder de grond |
+| --- | --- | --- | --- |
+| Zonvallei | 2 · Zonvallei | 11 · Bij de bron | 16 · Het vossenhol |
+| Koperwoud | 3 · Koperwoud | 12 · Langs de rivier | 17 · Het wortelgewelf |
+| Maanmeer | 4 · Maanmeer | 13 · Het gletsjerdal | 18 · De ijsgrot |
+| Bloesemdal | 5 · Bloesemdal | 14 · De eilandjes | 19 · De kristalgrot |
+| Duinbaai | 6 · Duinbaai | 15 · Aan de kust | 20 · De zeegrot |
+
+Kies bijvoorbeeld **De ijsgrot**. De eerste kaart leidt naar het drijfijs buiten. De volgende vier liggen in de grot. Kies er een en volg het spoor naar de verlichte ingang. Druk daar op **E** om af te dalen. Volg beneden het licht of open **M** om de plattegrond van de grot te bekijken. Druk bij de uitgang weer op **E** om naar boven te gaan.
+
+Aan het blauw verlichte uiteinde van **Het wortelgewelf** in het **Koperwoud** begint hoofdstuk 21. Druk er op **E** om de verlaten mijn in te gaan. Roep eens met **T** tussen de rails. Met **E** bij de deur keer je terug naar het gewelf. Met **M → R** sta je meteen buiten.
 
 ## Vondsten en bronnen
 
@@ -165,6 +183,171 @@ De eerste vier kaarten horen bij momenten tijdens een rustpauze. Neem er de tijd
 | Vlinder op de neus | [Proeven met je voeten](https://en.wikipedia.org/wiki/Butterfly) | Wikipedia |
 | Roodborstje op de kop | [Een roodborst kijkt mee](https://en.wikipedia.org/wiki/European_robin) | Wikipedia |
 | Ontmoeting met een ree | [Doodstil in het gras](https://www.staatsbosbeheer.nl/wat-we-doen/nieuws/2026/07/bijzondere-ontmoeting-met-een-reekalfje) | Staatsbosbeheer |
+
+</details>
+
+<details>
+<summary><strong>11 · Bij de bron</strong></summary>
+
+Loop in de **Zonvallei** naar de bron. Stel je voor dat je met het water meereist, van onder de grond tot in de kloof.
+
+| Waar let je op? | Natuurkaart | Bron |
+| --- | --- | --- |
+| Ingang van het vossenhol | [Een hol in de helling](https://en.wikipedia.org/wiki/Red_fox) | Wikipedia |
+| Bronwater | [Het begin van een beek](https://en.wikipedia.org/wiki/Spring_%28hydrology%29) | Wikipedia |
+| Rivierkiezel | [Waar zijn de scherpe randjes?](https://en.wikipedia.org/wiki/Attrition_%28erosion%29) | Wikipedia |
+| Kloof | [Hoe diep snijdt water?](https://en.wikipedia.org/wiki/Canyon) | Wikipedia |
+| Zonhelling | [De warme kant van de heuvel](https://en.wikipedia.org/wiki/Aspect_%28geography%29) | Wikipedia |
+
+</details>
+
+<details>
+<summary><strong>12 · Langs de rivier</strong></summary>
+
+Volg in het **Koperwoud** eerst één rivierarm. Waar splitst hij zich? Waar komt het water weer bij elkaar?
+
+| Waar let je op? | Natuurkaart | Bron |
+| --- | --- | --- |
+| Ingang tussen de eikenwortels | [Bolletjes aan de eik](https://en.wikipedia.org/wiki/Oak) | Wikipedia |
+| Rivierarmen | [Een vlecht van water](https://en.wikipedia.org/wiki/Braided_river) | Wikipedia |
+| Doorwaadbare plek | [Een pad door het water](https://en.wikipedia.org/wiki/Ford_%28crossing%29) | Wikipedia |
+| Steile oever | [De buitenkant van de bocht](https://en.wikipedia.org/wiki/Cut_bank) | Wikipedia |
+| Mos | [Houvast voor een mosje](https://en.wikipedia.org/wiki/Moss) | Wikipedia |
+
+</details>
+
+<details>
+<summary><strong>13 · Het gletsjerdal</strong></summary>
+
+Vergelijk de grote en de kleine sporen van ijs aan het **Maanmeer**. Een ijspegel kan in een dag veranderen. Voor een heel dal heeft ijs veel langer nodig.
+
+| Waar let je op? | Natuurkaart | Bron |
+| --- | --- | --- |
+| Ingang van de ijsgrot | [Druppel voor druppel ijs](https://en.wikipedia.org/wiki/Icicle) | Wikipedia |
+| U-vormig dal | [Een dal in de vorm van een U](https://en.wikipedia.org/wiki/U-shaped_valley) | Wikipedia |
+| Merenketting | [Meren als kralen](https://en.wikipedia.org/wiki/Paternoster_lake) | Wikipedia |
+| Zwerfkei | [Een kei van ver](https://en.wikipedia.org/wiki/Glacial_erratic) | Wikipedia |
+| Sneeuwduin | [Een duin van sneeuw](https://en.wikipedia.org/wiki/Snowdrift) | Wikipedia |
+
+</details>
+
+<details>
+<summary><strong>14 · De eilandjes</strong></summary>
+
+Volg de smalle stroken land door het **Bloesemdal**. Neem bij de bloemen even de tijd om te bedenken hoe een hommel ze ziet.
+
+| Waar let je op? | Natuurkaart | Bron |
+| --- | --- | --- |
+| Ingang van de kristalgrot | [Een grot begint met een kier](https://en.wikipedia.org/wiki/Solutional_cave) | Wikipedia |
+| Hommel | [Twee mandjes voor stuifmeel](https://en.wikipedia.org/wiki/Bumblebee) | Wikipedia |
+| Bloemblaadjes | [Een patroon dat wij missen](https://en.wikipedia.org/wiki/Petal) | Wikipedia |
+| Wilg | [Een tak die wortel schiet](https://en.wikipedia.org/wiki/Willow) | Wikipedia |
+| Landbrug | [Water aan twee kanten](https://en.wikipedia.org/wiki/Isthmus) | Wikipedia |
+
+</details>
+
+<details>
+<summary><strong>15 · Aan de kust</strong></summary>
+
+Kijk in de **Duinbaai** waar de kust naar binnen draait. Let eens op het verschil tussen de harde rotswand en het losse zand.
+
+| Waar let je op? | Natuurkaart | Bron |
+| --- | --- | --- |
+| Ingang van de zeegrot | [De zee graaft een grot](https://en.wikipedia.org/wiki/Sea_cave) | Wikipedia |
+| Zandbank | [Een heuvel onder water](https://en.wikipedia.org/wiki/Shoal) | Wikipedia |
+| Getijdenpoel | [Een stukje zee blijft achter](https://en.wikipedia.org/wiki/Tide_pool) | Wikipedia |
+| Baai | [Waarom buigt de kust hier?](https://en.wikipedia.org/wiki/Bay) | Wikipedia |
+| Schelpengruis | [Een schelp zo klein als zand](https://www.nps.gov/articles/000/geologic-story-of-sand-beach.htm) | National Park Service |
+
+</details>
+
+<details>
+<summary><strong>16 · Het vossenhol</strong></summary>
+
+Begin boven de grond bij de waterlelies van de **Zonvallei**. Volg daarna het licht de gangen in. Wie laten hier allemaal hun sporen achter?
+
+| Waar let je op? | Natuurkaart | Bron |
+| --- | --- | --- |
+| Aan het water · waterlelie | [Drijvend blad, vaste voet](https://en.wikipedia.org/wiki/Nymphaeaceae) | Wikipedia |
+| 1 · prent in het zand | [Wie groef hier in het zand?](https://www.zodion.nl/zoogdiersoorten/vos) | Zodion |
+| 2 · konijnengang | [De buren onder de grond](https://www.zodion.nl/zoogdiersoorten/konijn) | Zodion |
+| 3 · wortelhaartjes | [Haren onder de grond](https://en.wikipedia.org/wiki/Root_hair) | Wikipedia |
+| 4 · grondwater | [Water tussen zandkorrels](https://en.wikipedia.org/wiki/Water_table) | Wikipedia |
+
+</details>
+
+<details>
+<summary><strong>17 · Het wortelgewelf</strong></summary>
+
+Zoek het drijvende blad in het **Koperwoud**. Onder de bomen valt nog meer te ontdekken. Wat gebeurt er met een blad als het op de bosbodem belandt?
+
+| Waar let je op? | Natuurkaart | Bron |
+| --- | --- | --- |
+| Aan het water · blad en takjes | [Een blad drijft voorbij](https://www.nrcs.usda.gov/sites/default/files/2022-09/StreamVisualAssessment.pdf#page=46) | USDA Natural Resources Conservation Service (pdf) |
+| 1 · eikenwortels | [Welke kant groeit een wortel?](https://en.wikipedia.org/wiki/Taproot) | Wikipedia |
+| 2 · schimmeldraden | [Hoe eet een schimmel?](https://en.wikipedia.org/wiki/Mycelium) | Wikipedia |
+| 3 · halfverteerd blad | [Een nat tapijt van blad](https://en.wikipedia.org/wiki/Plant_litter) | Wikipedia |
+| 4 · dood hout | [Wie woont er in dood hout?](https://en.wikipedia.org/wiki/Coarse_woody_debris) | Wikipedia |
+
+</details>
+
+<details>
+<summary><strong>18 · De ijsgrot</strong></summary>
+
+Volg aan het **Maanmeer** de rand van een ijsschots met je ogen. In de grot zie je hoe anders ijs eruitziet als het ontstaat uit waterdamp, uit een plas of onder grote druk.
+
+| Waar let je op? | Natuurkaart | Bron |
+| --- | --- | --- |
+| Aan het water · drijfijs | [Hoeveel ijs zie je echt?](https://en.wikipedia.org/wiki/Iceberg) | Wikipedia |
+| 1 · blauwe ijswand | [Het blauw van dik ijs](https://en.wikipedia.org/wiki/Blue_ice_%28glacial%29) | Wikipedia |
+| 2 · rijp | [Van waterdamp naar rijp](https://en.wikipedia.org/wiki/Frost) | Wikipedia |
+| 3 · bevroren plas | [Een bevroren spiegel](https://en.wikipedia.org/wiki/Ice_cave) | Wikipedia |
+| 4 · morenegrind | [Grind tussen de keien](https://en.wikipedia.org/wiki/Moraine) | Wikipedia |
+
+</details>
+
+<details>
+<summary><strong>19 · De kristalgrot</strong></summary>
+
+Kijk in het **Bloesemdal** eerst naar de bloesem op het water. Volg in de grot de weg van één druppel. Wat laat die boven en beneden achter?
+
+| Waar let je op? | Natuurkaart | Bron |
+| --- | --- | --- |
+| Aan het water · kersenbloesem | [Een vlot van bloesem](https://www.japan.travel/en/my/experiencing-traditional-events-matsuri/3-famous-cherry-blossom-viewing-spots-tohoku/) | Japan National Tourism Organization |
+| 1 · stalactiet | [Een rietje van steen](https://en.wikipedia.org/wiki/Stalactite) | Wikipedia |
+| 2 · stalagmiet | [Een steen die omhoog groeit](https://en.wikipedia.org/wiki/Stalagmite) | Wikipedia |
+| 3 · zuil | [Waar twee punten elkaar raken](https://en.wikipedia.org/wiki/Stalagmite) | Wikipedia |
+| 4 · calciet | [Twee keer dezelfde vos?](https://en.wikipedia.org/wiki/Calcite) | Wikipedia |
+
+</details>
+
+<details>
+<summary><strong>20 · De zeegrot</strong></summary>
+
+Zoek het blaaswier tussen het drijfhout van de **Duinbaai**. Welke bewoners van de rotswand kunnen zich goed vasthouden als de volgende golf binnenrolt?
+
+| Waar let je op? | Natuurkaart | Bron |
+| --- | --- | --- |
+| Aan het water · blaaswier | [Blaasjes op het wier](https://nl.wikipedia.org/wiki/Blaaswier) | Wikipedia |
+| 1 · rotsspleet | [Lucht in de spleet](https://en.wikipedia.org/wiki/Sea_cave) | Wikipedia |
+| 2 · kiezel | [Hoe groot is een kiezel?](https://en.wikipedia.org/wiki/Pebble) | Wikipedia |
+| 3 · zeepokken | [Twaalf pootjes vissen mee](https://en.wikipedia.org/wiki/Barnacle) | Wikipedia |
+| 4 · mosselbank | [Samen tegen de golven](https://en.wikipedia.org/wiki/Mussel) | Wikipedia |
+
+</details>
+
+<details>
+<summary><strong>21 · De verlaten mijn</strong></summary>
+
+Volg de rails vanaf de ingang. Waar zie je golvende banden in het gesteente? En hoeveel kanten heeft de punt van een kwartskristal?
+
+| Waar let je op? | Kaart | Bron |
+| --- | --- | --- |
+| Ingang · mijngang | [Waar de rails beginnen](https://en.wikipedia.org/wiki/Adit) | Wikipedia |
+| 1 · mijnwagen | [Een wagen zonder paard](https://en.wikipedia.org/wiki/Minecart) | Wikipedia |
+| 2 · malachiet | [Groene golven](https://en.wikipedia.org/wiki/Malachite) | Wikipedia |
+| 3 · kwarts | [Zes kanten om te tellen](https://en.wikipedia.org/wiki/Quartz) | Wikipedia |
+| 4 · fluoriet | [Blauw in het donker](https://en.wikipedia.org/wiki/Fluorite) | Wikipedia |
 
 </details>
 

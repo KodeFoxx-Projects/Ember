@@ -61,6 +61,7 @@ public partial class Valley : Node3D
         if(reel)StartReel();
     }
     private void Enter(int id){
+        ClearGreeting();ClearCavern();
         arrival=crossing=0;doorway=-1;
         if(id!=world){
             autoScale.NewRegion();
@@ -74,7 +75,7 @@ public partial class Valley : Node3D
         journal=photo=guideOpen=false;noteTime=0;hintTimer=12;cam.Attributes=null;
         ResetMotion();ResetLife();
         UpdatePose(0);Camera(1);
-        SetupEffects();UpdateHarvest();
+        SetupEffects();BuildEntrance();UpdateHarvest();
         Music();
     }
     private string? chosenId;
@@ -125,6 +126,7 @@ public partial class Valley : Node3D
     }
     private void Sniff(){
         if(rest>0||act>0)return;
+        if(Underground){SniffBelow();return;}
         if(pin>=0){sniff=8;messageTimer=0;Chime(0);return;}
         target=-1;
         for(int i=0;i<5;i++)
@@ -135,6 +137,8 @@ public partial class Valley : Node3D
     }
     private void Interact(){
         if(act>0||lift>0||vy!=0||coil>0||rest>0)return;
+        if(!demo&&DoorPrompt!=""){threshold=true;vel=Vector2.Zero;Chime(2);return;}
+        if(Underground){SniffBelow();return;}
         if(!demo&&nearPlant!=null&&nearest<0){Pick(nearPlant);return;}
         if(nearest<0){Talk(false);return;}
         action=nearest;sniff=0;act=1.6f;
@@ -156,10 +160,10 @@ public partial class Valley : Node3D
     }
     internal void Command(Key key){
         if(choosing&&!settings&&!report&&key==Key.N){EditName();GetViewport().SetInputAsHandled();return;}
-        if(doorway>=0)return;
+        if(doorway>=0||threshold)return;
         if(AboutKey(key)||OverlayKey(key))return;
         if(!zen&&!photo&&(Reading||key==Key.H)){GuideKey(key);return;}
-        if(!journal&&key==Key.R){ChangeForecast(1);Save();return;}
+        if(!journal&&key==Key.R&&!Underground){ChangeForecast(1);Save();return;}
         if(zen){
             if(key is Key.X or Key.Escape or Key.Space){Sit(false);return;}
             if(key==Key.Z){CycleMeditation();return;}
@@ -176,10 +180,11 @@ public partial class Valley : Node3D
         }
         if(journal){
             if(key is Key.Key1 or Key.Key2 or Key.Key3 or Key.Key4 or Key.Key5){Enter((int)key-(int)Key.Key1);Save();}
-            if(key==Key.R){Enter(world);Save();}
+            if(key==Key.R){if(Underground){journal=false;ReturnOutside();}else Enter(world);Save();}
             if(key==Key.Up)row=(row+4)%5;
             if(key==Key.Down)row=(row+1)%5;
-            if(key==Key.Enter)Mark(row);
+            if(key==Key.G){QuickTravel();return;}
+            if(key==Key.Enter){if(Underground)TrackBelow(row);else Mark(row);}
             return;
         }
         if(key==Key.P){photo=!photo;return;}
@@ -247,9 +252,12 @@ public partial class Valley : Node3D
             else if(capturing&&frame>=586&&frame<614)MoveInput(dt,k=>k is Key.Up or Key.Shift);
             else Move(dt);
             if(choosing){ShowFox(0);RefreshHud();return;}
-            Travel(dt);
+            if(Underground||threshold||emerging)CaveStep(dt);
+            else Travel(dt);
             if(!photo)LifeStep(dt);
-            UpdatePose(photo?0:dt);Camera(dt);Effects(dt);
+            UpdatePose(photo?0:dt);Camera(dt);
+            if(Underground){CaveCamera();BelowStep(photo?0:dt);}
+            else Effects(dt);
             if(!photo){UpdateHarvest();ObserveNature(dt);}
             SparksAtTail(tick);
         }

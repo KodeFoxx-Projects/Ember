@@ -65,7 +65,7 @@ public partial class Valley
         Vector3 back=new(Sin(followYaw)*Cos(followPitch),Sin(followPitch),Cos(followYaw)*Cos(followPitch));
         float length=zoom*size;
         var axis=new Vector2(back.X,back.Z);
-        foreach(var t in length<=15?cameraGrid.Near(aim.X,aim.Z):obstacles){
+        if(!Underground)foreach(var t in length<=15?cameraGrid.Near(aim.X,aim.Z):obstacles){
             var v=new Vector2(t.X-aim.X,t.Y-aim.Z);
             var d=axis.Dot(v)/Max(.001f,axis.LengthSquared());
             if(d<1.38f||d>length+.5f)continue;
@@ -119,7 +119,7 @@ public partial class Valley
         Vector2 kbDir=new((held(Key.D)||!wasd&&held(Key.Right)?1:0)-(held(Key.A)||!wasd&&held(Key.Left)?1:0),(held(Key.S)||held(Key.Down)?1:0)-(held(Key.W)||held(Key.Up)?1:0));
         if(kbDir.LengthSquared()>1)kbDir=kbDir.Normalized();
         Vector2 direction=kbDir.LengthSquared()>.01f?kbDir:padMove;
-        if(act>0)direction=Vector2.Zero;
+        if(act>0||threshold)direction=Vector2.Zero;
         if(direction!=Vector2.Zero)rest=0;
         // Hold the original world heading while the follow camera catches up.
         // A slightly noisy analog stick must not feed the camera's own rotation
@@ -146,13 +146,21 @@ public partial class Valley
             var delta=location-p;
             location=p+(delta.LengthSquared()<.0001f?Vector2.Down:delta.Normalized())*r;
         }
+        if(Underground){
+            location=Confine(location,1.42f);
+            for(int i=1;i<=4;i++)KeepClear(Below(i),1.04f);
+            location=Confine(location,1.42f);
+        }else{
         foreach(var t in groundGrid.Near(location.X,location.Y))KeepClear(new(t.X,t.Y),t.Z+.32f*Featured.Size);
         foreach(var patch in sites)KeepClear(patch.Center,patch.Tree?.76f:.64f+.76f*Featured.Size);
         KeepClear(Spot(4)-Vector2.Down*.92f,2.52f);
+            var mouth=Cairn(5);
+            KeepClear(mouth+mouth.Normalized()*.76f,1.66f);
+        }
         speed=location.DistanceTo(old)/dt;
         if(act>0)speed=0;
         else speed=Min(6.75f,speed);
-        JumpStep(dt);Proximity();
+        JumpStep(dt);if(!Underground)Proximity();
         stride+=dt*(speed*(3.92f-1.09f*sprint)+swim*3.1f)/Featured.Size;
     }
     private void JumpStep(float dt){
@@ -168,8 +176,12 @@ public partial class Valley
         if(lift<=0){
             lift=vy=0;impact=.28f;
             PulsePad(.12f,.05f,.08f);
-            if(Height(location.X,location.Y)<.08f){Droplets(XZ(location));Foley("splash");}
-            else if(action==2&&act>0)Scatter(places[2]);
+            float floor=Height(location.X,location.Y);
+            if(floor<.08f){Droplets(XZ(location));Foley("splash");lastFootfall=tick;}
+            else{
+                Footfall(XZ(location,floor),0,true);
+                if(action==2&&act>0)Scatter(places[2]);
+            }
         }
     }
     private void Greeting(float dt){
@@ -182,7 +194,7 @@ public partial class Valley
             if(DeerGreeting){
                 greetingBlend*=Ease(0,1.04f,closestRoe.Greet);
                 if(!met&&closestRoe.Greet<2.1f){
-                    met=true;DiscoverNote("deer",FriendHere);
+                    met=true;ContentedPurr(.78f);DiscoverNote("deer",FriendHere);
                     if(!FriendHere){
                         friends|=1<<world;Save();Chime(5);PulsePad(.16f,.1f,.15f);
                         Say("Neus aan neus","Een nieuwe ontmoeting in je dagboek.",5);
@@ -238,7 +250,7 @@ public partial class Valley
         coat.Rotation=new(bodyPitch,twist*.09f,.04f*g*run+.093f*lean+twist*.132f);
         Bend(coat,new(lower,0,0,0));
         float sniffing=sniff>6.36f?.64f*Ramp(8-sniff,0,.29f,1.21f,1.64f):0;
-        float bite=Chew, bark=calling>0?Sin(PI*calling/.87f):0;
+        float bite=Chew, bark=CallGesture;
         float neck=Max(sniffing,lower);
         float plea=Ramp(2.8f-whine,0,.45f,2,2.8f);
         float nod=.039f*breath-.77f*neck-.47f*sleep-.34f*bodyPitch+.055f*run*g+.11f*bite+.27f*bark-.33f*rise;

@@ -2,11 +2,11 @@
 
 [Startpagina](../README.md) · [Windows x64](BUILD-Windows.md) · [Spelhandleiding](MANUAL.md) · [Ondertekening](SIGNING.md) · [Releases](RELEASING.md)
 
-Deze gids is voor een **Mac met Apple Silicon**. Het app-pakket richt zich op macOS 14 of hoger en gebruikt Metal. Wil je alleen spelen, pak dan de [Mac-download](https://github.com/KodeFoxx-Projects/Ember/releases) uit. De engine en de .NET-runtime zitten in de app.
+Deze gids is voor een **Mac met Apple Silicon**. Het app-pakket richt zich op macOS 14 of hoger en gebruikt Metal. Wil je alleen spelen, pak dan de [Mac-download](https://github.com/KodeFoxx-Projects/Ember/releases/tag/v0.4-beta.20261215-1158) uit. De engine en de .NET-runtime zitten in de app.
 
-Deze gids volgt **0.4 · ontwikkelbuild · `20261215-1126`**. De openbare download is nog 0.2. Controleer bij een lokale build in **Over Ember** met **I** of je de verwachte versie en het juiste buildnummer ziet.
+Deze gids hoort bij **Ember 0.4 bèta · build `20261215-1158`**. Gebruik voor dezelfde broncode de tag `v0.4-beta.20261215-1158`. Controleer bij een lokale build in **Over Ember** met **I** of je de verwachte versie en het juiste buildnummer ziet.
 
-Kies in de [GitHub-concepten](https://github.com/KodeFoxx-Projects/Ember/releases) build 1126 of bouw vanaf dezelfde commit op `main`. Pak de Mac-zip uit. Lees het buildnummer af met **I**. Controleer onder **O → Beeld → Beeldkwaliteit** het percentage bij Automatisch, eerst in een venster en daarna op volledig scherm. Laat in elke stand minstens een minuut speeltijd voorbijgaan. Noteer de uitkomst in [#6](https://github.com/KodeFoxx-Projects/Ember/issues/6). De Bluetooth- en CoreAudio-proef staat in [#7](https://github.com/KodeFoxx-Projects/Ember/issues/7).
+Start de uitgepakte app. Controleer onder **O → Beeld → Beeldkwaliteit** het percentage bij Automatisch, eerst in een venster en daarna op volledig scherm. Laat in elke stand minstens een minuut speeltijd voorbijgaan. Noteer de uitkomst in [#6](https://github.com/KodeFoxx-Projects/Ember/issues/6). De Bluetooth- en CoreAudio-proef staat in [#7](https://github.com/KodeFoxx-Projects/Ember/issues/7).
 
 De eerste volledige build haalt ook de ARM64-versie van FFmpeg op. Het script codeert de muzieklagen met `libvorbis`. Voor een Windows-zip op de Mac gebruikt het script Zig om de x64-starter te compileren. De [downloadadressen en controlesommen](../tools/desktop-tools.mjs) liggen vast. Beide programma’s blijven in `.tools/`. Volg de [controle voor Metal, geluid en controller](COMMS-DEV.md) voordat je deze build als getest op de Mac markeert.
 
@@ -58,7 +58,9 @@ Gebruik na wijzigingen in `tools/valley.mjs` of `tools/score.mjs` een volledige 
 3. Open `build/Ember.html` in een desktopbrowser met WebGL 2. Test **Over Ember** met **I** vanaf het startscherm en de instellingen. Sluit met **Esc** en controleer of je naar het juiste scherm terugkeert.
 4. Optioneel maakt `bash tools/reel.sh` een gameplayvideo met muziek in `build/Ember-Preview.mp4`. Voor de aparte film over de rustmodus gebruik je `bash tools/reel.sh --rest`. Met `bash tools/reel.sh --visits` maak je `build/Ember-Momenten.mp4` met het wassen, het slapen en de twee landingen. Voor een tweede codering van bestaande gameplaybeelden gebruik je `bash tools/reel.sh --encode`.
 
-Draai `bash tools/preview.sh --guide-test`. Deze proef controleert onder meer de oude herinneringen, 25 locaties, twaalf fruitsoorten en 32 mogelijke combinaties van meditaties. Vergelijk in `artifacts/field/` de drie talen, de kaart en het beeld van Duinvlucht. De test gebruikt een eigen profiel en opent geen externe bronnen.
+Draai `bash tools/preview.sh --guide-test`. Deze proef controleert onder meer de oude herinneringen, 50 vindplaatsen, vijf afdalingen en terugtochten, twintig vondsten in de grotten, vijf mijnkaarten, snelreizen, twaalf fruitsoorten, de nieuwe geluidsvarianten en 32 combinaties van meditaties. Vergelijk in `artifacts/field/` de drie talen, de kaart en het beeld van Duinvlucht. Vergelijk ook `after-rain.png` en `dry-trail.png` en bekijk `frozen-lake.png`, `below-map.png`, `foundry.png`, `mine-map.png` en de beelden `spring-0.png` tot en met `spring-4.png`. De test gebruikt een eigen profiel en opent geen externe bronnen.
+
+Controleer in een gewone sessie met geluid of de [veldgids](VELDGIDS.md) 21 hoofdstukken met samen 105 kaarten telt. Reis via **G** of **R3** naar een genummerde bestemming op de kaart en daarna via de gids naar een vondst in het wortelgewelf. Ga met **E** bij het blauwe licht de mijn in. Roep met **T** en controleer de lichtreactie en de muzikale echo. Probeer **G** op de mijnkaart, **E** bij de deur terug naar het gewelf en **M → R** naar buiten.
 
 Voer ook `node tools/profile-test.mjs` uit. De app start tweemaal en maakt in een nieuwe map onder `artifacts/` een eigen testdagboek. De tweede start controleert naam, taal, herinneringen, de drie vorige openingen, de muziek en de vier combinaties van honger en vermoeidheid. Daarna volgen drie versnelde rustproeven van elk vijf spelminuten, een zonnige rustpauze zonder vaste scènevolgorde en dertig portretten. Bekijk de [verhoudingen, oogleden en modelkeuzes](REFERENCE-REVIEW.md). Deze versnelde proef meet geen fps.
 
@@ -85,7 +87,7 @@ Pas het advies toe en speel vijf minuten met de gewone audiodriver. Controleer o
 
 ## Ondertekening
 
-De lokale audit is uitgevoerd voor deze releasekandidaat. De [ondertekeningsgids](SIGNING.md) beschrijft ook de optionele stappen voor distributie. Voor [ticket #2](https://github.com/KodeFoxx-Projects/Ember/issues/2) blijven ondertekening met Developer ID, notarisatie door Apple en de downloadtest op een tweede Mac met Gatekeeper open.
+Volg de [ondertekeningsgids](SIGNING.md) voor de lokale audit en de optionele stappen voor distributie. Voor [ticket #2](https://github.com/KodeFoxx-Projects/Ember/issues/2) blijven ondertekening met Developer ID, notarisatie door Apple en de downloadtest op een tweede Mac met Gatekeeper open.
 
 ## Videofragment
 

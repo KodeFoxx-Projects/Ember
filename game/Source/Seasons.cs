@@ -9,6 +9,14 @@ public partial class Valley
     private ShaderMaterial season=null!;
     private int Basin=>world<3?world:world-3;
     private Vector2 LakeCenter=>new((world<3?1:-1)*(9-5*Basin),-11);
+    internal float TrailX(float z){
+        if(world==0)return 3.2f*Sin((z-13)*.24f)-.21f*(13-z);
+        if(world==3){
+            if(z>39&&z<85)return -31+3*Sin((z-64)*.15f);
+            if(z< -51&&z> -103)return 16-7*Sin((z+82)*.15f);
+        }
+        return 1000;
+    }
     private static readonly StringName SeasonClock="clock", SeasonPaws="paws";
     private enum Drift { Rooted, Floating, Falling, Crystal }
 
@@ -223,14 +231,14 @@ public partial class Valley
         var bloom=world is 0 or 3?Motif.Lily(true):null;
         var leaves=world switch{1=>Motif.Maple(Drift.Falling),3=>Motif.Blossom(true),_=>null};
         float Range(float low,float high)=>low+(high-low)*rng.NextSingle();
-        // Same centre line as tools/valley.mjs and Atlas.
-        float Trail(float z)=>(world<3?1:-1)*(3.2f*Sin((z-13)*.24f)-.21f*(13-z)+Basin*.65f*Sin(z*.37f));
         bool Clear(Vector2 p){
-            if(Abs(p.X-Trail(p.Y))<1.78f||p.LengthSquared()>Square(Boundary(Atan2(p.Y,p.X))-1))return false;
+            if(OnIce(p.X,p.Y)||Abs(p.X-TrailX(p.Y))<1.78f||p.LengthSquared()>Square(Boundary(Atan2(p.Y,p.X))-1))return false;
             foreach(var spot in places)
                 if(Square(p.X-spot.X)+Square(p.Y-spot.Z)<4f)return false;
-            foreach(var spot in secrets)
-                if(Square(p.X-spot.X)+Square(p.Y-spot.Z)<1.44f)return false;
+            for(int i=0;i<secrets.Length;i++){
+                var spot=secrets[i];
+                if(Square(p.X-spot.X)+Square(p.Y-spot.Z)<(i==5?25:1.44f))return false;
+            }
             foreach(var passage in passages)
                 if(p.DistanceSquaredTo(Gate(passage))<36)return false;
             foreach(var site in sites)
@@ -256,16 +264,17 @@ public partial class Valley
                     leaves.Place(new Vector3(q.X,Max(.04f,Ground(q)),q.Y),Range(.64f,1.12f),rng);
                 }
         }
-        for(int i=0;i<36;i++){
+        for(int i=0;world==0&&i<36;i++){
             float z=12.4f-i*1.84f;
             if(z< -32)z+=66;
             float side=i%2==0?-1:1;
-            Grove(new Vector2(Trail(z)+side*Range(2.1f,3.8f),z));
+            Grove(new Vector2(TrailX(z)+side*Range(2.1f,3.8f),z));
         }
         for(int i=0;i<76;i++)Grove(Vector2.FromAngle(i*2.4f)*Range(6,39));
 
         // Find the actual waterline of the rolled terrain. Leave open bays between groups.
         var floating=new List<Vector2>();
+        var discovery=secrets[world switch{0 or 1=>6,3=>8,_=>7}];
         for(int i=0;i<(outerPool.HasValue?44:22);i++){
             var lakeCenter=i<22?LakeCenter:outerPool.GetValueOrDefault();
             var radii=i<22?new Vector2(14-1.6f*Basin,12+1.4f*Basin):new Vector2(13,9);
@@ -286,8 +295,9 @@ public partial class Valley
             }
             var cove=shore-ray*Range(.14f,.36f);
             float gap=world switch{1=>.35f,2=>1.15f,_=>.71f};
-            for(int j=0;j<6;j++){
+            for(int j=0;j<2;j++){
                 var p=cove+Vector2.FromAngle(j*2.4f)*Sqrt(j)*gap*.84f;
+                if(p.DistanceSquaredTo(Spot(1))<25||Square(p.X-discovery.X)+Square(p.Y-discovery.Z)<100)continue;
                 if(Ground(p)>-.32f||!Clear(p)||floating.Exists(q=>q.DistanceSquaredTo(p)<gap*gap))continue;
                 floating.Add(p);
                 var model=j%3==0&&bloom!=null?bloom:raft;
@@ -295,13 +305,16 @@ public partial class Valley
             }
         }
         for(int i=0;i<42;i++)Grove(Vector2.FromAngle(i*2.4f)*Range(43,67));
-        for(int i=0;i<152;i++){
+        for(int i=0;i<206;i++){
             float a=i*2.4f;
             Grove(Vector2.FromAngle(a)*Range(68,Boundary(a)-3));
         }
-        foreach(var spot in secrets)
-            for(int i=0;i<5;i++)
-                Grove(new Vector2(spot.X,spot.Z)+Vector2.FromAngle(i*2.4f)*Range(2.4f,4.7f));
+        for(int i=0;i<secrets.Length;i++){
+            if(i==5)continue;
+            var spot=secrets[i];
+            for(int j=0;j<5;j++)
+                Grove(new Vector2(spot.X,spot.Z)+Vector2.FromAngle(j*2.4f)*Range(2.4f,4.7f));
+        }
         if(world==0)leaves=Motif.Maple(Drift.Falling,true);
         if(leaves!=null){
             // Sample all tree groups without baking another canopy or running a

@@ -48,6 +48,7 @@ public partial class Valley
         public Vector2 Home,Point,From,To;
         public float Bearing,Rest,Time,Duration,Alert,Listen,Clock,Air,Scale;
         public bool Running;
+        public float Welcome,Hesitate,Turn;
         public Refuge Cover;
         public float PoseAge;
     }
@@ -102,21 +103,28 @@ public partial class Valley
         }
     }
     private void Hop(Hare h,Vector2 away,float range){
-        bool flee=range<(speed>3.6f?6.6f:3.37f);
+        bool visiting=h.Welcome>0;
+        bool flee=range<(speed>3.6f?6.6f:visiting?1.39f:3.37f);
         h.Running=flee;
         var wander=Vector2.FromAngle(2.4f*h.Clock);
         var to=flee?away*1.81f+wander*.27f:
             h.Cover.Active?h.Cover.Goal-h.Point:h.Listen>0&&range>4.8f?-away*.63f:h.Home-h.Point+wander*1.31f;
-        float len=Min(to.Length(),flee?1.57f+.26f*Sin(h.Clock):.82f);
+        if(visiting&&!flee){
+            // Come closer in short bounds, then arc round the fox. Keep the
+            // near side of the loop open so a moving fox can walk away.
+            float radius=2.35f+.32f*Sin(h.Clock);
+            to=away*(radius-range)+away.Orthogonal()*h.Turn*(range>4?.37f:1.04f);
+        }
+        float len=Min(to.Length(),flee?1.57f+.26f*Sin(h.Clock):visiting?1.12f:.82f);
         if(len>.18f){
             for(int i=0;i<9;i++){
                 int turn=(i%2==0?1:-1)*((i+1)/2);
                 var jump=to.Normalized().Rotated(.42f*turn)*len;
                 var landing=h.Point+jump;
                 if(!FreeMeadow(landing)||!FreeMeadow(h.Point+jump*.5f))continue;
-                if(landing.DistanceTo(location)<Min(range,3.8f))continue;
+                if(landing.DistanceTo(location)<Min(range,visiting?1.92f:3.8f))continue;
                 h.From=h.Point;h.To=landing;h.Time=0;
-                h.Duration=flee?.414f+.032f*Sin(h.Clock):.57f;
+                h.Duration=flee?.414f+.032f*Sin(h.Clock):visiting?.44f:.57f;
                 return;
             }
         }
@@ -131,16 +139,23 @@ public partial class Valley
             h.Root.Visible=visible;
             if(!visible)continue;
             h.Clock+=dt;
+            h.Welcome=Max(0,h.Welcome-dt);
+            h.Hesitate=Max(0,h.Hesitate-dt);
+            if(speed>2.8f||range>17||range<1.38f||zen||Shelter>.4f)h.Welcome=0;
             h.Listen=Max(0,h.Listen-dt);
-            if(calling>.72f&&range<8.6f&&speed<.9f)h.Listen=2.79f;
-            bool danger=range<(speed>3.6f?6.6f:3.37f);
+            if(calling>0&&callDuration-calling<.15f&&range<8.6f&&speed<.9f)h.Listen=2.79f;
+            bool danger=h.Welcome<=0&&range<(speed>3.6f?6.6f:3.37f);
             FindRefuge(ref h.Cover,h.Point,.22f+.19f*h.Scale,dt,danger);
-            if(h.Cover.Active)h.Listen=0;
-            bool curious=!h.Cover.Active&&(h.Listen>0||range<5.5f||danger);
+            if(h.Cover.Active)h.Listen=h.Welcome=0;
+            bool curious=!h.Cover.Active&&(h.Welcome>0||h.Listen>0||range<5.5f||danger);
             h.Alert=Smooth(h.Alert,curious?1:0,Damp(8,dt));
             if(h.Duration<=0){
                 h.Rest=Max(0,h.Rest-dt);
                 if(h.Cover.Arrived(h.Point))h.Rest=.54f;
+                else if(h.Welcome>0&&h.Hesitate>0){
+                    h.Rest=.08f;
+                    h.Bearing=Mathf.LerpAngle(h.Bearing,Atan2(away.X,away.Y),Damp(5,dt));
+                }
                 else if(h.Cover.Active||danger)h.Rest=Min(h.Rest,.085f);
                 else if(h.Listen>2.65f)h.Rest=.67f;
                 if(h.Rest<=0)Hop(h,range>.001f?away/range:Forward(angle),range);
@@ -156,6 +171,7 @@ public partial class Valley
                 if(u>=1){
                     h.Duration=0;h.Running=false;
                     h.Rest=danger?.025f:1.55f+1.23f*Sin(h.Clock*2.7f);
+                    if(h.Welcome>0)h.Rest=.09f+.45f*Pow(Max(0,Sin(h.Clock*3.1f)),4);
                 }
             }
             h.PoseAge+=dt;
@@ -180,8 +196,9 @@ public partial class Valley
         float tucked=h.Cover.Arrived(h.Point)?Shelter:0;
         float sink=-.054f*squat-.041f*tucked;
         bones[0]=Pivot(new(0,.214f+sink+.006f*Sin(t*4),0),pitch+.125f*alert-.135f*graze);
+        float greetingTilt=h.Welcome>0?alert*Ease(0,.32f,h.Hesitate)*h.Turn:0;
         bones[1]=bones[0]*Pivot(new(0,.127f+.034f*alert-.092f*graze,-.232f),
-            -.93f*graze+.053f*Sin(t*3)-pitch*.45f,Smooth(.21f*Sin(t*1.57f),turn,alert),.114f*Sin(t*2)*alert);
+            -.93f*graze+.053f*Sin(t*3)-pitch*.45f,Smooth(.21f*Sin(t*1.57f),turn,alert),.114f*Sin(t*2)*alert+.29f*greetingTilt);
         bones[2]=bones[0]*Pivot(new(0,.044f,.288f),-.29f-.74f*leap,.25f*Sin(t*4));
         bones[3]=bones[1]*Pivot(new(0,-.029f+.005f*Sin(t*23),-.209f));
         for(int i=0;i<2;i++){
@@ -190,7 +207,7 @@ public partial class Valley
             bones[4+i]=bones[1]*Pivot(new(s*.118f,.032f,-.094f))*new Transform3D(
                 Basis.FromScale(new(1,1-.94f*Blink(t),1)),Vector3.Zero);
             bones[6+i]=bones[1]*Pivot(new(s*.067f,.09f,.016f),
-                .39f-.3f*alert+.76f*leap+.39f*flick+.54f*tucked,s*.41f,-s*(.22f+.34f*flick+.083f*Sin(t*3)));
+                .39f-.3f*alert+.76f*leap+.39f*flick+.54f*tucked+.43f*Max(0,s*greetingTilt),s*.41f,-s*(.22f+.34f*flick+.083f*Sin(t*3)));
             bones[8+i]=Pivot(new(s*.077f,.201f+sink*.36f,-.155f),leap*(u*1.94f-.38f)+squat*.48f);
             bones[10+i]=bones[0]*Pivot(new(s*.098f,.002f,.151f),-.51f*leap);
             bones[12+i]=Pivot(new(s*.109f,.047f+leap*.041f,.221f+leap*.103f),-leap*(2.27f-1.71f*u));

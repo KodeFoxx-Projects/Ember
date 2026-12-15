@@ -1,12 +1,40 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {boundary,height,lands} from './valley.mjs';
+import {boundary,height,lands,onIce,pathX} from './valley.mjs';
 
 // Accept either the packed desktop header or the Three.js world from generate().
 // Use a dry half-metre grid and cardinal steps, so finding a path never depends
 // on squeezing diagonally between two trunks or crossing a lake.
 export function checkPaths(world,k){
- const name=lands[k].name,mid=320,width=2*mid+1;
+ const name=lands[k].name,mid=400,width=2*mid+1;
+ if(k===1||k===2||k===4)
+  for(let z=-190;z<=190;z++)assert(Math.abs(pathX(z,k))>200,name+' unexpected worn trail');
+ if(k===2){
+  for(let z=-66;z<=-42;z++)for(let x=58;x<=82;x++)if(onIce(x,z,k))
+   assert(Math.abs(height(x,z,k)-.46)<.001,'ice shelf must be walkable');
+  assert(height(54,-49,k)<-.4,'glacier stream must reach the frozen lake');
+ }
+ const water=new Set(world.waterTiles.map(([x,z])=>x*32+z));
+ assert.equal(water.size,world.waterTiles.length,name+' overlapping water tiles');
+ for(const [x,z] of world.waterTiles)assert(Number.isInteger((x-16)/32)&&Number.isInteger((z-16)/32),name+' water alignment');
+ // Inspect the entire playable surface, including enclosed pools that the
+ // dry-land search cannot enter. Sample once per square metre.
+ for(let x=-199.5;x<200;x++)for(let z=-199.5;z<200;z++){
+  if(x*x+z*z>boundary(Math.atan2(z,x),k)**2||height(x,z,k)>=0)continue;
+  const u=Math.floor(x/32)*32+16,v=Math.floor(z/32)*32+16;
+  assert(water.has(u*32+v),name+' missing water at '+x+', '+z);
+ }
+ const [door,,entry]=world.secrets[5];
+ for(let i=0;i<24;i++){
+  const a=i*Math.PI/12,x=door+4*Math.cos(a),z=entry+4*Math.sin(a);
+  assert(Math.abs(height(x,z,k)-3.8)<.001,name+' uneven portal approach');
+ }
+ assert(world.obstacles.every(([x,z,r])=>Math.hypot(x-door,z-entry)>r+3.8),name+' portal obstructed');
+ const [a,,b]=world.secrets[[6,6,7,8,7][k]];
+ let bank=false;
+ for(let x=-10;x<=10;x++)for(let z=-10;z<=10;z++)
+  if(x*x+z*z<100&&height(a+x,b+z,k)<-.35)bank=true;
+ assert(bank,name+' missing floating observation site');
  const cells=new Uint8Array(width*width),queue=new Int32Array(cells.length);
  const cell=(a,b)=>a+mid+(b+mid)*width;
  const blocked=1,reached=2;

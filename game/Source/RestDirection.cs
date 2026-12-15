@@ -245,7 +245,9 @@ public partial class Valley
         }
         foreach(var roe in deer)Consider(roe.Root);
         foreach(var hare in hares)Consider(hare.Root);
-        var place=new RestPlace(Nightfall,Rain,Snow,treeCover,Breeze,Shelter,shore!=location,neighbour!=null,Tired,world);
+        if(Underground)neighbour=null;
+        var place=Underground?new RestPlace(1,0,0,1,0,0,false,false,Tired,world):
+            new RestPlace(Nightfall,Rain,Snow,treeCover,Breeze,Shelter,shore!=location,neighbour!=null,Tired,world);
         var starts=demo?tourOpenings:openings;
         var history=demo?tourRecent:recent;
         var waiting=demo?tourWait:restWait;

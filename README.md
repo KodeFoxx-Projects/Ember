@@ -2,21 +2,43 @@
 
 **Een rustig 3D-avontuur door de ogen van een vos.** Volg een geurspoor naar rijpe bramen, begroet een ree of ga even zitten. Misschien landt er een vlinder op je snuit.
 
-[Download bèta 0.2](https://github.com/KodeFoxx-Projects/Ember/releases/tag/v0.2-beta.20261215-0516) · [Spelhandleiding](docs/MANUAL.md) · [Veldgids](docs/VELDGIDS.md) · [Wijzigingen](CHANGELOG.md) · [Ontwikkelbord](docs/BOARD.md)
+[Download bèta 0.4](https://github.com/KodeFoxx-Projects/Ember/releases/tag/v0.4-beta.20261215-1158) · [Spelhandleiding](docs/MANUAL.md) · [Veldgids](docs/VELDGIDS.md) · [Wijzigingen](CHANGELOG.md) · [Ontwikkelbord](docs/BOARD.md)
 
 ![Een vlinder landt op de neus van de rode vos onder de bloesems](docs/media/blossom.jpg)
 
-## Ember 0.4 · op ontdekking · 20261215-1126
+## Ember 0.4 · op ontdekking · 20261215-1158
 
-**Waarom heeft een poolvos haar onder zijn poten?** Kies de poolvos en open met **H** de eerste bladzijde van je veldgids. Proef een braam, kijk naar een haas of blijf zo stil zitten dat er een vlinder op je snuit landt. Op Mac en Windows kun je **50 natuurkaarten** vinden. Lees ze offline in het Nederlands, Engels of Frans. Met **U** open je de bron bij een vondst.
+**Waarom heeft een poolvos haar onder zijn poten?** Kies de poolvos en open met **H** de eerste bladzijde van je veldgids. Proef een braam, kijk naar een haas of blijf zo stil zitten dat er een vlinder op je snuit landt. Op Mac en Windows kun je **105 veldgidskaarten** vinden. Lees ze offline in het Nederlands, Engels of Frans. Met **U** open je de bron bij een vondst.
 
 | Volg het gouden blad | Lees wat je hebt gevonden |
 | --- | --- |
 | [![De rode vos vindt een stapel stenen tussen de bloemen](docs/media/cairn.jpg)](docs/media/island-map.jpg) | [![De veldgids vertelt hoe een haas zich in het gras verschuilt](docs/media/field-guide.jpg)](docs/VELDGIDS.md) |
 
-Op de vijf eilanden vind je baaitjes, uitlopers en verscholen plassen. Met **4,10 hectare per eiland** kun je bijna drie keer zoveel terrein verkennen. Kies met **M** een open ruit of gebruik **H** om een aanwijzing te lezen. Volg het geurspoor naar een van de **25 stapeltjes stenen**.
+**Volg de rivier in het Koperwoud.** Waar het water zich splitst, kun je een oever kiezen of oversteken. In het Bloesemdal wandel je van eilandje naar eilandje. Aan het Maanmeer loopt een beek naar een ijsvlakte van 24 meter breed. De vijf eilanden beslaan samen **32,13 hectare**, inclusief water.
 
-De eerste vondst op elk eiland geeft je een nieuwe manier om te rusten. Ga zitten met **X**. Met **Z** ga je van vrije rust naar de meditaties die je al kent. Volg het licht in de Zonvallei of luister in het Koperwoud met gespitste oren. Probeer daarna eens **Duinvlucht** tussen de bloesems.
+| Op het ijs aan het Maanmeer | Onder de grond in Duinbaai |
+| --- | --- |
+| [![De rode vos op de bevroren uitloper van het Maanmeer](docs/media/frozen-lake.jpg)](docs/media/frozen-lake.jpg) | [![Licht op het water in de zeegrot](docs/media/sea-cave.jpg)](docs/media/sea-cave.jpg) |
+
+**Kijk ook onder je poten.** Open **M** en kies een lichtblauwe boog. Volg het geurspoor en druk bij de ingang op **E**. Er liggen vier vondsten in elke grot. Met **M** zie je nu de gangen en de uitgang. Probeer **H** voor een aanwijzing of **F** om het spoor weer te zien.
+
+| Na de regen in de Zonvallei | Tussen de ijspegels |
+| --- | --- |
+| [![Een plas op het pad vlak na een bui](docs/media/after-rain.jpg)](docs/media/after-rain.jpg) | [![De vos in het blauwe licht van de ijsgrot](docs/media/ice-cavern.jpg)](docs/media/ice-cavern.jpg) |
+
+**Luister als de bui voorbij is.** Hoor je de plons bij de eerste stap? Na een tijdje krimpen de plassen. Dan hoor je weer de zachte klank van vochtige grond. Ook poedersneeuw, aangestampte sneeuw en ijs klinken verschillend. Roep met **T**. Je vos varieert zijn begroeting en laat af en toe een tevreden gespin horen.
+
+**Er ligt nog een wereld achter de wortels.** Achter in het wortelgewelf van Koperwoud brandt een blauw licht. Daar begint een verlaten mijn. Loop langs de rails en roep met **T**. De lichtstroken gloeien feller en de synthesizer antwoordt.
+
+| Onder het Koperwoud | Voorbij de blauwe deur |
+| --- | --- |
+| [![Een lichtstraal tussen de gloeiende zwammen](docs/media/root-vault.jpg)](docs/media/root-vault.jpg) | [![Rails en kristallen in de verlaten mijn](docs/media/foundry.jpg)](docs/media/foundry.jpg) |
+
+**Even ergens anders kijken?** Kies op de kaart een bestemming of blader met **H** naar een vindplaats. **G** brengt je er direct heen. Met **Enter** volg je het spoor. Op de controller druk je de rechterstick in om snel te reizen. In de browser werkt snelreizen op de vier tabbladen van de kaart.
+
+**Begroet de dieren.** Geef een haas ruimte om dichterbij te komen. Kijk bij de oever hoe de vissen elkaar volgen. Ren je, dan kunnen ze wegschieten. Onder de waterval in de zeegrot zwemmen kleine visjes en langs de kant scharrelen strandkrabben.
+
+De eerste steenstapel of grotingang die je op elk eiland ontdekt, geeft je een nieuwe manier om te rusten. Ga zitten met **X**. Met **Z** ga je van vrije rust naar de meditaties die je al kent. Volg het licht in de Zonvallei of luister in het Koperwoud met gespitste oren. Probeer daarna eens **Duinvlucht** tussen de bloesems.
 
 ![Tijdens Duinvlucht kijkt de camera tussen de bloesems uit over de vos en een ree](docs/media/drift.jpg)
 
@@ -32,7 +54,7 @@ Op de Mac begint **Automatisch** op 100% en kiest daarna de beeldkwaliteit op ba
 
 > Ik ben Yves Schelpe. Vossen hebben een speciaal plekje in mijn hart. Ik maakte Ember als meditatiespel. Wandel op je eigen tempo, luister naar de wind of ga gewoon even zitten.
 
-De [downloadbare bèta](https://github.com/KodeFoxx-Projects/Ember/releases/tag/v0.2-beta.20261215-0516) blijft **0.2**. Met **I** lees je in [Over Ember](docs/media/about.jpg) het verhaal van Yves en vind je het volledige buildnummer. Fork de [repo](https://github.com/KodeFoxx-Projects/Ember) gerust en maak er je eigen avontuur van.
+De [downloadbare bèta](https://github.com/KodeFoxx-Projects/Ember/releases/tag/v0.4-beta.20261215-1158) bevat de drie versies van **0.4**. Met **I** lees je in [Over Ember](docs/media/about.jpg) het verhaal van Yves en vind je het volledige buildnummer. Fork de [repo](https://github.com/KodeFoxx-Projects/Ember) gerust en maak er je eigen avontuur van.
 
 | De camera volgt een bezoeker | Even schuilen voor de regen |
 | --- | --- |
@@ -88,21 +110,21 @@ Met **R** wissel je onderweg en in de rustmodus tussen regen, sneeuw, sterrennac
 | Een grot volgen | Een ree ontmoeten |
 | --- | --- |
 | [![De kaart met twee grotten en fruitplekken](docs/media/island-map.jpg)](docs/media/guide.jpg) | ![Een begroeting van neus tot neus](docs/media/friends.jpg) |
-| **E** laat je eten, drinken of graven. Zoek 25 herinneringen en 155 fruitplekken. | Ga bij het begin van het pad even stilstaan en druk op **T**. Het ree kan een stukje meelopen. |
+| **E** laat je eten, drinken of graven. Zoek 25 herinneringen en 185 fruitplekken. | Ga bij het begin van het pad even stilstaan en druk op **T**. Het ree kan een stukje meelopen. |
 
 ![Een rustende vos boven de lagune van Duinbaai](docs/media/dunes.jpg)
 
 ## Spelen
 
-De downloadlinks hieronder horen bij **0.2**. De veldgids en de grotere eilanden zitten in de [ontwikkelversie van 0.4](docs/BUILD-macOS.md). De lichte webversie van 0.4 heeft 43 vindbare kaarten. De rustmodus en de extra ontmoetingen met dieren speel je op Mac en Windows.
+Voor **0.4** kun je kiezen uit drie downloads. Controleer het bestand met [SHA256SUMS.txt](https://github.com/KodeFoxx-Projects/Ember/releases/download/v0.4-beta.20261215-1158/SHA256SUMS.txt). De lichte webversie van 0.4 heeft 68 vindbare kaarten. De rustmodus en de extra ontmoetingen met dieren speel je op Mac en Windows.
 
-Kies een rode vos, grijze vos, poolvos, fennek of vuurvos. Druk op **Enter**. Met **O** wissel je tussen Nederlands, Engels en Frans. **G** schakelt volledig scherm in. Op desktop kun je met **D** de automatische rondleiding inschakelen en met **K** de benchmark starten. Vijftien proeven vergelijken drie kwaliteitsstanden voor de resolutie, de vacht, de schaduwen en het water. Je bepaalt zelf of je het advies toepast.
+Kies een rode vos, grijze vos, poolvos, fennek of vuurvos. Druk op **Enter**. Met **O** wissel je tussen Nederlands, Engels en Frans. Buiten de kaart en veldgids schakelt **G** volledig scherm in. Op desktop kun je met **D** de automatische rondleiding inschakelen en met **K** de benchmark starten. Vijftien proeven vergelijken drie kwaliteitsstanden voor de resolutie, de vacht, de schaduwen en het water. Je bepaalt zelf of je het advies toepast.
 
 | Download | Starten | Status |
 | --- | --- | --- |
-| [macOS 14+ · Apple Silicon](https://github.com/KodeFoxx-Projects/Ember/releases/download/v0.2-beta.20261215-0516/Ember-0.2-beta-20261215-0516-macOS-arm64.zip) | Pak de zip uit en open `Ember.app` | Getest op Apple Silicon met Metal. Lokaal ondertekend, zonder Apple-notarisatie. |
-| [Windows x64](https://github.com/KodeFoxx-Projects/Ember/releases/download/v0.2-beta.20261215-0516/Ember-0.2-beta-20261215-0516-Windows-x64.zip) | Pak de hele zip uit en start `Ember.cmd` | Godot en .NET zijn inbegrepen. Een speeltest op Windows staat nog open. |
-| [Three.js · WebGL 2](https://github.com/KodeFoxx-Projects/Ember/releases/download/v0.2-beta.20261215-0516/Ember-0.2-beta-20261215-0516-Web.html) | Open het HTML-bestand en klik voor geluid | Lichtere versie met gedeelde modellen, kaart, vijf werelden, grotten, fruit, talen, muziek en demo. De rustmodus en uitgebreide dierenontmoetingen zitten in de desktopgame. |
+| [macOS 14+ · Apple Silicon](https://github.com/KodeFoxx-Projects/Ember/releases/download/v0.4-beta.20261215-1158/Ember-0.4-beta-20261215-1158-macOS-arm64.zip) | Pak de zip uit en open `Ember.app` | Getest op Apple Silicon met Metal. Lokaal ondertekend, zonder Apple-notarisatie. |
+| [Windows x64](https://github.com/KodeFoxx-Projects/Ember/releases/download/v0.4-beta.20261215-1158/Ember-0.4-beta-20261215-1158-Windows-x64.zip) | Pak de hele zip uit en start `Ember.exe` | Godot en .NET zijn inbegrepen. Een speeltest op Windows staat nog open. |
+| [Three.js · WebGL 2](https://github.com/KodeFoxx-Projects/Ember/releases/download/v0.4-beta.20261215-1158/Ember-0.4-beta-20261215-1158-Web.html) | Open het HTML-bestand en klik voor geluid | Lichtere versie met gedeelde modellen, kaart, vijf werelden, doorgangen, fruit, talen, muziek en demo. De rustmodus en uitgebreide dierenontmoetingen zitten in de desktopgame. |
 
 De eerste vijftien herinneringen uit [0.1](https://github.com/KodeFoxx-Projects/Ember/releases/tag/v0.1-beta.20261215-0424) blijven geldig. Maak een kopie van je [dagboek](docs/MANUAL.md#voortgang-en-fotos) als je achteraf wilt terugkeren naar die eerdere versie.
 

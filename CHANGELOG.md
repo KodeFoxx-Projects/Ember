@@ -1,5 +1,15 @@
 # Wijzigingen in Ember
 
+## 0.4 · van de rivier tot onder de grond · 20261215-1158
+
+- De vijf werelden beslaan samen 32,13 hectare. Alleen de Zonvallei heeft nog een volledig middenpad. Volg de rivier in het Koperwoud, loop over een bevroren meer, verken de eilandjes in het Bloesemdal en zoek getijdenpoelen in Duinbaai. De 155 vertrouwde fruitplekken kregen er 30 bij.
+- Elke wereld heeft een eigen ondergrondse wandeling. Volg het geurspoor naar de ingang. Ga met **E** naar binnen, open de plattegrond met **M** en zoek de vier vondsten. Ontdek zwammen, smeltwater, kristallen, muisjes en krabben.
+- De [veldgids](docs/VELDGIDS.md) bevat 105 kaarten in 21 hoofdstukken met 95 verschillende bronlinks. Vondsten uit eerdere versies blijven bewaard. Drijvende bladeren, ijs en ander materiaal reageren op de wind en op de vos.
+- In het wortelgewelf opent een tweede deur naar de verlaten mijn. **T** laat de mijn muzikaal antwoorden. De vijf andere grotten hebben elk een eigen arrangement, watergeluiden en stenen die op je nabijheid reageren.
+- **T** begroet ook hazen, vlinders, veldmuizen, krabben en scholen visjes. Benader ze rustig om te zien wat ze doen. Druk op **G** in de kaart of bij een vindplaats in de veldgids om snel te reizen.
+- De desktopgame mengt 70 stapgeluiden voor 14 ondergronden en weersomstandigheden. Na regen drogen plassen langzaam op. Verse sneeuw dempt je passen. De vos roept op vier manieren, beweegt zijn bek mee en spint soms tijdens het rusten of bij een begroeting.
+- Three.js deelt de nieuwe eilanden en 68 vindbare kaarten. Roep met **T** en luister hoe de stapjes veranderen. De zelfstandige HTML bevat ook de korte geluiden.
+
 ## 0.4 · veldgids en eilanden · 20261215-1126
 
 - De [veldgids](docs/VELDGIDS.md) heeft 50 drietalige natuurkaarten met bronverwijzingen. Je ontdekt ze door je vos te kiezen, fruit te proeven, een plek te vinden of een dier te observeren. Tijdens een rustpauze blijven meldingen uit beeld.

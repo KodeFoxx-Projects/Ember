@@ -69,3 +69,17 @@ De smalle handvleugel buigt ver achter de schouder. Een klein licht vlak onder d
 In Duinbaai krijgen de luchtvogels een brede vleugel, donkere uiteinden met witte vlekken, een waaierstaart en een gele snavel. Ze slaan trager met hun vleugels dan de gierzwaluwen. Vleugels en lijf delen hetzelfde bewegingsmodel voor alle elf vogels in de lucht.
 
 [Laag over zee](<https://waterbirdmonitoring.info/species/068_B.jpg>) · [Witte onderzijde](<https://images.birdfact.com/production/herring-gull-in-flight_2023-04-28-143126_fsdu.jpg?auto=format&dm=1682692287&fit=crop&h=1350&q=80&s=9d92e8f3bd1d725c1646584f2c13dcb3&w=1800>) · [Zwarte punten](<https://www.oiseaux.net/photos/julien.daubignard/images/goeland.argente.juda.35g.jpg>) · [Uitgespreide vleugels](<https://www.oiseaux.net/photos/julien.daubignard/images/goeland.argente.juda.33g.jpg>) · [Boven de haven](<https://markeisingbirding.com/sites/default/files/styles/xx_large__1280_960_/public/zilvermeeuw._howth_harbour_howth_ireland_10_june_2018_1_3.jpg?itok=UX7338VB>) · [Lichtgrijze rug](<https://cdn.download.ams.birds.cornell.edu/api/v2/asset/623287527/1200>)
+
+## Strandkrab · *Carcinus maenas*
+
+[Soortbeschrijving op Wikipedia](https://en.wikipedia.org/wiki/Carcinus_maenas)
+
+De krabben in de zeegrot hebben een breed rugschild. Achter elk oog steken vijf kleine tanden uit. Bij het ene dier is het schild olijfgroen, bij het andere roestbruin. Boven de lichte onderkant staan de donkere ogen op korte steeltjes. De twee scharen verschillen iets in grootte. Vier paar geknikte looppoten bewegen in twee afwisselende groepen. Komt de vos dichterbij of roept hij, dan gaan de scharen omhoog en schuift de krab zijwaarts weg.
+
+De krabben zijn uitvergroot zodat je hun beweging vanaf de volgcamera kunt zien. De gangpaden en de reacties op het roepen zijn voor het spel ontworpen.
+
+[Vooraanzicht en ogen](<https://www.kindernetz.de/wissen/tierlexikon/1712332943579%2Csteckbrief-gemeine-strandkrabbe-102~_v-1x1%402dL_-029cdd853d61a51824ed2ee643deeae504b065c1.jpg>) · [Vorm van het rugschild](<https://divedeeper.site/app/uploads/Carcinus_maenas_Jaclyn_Walker_20190724_115428.jpg>) · [Kleur onder water](<https://inaturalist-open-data.s3.amazonaws.com/photos/577793778/original.jpg>) · [Scharen boven het zand](<https://oceanbites.org/wp-content/uploads/2019/11/Crab.jpg>) · [Pootgewrichten](<https://images.squarespace-cdn.com/content/v1/532897cce4b0ba32c2428ce3/fb0c230e-2697-4d68-9587-778d340e2ee0/greencrab.jpeg>) · [Bovenaanzicht](<https://earimediaprodweb.azurewebsites.net/Api/v1/Multimedia/5266a73d-bc31-4c81-b98e-9929982ca91e/Rendition/low-res/Content/Public>)
+
+## Andere bezoekers van de grotten
+
+Voor de veldmuizen in het vossenhol, het wortelgewelf en de ijsgrot gebruiken we het eerder bestudeerde model van de veldmuis. In het wortelgewelf en de kristalgrot keren de dagpauwogen terug. Het licht en de schuilplekken verschillen per grot. De dieren in de grotten zijn een verhalende keuze voor Ember. Hun aanwezigheid zegt niets over de natuurlijke verspreiding van deze soorten.

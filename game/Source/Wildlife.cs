@@ -177,10 +177,13 @@ public partial class Valley
             float rest=Max(hide,Max(Rain*.86f,Ramp(Mathf.PosMod(t,10),4.3f,5.9f,7.23f,8.88f))*(1-stir[i]));
             var sweep=new Vector2(1.17f*Sin(t)+.32f*Sin(t*2.8f),1.27f*Cos(.81f*t));
             var p=meadow[i]+(sweep+WindDir*(Breeze*.67f))*(1-rest)+away.Normalized()*stir[i]*.78f;
+            float greeting=ButterflyCircle(i,ref p);
+            rest*=1-greeting;
             var motion=lastFlight[i]-p;
             if(motion.LengthSquared()>.000001f)bearing[i]=Mathf.LerpAngle(bearing[i],Atan2(motion.X,motion.Y),Damp(8.7f,dt));
             lastFlight[i]=p;
             float hover=.96f+.24f*Sin(t*2.1f)+.08f*Sin(t*6.66f)+.74f*stir[i];
+            hover+=greeting*(.34f+.22f*Cos(t*2.6f));
             float y=Max(0,Height(p.X,p.Y))+Smooth(hover,.36f-.23f*hide,rest);
             float size=(.65f+.14f*Sin(i*3.13f))*(1-Ease(28,34,distance));
             var pose=new Transform3D(Basis.FromEuler(new(.17f*Sin(t*3),bearing[i],.26f*Sin(t*2.4f)))*

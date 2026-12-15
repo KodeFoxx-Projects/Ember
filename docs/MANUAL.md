@@ -1,8 +1,8 @@
 # Ember · Spelhandleiding
 
-[Startpagina](../README.md) · [Downloads](https://github.com/KodeFoxx-Projects/Ember/releases) · [Bediening](#bediening) · [Benchmark](#benchmark)
+[Startpagina](../README.md) · [Downloads](https://github.com/KodeFoxx-Projects/Ember/releases/tag/v0.4-beta.20261215-1158) · [Bediening](#bediening) · [Benchmark](#benchmark)
 
-Deze handleiding volgt ontwikkelversie 0.4. De [handleiding van de downloadbare 0.2-bèta](https://github.com/KodeFoxx-Projects/Ember/blob/v0.2-beta.20261215-0516/docs/MANUAL.md) blijft beschikbaar.
+Deze handleiding hoort bij **Ember 0.4 bèta · build 20261215-1158**. Bekijk alle [105 kaarten in 21 hoofdstukken](VELDGIDS.md) met hun bronnen.
 
 Je staat op een pad in de **Zonvallei**. Druk op **F** en volg het gouden geurspoor naar de bramen. Zodra de actie in beeld komt, druk je op **E**. Daarmee schrijf je de eerste herinnering in je dagboek. Je bepaalt zelf waar je daarna heen gaat. Er is geen tijdslimiet.
 
@@ -14,7 +14,7 @@ Je staat op een pad in de **Zonvallei**. Druk op **F** en volg het gouden geursp
 | Windows x64 | Pak de hele zip uit. Open de map `Ember` en start `Ember.exe` of `Ember.cmd`. Bij problemen met Vulkan kun je `Ember-D3D12.cmd` proberen. Laat de mappen ernaast staan. |
 | Browser | Open `Ember.html` in een recente desktopbrowser met WebGL 2. Klik of druk op een toets voor geluid. |
 
-Deze gids beschrijft de Mac- en Windows-game. In de browser kun je ook alle vijf werelden bezoeken, grotten volgen, fruit plukken en het dagboek en de demo gebruiken. Kies op de webkaart met **← →** tussen dagboek, fruit en grotten. Gebruik **↑ ↓** en **Enter** om een bestemming te volgen. De verzorging, persoonsnamen, uitgebreide dierenontmoetingen, het weer, de zenmodus en de benchmark horen bij de desktopgame.
+Deze gids beschrijft de Mac- en Windows-game. In de browser kun je ook alle vijf werelden bezoeken, grotten volgen, fruit plukken en het dagboek en de demo gebruiken. Kies op de webkaart met **← →** tussen dagboek, fruit, grotten en stenen. Kies een regel met **↑ ↓**. Druk op **Enter** om het spoor te volgen of op **G** om er meteen heen te reizen. De verzorging, persoonsnamen, uitgebreide dierenontmoetingen, het weer, de zenmodus en de benchmark horen bij de desktopgame.
 
 Op het startscherm kies je met de pijltjes, de muis of **1–5** een rode vos, vuurvos, poolvos, fennek of grijze vos. Sleep over het model om het te draaien. Druk op **N** of klik op **Naam** en geef je vos een naam van maximaal 16 tekens. Met **Enter** bewaar je de naam voor die vos. Bewaar een leeg veld om de soortnaam terug te zetten. Klik op **Spelen** of druk op **Enter**. Met **V** wissel je later van vos. Je houdt je herinneringen.
 
@@ -30,9 +30,9 @@ Sluit je controller aan voor of tijdens het spelen. Op desktop volgen de knoppen
 | Naam | Kies een teken met het richtingspad. **A** voegt het toe, **X** wist, **Y** wisselt hoofdletters, **Menu** bewaart en **B** annuleert. |
 | Wandelen | Linkerstick beweegt, rechterstick draait de camera. **LB** of **RT** laat je rennen. **A** springt, **X** onderzoekt, **B** roept en **RB** volgt een geurspoor. |
 | Kijken | Omhoog en omlaag zoomen. Rechts wisselt het weer. Links opent de voskeuze. Druk de rechterstick in voor een foto, druk op **A** om vast te leggen en op **B** om terug te gaan. |
-| Veldgids | **View** opent de kaart. **Y** opent hier de gids. Kies een hoofdstuk met **LB/RB** en een kaart met omhoog of omlaag. **A** volgt een stapel stenen, **X** opent een bron en **B** gaat terug. |
+| Veldgids | **View** opent de kaart. **Y** opent hier de gids. Kies een hoofdstuk met **LB/RB** en een kaart met omhoog of omlaag. **A** volgt het spoor, **R3** reist naar een vindplaats, **X** opent een bron en **B** gaat terug. |
 | Rust | **Y** gaat zitten. Omhoog of omlaag op het richtingspad wisselt van meditatie. **B**, **Y** of bewegen met de linkerstick laat je opstaan. |
-| Kaart en opties | **View** opent de kaart. Met **LB/RB** reis je naar de vorige of volgende wereld. **Menu** opent de instellingen. Keuzes bevestig je met **A**, teruggaan doe je met **B**. |
+| Kaart en opties | **View** opent de kaart. Druk de rechterstick in (**R3**) om meteen naar het gekozen nummer te reizen. Met **LB/RB** reis je naar de vorige of volgende wereld. **Menu** opent de instellingen. Keuzes bevestig je met **A**, teruggaan doe je met **B**. |
 
 De browser ondersteunt standaardcontrollers voor bewegen, de camera, springen, rennen, onderzoeken, ruiken, de kaart en menu’s. Klik eerst in het spel voor geluid. De rustmodus, naamkeuze en trillingen horen bij de desktopgame.
 
@@ -56,7 +56,8 @@ De browser ondersteunt standaardcontrollers voor bewegen, de camera, springen, r
 | **V** | Terug naar de voskeuze, de demo en de benchmark. |
 | **I** | Open **Over Ember**. Je vindt er het verhaal van Yves Schelpe, de volledige versie, het buildnummer en de link om zelf te forken. **Esc** keert terug. |
 | **O** · **F1** | Instellingen openen of sluiten. Ook beschikbaar in de fotomodus. |
-| **G** · **F11** | Volledig scherm aan of uit. |
+| **G** | Reis op de kaart of in een eilandhoofdstuk direct naar je keuze. Buiten kaart en gids wissel je met **G** van schermmodus. |
+| **F11** | Volledig scherm aan of uit. |
 | **B** | Geluid aan of uit. Muziek en omgevingsgeluid hebben elk een eigen regelaar. |
 
 ## Kaart en dagboek
@@ -66,7 +67,8 @@ In elke wereld liggen **vijf herinneringen**. Zoek een fruitstruik, een drinkple
 1. Druk op **M**. De gouden pijl toont waar je staat en in welke richting je kijkt. De cijfers op de kaart komen overeen met de regels in het dagboek. Een gevulde ruit betekent dat je daar al iets hebt ontdekt.
 2. Klik op een plek of kies met **↑ ↓** een regel en druk op **Enter**. Je ziet nu de richting en de afstand op het kompas. Kies dezelfde bestemming opnieuw om te stoppen met volgen. Druk op **F** voor een gouden geurspoor met lichtzuilen naar je bestemming. Zonder gekozen bestemming wijst het naar de dichtstbijzijnde nieuwe herinnering. De stroom toont de richting. Soms moet je zelf om rotsen heen.
 3. Klik op een **grotboog** bij de rand van de kaart en wandel tot in de grot. Het wordt even donker en je komt in het volgende landschap uit. Elke grot werkt in twee richtingen.
-4. Met **1–5** op de kaart reis je direct naar een wereld. **R** brengt je terug naar het begin van de huidige wereld.
+4. Kies met **↑ ↓** een genummerde bestemming op de lijst. Met **G** sta je er meteen vlakbij. Dit kan ook onder de grond.
+5. Met **1–5** op de kaart reis je direct naar een wereld. **R** brengt je terug naar het begin van de huidige wereld.
 
 | Toets | Landschap | De twee grotten leiden naar |
 | --- | --- | --- |
@@ -78,17 +80,39 @@ In elke wereld liggen **vijf herinneringen**. Zoek een fruitstruik, een drinkple
 
 ## Veldgids
 
-Tijdens je wandeling opent **H** de meest recente kaart. Via **M** en daarna **H** kom je meteen in het hoofdstuk van je eiland. Gebruik **← →** om van hoofdstuk te wisselen. Kies met **↑ ↓** een van de vijf kaarten. Op een gesloten kaart lees je een aanwijzing. In de veldgids werkt de taalkeuze onder **O** meteen door.
+Tijdens je wandeling opent **H** de meest recente kaart. Via **M** en daarna **H** kom je meteen in het hoofdstuk van je eiland. Gebruik **← →** om door de 21 hoofdstukken te bladeren. In elk eilandhoofdstuk brengt **G** je direct naar de gekozen vindplaats of ingang. Kies met **↑ ↓** een van de vijf kaarten. Op een gesloten kaart lees je een aanwijzing. In de veldgids werkt de taalkeuze onder **O** meteen door.
 
-De vijf eilanden beslaan elk ongeveer **4,10 hectare** inclusief het water. Kies op de kaart een open ruit of druk in een eilandhoofdstuk op **Enter** bij een stapel stenen. Als je een andere wereld kiest, reis je daar meteen naartoe. Het kompas wijst de weg. Gebruik onderweg **F** om het geurspoor te vernieuwen. Loop tot bij het gouden blad. Een gevulde ruit betekent dat je die plek kent.
+De vijf eilanden beslaan samen **32,13 hectare** inclusief het water. Kies op de kaart een open ruit of druk in een eilandhoofdstuk op **Enter** bij een stapel stenen. Als je een andere wereld kiest, reis je daar meteen naartoe. Het kompas wijst de weg. Gebruik onderweg **F** om het geurspoor te vernieuwen. Loop tot bij het gouden blad. Een gevulde ruit betekent dat je die plek kent.
 
-Je kunt ook vijf vossen kiezen, twaalf soorten fruit proeven en acht ontdekkingen doen door dieren te bekijken of te rusten. Een vrucht telt zodra je vos een hap neemt. Een slapende vos laat je ongestoord kijken. Als je opstaat, zie je je nieuwste vondst. Alle vijftig notities staan los van de 25 dagboekherinneringen en blijven bewaard als je van vos wisselt. De demo en benchmark hebben geen invloed op je verzameling.
+Je kunt ook vijf vossen kiezen, twaalf soorten fruit proeven en acht ontdekkingen doen door dieren te bekijken of te rusten. Een vrucht telt zodra je vos een hap neemt. Een slapende vos laat je ongestoord kijken. Als je opstaat, zie je je nieuwste vondst. Alle 105 kaarten staan los van de 25 dagboekherinneringen en blijven bewaard als je van vos wisselt. De demo en benchmark hebben geen invloed op je verzameling.
 
-De webversie bewaart 43 kaarten in je browser. Open **M → Stenen** om een steenstapel te volgen. Met **H** lees je gevonden kaarten. Gebruik **← →** om te bladeren. De [volledige veldgids met bronnen](VELDGIDS.md) bevat ook de ontmoetingen en rustscènes van de desktopgame.
+### Onder de grond
+
+Je vindt op elk eiland negen stapels stenen en één verlichte ingang. De lichtblauwe boog op **M** wijst de weg naar die ingang. De gouden bogen leiden naar de buureilanden. Kies in de veldgids een van de hoofdstukken 16 tot en met 20 om gericht naar een grot te gaan. De eerste kaart per hoofdstuk wijst naar drijvend materiaal buiten, de andere vier naar vondsten in de grot.
+
+1. Volg het spoor en druk op **E** bij de ingang. Je vos daalt af. Als je in de veldgids een vondst in de grot koos, gaat het spoor binnen door.
+2. Druk op **M** voor een kaart van de gang. Klik op een nummer of kies met **↑ ↓** en **Enter**. Met **H** lees je over je vondst. Zonder gekozen bestemming brengt **F** je naar een onbekende plek of, als je alles hebt gevonden, terug naar de uitgang.
+3. Druk bij de uitgang op **E**. Met **M → R** ga je meteen terug naar buiten.
+
+### De verlaten mijn
+
+Kies in **H** hoofdstuk **21 · De verlaten mijn** en druk op **Enter** voor het spoor. Daal in het **Koperwoud** af naar het wortelgewelf. Loop naar het blauw verlichte uiteinde van de gang en druk op **E**. Volg de rails langs de mijnwagen, malachiet, kwarts en fluoriet. Roep eens met **T**. Het licht trekt aan en je hoort een muzikaal antwoord.
+
+Bij de deur brengt **E** je terug naar het wortelgewelf. Met **M → R** ga je meteen naar buiten. Elke grot heeft een eigen muzieklaag. Loop langzaam door de lichtbundels en kijk hoe de kristallen oplichten als je dichterbij komt.
+
+### Wat hoor je onder je poten?
+
+Probeer hetzelfde stuk pad voor en na een bui. De plassen krimpen langzaam. Een plons gaat over in de doffere tik van vochtige aarde. In het Koperwoud ritselen bladeren en in de Duinbaai hoor je zand. Zoek in het noordoosten van het Maanmeer de ijsvlakte bij de beek. Hier kan je vos lopen. Op het open water ernaast zwemt hij. Verse sneeuw dempt de stapjes, ook als het al even droog is.
+
+Met **T** roept je vos. Luister bij een ontmoeting, bij het wassen of als je even stil blijft staan. Soms spint hij zachtjes. Onder **O** kun je het omgevingsvolume aanpassen.
+
+### In de browser
+
+De webversie bewaart 68 kaarten in je browser. Je kunt reizen tussen de eilanden, de vijf verlichte ingangen vinden en met **T** roepen. De ondergrondse wandelingen, veranderende weersomstandigheden en meditaties speel je op Mac en Windows. Open **M → Stenen** om een steenstapel te volgen. Met **H** lees je gevonden kaarten. Gebruik **← →** om te bladeren. De [volledige veldgids met bronnen](VELDGIDS.md) bevat ook de ontmoetingen en rustscènes van de desktopgame.
 
 ## Vijf meditaties
 
-Je eerste stapel stenen op elk eiland ontgrendelt een meditatie. Alle ontdekte meditaties zijn daarna op elk eiland beschikbaar op Mac en Windows. Ga op een droge plek zitten met **X**. Je begint altijd in **Vrije rust**. Druk op **Z** en geef het beeld en de muziek een paar seconden om over te gaan. Blijf zitten zolang je wilt. De vos kiest intussen zelf wat hij doet.
+De eerste verlichte ingang of steenstapel op elk eiland ontgrendelt een meditatie. Alle ontdekte meditaties zijn daarna op elk eiland beschikbaar op Mac en Windows. Ga op een droge plek zitten met **X**. Je begint altijd in **Vrije rust**. Druk op **Z** en geef het beeld en de muziek een paar seconden om over te gaan. Blijf zitten zolang je wilt. De vos kiest intussen zelf wat hij doet.
 
 | Eiland | Meditatie | Wat kun je doen? |
 | --- | --- | --- |
@@ -100,13 +124,15 @@ Je eerste stapel stenen op elk eiland ontgrendelt een meditatie. Alle ontdekte m
 
 ## Een dag als vos
 
-**Honger.** Kijk naar de balk *Buikje*. Bij honger piept de vos. Klik op een oranje vrucht op de kaart en loop naar de struik of boom. Druk op **E**. Voor een hooghangende appel of peer zet de vos zijn voorpoten tegen de stam en schudt de vrucht los. Per wereld zijn er 31 fruitplekken. Reken voor nieuwe vruchten op ongeveer 2½ tot 4 minuten actief spelen. De laatste seconden zie je ze groter worden. Na het afsluiten van de game begint de oogst opnieuw.
+**Honger.** Kijk naar de balk *Buikje*. Bij honger piept de vos. Klik op een oranje vrucht op de kaart en loop naar de struik of boom. Druk op **E**. Voor een hooghangende appel of peer zet de vos zijn voorpoten tegen de stam en schudt de vrucht los. Per wereld zijn er 37 fruitplekken, waaronder 12 bomen. Reken voor nieuwe vruchten op ongeveer 2½ tot 4 minuten actief spelen. De laatste seconden zie je ze groter worden. Na het afsluiten van de game begint de oogst opnieuw.
 
 **Conditie.** Sprinten, springen en zwemmen kosten conditie. Een uitgeruste vos raakt bij onafgebroken sprinten op vlak terrein na ongeveer 16 seconden vermoeid. Met honger of vermoeide poten ren je trager en spring je minder hoog. Tijdens rustig wandelen kom je weer op adem. Je kunt altijd verder wandelen. Sta even stil, rust uit bij een hol met **E** of ga op een mooie plek zitten met **X**.
 
 **Vrij rondwandelen.** Kies bij **O → Verzorging** of je **Honger** en **Vermoeidheid** wilt voelen. Beide staan standaard aan. Zet je er een uit, dan verdwijnt die balk, blijft de huidige waarde bewaard en heeft de vos er geen last meer van. Je kunt ook dan nog fruit plukken en uitrusten. Je keuzes gelden voor alle vossen en blijven bewaard.
 
-**Dieren ontmoeten.** Blijf aan het begin van het pad staan en druk op **T** zodra je het ree kunt begroeten. Laat het zelf dichterbij komen. Het loopt even mee en de begroeting krijgt per wereld een eigen teken in je dagboek. Ren je op het ree af, dan schrikt het. Probeer **T** ook op een open plek. Een vogel kan aan komen vliegen, landen en met je meereizen.
+**Dieren ontmoeten.** Blijf bij een ree staan en druk op **T** zodra je het ree kunt begroeten. Laat het zelf dichterbij komen. Het loopt even mee en de begroeting krijgt per wereld een eigen teken in je dagboek. Ren je op het ree af, dan schrikt het. Probeer **T** ook op een open plek. Een vogel kan aan komen vliegen, landen en met je meereizen.
+
+Sta na je roep even stil. Een haas kan aarzelen voor hij dichterbij komt. Soms volgt een tweede. Tussen de bloemen kunnen één tot drie vlinders reageren. Probeer **T** ook aan het water of bij de getijdenpoel in de zeegrot. Een nieuwsgierige vis kan de hele school meenemen. Rennen of springen jaagt ze weg. Onder de grond kun je afhankelijk van de grot een veldmuis, een dagpauwoog of een krab begroeten.
 
 **Schuilen.** Bij een stevige bui zoeken reeën en hazen dekking. De veldmuis duikt haar hol in. De vlinders sluiten hun vleugels laag bij de grond en het roodborstje kan vanuit de beschutting antwoorden. Geef de dieren even tijd om weer tevoorschijn te komen. In het Koperwoud zie je bladeren loskomen als het waait. Bij het Maanmeer valt automatisch lichte tot dichte sneeuw.
 
@@ -142,9 +168,9 @@ Na een voltooide test vind je `benchmark.json` naast het dagboek. Hierin staan h
 
 ## Voortgang en foto’s
 
-**Vanuit 0.1** kun je direct verder met je vijftien bestaande herinneringen. De twee versies gebruiken dezelfde opslaglocatie. Maak een kopie van `journal.cfg` voor je na een sessie in 0.2 terugkeert naar 0.1. Die oudere versie kent de nieuwe werelden en vosnamen niet.
+**Vanuit 0.1** kun je direct verder met je vijftien bestaande herinneringen. De twee versies gebruiken dezelfde opslaglocatie. Maak een kopie van `journal.cfg` voor je na een sessie in 0.4 terugkeert naar 0.1. Die oudere versie kent de nieuwe werelden en vosnamen niet.
 
-De desktopgame bewaart je herinneringen, ontmoetingen met reeën, namen, vos, wereld, buikje, energie en instellingen in `journal.cfg`. Na opnieuw starten begin je op het pad van de laatst gekozen wereld. Je foto’s staan als `Ember-*.png` naast het dagboek.
+De desktopgame bewaart je herinneringen, ontmoetingen met reeën, namen, vos, wereld, buikje, energie en instellingen in `journal.cfg`. Na opnieuw starten begin je op de startplek van de laatst gekozen wereld. Je foto’s staan als `Ember-*.png` naast het dagboek.
 
 | Platform | Map |
 | --- | --- |

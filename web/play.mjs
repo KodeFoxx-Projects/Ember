@@ -1,5 +1,6 @@
 import * as T from './vendor/three.module.js';
-import {generate,lands,height,pathX,boundary,foxes,generateFoxes} from '../tools/valley.mjs';
+import {foxSounds} from './sound.mjs';
+import {generate,lands,height,pathX,onIce,boundary,foxes,generateFoxes} from '../tools/valley.mjs';
 export function start(canvas=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true,powerPreference:'high-performance'}),catalog=globalThis.emberCatalog||'',tag=document.querySelector?.('meta[name="version"]')?.content||'',field=globalThis.emberField||''){
 const $=id=>document.getElementById(id);
 const {abs,sin,cos,min,max,sqrt,hypot,PI,atan2,round,exp}=Math;
@@ -48,7 +49,7 @@ const done=(i,id=saved.id)=>saved.bits&(1<<i+id*5);
 const score=id=>[0,1,2,3,4].filter(i=>done(i,id)).length;
 const dist=i=>hypot(x-world.points[i][0],z-world.points[i][2]);
 const floor=(x,z)=>height(x,z,saved.id);
-// Stable desktop keys. This edition has 43 observable subjects.
+// Stable desktop keys. This edition has 68 observable subjects.
 const notes=new Map(field.trim().split(/\r?\n/).filter(Boolean).map(line=>{const row=line.split('\t');return [row[0],row]}));
 const discoveries=new Set((Array.isArray(saved.notes)?saved.notes:[]).filter(key=>notes.has(key)));
 const fieldBook=$('field');
@@ -91,7 +92,7 @@ fieldBook.oncancel=e=>e.preventDefault();
 const regional=['blackberry','rosehip','winterfruit','cherry','seaberry'];
 const fruitKey=kind=>[regional[saved.id],saved.id===1?'plum':'blueberry',saved.id===1?'pear':'apple',
  saved.id===1?'dogwood':saved.id===2?'cloudberry':'raspberry'][kind];
-// IDs 0–4 are memories, then orchard sites 1 onward, two gates and five cairns.
+// IDs 0–4 are memories, then orchard sites 1 onward, two gates and ten landmarks.
 // Site 0 doubles as the first memory and must never be scored twice.
 let pin=-1,selectedPin=0,nearCrop=-1,forage=null,fruitClock=0,orchard=[],gates=[],cairns=[],terrainId=-1;
 const harvests=lands.map(()=>[]);
@@ -115,15 +116,23 @@ resize();addEventListener('resize',resize);
 const sounds={};
 const soundVolume=(key,level)=>min(1,level*(/^(music|den|river)/.test(key)?saved.music:saved.ambient)/8);
 let unlocked=false;
-function audio(key,level,loop=true){
+function audio(key,level,loop=true,rate=1,offset=0,side=0){
  if(!unlocked)return;
- if(!sounds[key]){
+ const slot=side?key+'-right':key;
+ if(!sounds[slot]){
   const el=new Audio(window.tracks?.[key]||'../game/Data/'+key+'.wav');
-  el.loop=loop;sounds[key]=el
+  el.loop=loop;sounds[slot]=el
  }
- const a=sounds[key];a.baseLevel=level;a.muted=saved.muted;a.volume=soundVolume(key,level);
- if(!loop)a.currentTime=0;
+ const a=sounds[slot];a.baseLevel=level;a.muted=saved.muted;a.volume=soundVolume(key,level);
+ if(!loop){a.preservesPitch=false;a.playbackRate=rate;a.currentTime=offset}
  if(a.paused)a.play().catch(()=>{});
+}
+const paws=foxSounds((clip,gain,rate,offset,side)=>{
+ if(!saved.muted&&saved.ambient>0)audio('Sound/'+clip,gain,false,rate,offset,side);
+});
+function resetPaws(){
+ paws.reset();
+ for(const [key,a] of Object.entries(sounds))if(key.startsWith('Sound/'))a.pause();
 }
 function unlock(){
  if(unlocked)return;
@@ -212,6 +221,28 @@ function meshData(g){
  }
  scene.add(obj)
 }
+const depthNames=['Het vossenhol','Het wortelgewelf','De ijsgrot','De kristalgrot','De zeegrot'];
+function caveMouth(){
+ const [a,y,b]=world.secrets[5],arch=new T.Group();
+ arch.name='cairn5';arch.position.set(a,y,b);arch.rotation.y=Math.atan2(-a,-b);
+ const rock=new T.DodecahedronGeometry(1),ice=saved.id===2;
+ const stone=new T.MeshStandardMaterial({color:[0x78534a,0x64513d,0xafdeff,0x887596,0x997660][saved.id],roughness:ice?.22:.8});
+ const glow=new T.MeshStandardMaterial({color:0xffddaa,emissive:ice?0x88ccee:0xd67423});
+ function part(shape,mat,x,y,z,w,h,d){
+  const m=new T.Mesh(shape,mat);m.position.set(x,y,z);m.scale.set(w,h,d);arch.add(m);return m;
+ }
+ part(rock,new T.MeshStandardMaterial({color:0x101523}),0,0,-.55,3.8,3.45,1.8);
+ for(let i=0;i<11;i++){
+  const t=PI*i/10;
+  part(rock,stone,3.18*Math.cos(t),3.35*Math.sin(t),.1,1.14,1.48,1.55).rotation.z=t;
+ }
+ for(const s of [-1,1])part(rock,glow,s*2,.69,1.4,.16,.28,.16);
+ if(ice){
+  const tip=new T.ConeGeometry(1,1,6);
+  for(let i=-4;i<=4;i++)part(tip,stone,.42*i,2.14-.045*i*i,1.23,.14,.56+.52*Math.cos(4*i),.14).rotation.x=PI;
+ }
+ scene.add(arch);
+}
 function environment(){
  const night=saved.id===2,light=vec(...area.sun).normalize(),tint=hex=>new T.Color('#'+hex);
  scene.fog=new T.Fog(tint(area.fog),6,saved.id===1?98:144);
@@ -235,7 +266,7 @@ function environment(){
  col+=vec3(.09,.5,.36)*smoothstep(-.04,.05,b)*exp(-abs(b)*8.)*(.8+.2*sin(t*64.));}
  gl_FragColor=vec4(col,1.);`,{zenith:{value:tint(area.sky[0])},horizon:{value:tint(area.sky[1])},night:{value:night}});
  scene.add(sky);
- lake=shader(new T.PlaneGeometry(48,44),`
+ lake=shader(new T.PlaneGeometry(32,32),`
  uniform vec3 water; uniform bool sea; void main(){
  vec3 d=normalize(p-cameraPosition);float a=sin(p.x*3.8+p.z*5.1+time)+sin(p.x*6.2-p.z*8.3-time)+sin(p.x*1.2+p.z*17.3+time*2.);
  float b=sin(p.z*26.+a*1.3)+sin(p.x*7.+time*1.6+p.z*4.);
@@ -249,11 +280,9 @@ function environment(){
  if(sea)col+=vec3(.76,.97,1.)*smoothstep(2.2,2.85,b)*.51;
  col+=tint*smoothstep(1.81,1.96,b)*.33;
  gl_FragColor=vec4(col,1.);`,{water:{value:new T.Color(area.water)},sea:{value:saved.id===4}});
- lake.position.set((saved.id<3?1:-1)*(9-5*(saved.id%3)),0,-11);
- lake.rotation.x=-PI/2;scene.add(lake);
- if(world.pool){
-  const pool=lake.clone();pool.name='pool';
-  pool.position.set(world.pool[0],0,world.pool[1]);scene.add(pool);
+ lake.rotation.x=-PI/2;
+ for(const [a,b] of world.waterTiles){
+  const pool=lake.clone();pool.name='pool';pool.position.set(a,0,b);scene.add(pool);
  }
  scene.add(new T.HemisphereLight(night?0xa2c5ff:0xdfecff,night?0x536da3:0xf8c090,night?1.18:1.77));
  const key=new T.DirectionalLight(tint(area.sky[2]),night?2.16:3.94);
@@ -297,6 +326,7 @@ function followSun(a,b){
  sunlight.position.x+=dx;sunlight.position.z+=dz;
 }
 function load(id){
+ resetPaws();
  if(scene){
   actor.removeFromParent();glow.removeFromParent();glow.dispose();
   const released=new Set();
@@ -322,11 +352,11 @@ function load(id){
     world.collision.get(key).push(obstacle);
    }
  }
- environment();
+ environment();caveMouth();
  pin=nearCrop=-1;selectedPin=0;forage=null;
  gates=world.passages.map(([x,z,destination],i)=>({x,z,destination,id:world.sites.length+4+i,name:lands[destination].name}));
- cairns=world.secrets.map(([x,,z],i)=>({x,z,id:world.sites.length+4+gates.length+i,key:'w'+saved.id+'abcde'[i],
-  get name(){return discoveries.has(this.key)?notes.get(this.key)[2+saved.language]:tr('Stenen')+' · 0'+(i+1)}}));
+ cairns=world.secrets.map(([x,,z],i)=>({x,z,id:world.sites.length+4+gates.length+i,key:'w'+saved.id+'abcdefghij'[i],
+  get name(){return discoveries.has(this.key)?notes.get(this.key)[2+saved.language]:i===5?tr(depthNames[saved.id]):tr('Stenen')+' · '+String(i+1).padStart(2,'0')}}));
  orchard=world.sites.map(([x,z,kind],id)=>({x,z,kind,id,y:floor(x,z),name:fruitLabel(kind)}));
  world.trees=world.groups.filter(g=>g.kind==='tree').flatMap(g=>g.instances).filter(([a,,b])=>inside(a,b));
  for(const g of world.groups)meshData(g);
@@ -383,6 +413,7 @@ function refreshMenu(){
  $('play').innerHTML='▶　 '+tr(showDemo?'Demo starten':canResume?'Verder spelen':'Spelen')+'<span>'+tr('Enter')+' ↵</span>'
 }
 function den(resume=true){
+ resetPaws();
  if(fieldBook.open)fieldBook.close();
  if(auto)restoreTour();running=false;
  canResume=resume;returnJournal=$('menu').open;
@@ -506,7 +537,11 @@ function overlay(key){
  if(key==='KeyI'||(key==='Escape'&&about.open)){toggleAbout();return true}
  if(about.open)return true;
  if(key==='KeyO'||key==='F1'){toggleSettings();return true}
- if(key==='KeyG'){full();return true}
+ if(key==='KeyG'){
+  if($('menu').open&&!$('settings').open&&!fieldBook.open)fastTravel(selectedPin);
+  else full();
+  return true
+ }
  if(key==='KeyB'){adjust(5,1);return true}
  if($('settings').open){
   if(key==='Escape')toggleSettings();
@@ -537,6 +572,7 @@ function overlay(key){
  return false
 }
 $('play').onclick=()=>leave(true);$('demoToggle').onclick=()=>command('KeyD');
+$('callFox').onclick=()=>command('KeyT');
 $('stopDemo').onclick=$('changeFox').onclick=()=>den();$('gear').onclick=$('back').onclick=$('menuGear').onclick=toggleSettings;
 $('goStart').onclick=()=>command('KeyV');$('full').onclick=full;$('settings').oncancel=e=>e.preventDefault();
 addEventListener('fullscreenchange',()=>{if($('settings').open)settings()});
@@ -564,6 +600,7 @@ function command(key){
   let a=document.createElement('a');a.href=canvas.domElement.toDataURL();a.download='Ember-'+Date.now()+'.png';a.click();return
  }
  if(photo)return;
+ if(key==='KeyT'&&act<=0)paws.call(saved.fox);
  if(key==='Space'&&!lift&&act<=0)vy=5.24;
  if(key==='KeyF'){
   goal=pin>=0?pin:[0,1,2,3,4].filter(i=>!done(i)).sort((a,b)=>dist(a)-dist(b))[0]??-1;
@@ -650,7 +687,7 @@ function cross(gate){
 }
 // Terrain is static in each world. Draw it once on opening, and keep the interactive
 // pins as focusable HTML controls at the same north-up coordinates as on desktop.
-const extent=320;
+const extent=400;
 function drawTerrain(){
  if(terrainId===saved.id)return;
  const map=$('terrain'),ctx=map.getContext('2d'),n=map.width,unit=extent/n;
@@ -671,6 +708,7 @@ function drawTerrain(){
    const iso=1-ramp(abs(h*1.28-round(h*1.28)),0,.092);
    const shade=.96+light*1.22+.055*sin(i*8.46+j*17.82)+.12*iso;
    for(let c=0;c<3;c++)pix[idx+c]=((a[c]+(b[c]-a[c])*mix)*(1-trail)+sand[c]*trail)*shade;
+   if(onIce(u,v,saved.id))pix.set([148,235,255],idx);
    pix[idx+3]=255;
   }
  }
@@ -713,6 +751,7 @@ function highlight(id){
   tabOf(id)===2?tr('Loop de grot in om verder te reizen.'):meters(id)+'   ·   '+tr(ripe?'Fruit':'Nog niet rijp');
  $('follow').textContent=tr(id===pin?'Stop met volgen':ripe?'Volgen':'Nog niet rijp')+'   ·   '+meters(id);
  $('follow').disabled=!ripe&&pin!==id;
+ $('fastTravel').disabled=!ripe;
 }
 function choose(id,focus=false){
  selectedPin=id;
@@ -757,6 +796,32 @@ function track(id){
  if(pin>=0)audio('bell0',.29,false);
  keys.clear();$('menu').close()
 }
+function fastTravel(id){
+ if(!ready(id))return;
+ const p=point(id),tab=tabOf(id),gate=tab===2;
+ // Approach gates from inland. Leave a few steps before a discovery or
+ // crossing so the journey never chooses the next action on the fox's behalf.
+ const initial=gate?atan2(-p.z,-p.x):atan2(z-p.z,x-p.x);
+ const base=gate?4.8:tab===3?3.45:id===4?3.05:2.06;
+ for(let ring=0;ring<19;ring++)for(let n=0;n<32;n++){
+  const a=initial+(n%2?1:-1)*Math.ceil(n/2)*PI/16,r=base+ring*.45;
+  const u=p.x+r*cos(a),v=p.z+r*sin(a);
+  if(!inside(u,v)||floor(u,v)<.09||gates.some(g=>hypot(g.x-u,g.z-v)<3.15))continue;
+  if(world.obstacles.some(([a,b,size])=>hypot(u-a,v-b)<size+.53))continue;
+  if(orchard.some(s=>hypot(u-s.x,v-s.z)<(s.kind===2?1.12:1.55)*actor.scale.x))continue;
+  if(forage&&!forage.eaten){
+   forage.site.ripe.fill(fruitClock,forage.first,forage.last+1);
+   forage.site.redraw=0;
+  }
+  forage=null;resetPaws();keys.clear();running=false;
+  x=u;z=v;face=yaw=atan2(x-p.x,z-p.z);pitch=.12;
+  vx=vz=vy=lift=step=act=until=trace=0;
+  action=closest=nearCrop=pin=goal=-1;
+  $('menu').close();audio('bell0',.26,false);
+  $('veil').animate?.([{opacity:1},{opacity:0}],{duration:480,easing:'ease-out'});
+  return;
+ }
+}
 function menu(){
  const isOpen=$('menu').open;
  keys.clear();if(!isOpen)$('menu').showModal();
@@ -789,6 +854,7 @@ function menu(){
 }
 tabs.forEach((name,i)=>$(name).onclick=()=>changeTab(i));
 $('follow').onclick=()=>track(selectedPin);
+$('fastTravel').onclick=()=>fastTravel(selectedPin);
 $('restart').onclick=()=>travel(saved.id);
 $('volume').onclick=()=>{saved.muted=!saved.muted;save();$('volume').textContent=tr(saved.muted?'Geluid aan':'Geluid uit');for(const a of Object.values(sounds))a.muted=saved.muted};
 $('pause').onclick=$('book').onclick=menu;$('close').onclick=()=>$('menu').close();
@@ -823,7 +889,7 @@ function pollPad(dt,pad){
  if(pressed){
   const actions=[choosing||prefs||menu||photo?'Enter':'Space','Escape',menu?'KeyR':'KeyE',
     choosing?'KeyD':menu?'KeyH':'KeyV',menu?'Digit'+(1+(saved.id+lands.length-1)%lands.length):'ShiftLeft',
-    menu?'Digit'+(1+(saved.id+1)%lands.length):'KeyF',null,'ShiftLeft',
+    menu?'Digit'+(1+(saved.id+1)%lands.length):'KeyF',menu||choosing||prefs?null:'KeyT','ShiftLeft',
     prefs||choosing?'KeyI':'KeyM','KeyO','ShiftLeft','KeyP','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'];
   for(let i=0;i<actions.length;i++)if((pressed&(1<<i))&&actions[i]){
    command(actions[i]);break;
@@ -896,12 +962,14 @@ function walk(dt){
  const reach=forage?time-(forage.tree?1.57:0):0;
  const gait=min(1,speed/3),breath=sin(age*2.7),sniff=forage?ramp(reach,0,.68)*(1-ramp(reach,1.02,1.49))*(forage.tree?1:.52):trace>6.36||(act>0&&[0,1,3].includes(action))?.83:0;
  const dx=-sin(face)*.54,dz=-cos(face)*.54,sleep=act>0&&action===4?min(1,act,4-act):0;
+ const bark=paws.walk(dt,saved.id,step,speed,lift,ground,abs(x-pathX(z,saved.id))<1.38,sleep>.1);
  body.rotation.x=clamp((floor(x+dx,z+dz)-floor(x-dx,z-dz))*.83,-.45,.45)+vy*.044;
  body.rotation.x+=rise*(.74+.05*sin(time*15));
  body.position.z=-.49*rise;
  body.position.y=.35*rise-.021+.011*breath+gait*.055*abs(sin(step))-.37*sleep;
  head.position.set(0,1.085-.285*sniff-.27*sleep,-.656);
  head.rotation.set(.05*breath-sniff-.5*rise-.47*sleep,(-.17+.3*sin(age*1.51))*(1-gait)+sleep*1.2,.05*sin(age*1.25));
+ head.rotation.x+=.22*bark;head.rotation.z+=.11*bark;
  const fire=saved.fox==='fire';
  tail.scale.setScalar(fire?.85:1);
  tail.rotation.set(.085*breath-.98*rise+(fire?.21-.014*speed:-.084-speed*.03),(fire?.58:.42)+.18*sin(age*1.91)+.134*sin(step)+sleep*1.32,0);

@@ -2,9 +2,24 @@
 
 [Ontwikkelbord](BOARD.md) · [Oorspronkelijke overdracht](OPTIMIZATION-HANDOVER.md) · [Windows](BUILD-Windows.md) · [macOS](BUILD-macOS.md)
 
-## Actueel · 15 december 2026 · veldgids · 20261215-1126
+## 15 december 2026 · openbare bèta 20261215-1158
 
-**1126** is de 0.4-kandidaat voor `main` en `codex/draft/0.4-beta`. Het concept bundelt de Mac-app, Windows x64, de browsergame en de SHA-256-controlesommen. Voor een openbare release is nog akkoord van Yves nodig.
+De [release van 0.4](https://github.com/KodeFoxx-Projects/Ember/releases/tag/v0.4-beta.20261215-1158) heeft de broncode op `main` en `codex/release/0.4-beta`. De conceptbranch wijst naar de vorige ontwikkelbuild. Gebruik de [Windows-checklist](BUILD-Windows.md#nog-te-controleren-op-windows-voor-1158) voor het vervolg op de pc.
+
+- Het kaartvenster is 400 bij 400 m. De vijf eilanden beslaan samen 32,13 hectare en hebben elk 557.568 terreindriehoeken. De 25 herinneringen, 155 fruitplekken en 25 oude vindplaatsen behouden hun coördinaten. Het droge raster bereikt de 50 vindplaatsen, 185 fruitplekken en 10 doorgangen naar buureilanden. De test voor drijvend materiaal controleert afzonderlijk de oevers.
+- De eerste 50 veldgidskaarten behouden hun sleutels. De vijf hoofdstukken voor de waterkant en de grotten beginnen bij w0k. De mijn gebruikt w1p tot en met w1t. De profieltest controleert bij een echte herstart ook de nieuwe sleutels, de Franse taal, alle vier de verzorgingsstanden en de drie vorige rustopeningen.
+- In de browser zijn op de verpakte HTML de rode vos, de knop Roepen, de kaart en Snelreizen naar de bramen geprobeerd. De Three.js-test verifieert de vijf eilanden en de zelfstandige audio. De 68 webkaarten omvatten de bovengrondse vindplaatsen. Godot voegt onder meer de uitgebreide dierenontmoetingen, de meditaties en de ondergrond toe.
+- Alle drie lokale controlesommen zijn geverifieerd. De uitgepakte Mac-app en de Windows-zip bevatten 173 identieke gedeelde bestanden, waaronder Ember.dll en 40 Ogg-bestanden. De lokale Mac-audit rapporteerde nul fouten voor 17 Mach-O-bestanden. Het buitenste pakket heeft een ad-hoc-handtekening. Developer ID, notarisatie, een fysieke Windows-proef, oudere GPU’s en een echte Xbox-controller blijven afzonderlijke acties.
+
+### Metingen op de Mac met 1158
+
+De uitgepakte app doorliep op de Apple M5 twee reeksen van vijftien metingen bij 1920 × 1152. In de eerste reeks waren de gemiddelden 59,48 fps op 100% en 60,00 fps op zowel 83% als 67%. De tweede reeks haalde 35,78 fps op 150%, 59,50 fps op 100% en 60,00 fps op 83%. De benchmark adviseerde beide keren 100%. Het Koperwoud was op die stand het zwaarst met 57,64 en 57,50 fps. De melding over verschillende textuurformaten bij FSR staat nog in het uitgebreide Metal-log. De proef op volledig scherm slaagde.
+
+De veldgidsproef is herhaald met CoreAudio op 48 kHz, twee kanalen en een buffer van 512 frames. De overgangen, de mijn en het snelreizen doorliepen de proef zonder audiofouten in het log. Beoordeel de balans tussen muziek, stemmen en omgevingsgeluid nog met een hoofdtelefoon en luidsprekers.
+
+## Voorgaande proef · veldgids · 20261215-1126
+
+**1126** was de vorige 0.4-kandidaat. De controles hieronder gelden voor de lokale archieven. De taak voor het GitHub-concept werd geannuleerd.
 
 - Elke wereld beslaat nu 40.983 m² inclusief water. De vijf landschapsbestanden zijn 8,11 tot 8,18 MB per stuk. De bodem telt 460.800 driehoeken per wereld. Vergelijk met de kleinere landschappen bij het lezen van de oudere cijfers hieronder. De atlas gebruikt een venster van 320 bij 320 meter.
 - De veldgids bewaart sleutels in `field.known` en `field.last`. Het oorspronkelijke dagboek, de namen en de reeën behouden hun eigen opslag. Het eerste ontdekte punt van elk eiland geeft toegang tot één extra meditatie. Een nieuwe rustpauze begint steeds in vrije rust.

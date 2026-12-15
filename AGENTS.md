@@ -2,9 +2,12 @@
 
 ## Veldgids en eilanden in 0.4
 
-- Bewaar ontdekkingen als stabiele sleutels in de sectie `field`, los van de herinneringen. De vindplaats `w2c` verwijst bijvoorbeeld naar het derde punt bij het Maanmeer. Wijzig de volgorde van de vijf punten per eiland alleen met een migratie. Elk eiland ontgrendelt één meditatie bij de eerste vondst. Houd de vrije rust als beginstand.
-- De 50 natuurkaarten staan met bronlink en NL/EN/FR-titel en tekst in `game/Data/fieldnotes.txt`. Controleer feiten bij de bron, gebruik eigen woorden en houd [de veldgids](docs/VELDGIDS.md) gelijk met het spel. De overige interface gebruikt `game/Data/locale.txt`.
+- Bewaar ontdekkingen als stabiele sleutels in de sectie `field`, los van de herinneringen. De vindplaats `w2c` verwijst bijvoorbeeld naar het derde punt bij het Maanmeer. Behoud de volgorde van de eerste vijf punten. Elke wereld gebruikt a t/m j voor de bovengrond, f voor de afdaling, k voor de waterkant en l t/m o onder de grond. De extra sleutels w1p t/m w1t horen bij de mijn in Koperwoud. Elk eiland ontgrendelt één meditatie bij de eerste vondst. Houd de vrije rust als beginstand.
+- De 105 kaarten staan met bronlink en NL/EN/FR-titel en tekst in `game/Data/fieldnotes.txt`. Controleer feiten bij de bron, gebruik eigen woorden en houd [de veldgids](docs/VELDGIDS.md) gelijk met het spel. De overige interface gebruikt `game/Data/locale.txt`.
 - Volg na geometriewijzigingen de controles in `tools/check.mjs`, inclusief de droogtest van alle paden. Test daarna op de Mac met `bash tools/preview.sh --guide-test`. Op Windows zit deze proef ook in `Ember-Test.cmd`. Controleer de beelden van de veldgids in alle drie de talen en de wissel tussen rust en beweging op AZERTY.
+
+- Houd de kaartdiameter van 400 m gelijk in Atlas.cs, web/play.mjs en de tests. Controleer 37 fruitplekken per eiland, het ontbreken van een centraal pad in vier werelden, de ijsplaat en drijvende voorwerpen. Controleer de overeenkomst tussen InPuddle en land.gdshader na wijzigingen aan de plassen.
+- De grotgroepen worden bij afdalen opgebouwd en bij vertrek vrijgegeven. Test de deur in beide richtingen, **M → R**, de vier vondsten en doorlopende geurroutes. Vergelijk bij een geluidstest ook de overgangen van regen naar droge grond, poeder naar ijs en buiten naar binnen. Alle testroutes met Dummy zijn stil.
 
 ## Prioriteiten van Yves voor 0.3
 

@@ -88,7 +88,7 @@ public partial class Valley
         // A single instanced ribbon of pollen. It expands and lifts on the
         // four-second inhale, then drifts back for six seconds without a hold.
         const int maximum=32;
-        breathLights??=Sparks(maximum,new Color(world==2?"a5faff":world==3?"ffbddc":"ffe590"));
+        breathLights??=Sparks(maximum,new Color(world==2?"a5faff":world==3?"ffbddc":"ffe590"),hollow);
         int count=16+8*DetailLevel;
         breathLights.VisibleInstanceCount=count;
         float size=Featured.Size;

@@ -15,6 +15,7 @@ public partial class Valley
     private int nextPrint;
     private static readonly StringName PawPose=new("paw_pose");
     private void SetupTracks(){
+        PrepareFootsteps();
         // All five pads share one mesh, material and draw call across the trail.
         var mat=new StandardMaterial3D{
             AlbedoColor=new Color(world==2?"6883ad":world==1?"874031":"865337"),
@@ -36,12 +37,13 @@ public partial class Valley
         land.AddChild(new MultiMeshInstance3D{Multimesh=trail,CastShadow=GeometryInstance3D.ShadowCastingSetting.Off});
         Array.Clear(fadeAt);nextPrint=0;lastFootfall=tick-1;
     }
-    private void LeavePrint(Vector3 pos){
-        if(pos.Y<.035f||trail==null)return;
-        if(tick-lastFootfall>.095f){
-            PlayClip(steps,"step"+(world==3?0:world==4?2:world));
-            lastFootfall=tick;
+    private void LeavePrint(Vector3 pos,int paw){
+        Footfall(pos,paw);
+        if(pos.Y<.035f||trail==null||Underground)return;
+        if(InPuddle(new(pos.X,pos.Z))){
+            matGround.SetShaderParameter(SplashParam,new Vector3(pos.X,pos.Z,tick));return;
         }
+        if(FrozenAt(new(pos.X,pos.Z)))return;
         int slot=nextPrint++%TrailLength;
         var normal=new Vector3(Height(pos.X-.05f,pos.Z)-Height(pos.X+.05f,pos.Z),.1f,
             Height(pos.X,pos.Z-.05f)-Height(pos.X,pos.Z+.05f)).Normalized();
@@ -114,7 +116,7 @@ public partial class Valley
             var pad=actor.ToGlobal(new(hip.X,0,z));
             pad.Y=Height(pad.X,pad.Z);
             bool anchor=phase<contact&&speed>.9f&&air==0&&swim<.05f&&act<=0&&dtPose>0;
-            if(anchor&&!planted[i]){support[i]=pad;LeavePrint(pad);}
+            if(anchor&&!planted[i]){support[i]=pad;LeavePrint(pad,i);}
             if(dtPose>0)planted[i]=anchor;
             if(planted[i]&&pad.DistanceSquaredTo(support[i])<.18f)
                 pad=pad.Lerp(support[i],1-Ease(.085f,.32f,pad.DistanceTo(support[i])));

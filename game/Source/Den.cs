@@ -78,8 +78,10 @@ public partial class Valley
         ShowFox(0);
     }
     private void OpenDen(bool resume){
+        ResetFoxVoice();
         if(zen)Sit(false);
         if(demo)EndDemo();
+        ClearCavern();
         Bend(coat,Vector4.Zero);Bend(tail,Vector4.Zero);Bend(head,Vector4.Zero);
         foreach(var leg in feet)Bend(leg,Vector4.Zero);
         if(tongue!=null)tongue.Visible=false;
@@ -311,7 +313,7 @@ public partial class Valley
     }
     private bool OverlayKey(Key key){
         if(key is Key.F1 or Key.O){settings=!settings;stamp=0;return true;}
-        if(key is Key.G or Key.F11){Adjust(3,1);return true;}
+        if(key==Key.F11||key==Key.G&&(!journal||settings)){Adjust(3,1);return true;}
         if(key==Key.B){Adjust(5,1);return true;}
         if(settings){
             if(key==Key.Escape)settings=false;

@@ -30,28 +30,163 @@ lands.push(
 const sq=a=>a*a;
 // The map, player boundary and outer ridgeline share one irregular contour.
 export function boundary(a,k){
- return 113+17*sin(2*a+k*1.1)+13*sin(3*a+k*1.72)+8*cos(5*a+.6*k)+5*sin(9*a-.84*k)+2.4*cos(13*a+k)
+ const r=113+17*sin(2*a+k*1.1)+13*sin(3*a+k*1.72)+8*cos(5*a+.6*k)+5*sin(9*a-.84*k)+2.4*cos(13*a+k);
+ const accent=k===0?12*cos(2*a+.5)+5*sin(5*a):k===1?8-11*cos(2*a-.18):
+  k===2?7*sin(11*a)+3*cos(18*a-.8):k===3?8+11*cos(5*a-2):8+10*cos(3*a-4);
+ return 1.21*(r+accent*(154-r)/(162-r))+6*sin(7*a+.4*k)+4*cos(11*a-2*k)
 }
 // Stable field-guide order. Coordinates lie in clearings, beside a path or on
 // the shore of the outlying pool. The third value is added from height().
 const clearings=[
- [[85,-12],[-82,18],[pathX(-95,0)+2.5,-95],[57,82],[-58,54]],
- [[95,27],[-86,41],[-90,-49],[43,-65],[8,81]],
- [[58,-86],[-45,81],[-85,11],[86,14],[-77,-48]],
- [[49,76],[-76,-24],[-76,45],[57,-81],[-17,78]],
- [[64,57],[12,-104],[-73,-11],[-59,94],[-31,94]]
+ [[85,-12],[-82,18],[pathX(-95,0)+2.5,-95],[57,82],[-58,54],
+  [-76,-34],[20,-82],[44,-64],[8,-74],[91,45]],
+ [[95,27],[-86,41],[-90,-49],[43,-65],[8,81],
+  [-81,-16],[85,-32],[77,15],[62,58],[-56,72]],
+ [[58,-86],[-45,81],[-85,11],[86,14],[-77,-48],
+  [-110,-39],[85,-65],[109,-50],[-70,68],[15,81]],
+ [[49,76],[-76,-24],[-76,45],[57,-81],[-17,78],
+  [-64,75],[57,51],[-42,-68],[16,-82],[-85,1]],
+ [[64,57],[12,-104],[-73,-11],[-59,94],[-31,94],
+  [48,-77],[42,74],[-80,-39],[-55,-92],[19,75]]
 ];
 const pools=[null,null,[-99,11],[-90,45],[-45,94]];
+// Ordered strokes in metres, shared verbatim with the desktop height sampler.
+// Each segment is [start X,Z, end X,Z, radius, bank slope, crest or bed Y].
+function terrainStrokes(k){
+ const result=[];
+ function draw(radius,slope,level,...points){
+  if(points.length===1)points.push(points[0]);
+  for(let i=1;i<points.length;i++)result.push([...points[i-1],...points[i],radius,slope,level]);
+ }
+ switch(k){
+ case 0:
+  // Two sunlit terraces split by the ravine, a spring and a stony runnel.
+  draw(28,.61,10.8,[-34,-94],[9,-79],[34,-71]);
+  draw(25,.46,8.7,[71,32],[94,60]);
+  draw(19,.58,9.3,[-55,39],[-65,71]);
+  draw(4.3,.51,-1.6,[5,-13],[-6,-13],[-11,-17]);
+  draw(4.5,.67,-1.7,[26,-82]);
+  draw(2.4,.74,-1.1,[26,-82],[26,-72],[35,-63],[46,-60],[40,-51],[37,-37]);
+  draw(2.3,.55,.42,[30,-53],[49,-53]);
+  draw(23,.55,10.2,[-113,-36],[-93,-62]);
+  draw(19,.62,8.5,[126,8],[133,29]);
+  draw(8,.42,-1.7,[71,108],[86,107]);
+  draw(2.8,.52,-1.2,[71,108],[61,101],[57,124]);
+  break;
+ case 1:
+  // A braided river. Branches join again below two gravel fords.
+  draw(24,.56,10,[42,64],[56,47]);
+  draw(4.1,.42,-1.9,[58,-53],[63,-40],[79,-32],[76,-16],[64,-1],
+    [78,15],[86,42],[72,55],[67,65],[43,67],[31,76]);
+  draw(2.9,.45,-1.3,[63,-40],[55,-20],[59,-8],[64,-1]);
+  draw(1.95,.43,-1,[10,-9],[25,-4],[38,-14],[47,-7],[64,-1]);
+  // The central fork passes the starting meadow instead of a worn trail.
+  draw(1.85,.56,-1.2,[-1,-10],[-2,1],[-5,8],[-4,15],[-9,21],[-15,33],[-14,46],[-21,61]);
+  draw(3.2,.39,-1.5,[-21,61],[-42,82],[-39,99],[-47,107],[-42,119]);
+  draw(3.5,.4,-1.7,[58,-53],[49,-75],[62,-87],[56,-99]);
+  draw(21,.48,8.4,[-119,-69],[-110,-93]);
+  draw(3.2,.36,-1.4,[78,15],[64,29],[69,43],[72,55]);
+  draw(1.9,.55,.49,[-10,12],[0,12]);
+  draw(2.6,.48,.54,[60,18],[93,13]);
+  draw(2.4,.54,.42,[41,56],[57,79]);
+  break;
+ case 2:
+  // Glacial trough: two moraines enclose a chain of deep tarns.
+  draw(25,.76,13,[7,-62],[48,-88],[91,-79]);
+  draw(22,.69,12,[25,-33],[57,-23],[97,-21]);
+  draw(10,.47,-2.5,[37,-59],[44,-56]);
+  draw(4.3,.47,-2.1,[2,-17],[3,-30]);
+  draw(2.8,.57,-1.6,[3,-28],[9,-40],[21,-43],[33,-55],[45,-56],[54,-49],[60,-51]);
+  draw(11.5,.46,-2.7,[70,-54]);
+  draw(8,.46,-2.6,[98,-50],[99,-58]);
+  draw(12,.46,-2.1,[-68,25],[-50,19]);
+  draw(12,.41,-1.9,[3,66],[21,64]);
+  draw(16,.49,6.6,[2,85],[21,87]);
+  draw(27,.63,11.8,[-118,55],[-129,17]);
+  draw(9,.52,-1.9,[-126,29],[-116,35]);
+  draw(21,.67,12.5,[113,-73],[132,-60]);
+  break;
+ case 3:
+  // A blossom archipelago with narrow links to the original valley.
+  draw(11,.39,-2,[-85,-22],[-71,-54],[-34,-68],[11,-76],[47,-65],[65,-28],[68,9],[52,42],[20,66],[-17,64],[-56,57],[-77,30],[-85,-22]);
+  draw(10,.42,-1.8,[11,-76],[42,-97],[65,-83]);
+  draw(9,.41,-1.7,[-56,57],[-72,91],[-89,71]);
+  draw(4,.48,-1.6,[-15,-14],[-20,-20],[-28,-15],[-19,-10]);
+  draw(12,.39,3.8,[-42,-68]);
+  draw(7,.42,2.4,[16,-82]);
+  draw(10,.38,3,[57,51]);
+  draw(8,.43,2.4,[-76,-24],[-93,-27]);
+  draw(7,.45,2.2,[33,47]);
+  draw(7,.45,2.2,[57,-81]);
+  draw(7,.45,2.5,[-41,42]);
+  draw(7,.46,2.2,[-8,49]);
+  draw(3.2,.49,.79,[-79,-46],[-76,-24]);
+  draw(3.4,.51,.73,[-76,45],[-53,29]);
+  draw(3.1,.49,.67,[57,-81],[78,-79]);
+  draw(3.1,.5,.61,[33,47],[25,32]);
+  draw(3.6,.46,.78,[-104,1],[-56,1]);
+  draw(3.1,.48,.68,[-48,-85],[-42,-68],[-29,-42]);
+  draw(2.9,.55,.72,[22,-101],[16,-82],[7,-45]);
+  draw(3.1,.49,.66,[80,68],[57,51],[36,19]);
+  draw(3.3,.47,.71,[-26,83],[-31,43]);
+  draw(13,.31,-1.9,[-134,24],[-116,48],[-112,84]);
+  draw(5,.49,1.56,[-124,54]);
+  draw(3.2,.5,.66,[-103,59],[-124,54],[-145,45]);
+  draw(7,.42,-1.4,[61,-129],[78,-112]);
+  break;
+ case 4:
+  // Submerged headlands, low dune ridges and a sand spit across the bay.
+  draw(21,.28,4.7,[16,44],[44,88],[66,108]);
+  draw(16,.35,5.3,[-53,-97],[-36,-50]);
+  draw(21,.29,-2.2,[139,55],[83,45],[47,65],[25,69]);
+  draw(15,.33,-2.6,[-131,-75],[-76,-64],[-53,-75],[-26,-65]);
+  draw(15,.32,-1.8,[-166,62],[-90,46],[-59,63]);
+  draw(5.3,.36,-1.4,[-87,-40]);
+  draw(4.9,.41,-1.8,[-11,-9],[-32,-11],[-42,-17],[-58,-16]);
+  draw(4.4,.44,1.1,[42,82],[42,67],[73,50]);
+  draw(6,.38,1.8,[8,86],[23,75]);
+  draw(5,.42,1.3,[64,54],[76,77]);
+  draw(6,.38,1.8,[31,47],[26,35]);
+  draw(18,.3,-1.6,[-65,141],[-26,132],[-8,155]);
+  draw(7,.31,1.3,[-60,112],[-75,140]);
+  draw(18,.34,4.7,[19,-147],[44,-122]);
+  draw(10,.33,-1.5,[88,87],[116,58]);
+  break;
+ }
+ return result;
+}
+const relief=lands.map((_,k)=>terrainStrokes(k));
+function sculpt(y,x,z,k){
+ const ripple=.31*sin(x*.53+z*.27)+.14*sin(z*.49);
+ for(const s of relief[k]){
+  const pad=s[4]+1+max(0,(s[6]<0?y:-y)/s[5]);
+  if(x<min(s[0],s[2])-pad||x>max(s[0],s[2])+pad||z<min(s[1],s[3])-pad||z>max(s[1],s[3])+pad)continue;
+  const u=x-s[0],v=z-s[1],a=s[2]-s[0],b=s[3]-s[1];
+  const t=clamp((u*a+v*b)/max(1,a*a+b*b)),d=sqrt(sq(u-a*t)+sq(v-b*t));
+  const bank=(d-s[4]+ripple)*s[5];
+  y=s[6]<0?min(y,max(bank,s[6])):max(y,min(-bank,s[6]));
+ }
+ const [u,v]=clearings[k][5],t=clamp((11-sqrt(sq(x-u)+sq(z-v)))/5);
+ return y+(3.8-y)*t*t*(3-2*t);
+}
 function entrances(k){
  return [-2.24+.17*k,.47-.29*k].map((a,i)=>{
   const r=boundary(a,k)-5.2;
   return [r*cos(a),r*sin(a),(k+(i?1:lands.length-1))%lands.length];
  });
 }
-export function pathX(z,k){if(k>=3)return -pathX(z,k-3);return 3.2*sin((z-13)*.24)-.21*(13-z)+k*.65*sin(z*.37)}
+export function pathX(z,k){
+ if(k===0)return 3.2*sin((z-13)*.24)-.21*(13-z);
+ if(k===3){
+  if(z>39&&z<85)return -31+3*sin((z-64)*.15);
+  if(z< -51&&z> -103)return 16-7*sin((z+82)*.15);
+ }
+ return 1000; // No worn path or clearing on this row of the map.
+}
+export function onIce(x,z,k){return k===2&&sq(x-70)+sq(z+54)<=144}
 export function height(x,z,k){
- const r=hypot(x,z),edge=r<73?0:max(0,r-boundary(atan2(z,x),k)+1);
- const pool=pools[k],u=x;
+ const r=hypot(x,z),edge=r<70?0:max(0,r-boundary(atan2(z,x),k)+1);
+ const pool=pools[k],u=x,region=k;
  if(k>=3){x=-x;k-=3}
  const lake=hypot((x-9+5*k)/(14-1.6*k),(z+11)/(12+1.4*k));
  const island=3.6*exp(-sq((x-9+5*k)/4)-sq((z+13)/3.2));
@@ -60,10 +195,14 @@ export function height(x,z,k){
  // the old slope into a high, bare wall across the new terrain.
  let y=1.65+rolling+1.2*exp(-sq((z-14)/8)) - 4.1/(1+exp((lake-1)*7))+island
  +min(30,max(0,r-28))*(.078+.065*sin(atan2(z,x)*8+k))+.66*clamp((r-50)/19);
- if(pool&&abs(u-pool[0])<24&&abs(z-pool[1])<20){
+ if(pool&&abs(u-pool[0])<36&&abs(z-pool[1])<28){
   const q=sq((u-pool[0]+1.6*sin((z-pool[1])*.32))/13)+sq((z-pool[1])/9);
-  const wet=clamp(2.4-q);
-  y+=wet*wet*(3-2*wet)*(-1.45+1.92*q+.22*rolling-y);
+  y=min(y,-1.45+1.92*q+.22*rolling);
+ }
+ y=sculpt(y,u,z,region);
+ if(region===2&&abs(u-70)<14&&abs(z+54)<14){
+  const t=clamp((hypot(u-70,z+54)-12)/2);
+  y=.46+(y-.46)*t*t*(3-2*t);
  }
  return y+min(13,edge*edge*.265);
 }
@@ -468,8 +607,12 @@ function maple(color,winter,far=false){
 }
 function flora(k,l){
  let inst=Array.from({length:6},()=>[]),trees=[],rocks=[];
+ const reserved=(x,z)=>clearings[k].some(([a,b],i)=>sq(a-x)+sq(b-z)<(i===5?49:18))||
+  orchards[k].some(([a,b])=>sq(x-a)+sq(z-b)<10.9);
  const plant=(m,x,z,s)=>{
-  inst[m].push([x,height(x,z,k),z,s,rand()*TAU]);
+  const spin=rand()*TAU;
+  if(reserved(x,z))return;
+  inst[m].push([x,height(x,z,k),z,s,spin]);
   if(hypot(x,z)<boundary(atan2(z,x),k)+1)trees.push([x,z,s*(m<3?.25:.41)]);
  };
  if(!k){
@@ -489,7 +632,7 @@ function flora(k,l){
  // Farther ridges and remote clearings retain the same seed in the central valley.
  const centreSeed=seed;
  const free=(x,z)=>abs(x-pathX(z,k))>2.1&&!clearings[k].some(([a,b])=>sq(x-a)+sq(z-b)<27);
- for(let i=0;i<2200;i++){
+ for(let i=0;i<2940;i++){
   const a=range(0,TAU),r=sqrt(range(72**2,(boundary(a,k)+8)**2));
   const x=r*cos(a),z=r*sin(a),canopy=sin(x*.29)+sin(z*.24+.44*k)+cos((x+z)*.12);
   if(!free(x,z)||canopy<(k===1?-1.4:k===4?.7:-.6)||height(x,z,k)<.5)continue;
@@ -512,13 +655,15 @@ function flora(k,l){
  for(let i=0;i<560;i++){
   const x=range(-44,44),z=range(-44,44),y=height(x,z,k),s=range(.19,1.29)*(y<.65?1.27:.66);
   if(y<-.3||abs(x-pathX(z,k))<1.38||hypot(x,z-13)<3||l.points.some(([u,v])=>hypot(u-x,v-z)<1.9))continue;
-  rocks.push([x,y-.16*s,z,s,TAU*rand()]);if(s>.55)trees.push([x,z,s*.75]);
+  const spin=TAU*rand();
+  if(reserved(x,z))continue;
+  rocks.push([x,y-.16*s,z,s,spin]);if(s>.55)trees.push([x,z,s*.75]);
  }
  const rockSeed=seed;
- for(let i=0;i<550;i++){
+ for(let i=0;i<780;i++){
   const a=range(0,TAU),r=sqrt(range(70**2,(boundary(a,k)-1)**2));
   const x=r*cos(a),z=r*sin(a),y=height(x,z,k),s=range(.22,.96);
-  if(!free(x,z)||y<-.18)continue;
+  if(!free(x,z)||reserved(x,z)||y<-.18)continue;
   rocks.push([x,y-.16*s,z,s,TAU*rand()]);if(s>.55)trees.push([x,z,s*.75]);
  }
  seed=rockSeed;
@@ -540,9 +685,10 @@ function flora(k,l){
   const a=rand()*TAU,r=sqrt(range(44**2,70**2)),x=cos(a)*r,z=sin(a)*r;
   if(abs(x-pathX(z,k))<1.6)continue;
   const patch=sin(x*.38)+sin(z*.42);
-  plants[patch>.2?Math.floor(rand()*4):4].push([x,height(x,z,k)-.041,z,range(.67,1.42),TAU*rand()]);
+  const y=height(x,z,k);
+  if(y>.08)plants[patch>.2?Math.floor(rand()*4):4].push([x,y-.041,z,range(.67,1.42),TAU*rand()]);
  }
- for(let i=0;i<14200;i++){
+ for(let i=0;i<19000;i++){
   const a=rand()*TAU,r=sqrt(range(70**2,boundary(a,k)**2)),x=cos(a)*r,z=sin(a)*r;
   if(abs(x-pathX(z,k))<1.6)continue;
   const patch=sin(x*.38)+sin(z*.42),y=height(x,z,k);
@@ -579,16 +725,25 @@ function flora(k,l){
  return trees
 }
 function soil(k,l){
- const L=240,side=2*L+1;
+ const L=264,side=2*L+1;
+ const waterTiles=new Map();
  // Coarser skirt beyond the playable area hides the map edge in aerial shots.
- const axis=i=>.43*i+Math.sign(i)*(.35*max(0,abs(i)-72)+max(0,abs(i)-232)**1.9*.58);
+ const axis=i=>.43*i+Math.sign(i)*(.46*max(0,abs(i)-72)+max(0,abs(i)-256)**1.9*.58);
  const paletteSeed=seed;
  function sample(x,z){
   const y=height(x,z,k),d=abs(x-pathX(z,k))+.19*sin(z*2.86)+range(-.115,.115);
+  // Include adjacent cells at shorelines so a triangle crossing a tile edge
+  // is covered on both sides. One plane per wet tile, no coplanar overlaps.
+  if(y<.24){
+   for(let a=Math.floor((x-1)/32);a<=Math.floor((x+1)/32);a++)
+    for(let b=Math.floor((z-1)/32);b<=Math.floor((z+1)/32);b++)
+     waterTiles.set(32*a+b,[32*a+16,32*b+16]);
+  }
   const variation=clamp(.42+.24*cos(z*.8+x*.365)+.28*sin(x*.344-z*.51)+range(-.11,.11));
   let c=mix(tint(l.meadow[0]),tint(l.meadow[1]),variation);
   c=mix(c,tint(l.meadow[2]),clamp(.27+.25*sin(x*.9+z)+.17*cos(z*.57)));
   c=mix(c,tint(l.path),max(clamp((1.28-d)*3.2),clamp((.36-y)*4)));
+  if(onIce(x,z,k))c=mix([91,157,195],[189,228,251],.29+.29*variation+.32*clamp((hypot(x-70,z+54)-9)/3));
   if(y>4)c=mix(c,tint(l.stone),clamp((y-4)/8));
   return [[x,y,z],mul(c,range(.94,1.05)),[0,1,0]]
  }
@@ -607,7 +762,7 @@ function soil(k,l){
  seed=paletteSeed;
  for(let i=0;i<337*337*3;i++)rand();
  // Tile the grid for frustum culling. Border vertices are copied bit-for-bit.
- const span=80,stride=span+1;
+ const span=66,stride=span+1;
  const indices=new Uint16Array(span*span*6);
  for(let z=0,o=0;z<span;z++)for(let x=0;x<span;x++){
   const a=z*stride+x,c=a+stride;
@@ -626,8 +781,9 @@ function soil(k,l){
  for(let ring=0;ring<2;ring++){
   const len=420, layers=14, cells=[];
   for(let i=0;i<len;i++){
-   const a=TAU*i/len, peak=ring===0?36:18;
-   const h=peak+7*sin(9*a+2)+5*sin(17*a)+4*cos(32*a)+range(-1.9,1.9)-15*exp(-sq((a-.28)/.32));
+   const a=TAU*i/len,peak=[32,24,51,21,15][k]*(ring===0?1:.52);
+   const crags=k===2?1.56:k===0?.84:k===4?.28:.56;
+   const h=peak+crags*(7*sin(9*a+2)+5*sin(17*a)+4*cos(32*a)+range(-1.9,1.9))-15*exp(-sq((a-.28)/.32));
    const row=[];
    for(let j=0;j<=layers;j++){
     const t=j/layers,u=a+t*.017;
@@ -639,8 +795,9 @@ function soil(k,l){
   for(let i=0;i<len;i++)for(let j=0;j<layers;j++){
    const [a,b]=[cells[i],cells[(i+1)%len]];
    for(let f of [[a[j],b[j],a[j+1]],[a[j+1],b[j],b[j+1]]]){
-    const snow=f[0][1]>(k===2?12:19)+range(-2,2);
-    tri(...f,mul(tint(snow?0xffead9:ring?0x34576a:0x65819a),range(.87,1.1)),mul(f[0],-1))
+    const snow=f[0][1]>(k===2?12:29)+range(-2,2);
+    const horizon=[0x65819a,0x769079,0x829fc7,0xae94b0,0xd19380][k];
+    tri(...f,mul(tint(snow?0xffead9:ring?0x34576a:horizon),range(.87,1.1)),mul(f[0],-1))
    }
   }
  }
@@ -655,9 +812,10 @@ function soil(k,l){
  for(let i=0;i<32000;i++){
   const a=rand()*TAU,r=sqrt(range(45**2,70**2)),x=cos(a)*r,z=sin(a)*r;
   if(abs(x-pathX(z,k))<1.1)continue;
-  blades.push([x,height(x,z,k)-.041,z,range(.61,1.51),rand()*TAU]);
+  const y=height(x,z,k);
+  if(y>.08)blades.push([x,y-.041,z,range(.61,1.51),rand()*TAU]);
  }
- for(let i=0;i<52000;i++){
+ for(let i=0;i<68000;i++){
   const a=rand()*TAU,r=sqrt(range(70**2,(boundary(a,k)+1)**2)),x=cos(a)*r,z=sin(a)*r;
   if(abs(x-pathX(z,k))<1.1||sin(x*.36)+cos(z*.44)<-.94)continue;
   const y=height(x,z,k);
@@ -671,7 +829,8 @@ function soil(k,l){
   vertex([x+w*cos(a),-.02,z+w*sin(a)],mul(c,.64),[.15,.88,.25]);
   vertex([x+.124*sin(a),h,z-.124*cos(a)],mul(c,1.19),[.12,.94,.13],1)
  }
- end('grass','grass',blades)
+ end('grass','grass',blades);
+ return [...waterTiles.values()]
 }
 function dens(k,l){
  const loc=[];
@@ -721,73 +880,96 @@ function dens(k,l){
  }
  return loc
 }
-// All clients use the same orchard layout. Cluster IDs persist across world changes.
+// Coordinates and IDs from the original 0.4 orchard. Changing a river, a
+// tree or a cliff must never move a crop in an existing journal.
+const orchards=[
+ [
+  [3,10],[-6.6986,12.7082],[10,15],[-12.145,8.5388],[18.0163,3.8147],[-14,-3],
+  [6.8215,22.6165],[-18.8191,17.741],[25.6988,-10.7446],[-7.3012,-23.7446],[10.5759,-25.8821],[-3.0646,26.2619],
+  [-46.8628,7.9596],[-33.1712,-25.82],[1.3045,-56.0831],[45,-26],[54,11],[32.9171,48.7651],
+  [-3.4994,55.9336],[-39.4789,47.9465],[-23.4241,-52.8821],[116.3807,18.2118],[80.7773,92.2712],[-3.7067,93.0845],
+  [-57.5585,71.9469],[-98.5269,18.8717],[-91.7628,-50.5015],[-38.2799,-108.3367],[32.5019,-100.4004],[56.7925,-35.2871],
+  [166,30],[32,115],[-100,89],[-117,-79],[0,-125],[94,-57]
+ ],
+ [
+  [0.6191,4.7485],[-8.7077,12.5777],[7.7856,14.2913],[-11.9837,7.8147],[18,4],[-14,-3],
+  [8.562,21.5768],[-19.6076,17.7505],[26.562,-13.4232],[-7.83,-19.0739],[2.8151,-26.9446],[-7.6986,26.7082],
+  [-47.8303,7.2214],[-31.1489,-44.3304],[7.0513,-60.4571],[43.4203,-25.9357],[56.386,12.2573],[31.8093,45.571],
+  [-4.7738,53.3191],[-43.4241,40.1179],[-20.6942,-50.0238],[114.5562,36.6688],[47.0165,82.658],[-6.4956,78.0597],
+  [-82.4355,74.3104],[-96.4437,4.0353],[-103.0251,-74.7834],[-16.5965,-87.7985],[34.1711,-62.2825],[106.8588,-48.1924],
+  [146,51],[-23,128],[-104,108],[-144,-91],[-17,-140],[147,-42]
+ ],
+ [
+  [0.974,6.7698],[-7.5185,11.669],[9.6337,14.9352],[-12,8],[20.386,5.2573],[-12.8126,-4.18],
+  [7,24],[-20,18],[24.0283,-8.6846],[-10.4241,-25.8821],[13,-24],[-5,26],
+  [-48.8788,4.5488],[-35.5797,-38.9357],[12.861,-58.7399],[45,-26],[53.8215,9.6165],[36.1515,46.7429],
+  [-3.9792,49.6521],[-34.0009,39.2146],[-13.5828,-37.2488],[65.8652,30.3064],[37.8373,89.9759],[-28.3315,91.8953],
+  [-84.5961,54.6552],[-121.7753,-15.2427],[-62.4142,-61.5905],[-4.0476,-80.8686],[61.1573,-82.7846],[127.6019,-28.0975],
+  [84,81],[-40,133],[-110,88],[-141,-75],[1,-115],[145,-73]
+ ],
+ [
+  [4.108,11.9376],[-6.6986,12.7082],[6.4815,14.669],[-12,8],[20.196,2.9879],[-18.0217,0.309],
+  [8.108,25.9376],[-18.892,19.9376],[24.6337,-11.0648],[-11.8627,-25.8386],[12.2506,-22.9353],[-5,26],
+  [-48,7],[-34.6712,-35.3411],[4.4393,-54.1798],[47.196,-27.0121],[50.1373,9.1614],[33,47],
+  [-7.5179,49.416],[-41,42],[-18.804,-52.0121],[80.1348,53.2597],[-14.7494,81.0647],[-46.3681,93.8105],
+  [-101.1388,41.0538],[-91.2904,-26.6563],[-36.9626,-51.6547],[12.6875,-114.8857],[82.5674,-82.1887],[82.9535,-5.3615],
+  [102,85],[-32,147],[-139,75],[-130,-31],[73,-144],[120,-116]
+ ],
+ [
+  [4.108,11.9376],[-14.1849,9.0554],[8.8093,13.571],[-11.5288,5.9136],[17.0283,6.3154],[-19.6152,-1.0261],
+  [7,24],[-20,18],[28.7859,-8.3002],[-9.1907,-25.429],[10.974,-27.2302],[-5,26],
+  [-44.6965,13.5624],[-32.892,-37.0624],[10.386,-54.7427],[44.855,-25.4612],[53.0283,13.3154],[31.4203,47.0643],
+  [-3.5288,50.9136],[-37.9504,46.4492],[-19.0646,-50.7381],[69.6222,70.1238],[6.8781,87.6685],[-70.293,98.659],
+  [-73.8723,17.708],[-61.5068,-31.3548],[-45.8201,-100.4003],[29.6112,-106.1623],[70.5494,-48.5429],[80.3032,7.6889],
+  [111,96],[-42,159],[-119,76],[-121,-43],[24,-147],[117,-41]
+ ]
+];
 function orchard(k,points,obstacles){
  const sites=[[points[0][0],points[0][2],0]];
- const anchors=[[3,10],[-4,12],[10,15],[-12,8],[18,4],[-14,-3],[7,24],[-20,18],[25,-11],[-8,-24],[13,-24],[-5,26],
-  [-48,7],[-34,-39],[8,-56],[45,-26],[54,11],[33,47],[-4,53],[-41,42],[-21,-51]];
- // These crops were displaced by the old cave approaches or the old rim.
- // Keep their original locations even though the obstacles have moved.
- if(k===0){anchors[13]=[-33.1712,-25.82];anchors[19]=[-39.4789,47.9465]}
- if(k===1)anchors[20]=[-20.6942,-50.0238];
- if(k===2){anchors[14]=[12.861,-58.7399];anchors[19]=[-34.0009,39.2146];anchors[20]=[-13.5828,-37.2488]}
- // Append one crop per outer sector. Original IDs still refer to the same fruit.
- for(let i=0;i<9;i++){
-  const a=TAU*(i+.22)/9+k*.16,r=boundary(a,k)-16;
-  anchors.push(k===3&&i===1?[-14,80]:[cos(a)*r,sin(a)*r]);
- }
- const gates=entrances(k);
- for(const [x0,z0] of anchors){
-  const type=1+(sites.length-1)%3,tree=type===2;
-  for(let i=0;i<190;i++){
-   const x=x0+cos(2.4*i)*i*.093,z=z0+sin(2.4*i)*i*.093,y=height(x,z,k);
-   if(y<.55||hypot(x,z)>boundary(atan2(z,x),k)-3||gates.some(([a,b])=>hypot(a-x,b-z)<9)||hypot(x,z-13)<(tree?6.6:3.3)||abs(x-pathX(z,k))<2.1||
-     clearings[k].some(([u,v])=>sq(x-u)+sq(z-v)<12)||
-     obstacles.some(([u,v,r])=>sq(x-u)+sq(z-v)<sq(r+2.6))||
-     points.some(([u,,v])=>hypot(x-u,z-v)<4.4))continue;
-   const id=sites.length;sites.push([x,z,type]);obstacles.push([x,z,tree?.32:.61]);
-   const fruit=[];
-   if(tree){
-    stick([0,-.3,0],[.09,2.38,0],.198,.099,0x684431,10);
-    for(let i=0;i<7;i++){
-     const a=i*2.39,y=1.87+i*.21,u=1.12*cos(a),v=1.12*sin(a);
-     stick([0,1.08+i*.13,0],[u,y+.13,v],.093,.037,0x674137,8);
-     ball([u,y+.24,v],[.93,.55,.95],k===2?0xa9bbc0:i%2?lands[k].leaf[2]:0x648236,9,6,.45,.16);
-     for(const b of [-.39,0,.39])fruit.push([x+u+.58*cos(a+b*2),height(x,z,k)+y-.31+b*.29,z+v+.58*sin(a+b*2),1+b*.25,a]);
-    }
-   }else{
-    for(let j=0;j<12;j++){
-     const a=TAU*j/12,h=.39+.115*cos(7*j);
-     ball([.34*cos(a),h-.118,.34*sin(a)],[.31,.277,.304],k===2?0x527976:j%2?0x507039:0x829e40,7,5,.3,.19);
-     stick([0,-.05,0],[.58*cos(a),h+.12,.58*sin(a)],.046,.012,0x70462c,6);
-     for(const b of [0,.151])fruit.push([x+.625*cos(a+b),y+h+.096+b*.5,z+.625*sin(a+b),.82+b,a]);
-    }
+ for(const [x,z] of orchards[k]){
+  const type=1+(sites.length-1)%3,tree=type===2,y=height(x,z,k);
+  const id=sites.length;sites.push([x,z,type]);obstacles.push([x,z,tree?.32:.61]);
+  const fruit=[];
+  if(tree){
+   stick([0,-.3,0],[.09,2.38,0],.198,.099,0x684431,10);
+   for(let i=0;i<7;i++){
+    const a=i*2.39,y=1.87+i*.21,u=1.12*cos(a),v=1.12*sin(a);
+    stick([0,1.08+i*.13,0],[u,y+.13,v],.093,.037,0x674137,8);
+    ball([u,y+.24,v],[.93,.55,.95],k===2?0xa9bbc0:i%2?lands[k].leaf[2]:0x648236,9,6,.45,.16);
+    for(const b of [-.39,0,.39])fruit.push([x+u+.58*cos(a+b*2),height(x,z,k)+y-.31+b*.29,z+v+.58*sin(a+b*2),1+b*.25,a]);
    }
-   end('orchard'+id,tree?'tree':'solid',[[x,y,z,1,0]]);
-   const r=tree?.137:.095;
-   const color=[[0x5154b6,0xe6421c,0xfeaf20],[0x723374,0xffbb27,0xd02830],[0x53549f,0xeb4133,0xf9801b],[0x4851ad,0xe53940,0xfa6e92],[0x52439c,0xff8731,0xc91c41]][k][type-1];
-   if(tree){
-    for(let i=0;i<5;i++){
-     const a=i*TAU/5;
-     ball([r*.32*cos(a),.008,r*.32*sin(a)],[r*.73,r*.91,r*.73],mul(tint(color),.95+i*.02),10,7,.93);
-    }
-    ball([0,-r*.88,0],[.016,.01,.016],0x592126,7,5);
-   }else{
-    ball([0,0,0],[r,r,r],color,12,8,.89);
-    ball([0,.089,0],[.03,.01,.03],0x513343,6,4);
+  }else{
+   for(let j=0;j<12;j++){
+    const a=TAU*j/12,h=.39+.115*cos(7*j);
+    ball([.34*cos(a),h-.118,.34*sin(a)],[.31,.277,.304],k===2?0x527976:j%2?0x507039:0x829e40,7,5,.3,.19);
+    stick([0,-.05,0],[.58*cos(a),h+.12,.58*sin(a)],.046,.012,0x70462c,6);
+    for(const b of [0,.151])fruit.push([x+.625*cos(a+b),y+h+.096+b*.5,z+.625*sin(a+b),.82+b,a]);
    }
-   ball([-.04,r*.55,-r*.69],[r*.185,r*.132,r*.146],mix(tint(color),[255,247,205],.54),7,4);
-   stick([0,r*.78,0],[.033,r+.068,0],.012,.009,0x514326,5);
-   ball([.056,r+.018,.025],[.06,.012,.038],0x819f35,6,4);
-   end('fruit'+id,'solid',fruit);
-   break
   }
+  end('orchard'+id,tree?'tree':'solid',[[x,y,z,1,0]]);
+  const r=tree?.137:.095;
+  const color=[[0x5154b6,0xe6421c,0xfeaf20],[0x723374,0xffbb27,0xd02830],[0x53549f,0xeb4133,0xf9801b],[0x4851ad,0xe53940,0xfa6e92],[0x52439c,0xff8731,0xc91c41]][k][type-1];
+  if(tree){
+   for(let i=0;i<5;i++){
+    const a=i*TAU/5;
+    ball([r*.32*cos(a),.008,r*.32*sin(a)],[r*.73,r*.91,r*.73],mul(tint(color),.95+i*.02),10,7,.93);
+   }
+   ball([0,-r*.88,0],[.016,.01,.016],0x592126,7,5);
+  }else{
+   ball([0,0,0],[r,r,r],color,12,8,.89);
+   ball([0,.089,0],[.03,.01,.03],0x513343,6,4);
+  }
+  ball([-.04,r*.55,-r*.69],[r*.185,r*.132,r*.146],mix(tint(color),[255,247,205],.54),7,4);
+  stick([0,r*.78,0],[.033,r+.068,0],.012,.009,0x514326,5);
+  ball([.056,r+.018,.025],[.06,.012,.038],0x819f35,6,4);
+  end('fruit'+id,'solid',fruit);
  }
  return sites
 }
 function cairns(k,l,obstacles){
  return clearings[k].map(([x,z],i)=>{
   const y=height(x,z,k);
+  if(i===5)return [x,y,z]; // The walk-in cavern has its own portal.
   // The target stays walkable. Put the marker beside it on the driest side.
   let best=-Infinity,base;
   for(let n=0;n<12;n++){
@@ -859,11 +1041,17 @@ function caves(k,l,passages,obstacles){
 }
 export function generate(k){
  seed=8704+k;groups=[];begin();const l=lands[k];
- soil(k,l);const obstacles=flora(k,l),points=dens(k,l);
+ const waterTiles=soil(k,l),obstacles=flora(k,l),points=dens(k,l);
+ if(k===2){
+  const clearIce=(x,z)=>sq(x-70)+sq(z+54)>13**2;
+  for(const g of groups)if(g.name==='boulders'||['tree','plant','grass'].includes(g.kind))
+   g.instances=g.instances.filter(([x,,z])=>clearIce(x,z));
+  for(let i=obstacles.length-1;i>=0;i--)if(!clearIce(...obstacles[i]))obstacles.splice(i,1);
+ }
  const sites=orchard(k,points,obstacles);
  const passages=entrances(k);caves(k,l,passages,obstacles);
  const secrets=cairns(k,l,obstacles);
- return {land:l,passages,obstacles,points,sites,secrets,pool:pools[k],groups,route:tour(k,obstacles,points)}
+ return {land:l,passages,obstacles,points,sites,secrets,pool:pools[k],relief:relief[k],waterTiles,groups,route:tour(k,obstacles,points)}
 }
 
 // Route the demo once during world generation. Half-metre cells leave clearance for

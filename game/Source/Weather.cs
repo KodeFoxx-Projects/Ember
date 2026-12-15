@@ -147,6 +147,7 @@ public partial class Valley
         forecastAge=ForecastBlend;
         Shelter=hideUntil=0;
         windTravel=Vector2.Zero;
+        ReadSoil();
         SetupShoreline();
         if(stormDrops==null){
             // The same world-space particle lattice works in every region. Upload
@@ -233,6 +234,7 @@ public partial class Valley
         Breeze=Mathf.Clamp(baseWind+.09f*Sin(.21f*windTime)+(.33f+.13f*squall)*Gust+.38f*squall,0,1);
         WindDir=Vector2.FromAngle(.36f+world*.85f+.53f*Sin(.041f*windTime)+.21f*Sin(.17f*windTime)+.12f*Gust);
         // Integrate speed rather than multiplying a changing wind by elapsed time.
+        SoilStep(dt);
         windTravel+=WindDir*((.17f+Breeze)*dt);
         leafTime+=dt*(.68f+.61f*Breeze+.28f*Gust);
         float litter=world switch{1=>.46f,3=>.36f,_=>.09f};

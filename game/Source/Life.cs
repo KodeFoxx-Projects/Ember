@@ -25,7 +25,7 @@ public partial class Valley
     private Vector2 approach;
     private float pickSide;
     internal int language;
-    internal string Prompt=>act>0||rest>0?"":nearest>=0?entries[nearest][1]:nearPlant==null?"":Crop(nearPlant);
+    internal string Prompt=>act>0||rest>0?"":DoorPrompt!=""?DoorPrompt:nearest>=0?entries[nearest][1]:nearPlant==null?"":Crop(nearPlant);
     private string Crop(Patch p)=>p.Type switch{
         0=>entries[0][1],1=>world==1?"Pluk een pruim":"Eet bosbessen",
         2=>world==1?"Schud een peer los":"Schud een appel los",
@@ -43,6 +43,7 @@ public partial class Valley
     private Vector3 Nose=>head.ToGlobal(new(0,.026f,Featured.Id switch{"arctic"=>-.398f,"fennec"=>-.446f,"red"=>-.478f,"gray"=>-.491f,_=>-.521f}));
     private void ResetLife(){
         zen=false;zenAge=0;pin=-1;nearPlant=picking=null;calling=whine=0;
+        ResetFoxVoice();
         lake.SetShaderParameter(ClockParam,tick);
     }
     private void Proximity(){
@@ -139,13 +140,19 @@ public partial class Valley
     }
     private void Talk(bool yes=true,string? mood=null){
         if(calling>0||picking!=null||rest>0)return;
-        calling=.87f;
         Voice(mood??(yes?"call":"no"));
         if(!yes)return;
+        if(Underground){
+            if(Foundry)mineEcho=1;
+            else if(!GreetFish())GreetFauna();
+            return;
+        }
         if(location.DistanceTo(Spot(2))<5){Flee();return;}
+        if(!CanGreet()&&GreetFish())return;
         if(Height(location.X,location.Y)<.41f||nearest==1){
             Droplets(nearest==1?places[1]:Nose);Foley("splash");return;
         }
+        if(!zen&&GreetFauna())return;
         if(!zen&&CallDeer()){
             greetingTime=.001f;messageTimer=sniff=orbit=0;return;
         }

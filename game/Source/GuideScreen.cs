@@ -12,12 +12,12 @@ public partial class Hud
         Panel(x,y,1218,832,Fade(Ink,.99f),34);
         Text("Veldgids",x+56,y+81,51,Paper,false,true);
         float headingWidth=roman.GetStringSize(Game.Tr("Veldgids"),HorizontalAlignment.Left,-1,51).X;
-        Text(Game.NoteCount+" / 50",x+86+headingWidth,y+77,23,Gold);
+        Text(Game.NoteCount+" / 105",x+86+headingWidth,y+77,23,Gold);
         Text(Game.Tr("Meditaties")+"    "+Game.Unlocked+" / 5",x+954,y+75,21,Gold,true);
         Text("×",x+1162,y+71,34,Paper,true);
         Line(new(x+56,y+110),new(x+1162,y+110),Fade(Paper,.22f));
         for(int i=0;i<Game.ChapterCount;i++)
-            Panel(x+56+i*45,y+139,38,5,i==page?Gold:Fade(Paper,.21f),3);
+            Panel(x+56+i*21.2f,y+139,18,5,i==page?Gold:Fade(Paper,.21f),3);
         foreach(int sign in new[]{-1,1}){
             float b=x+278+sign*196;
             DrawCircle(new(b,y+201),26,Over(b-27,y+174,54,54)?Moss:new Color("29433b"),true,-1,true);
@@ -58,11 +58,11 @@ public partial class Hud
         }
         Line(new(left,y+554),new(left+531,y+554),Fade(Paper,.24f));
         if(Game.IslandPage){
-            bool unlocked=Game.HasMeditation(page-1);
+            bool unlocked=Game.HasMeditation(Game.PageWorld);
             Text(unlocked?"Meditatie":"Nog te ontdekken",left,y+608,18,Dim);
-            Text(unlocked?Game.MeditationTitle(page):"Meditatie",left,y+652,27,Gold,false,true);
+            Text(unlocked?Game.MeditationTitle(Game.PageWorld+1):"Meditatie",left,y+652,27,Gold,false,true);
             Panel(left+262,y+592,276,66,Over(left+262,y+592,276,66)?Moss:new Color("315749"),16);
-            ControlBadge("Enter",PadGlyph.A,Game.world==page-1?"Volg het spoor":"Reis en volg",left+275,y+633,65);
+            ControlBadge("Enter",PadGlyph.A,Game.world==Game.PageWorld?"Volg het spoor":"Reis en volg",left+275,y+633,65);
         }else{
             Text("Ga rustig op ontdekking",left,y+611,26,Gold,false,true);
             DrawMultilineString(sans,new(left,y+648),Game.Tr("Volg op de kaart een ruit naar een stapel stenen. Elk eiland heeft een eigen meditatie."),HorizontalAlignment.Left,531,18,-1,Dim);
@@ -70,14 +70,17 @@ public partial class Hud
         Line(new(x+56,y+755),new(x+1162,y+755),Fade(Paper,.22f));
         ControlBadge("← →",PadGlyph.DPadLR,"Hoofdstuk",x+58,y+800,64);
         ControlBadge("↑ ↓",PadGlyph.DPadUD,"Kiezen",x+332,y+800,55);
+        if(Game.IslandPage)ControlBadge("G",PadGlyph.R3,"Snelreizen",x+511,y+800);
         ControlBadge("M",PadGlyph.View,"Kaart",x+754,y+800);
         ControlBadge("Esc",PadGlyph.B,"Terug",x+1006,y+800,53);
     }
     private void GuideClick(Vector2 p){
         float x=p.X-cx+609,y=p.Y-cy+416;
         if(x<0||y<0||x>1218||y>832||x>1119&&y<110||y>754&&x>=990){Game.Command(Key.Escape);return;}
+        if(y>754&&x>=503&&x<742&&Game.IslandPage){Game.Command(Key.G);return;}
         if(y>754&&x>=742){Game.Command(Key.M);return;}
         if(x>=55&&x<=501){
+            if(y>=122&&y<161){Game.SelectChapter((int)((x-55)/21.2f));return;}
             if(y>=168&&y<=232){Game.Command(x<278?Key.Left:Key.Right);return;}
             if(y>=262&&y<732&&(y-262)%94<=81)Game.SelectNote((int)((y-262)/94));
         }

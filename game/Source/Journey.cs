@@ -16,8 +16,18 @@ public partial class Valley
     internal float crossing;
     private int doorway=-1;
     private float arrival;
-    internal float Boundary(float a)=>113+17*Sin(2*a+world*1.1f)+13*Sin(3*a+world*1.72f)+
-        8*Cos(5*a+.6f*world)+5*Sin(9*a-.84f*world)+2.4f*Cos(13*a+world);
+    internal float Boundary(float a){
+        float r=113+17*Sin(2*a+world*1.1f)+13*Sin(3*a+world*1.72f)+
+            8*Cos(5*a+.6f*world)+5*Sin(9*a-.84f*world)+2.4f*Cos(13*a+world);
+        float accent=world switch{
+            0=>12*Cos(2*a+.5f)+5*Sin(5*a),
+            1=>8-11*Cos(2*a-.18f),
+            2=>7*Sin(11*a)+3*Cos(18*a-.8f),
+            3=>8+11*Cos(5*a-2),
+            _=>8+10*Cos(3*a-4)
+        };
+        return 1.21f*(r+accent*(154-r)/(162-r))+6*Sin(7*a+.4f*world)+4*Cos(11*a-2*world);
+    }
     private void Travel(float dt){
         if(choosing||demo||photo||zen||act>0)return;
         if(arrival>0){arrival=Max(0,arrival-dt);crossing=Ease(0,1.3f,arrival);return;}

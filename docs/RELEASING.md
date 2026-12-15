@@ -2,13 +2,13 @@
 
 [Startpagina](../README.md) · [Mac-build](BUILD-macOS.md) · [Windows-build](BUILD-Windows.md) · [Ondertekening](SIGNING.md) · [Bord](BOARD.md)
 
-**0.4 · `20261215-1126` is de kandidaat met de veldgids.** Gebruik `main` en `codex/draft/0.4-beta` voor dezelfde geteste commit. Het oudere concept 0836 bevat de kleinere eilanden. Controleer de doelcommit voor je een concept kiest. De [publieke bèta 0.2](https://github.com/KodeFoxx-Projects/Ember/releases/tag/v0.2-beta.20261215-0516) blijft de huidige download. Het [bord van 0.2](https://github.com/KodeFoxx-Projects/Ember/issues/5) is gearchiveerd. Houd verdere controles bij op het [ontwikkelbord](BOARD.md).
+**0.4 · openbare bèta `20261215-1158`**. De [release](https://github.com/KodeFoxx-Projects/Ember/releases/tag/v0.4-beta.20261215-1158) hoort bij `main` en `codex/release/0.4-beta`. Het eerdere concept van 0836 is een oudere build. Bij 1126 werd de concepttaak geannuleerd. Gebruik voor 1158 de rechtstreekse publicatieroute. Houd de fysieke proeven bij op het [ontwikkelbord](BOARD.md).
 
 Gebruik `main` voor de geïntegreerde ontwikkeling van 0.4. De gepubliceerde branches voor 0.1 en 0.2 blijven bestaan. Een correctie binnen dezelfde reeks krijgt een nieuw buildnummer in de tijdzone Europe/Brussels.
 
 ## Concept voor de Mac-test
 
-De huidige opdracht voor 0.4 is een **concept**. Controleer de build en commit volgens de stappen hieronder. `node tools/release.mjs draft` geeft de aparte conceptbranch. Stuur de geteste commit naar main en de conceptbranch.
+Voor een latere proefbuild zonder openbare download kun je eerst een concept maken. Controleer het buildnummer, de commit en de doelbranch met `node tools/release.mjs draft`. Gebruik voor een nieuw concept een nieuw buildnummer.
 
 ```sh
 git push --atomic origin HEAD:refs/heads/main HEAD:refs/heads/codex/draft/0.4-beta
