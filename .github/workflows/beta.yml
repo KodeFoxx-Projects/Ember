@@ -16,10 +16,11 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-          persist-credentials: false
+      - name: Clone using the server object format
+        run: |
+          git clone --no-checkout "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" .
+          git fetch origin "$GITHUB_REF"
+          git checkout --detach "$GITHUB_SHA"
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -47,9 +48,11 @@ jobs:
     runs-on: macos-15
     timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
+      - name: Clone using the server object format
+        run: |
+          git clone --no-checkout "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" .
+          git fetch origin "$GITHUB_REF"
+          git checkout --detach "$GITHUB_SHA"
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -63,6 +66,7 @@ jobs:
           git diff --exit-code
       - name: Publish GitHub prerelease
         env:
+          GH_REPO: ${{ github.repository }}
           GH_TOKEN: ${{ github.token }}
         run: |
           tag="$(node tools/release.mjs tag)"

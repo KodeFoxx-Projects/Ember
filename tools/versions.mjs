@@ -5,7 +5,7 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 process.chdir(fileURLToPath(new URL('../',import.meta.url)));
 const execute=(exe,...args)=>execFileSync(exe,args,{encoding:'utf8',maxBuffer:12e6});
-const curl=(...args)=>execute("curl","-fsSL","--connect-timeout","10","--retry","1",...args);
+const curl=(...args)=>execute("curl","-fsSL","--connect-timeout","15","--retry","3",...args);
 const api=url=>JSON.parse(curl("--max-time","35",url));
 const lock=fs.existsSync('versions.json')?JSON.parse(fs.readFileSync('versions.json')):{};
 const windows=process.platform==='win32';

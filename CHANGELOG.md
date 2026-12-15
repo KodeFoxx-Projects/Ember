@@ -1,5 +1,10 @@
 # Wijzigingen in Ember
 
+## 0.1 bèta · 20261215-0424
+
+- GitHub Actions neemt het SHA-256-formaat van de repository over bij het klonen.
+- De installer herhaalt tijdelijke downloadfouten tot drie keer. De gepubliceerde hashes blijven verplicht.
+
 ## 0.1 bèta · 20261215-0414
 
 Eerste speelbare desktopbèta met een lichtere Three.js-versie.
