@@ -105,6 +105,18 @@ Een knorrend buikje|A rumbling tummy|Un ventre qui gargouille
 Zware pootjes|Tired paws|Pattes fatiguées
 Zoek fruit op de kaart en eet met E.|Find fruit on the map and press E to eat.|Repère les fruits sur la carte et mange avec E.
 Ga zitten met X om uit te rusten.|Press X to sit and rest.|Assieds-toi avec X pour te reposer.
+Ga zitten met Y om uit te rusten.|Press Y to sit and rest.|Assieds-toi avec Y pour te reposer.
+Zoek fruit op de kaart en eet met X.|Find fruit on the map and press X to eat.|Repère les fruits sur la carte et mange avec X.
+Open je dagboek met View om verder te reizen.|Open the map with View to travel on.|Ouvre la carte avec View pour voyager.
+Alle vijf sporen gevonden. Reis verder met View.|All five trails found. Travel on with View.|Cinq pistes découvertes. Voyage avec View.
+Alle sporen gevonden. Reis verder met View.|All trails found. Travel on with View.|Toutes les pistes découvertes. Voyage avec View.
+Bevroren meer|Frozen lake|Lac gelé
+Overslaan|Skip|Passer
+Vijf werelden om tot rust te komen|Five worlds to unwind in|Cinq mondes pour se ressourcer
+Op het ijs|On the ice|Sur la glace
+Volg het spoor naar het ijs in het noordoosten.|Follow the trail to the ice in the northeast.|Suis la piste vers la glace au nord-est.
+Bij de ingang|At the entrance|À l’entrée
+Volg het spoor en daal af bij de blauwe boog.|Follow the trail and descend at the blue arch.|Suis la piste et descends sous l’arche bleue.
 Natte pootjes|Wet paws|Pattes mouillées
 Ga op de oever zitten.|Sit on the shore.|Assieds-toi sur la rive.
 Zoete bramen|Sweet blackberries|Mûres sucrées

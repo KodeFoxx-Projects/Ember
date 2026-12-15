@@ -78,7 +78,7 @@ public partial class Valley
             lastDetail=level;
         }
         if(!choosing&&!photo&&!settings&&!journal){
-            float wetTarget=Max(Rain*(.88f-.48f*Snow),swim);
+            float wetTarget=Max(Max(Rain*(.88f-.48f*Snow),swim),fallContact);
             wetFur=Smooth(wetFur,wetTarget,Damp(wetTarget>wetFur?2.8f:shake>0?1.54f:.095f,dt));
         }
         var wind=new Vector4(WindDir.X,WindDir.Y,Breeze,wetFur);

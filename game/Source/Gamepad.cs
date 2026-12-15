@@ -58,7 +58,8 @@ public partial class Valley
         if(capturing||!usingGamepad)return;
         if(e is InputEventKey {Pressed:true} or InputEventMouseButton {Pressed:true}){
             usingGamepad=false;
-        }else if(e is InputEventMouseMotion m&&m.Relative.LengthSquared()>36){
+        }else if(e is InputEventMouseMotion m&&m.Relative.LengthSquared()>36&&
+                 (m.ButtonMask!=0||choosing||settings||journal||about||Naming)){
             usingGamepad=false;
         }
     }

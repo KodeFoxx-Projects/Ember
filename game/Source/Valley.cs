@@ -25,8 +25,12 @@ public partial class Valley : Node3D
     internal float DistanceTo(int i)=>location.DistanceTo(new Vector2(places[i].X,places[i].Z));
     public override void _Ready(){
         GetTree().AutoAcceptQuit=false;
-        if(FileAccess.FileExists("res://Ember.icns"))
+        if(OS.HasFeature("macos")&&FileAccess.FileExists("res://Ember.icns"))
             DisplayServer.SetNativeIcon(ProjectSettings.GlobalizePath("res://Ember.icns"));
+        else{
+            using var icon=Image.LoadFromFile("res://Data/Ember.png");
+            DisplayServer.SetIcon(icon);
+        }
         var args=OS.GetCmdlineUserArgs();
         capturing=args.Length>=2&&args[0]=="--capture";
         if(capturing){
@@ -58,6 +62,8 @@ public partial class Valley : Node3D
         fox=Math.Max(0,Array.FindIndex(foxes,p=>p.Id==chosenId));
         SetupUi();
         OpenDen(false);
+        introTest=capturing&&Array.IndexOf(args,"--intro-test")>=0;
+        if(!capturing||introTest)StartIntro();
         if(reel)StartReel();
     }
     private void Enter(int id){
@@ -76,7 +82,7 @@ public partial class Valley : Node3D
         ResetMotion();ResetLife();
         UpdatePose(0);Camera(1);
         SetupEffects();BuildEntrance();UpdateHarvest();
-        Music();
+        if(!Intro)Music();
     }
     private string? chosenId;
     private void ReadSave(){
@@ -103,7 +109,7 @@ public partial class Valley : Node3D
         if(file.GetValue("settings","fullscreen",false).AsBool())FullscreenMode(true);
     }
     private void Save(){
-        if(!capturing)JournalConfig().Save("user://journal.cfg");
+        if(!capturing&&!Intro)JournalConfig().Save("user://journal.cfg");
     }
     private ConfigFile JournalConfig(){
         var file=new ConfigFile();file.SetValue("fox","memories",demo?beforeDemo.Memories:memories);
@@ -181,8 +187,8 @@ public partial class Valley : Node3D
         if(journal){
             if(key is Key.Key1 or Key.Key2 or Key.Key3 or Key.Key4 or Key.Key5){Enter((int)key-(int)Key.Key1);Save();}
             if(key==Key.R){if(Underground){journal=false;ReturnOutside();}else Enter(world);Save();}
-            if(key==Key.Up)row=(row+4)%5;
-            if(key==Key.Down)row=(row+1)%5;
+            if(key==Key.Up)row=(row+AtlasRows-1)%AtlasRows;
+            if(key==Key.Down)row=(row+1)%AtlasRows;
             if(key==Key.G){QuickTravel();return;}
             if(key==Key.Enter){if(Underground)TrackBelow(row);else Mark(row);}
             return;
@@ -200,6 +206,10 @@ public partial class Valley : Node3D
         logical is Key.M or Key.Plus or Key.Minus or Key.U or Key.H || seated&&logical is Key.W or Key.Z ? logical : physical;
     public override void _Input(InputEvent e){
         if(capturing)return;
+        if(Intro){
+            if(SkipIntro(e))GetViewport().SetInputAsHandled();
+            return;
+        }
         if(HandleGamepadInput(e)){GetViewport().SetInputAsHandled();return;}
         NoteKeyboardOrMouse(e);
         if(Naming){
@@ -230,6 +240,11 @@ public partial class Valley : Node3D
     private static readonly StringName FoxParam=new("fox_pos"),MouseParam=new("mouse_pos"),RestFocus=new("rest_focus");
     private bool partFlowers;
     public override void _Process(double delta){
+        if(Intro){
+            IntroStep(delta);
+            return;
+        }
+        if(introTest){TestIntroReturn();return;}
         Adapt(delta);
         float dt=Min((float)delta,.05f);
         if(visualTest)dt=1f/60;

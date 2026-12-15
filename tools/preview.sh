@@ -3,6 +3,14 @@ set -eu
 cd "$(dirname "$0")/.."
 mkdir -p artifacts
 app="${EMBER_APP:-build/Ember.app}/Contents/MacOS/Ember"
+if [[ "${1:-}" == "--intro-test" ]]; then
+    mkdir -p artifacts/opening
+    "$app" --resolution 1440x864 --audio-driver Dummy -- --capture "$PWD/artifacts/opening" --intro-test > artifacts/opening/engine.log 2>&1
+    grep 'Ember test: five camera paths' artifacts/opening/engine.log
+    grep 'Ember test: keyboard, controller and mouse skip to fox selection OK' artifacts/opening/engine.log
+    if grep -Eq 'ERROR:|Leaked instance|WARNING:' artifacts/opening/engine.log; then exit 1; fi
+    exit 0
+fi
 if [[ "${1:-}" == "--guide-test" ]]; then
     mkdir -p artifacts/field
     "$app" --resolution 1600x960 --audio-driver Dummy -- --capture "$PWD/artifacts/field" --guide-test > artifacts/field/engine.log 2>&1

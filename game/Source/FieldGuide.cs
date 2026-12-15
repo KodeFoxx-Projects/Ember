@@ -123,6 +123,7 @@ public partial class Valley
         if(observeDelay>0)return;
         observeDelay=.18f;
         if(Underground)return;
+        if(pin==5&&world==2&&destination==IceLake&&FrozenAt(location)){pin=-1;sniff=0;}
         if(!SiteKnown(10)&&ByFloats){
             DiscoverNote(Notes[75+world*5]);
             if(pin==5&&destination==FloatSite){pin=-1;sniff=0;}

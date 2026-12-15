@@ -25,12 +25,31 @@ public partial class Valley
         RequireProfile(!journal&&Tracking&&Waypoint==Cairn(5),"guide to door");
         VisitDoor();
         RequireProfile(Tracking&&Waypoint==Below(4),"continue underground");
+        calling=0;Command(Key.T);
+        RequireProfile(echoRadius==0&&voice.Bus==CaveBus,"call in cavern");
+        BelowStep(.04f);
+        float front=echoRadius;
+        BelowStep(0);
+        RequireProfile(front>0&&echoRadius==front,"echo freezes with cave");
+        calling=0;
         for(int i=0;i<118;i++){
             BelowStep(.04f);MixCave(.04f,0);
         }
         RequireProfile(drips!=null&&heardDrops==CaveDripCount&&CaveWaterSource.IsFinite(),"underground ambience");
         if(world==2)RequireProfile(heardDrops>0,"melting icicles");
         if(world>=3)RequireProfile(trickle!=null&&trickle.Playing,"flowing water");
+        if(world>=3){
+            float before=wetFur;
+            wetFur=0;
+            SetDoorPose(CavePoolCenter,0);
+            for(int i=0;i<24;i++){BelowStep(.05f);WorldDetail(.05f);}
+            RequireProfile(InCavePool(actor.Position)&&fallContact>.65f&&wetFur>.68f,"waterfall soaks coat");
+            float soaked=wetFur;
+            SetDoorPose(new(TunnelX(16),16),0);
+            BelowStep(.05f);WorldDetail(1);
+            RequireProfile(fallContact==0&&!InCavePool(actor.Position)&&wetFur<soaked&&wetFur>.35f,"coat dries gradually");
+            wetFur=before;GD.Print($"Ember test: waterfall {world}, wet coat and drying OK.");
+        }
         if(world==4)CheckTideFish();
         RequireProfile(deepMusic?.Playing==true&&jewels.Count==4&&skylights.Count==3,"cavern score and lights");
         var guest=denGuests[0];
@@ -56,6 +75,7 @@ public partial class Valley
         for(int i=0;i<14;i++)CaveStep(.1f);
         RequireProfile(deepMusic==null&&mineReply==null,"release cavern score");
         RequireProfile(denGuests.Length==0&&trickle==null&&drips==null,"cave teardown");
+        RequireProfile(echoRadius<0&&voice.Bus==SfxBus,"end cavern echo");
         RequireProfile(!Underground&&land.Visible&&actor.GetParent()==land&&crossing==0,"exit "+world);
     }
     private void GuideFrame(){
@@ -161,7 +181,17 @@ public partial class Valley
                         distance=3.1f;pitch=.21f;
                         Camera(1);CaveCamera();
                         break;
-                    case 19:Shot("spring-"+island);Command(Key.X);break;
+                    case 19:
+                        Shot("spring-"+island);
+                        if(island>=3){
+                            SetDoorPose(CavePoolCenter,0);
+                            for(int i=0;i<22;i++){BelowStep(.05f);WorldDetail(.05f);}
+                            Camera(1);CaveCamera();
+                        }
+                        break;
+                    case 22:
+                        if(island>=3)Shot("soaked-"+island);
+                        Command(Key.X);break;
                     case 24:
                         RequireProfile(zen&&cam.Position.IsFinite(),"rest below");
                         Command(Key.X);break;
@@ -180,7 +210,13 @@ public partial class Valley
                 Shot("after-rain");Absorb(0,0,1,140);break;
             case 317:
                 Shot("dry-trail");Enter(2);
-                SetDoorPose(new(70,-48),.43f);hintTimer=0;
+                Command(Key.M);GamepadButton(JoyButton.DpadUp);
+                RequireProfile(row==6,"lake row");
+                GamepadButton(JoyButton.A);
+                RequireProfile(Tracking&&Waypoint==IceLake,"route to frozen lake");
+                Command(Key.M);GamepadButton(JoyButton.RightStick);
+                RequireProfile(!journal&&FrozenAt(location),"controller travel to ice");
+                hintTimer=0;
                 break;
             case 334:
                 Shot("frozen-lake");

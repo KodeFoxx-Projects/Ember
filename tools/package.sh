@@ -1,9 +1,6 @@
 #!/bin/bash
 source "$(dirname "$0")/env.sh"
-mkdir -p build/Ember.iconset
-clang -fobjc-arc -framework AppKit tools/mac/icon.m -o .tools/icon
-.tools/icon
-node tools/mac/icon.mjs
+node tools/icons.mjs
 stage="$(mktemp -d "${TMPDIR:-/private/tmp}/ember-stage-XXXXXX")"
 app="$stage/Ember.app"
 base="$app/Contents"

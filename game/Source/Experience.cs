@@ -106,6 +106,7 @@ public partial class Valley
         strings.VolumeDb=Smooth(strings.VolumeDb,song+(zen?-8+RestDynamics+stringsMix:-69),dt*(zen?1.26f:2.5f));
         if(!zen&&strings.Playing&&strings.VolumeDb< -58)strings.Stop();
         if(!restAccent.Playing)return;
+        if(Intro)return;
         if(!LiveRest){
             restAccent.VolumeDb=Smooth(restAccent.VolumeDb,-72,dt*2.5f);
             if(restAccent.VolumeDb< -58||zen)restAccent.Stop();

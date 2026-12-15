@@ -1,12 +1,14 @@
 # Ember · Spelhandleiding
 
-[Startpagina](../README.md) · [Downloads](https://github.com/KodeFoxx-Projects/Ember/releases/tag/v0.4-beta.20261215-1158) · [Bediening](#bediening) · [Benchmark](#benchmark)
+[Startpagina](../README.md) · [Downloads](https://github.com/KodeFoxx-Projects/Ember/releases/tag/v0.4-beta.20261215-1347) · [Bediening](#bediening) · [Benchmark](#benchmark)
 
-Deze handleiding hoort bij **Ember 0.4 bèta · build 20261215-1158**. Bekijk alle [105 kaarten in 21 hoofdstukken](VELDGIDS.md) met hun bronnen.
+Deze handleiding hoort bij **Ember 0.4 bèta · build 20261215-1347**. Bekijk alle [105 kaarten in 21 hoofdstukken](VELDGIDS.md) met hun bronnen.
 
 Je staat op een pad in de **Zonvallei**. Druk op **F** en volg het gouden geurspoor naar de bramen. Zodra de actie in beeld komt, druk je op **E**. Daarmee schrijf je de eerste herinnering in je dagboek. Je bepaalt zelf waar je daarna heen gaat. Er is geen tijdslimiet.
 
 ## Beginnen
+
+Bij het starten op Windows en Mac vlieg je in twintig seconden door de vijf landschappen. Met **Esc**, **Spatie**, **Enter**, een linkermuisklik of **A**, **B** of **Menu** op de Xbox-controller sla je de intro over. Je komt altijd bij de voskeuze.
 
 | Platform | Starten |
 | --- | --- |
@@ -94,6 +96,8 @@ Je vindt op elk eiland negen stapels stenen en één verlichte ingang. De lichtb
 2. Druk op **M** voor een kaart van de gang. Klik op een nummer of kies met **↑ ↓** en **Enter**. Met **H** lees je over je vondst. Zonder gekozen bestemming brengt **F** je naar een onbekende plek of, als je alles hebt gevonden, terug naar de uitgang.
 3. Druk bij de uitgang op **E**. Met **M → R** ga je meteen terug naar buiten.
 
+Roep met **T** of **B** op je Xbox-controller. De galm trekt als een golf van licht langs de stenen. Ga in de Kristalgrot of de Zeegrot onder de waterval staan. Je ziet de waterdruppels op de vacht en de kringen rond je poten. Loop weg om weer op te drogen.
+
 ### De verlaten mijn
 
 Kies in **H** hoofdstuk **21 · De verlaten mijn** en druk op **Enter** voor het spoor. Daal in het **Koperwoud** af naar het wortelgewelf. Loop naar het blauw verlichte uiteinde van de gang en druk op **E**. Volg de rails langs de mijnwagen, malachiet, kwarts en fluoriet. Roep eens met **T**. Het licht trekt aan en je hoort een muzikaal antwoord.
@@ -104,7 +108,9 @@ Bij de deur brengt **E** je terug naar het wortelgewelf. Met **M → R** ga je m
 
 Probeer hetzelfde stuk pad voor en na een bui. De plassen krimpen langzaam. Een plons gaat over in de doffere tik van vochtige aarde. In het Koperwoud ritselen bladeren en in de Duinbaai hoor je zand. Zoek in het noordoosten van het Maanmeer de ijsvlakte bij de beek. Hier kan je vos lopen. Op het open water ernaast zwemt hij. Verse sneeuw dempt de stapjes, ook als het al even droog is.
 
-Met **T** roept je vos. Luister bij een ontmoeting, bij het wassen of als je even stil blijft staan. Soms spint hij zachtjes. Onder **O** kun je het omgevingsvolume aanpassen.
+Om meteen naar het ijs te gaan kies je het **Maanmeer**. Open de kaart met **M** of **View**. Ga vanaf de eerste regel één keer omhoog naar **Bevroren meer**. Met **G** of een druk op de rechterstick (**R3**) kom je op de ijsplaat. Met **Enter** of **A** volg je het spoor ernaartoe. In de browser staat de sneeuwvlok bij **Stenen**.
+
+Met **T** of de Xbox-knop **B** roept je vos. Wacht tot hij klaar is en roep opnieuw. Iedere vos heeft vijf roepen en slaat steeds de laatste twee over. Luister ook bij een ontmoeting, bij het wassen of als je even stil blijft staan. Soms spint hij zachtjes. Onder **O** kun je het omgevingsvolume aanpassen.
 
 ### In de browser
 
@@ -126,7 +132,9 @@ De eerste verlichte ingang of steenstapel op elk eiland ontgrendelt een meditati
 
 **Honger.** Kijk naar de balk *Buikje*. Bij honger piept de vos. Klik op een oranje vrucht op de kaart en loop naar de struik of boom. Druk op **E**. Voor een hooghangende appel of peer zet de vos zijn voorpoten tegen de stam en schudt de vrucht los. Per wereld zijn er 37 fruitplekken, waaronder 12 bomen. Reken voor nieuwe vruchten op ongeveer 2½ tot 4 minuten actief spelen. De laatste seconden zie je ze groter worden. Na het afsluiten van de game begint de oogst opnieuw.
 
-**Conditie.** Sprinten, springen en zwemmen kosten conditie. Een uitgeruste vos raakt bij onafgebroken sprinten op vlak terrein na ongeveer 16 seconden vermoeid. Met honger of vermoeide poten ren je trager en spring je minder hoog. Tijdens rustig wandelen kom je weer op adem. Je kunt altijd verder wandelen. Sta even stil, rust uit bij een hol met **E** of ga op een mooie plek zitten met **X**.
+Stilstaan maakt je vos niet hongerig. Rustig wandelen kost ongeveer vier punten per kilometer. Je merkt vooral bij lang rennen en zwemmen dat het buikje leger wordt.
+
+**Conditie.** Sprinten, springen en zwemmen kosten conditie. Een uitgeruste vos raakt bij onafgebroken sprinten op vlak terrein na ongeveer anderhalve minuut vermoeid. Met honger of vermoeide poten ren je trager en spring je minder hoog. Tijdens rustig wandelen kom je weer op adem. Je kunt altijd verder wandelen. Sta even stil, rust uit bij een hol met **E** of ga op een mooie plek zitten met **X** op het toetsenbord of **Y** op de Xbox-controller.
 
 **Vrij rondwandelen.** Kies bij **O → Verzorging** of je **Honger** en **Vermoeidheid** wilt voelen. Beide staan standaard aan. Zet je er een uit, dan verdwijnt die balk, blijft de huidige waarde bewaard en heeft de vos er geen last meer van. Je kunt ook dan nog fruit plukken en uitrusten. Je keuzes gelden voor alle vossen en blijven bewaard.
 

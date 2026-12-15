@@ -1,4 +1,14 @@
-# Ember 0.4 bèta · build 20261215-1158
+# Ember 0.4 bèta · build 20261215-1347
+
+De vos met de gouden vonk is het nieuwe pictogram voor Windows en Mac. Bij het starten neemt de camera je mee door vijf werelden. Met **Esc**, een klik of de Xbox-knop **A** kom je meteen bij de voskeuze.
+
+**Nieuw in deze build**
+
+- Roep met **T** of **B** in de donkere grotten. Een lichtgolf trekt langs de kristallen. Loop in Bloesemdal en Duinbaai door de waterval om de vacht nat te zien worden.
+- Open op het Maanmeer de kaart, kies **Bevroren meer** en druk op **G** of **R3**. Op de webkaart vind je de sneeuwvlok onder **Stenen**.
+- Elke vos heeft vijf roepen en slaat de vorige twee over. Een uitgeruste vos kan ongeveer anderhalve minuut sprinten voordat hij moe wordt. Stilstaan maakt hem niet hongerig. Voor zitten toont de game **Y** op Xbox en **X** op het toetsenbord.
+
+## Ontdek de werelden
 
 Kies een vos en druk tijdens de wandeling op **H**. Wat eet de rode vos? Waarom groeit er haar onder de poten van de poolvos? De [veldgids](https://github.com/KodeFoxx-Projects/Ember/blob/main/docs/VELDGIDS.md) bewaart je vondsten in het Nederlands, Engels en Frans. Je kunt op desktop 105 kaarten ontdekken. **U** opent de bron in je browser.
 
@@ -23,7 +33,7 @@ Kies een vos en druk tijdens de wandeling op **H**. Wat eet de rode vos? Waarom 
 
 - Vijftien rustscènes met vijf rustige camerabewegingen. De vos kan zijn kin op de voorpoten leggen en even één oog openen. Pootjes wassen, slapen en de bezoekjes van de vlinder en het roodborstje komen eerder terug als je ze lang gemist hebt. De game onthoudt de laatste drie openingen, ook na opnieuw opstarten. De strijkers en harp veranderen mee met het landschap en de bui.
 - Motregen, windvlagen en sneeuwbuien komen geleidelijk op en verschillen per wandeling. Na een bui wachten dieren even voordat ze hun schuilplaats verlaten.
-- Sprinten maakt de vos sneller moe en hongerig. Rustig wandelen helpt om weer op adem te komen. Zet beide effecten apart aan of uit met **O → Verzorging**.
+- Je merkt vermoeidheid en honger vooral als je lang blijft rennen. Rustig wandelen helpt om weer op adem te komen. Zet beide effecten apart aan of uit met **O → Verzorging**.
 - De vossen en hun buren hebben fijnere ogen en nieuwe vacht-, veren- en vleugeldetails. De game zoekt hindernissen in de directe omgeving en past verre dieren minder vaak aan.
 - Test de beeldkwaliteit met **K**. Je vindt de vijftien metingen in `benchmark.json` naast je dagboek. Gebruik **I** voor het verhaal van Yves, het buildnummer en de link om Ember te forken.
 
@@ -37,6 +47,6 @@ Gebruik het pakket voor jouw platform en controleer met **I** dat je de gewenste
 | Windows x64 | Pak de volledige zip uit en open Ember.exe. Bij problemen met Vulkan kun je Ember-D3D12.cmd gebruiken. |
 | WebGL 2 | Open het HTML-bestand in je browser. Deze lichtere versie bevat de vijf werelden, kaart, doorgangen, fruit, 68 natuurkaarten, muziek, roepjes, stapgeluiden en demo. De ondergrondse kamers, uitgebreide dieren, weerscyclus, zenmodus en benchmark horen bij de desktopgame. |
 
-De Windows-speeltest van 1158 staat nog open. Op Windows 11 met een RTX 4080 en Vulkan doorliep de uitgepakte build 0836 alle vijf werelden en de herstarttest. De vijftien standaardmetingen bij 1920 × 1061 met VSync en stille audio gaven 100% als advies. Op de [Mac met M5](https://github.com/KodeFoxx-Projects/Ember/issues/6) hebben we de automatische schaal en de geluidsuitvoer getest. De [Xbox-proef en de luistertest in alle werelden](https://github.com/KodeFoxx-Projects/Ember/issues/7) staan nog open. Bekijk de [testresultaten](https://github.com/KodeFoxx-Projects/Ember/blob/main/docs/BOARD.md).
+De uitgepakte Windows-build doorliep de automatische speltest en de profielherstart op de RTX 4080 met Vulkan. Bij 1920 × 1061 adviseerde de benchmark 100% en haalde deze stand gemiddeld 59,95 fps. De fysieke Mac-proeven voor deze versie staan open voor [icoon en intro](https://github.com/KodeFoxx-Projects/Ember/issues/11), [grotten en ijs](https://github.com/KodeFoxx-Projects/Ember/issues/12), [beeldkwaliteit op M5](https://github.com/KodeFoxx-Projects/Ember/issues/6) en [Xbox en geluid](https://github.com/KodeFoxx-Projects/Ember/issues/7).
 
 [Handleiding](https://github.com/KodeFoxx-Projects/Ember/blob/main/docs/MANUAL.md) · [Wijzigingen](https://github.com/KodeFoxx-Projects/Ember/blob/main/CHANGELOG.md) · [Probleem melden](https://github.com/KodeFoxx-Projects/Ember/issues/new/choose)

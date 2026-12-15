@@ -120,7 +120,7 @@ public partial class Valley
         MoveFoxLights(hollow,land);
         ClearDeepMusic();
         if(Foundry)ClearFoundry();
-        else{ClearCaveWater();ClearCaveLife();ClearCaveDetails();}
+        else{ClearCaveWater();ClearCaveLife();ClearCaveDetails();voice.Bus=SfxBus;}
         Foundry=false;
         trickle=drips=null;
         hollow.QueueFree();hollow=null;lantern=null;
@@ -168,13 +168,14 @@ public partial class Valley
     private Env ChamberEnvironment()=>new(){
         BackgroundMode=Env.BGMode.Color,BackgroundColor=new Color("101825"),
         AmbientLightSource=Env.AmbientSource.Color,AmbientLightColor=new Color(world==2?"9bc6fa":"dcc8bb"),
-        AmbientLightEnergy=Foundry?.082f:world==2?.14f:.105f,ReflectedLightSource=Env.ReflectionSource.Disabled,
+        AmbientLightEnergy=Foundry?.082f:world==2?.102f:.062f,ReflectedLightSource=Env.ReflectionSource.Disabled,
         TonemapMode=Env.ToneMapper.Aces,TonemapExposure=1.12f,TonemapWhite=5,
         FogEnabled=true,FogLightColor=new Color(Foundry?"26416a":world==2?"567694":world==3?"5b416b":"364759"),
         FogLightEnergy=.18f,FogDensity=.014f,FogSkyAffect=0,
-        VolumetricFogEnabled=DetailLevel>0,VolumetricFogDensity=.018f,VolumetricFogLength=34,
+        VolumetricFogEnabled=DetailLevel>0,VolumetricFogDensity=.013f,VolumetricFogLength=34,
         VolumetricFogAnisotropy=.34f,VolumetricFogAmbientInject=.05f,VolumetricFogTemporalReprojectionAmount=.72f,VolumetricFogSkyAffect=0,
         GlowEnabled=DetailLevel>0,GlowIntensity=.75f,GlowBloom=.027f,GlowHdrThreshold=1.03f,
-        SsaoEnabled=DetailLevel>0,SsaoRadius=.93f,SsaoIntensity=2.1f
+        SsaoEnabled=DetailLevel>0,SsaoRadius=1.28f,SsaoIntensity=3.1f,
+        SsilEnabled=DetailLevel==2&&!sharedWindowsGpu,SsilIntensity=.85f,SsilRadius=2.4f
     };
 }

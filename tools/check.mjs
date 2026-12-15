@@ -1,4 +1,4 @@
-import {clips} from '../web/sound.mjs';
+import {clips,foxSounds} from '../web/sound.mjs';
 import {checkPaths} from './check-paths.mjs';
 import {start} from '../web/play.mjs';
 import {height,lands,foxes,boundary} from './valley.mjs';
@@ -10,6 +10,19 @@ import {REVISION} from '../web/vendor/three.module.js';
 // Exercise the real Three.js scene graph and input state without a browser or graphics driver.
 const elements=new Map();
 const release=JSON.parse(fs.readFileSync('game/Data/release.json','utf8'));
+// Verify the portable files Godot loads directly, including glTF sidecars.
+const rock=JSON.parse(fs.readFileSync('game/Data/Geology/rock_face_01_1k.gltf','utf8'));
+for(const buffer of rock.buffers)
+ assert.equal(fs.statSync('game/Data/Geology/'+buffer.uri).size,buffer.byteLength,buffer.uri);
+assert.equal(rock.accessors[rock.meshes[0].primitives[0].indices].count,20174*3);
+const images=['kodefoxx.jpg',...rock.images.map(i=>'Geology/'+i.uri)];
+for(const surface of ['ground','face'])for(const channel of ['diff','nor_gl','arm'])
+ images.push('Geology/textures/rock_'+surface+'_'+channel+'_1k.jpg');
+for(const file of images){
+ const jpeg=fs.readFileSync('game/Data/'+file);
+ assert.equal(jpeg.readUInt16BE(0),0xffd8,file);
+ assert.equal(jpeg.readUInt16BE(jpeg.length-2),0xffd9,file);
+}
 function checkMeshFile(name,live){
  const file=fs.readFileSync('game/Data/'+name+'.bin');
  let offset=4+file.readUInt32LE(0);
@@ -92,7 +105,7 @@ for(const {name,time,points,track} of lands){
 const samples=new Set();
 for(const fox of foxes){
  assert(translations.has(fox.name)&&translations.has(fox.detail));
- for(const mood of ['call','no','bite','full','whine']){
+ for(const mood of ['call','no','bite','full','whine','yip','howl','bark','chirp']){
   const wav=fs.readFileSync('game/Data/Sound/'+fox.id+'-'+mood+'.wav');
   assert.equal(wav.readUInt32LE(40),wav.length-44);
   assert.equal(wav.readUInt32LE(24),24000);
@@ -100,7 +113,16 @@ for(const fox of foxes){
   assert(peak>4000&&peak<32000);samples.add(wav.subarray(44).toString('base64'))
  }
 }
-assert.equal(samples.size,25);
+assert.equal(samples.size,45);
+for(const fox of foxes){
+ const queue=[],fx=foxSounds(name=>queue.push(name),()=>.42);
+ for(let i=0;i<8;i++){
+  fx.call(fox.id);
+  assert(queue.at(-1).startsWith(fox.id+'-')&&!queue.slice(-3,-1).includes(queue.at(-1)));
+  fx.walk(2,0,0,0,0,1,false,false);
+ }
+ assert.equal(queue.length,8);
+}
 for(let i=0;i<lands.length;i++){
  const zen=fs.readFileSync('game/Data/Sound/zen'+i+'.wav');
  const day=fs.readFileSync('game/Data/music'+i+'.wav');
@@ -134,7 +156,7 @@ for(let i=0;i<lands.length;i++){
  let peak=0;for(let j=44;j<harp.length;j+=2)peak=Math.max(peak,Math.abs(harp.readInt16LE(j)));
  assert(peak>4000&&peak<32000);
 }
-console.log('Verified 25 distinct voice clips,',lands.length,'zen scores with harp and',translations.size,'trilingual strings');
+console.log('Verified 45 distinct voice clips,',lands.length,'zen scores with harp and',translations.size,'trilingual strings');
 const boot=()=>start({shadowMap:{},domElement:{style:{}},setPixelRatio(){},setSize(){},render(scene,camera){camera.updateMatrixWorld();scene.updateMatrixWorld()}},text,release.tag,field);
 const game=boot();
 const pad={axes:[0,0,0,0],buttons:[]};
@@ -300,7 +322,8 @@ for(let k=0;k<lands.length;k++){
  const {world,scene}=game.inspect();
  press('KeyM');
  assert.equal(el('mapName').textContent,world.land.name);
- assert.equal(el('mapPins').children.length,world.sites.length+4+world.passages.length+world.secrets.length);
+ assert.equal(el('mapPins').children.length,world.sites.length+4+world.passages.length+world.secrets.length+(k===2?1:0));
+ if(k===2)assert(el('mapPins').children.some(b=>b.textContent==='❄'&&b.title.startsWith('Bevroren meer')));
  assert.equal(el('mapPins').children.filter(b=>b.base==='gate').length,2);
  const pixel=(x,z)=>(Math.round(320+z*640/400)*640+Math.round(320+x*640/400))*4;
  const water=pixel([9,4,-1,-9,-4][k],-7);

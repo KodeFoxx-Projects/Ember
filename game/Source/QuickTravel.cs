@@ -32,8 +32,8 @@ public partial class Valley
             CaveCamera();BelowStep();
         }else{
             int id=page>=15?10:page>=10?slot+5:slot;
-            var targetPoint=book?Cairn(id):Spot(slot);
-            var arrivalPoint=FindLanding(targetPoint,book&&id==5?2.9f:!book&&slot==4?3.2f:1.9f);
+            var targetPoint=book?Cairn(id):AtlasTarget(slot);
+            var arrivalPoint=FindLanding(targetPoint,!book&&slot==6?6f:(book?id:slot)==5?2.9f:!book&&slot==4?3.2f:1.9f);
             SetDoorPose(arrivalPoint,Atan2(arrivalPoint.X-targetPoint.X,arrivalPoint.Y-targetPoint.Y));
             Proximity();ObserveNature(.2f);
         }

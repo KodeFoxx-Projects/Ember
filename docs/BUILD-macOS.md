@@ -2,13 +2,15 @@
 
 [Startpagina](../README.md) · [Windows x64](BUILD-Windows.md) · [Spelhandleiding](MANUAL.md) · [Ondertekening](SIGNING.md) · [Releases](RELEASING.md)
 
-Deze gids is voor een **Mac met Apple Silicon**. Het app-pakket richt zich op macOS 14 of hoger en gebruikt Metal. Wil je alleen spelen, pak dan de [Mac-download](https://github.com/KodeFoxx-Projects/Ember/releases/tag/v0.4-beta.20261215-1158) uit. De engine en de .NET-runtime zitten in de app.
+Deze gids is voor een **Mac met Apple Silicon**. Het app-pakket richt zich op macOS 14 of hoger en gebruikt Metal. Wil je alleen spelen, pak dan de [Mac-download](https://github.com/KodeFoxx-Projects/Ember/releases/tag/v0.4-beta.20261215-1347) uit. De engine en de .NET-runtime zitten in de app.
 
-Deze gids hoort bij **Ember 0.4 bèta · build `20261215-1158`**. Gebruik voor dezelfde broncode de tag `v0.4-beta.20261215-1158`. Controleer bij een lokale build in **Over Ember** met **I** of je de verwachte versie en het juiste buildnummer ziet.
+Deze gids hoort bij **Ember 0.4 bèta · build `20261215-1347`**. Gebruik voor dezelfde broncode de tag `v0.4-beta.20261215-1347`. Controleer bij een lokale build in **Over Ember** met **I** of je de verwachte versie en het juiste buildnummer ziet.
 
 Start de uitgepakte app. Controleer onder **O → Beeld → Beeldkwaliteit** het percentage bij Automatisch, eerst in een venster en daarna op volledig scherm. Laat in elke stand minstens een minuut speeltijd voorbijgaan. Noteer de uitkomst in [#6](https://github.com/KodeFoxx-Projects/Ember/issues/6). De Bluetooth- en CoreAudio-proef staat in [#7](https://github.com/KodeFoxx-Projects/Ember/issues/7).
 
 De eerste volledige build haalt ook de ARM64-versie van FFmpeg op. Het script codeert de muzieklagen met `libvorbis`. Voor een Windows-zip op de Mac gebruikt het script Zig om de x64-starter te compileren. De [downloadadressen en controlesommen](../tools/desktop-tools.mjs) liggen vast. Beide programma’s blijven in `.tools/`. Volg de [controle voor Metal, geluid en controller](COMMS-DEV.md) voordat je deze build als getest op de Mac markeert.
+
+Voor de nieuwe pictogrammen en de overgang naar de voskeuze volg je [#11](https://github.com/KodeFoxx-Projects/Ember/issues/11). Controleer de grotten met Metal en het bevroren meer via [#12](https://github.com/KodeFoxx-Projects/Ember/issues/12). Met de uitgepakte app in `EMBER_APP` kun je de intro apart testen via `bash tools/preview.sh --intro-test`.
 
 ## Eerste build
 

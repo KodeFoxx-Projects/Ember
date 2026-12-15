@@ -1,12 +1,14 @@
+<img align="left" src="game/Data/Ember.png" width="82" height="82" alt="Ember">
+
 # Ember
 
 **Een rustig 3D-avontuur door de ogen van een vos.** Volg een geurspoor naar rijpe bramen, begroet een ree of ga even zitten. Misschien landt er een vlinder op je snuit.
 
-[Download bèta 0.4](https://github.com/KodeFoxx-Projects/Ember/releases/tag/v0.4-beta.20261215-1158) · [Spelhandleiding](docs/MANUAL.md) · [Veldgids](docs/VELDGIDS.md) · [Wijzigingen](CHANGELOG.md) · [Ontwikkelbord](docs/BOARD.md)
+[Download bèta 0.4](https://github.com/KodeFoxx-Projects/Ember/releases/tag/v0.4-beta.20261215-1347) · [Spelhandleiding](docs/MANUAL.md) · [Veldgids](docs/VELDGIDS.md) · [Wijzigingen](CHANGELOG.md) · [Ontwikkelbord](docs/BOARD.md)
 
 ![Een vlinder landt op de neus van de rode vos onder de bloesems](docs/media/blossom.jpg)
 
-## Ember 0.4 · op ontdekking · 20261215-1158
+## Ember 0.4 · op ontdekking · 20261215-1347
 
 **Waarom heeft een poolvos haar onder zijn poten?** Kies de poolvos en open met **H** de eerste bladzijde van je veldgids. Proef een braam, kijk naar een haas of blijf zo stil zitten dat er een vlinder op je snuit landt. Op Mac en Windows kun je **105 veldgidskaarten** vinden. Lees ze offline in het Nederlands, Engels of Frans. Met **U** open je de bron bij een vondst.
 
@@ -54,7 +56,7 @@ Op de Mac begint **Automatisch** op 100% en kiest daarna de beeldkwaliteit op ba
 
 > Ik ben Yves Schelpe. Vossen hebben een speciaal plekje in mijn hart. Ik maakte Ember als meditatiespel. Wandel op je eigen tempo, luister naar de wind of ga gewoon even zitten.
 
-De [downloadbare bèta](https://github.com/KodeFoxx-Projects/Ember/releases/tag/v0.4-beta.20261215-1158) bevat de drie versies van **0.4**. Met **I** lees je in [Over Ember](docs/media/about.jpg) het verhaal van Yves en vind je het volledige buildnummer. Fork de [repo](https://github.com/KodeFoxx-Projects/Ember) gerust en maak er je eigen avontuur van.
+De [downloadbare bèta](https://github.com/KodeFoxx-Projects/Ember/releases/tag/v0.4-beta.20261215-1347) bevat de drie versies van **0.4**. Met **I** lees je in [Over Ember](docs/media/about.jpg) het verhaal van Yves en vind je het volledige buildnummer. Fork de [repo](https://github.com/KodeFoxx-Projects/Ember) gerust en maak er je eigen avontuur van.
 
 | De camera volgt een bezoeker | Even schuilen voor de regen |
 | --- | --- |
@@ -116,15 +118,15 @@ Met **R** wissel je onderweg en in de rustmodus tussen regen, sneeuw, sterrennac
 
 ## Spelen
 
-Voor **0.4** kun je kiezen uit drie downloads. Controleer het bestand met [SHA256SUMS.txt](https://github.com/KodeFoxx-Projects/Ember/releases/download/v0.4-beta.20261215-1158/SHA256SUMS.txt). De lichte webversie van 0.4 heeft 68 vindbare kaarten. De rustmodus en de extra ontmoetingen met dieren speel je op Mac en Windows.
+Voor **0.4** kun je kiezen uit drie downloads. Controleer het bestand met [SHA256SUMS.txt](https://github.com/KodeFoxx-Projects/Ember/releases/download/v0.4-beta.20261215-1347/SHA256SUMS.txt). De lichte webversie van 0.4 heeft 68 vindbare kaarten. De rustmodus en de extra ontmoetingen met dieren speel je op Mac en Windows.
 
 Kies een rode vos, grijze vos, poolvos, fennek of vuurvos. Druk op **Enter**. Met **O** wissel je tussen Nederlands, Engels en Frans. Buiten de kaart en veldgids schakelt **G** volledig scherm in. Op desktop kun je met **D** de automatische rondleiding inschakelen en met **K** de benchmark starten. Vijftien proeven vergelijken drie kwaliteitsstanden voor de resolutie, de vacht, de schaduwen en het water. Je bepaalt zelf of je het advies toepast.
 
 | Download | Starten | Status |
 | --- | --- | --- |
-| [macOS 14+ · Apple Silicon](https://github.com/KodeFoxx-Projects/Ember/releases/download/v0.4-beta.20261215-1158/Ember-0.4-beta-20261215-1158-macOS-arm64.zip) | Pak de zip uit en open `Ember.app` | Getest op Apple Silicon met Metal. Lokaal ondertekend, zonder Apple-notarisatie. |
-| [Windows x64](https://github.com/KodeFoxx-Projects/Ember/releases/download/v0.4-beta.20261215-1158/Ember-0.4-beta-20261215-1158-Windows-x64.zip) | Pak de hele zip uit en start `Ember.exe` | Godot en .NET zijn inbegrepen. Een speeltest op Windows staat nog open. |
-| [Three.js · WebGL 2](https://github.com/KodeFoxx-Projects/Ember/releases/download/v0.4-beta.20261215-1158/Ember-0.4-beta-20261215-1158-Web.html) | Open het HTML-bestand en klik voor geluid | Lichtere versie met gedeelde modellen, kaart, vijf werelden, doorgangen, fruit, talen, muziek en demo. De rustmodus en uitgebreide dierenontmoetingen zitten in de desktopgame. |
+| [macOS 14+ · Apple Silicon](https://github.com/KodeFoxx-Projects/Ember/releases/download/v0.4-beta.20261215-1347/Ember-0.4-beta-20261215-1347-macOS-arm64.zip) | Pak de zip uit en open `Ember.app` | Voor Apple Silicon met Metal. Lokaal ondertekend, zonder Apple-notarisatie. |
+| [Windows x64](https://github.com/KodeFoxx-Projects/Ember/releases/download/v0.4-beta.20261215-1347/Ember-0.4-beta-20261215-1347-Windows-x64.zip) | Pak de hele zip uit en start `Ember.exe` | Godot en .NET zijn inbegrepen. De uitgepakte Windows-build doorliep de automatische speltest op een RTX 4080. |
+| [Three.js · WebGL 2](https://github.com/KodeFoxx-Projects/Ember/releases/download/v0.4-beta.20261215-1347/Ember-0.4-beta-20261215-1347-Web.html) | Open het HTML-bestand en klik voor geluid | Lichtere versie met gedeelde modellen, kaart, vijf werelden, doorgangen, fruit, talen, muziek en demo. De rustmodus en uitgebreide dierenontmoetingen zitten in de desktopgame. |
 
 De eerste vijftien herinneringen uit [0.1](https://github.com/KodeFoxx-Projects/Ember/releases/tag/v0.1-beta.20261215-0424) blijven geldig. Maak een kopie van je [dagboek](docs/MANUAL.md#voortgang-en-fotos) als je achteraf wilt terugkeren naar die eerdere versie.
 

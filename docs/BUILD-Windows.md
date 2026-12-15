@@ -4,11 +4,11 @@
 
 Mac en Windows gebruiken dezelfde C#-game, shaders, modellen, muziek en vertalingen. Het Windows-pakket bevat de x64-versies van Godot .NET en de .NET-runtime. De pakketstructuur en de uitvoerbare bestanden worden tijdens de build gecontroleerd. Zie het [ontwikkelbord](BOARD.md) voor de automatische Windows-test en de resterende speelproeven.
 
-Deze gids hoort bij **Ember 0.4 bèta · build `20261215-1158`**. Gebruik voor dezelfde broncode de tag `v0.4-beta.20261215-1158`.
+Deze gids hoort bij **Ember 0.4 bèta · build `20261215-1347`**. Gebruik voor dezelfde broncode de tag `v0.4-beta.20261215-1347`.
 
 Start de uitgepakte 0.4-game met **`Ember.exe`**. Deze gebruikt de meegeleverde .NET-runtime en geeft extra argumenten zoals `--gpu-index 1` door aan Godot. Controleer het GPU-nummer op je eigen pc. De voorkeurssymbolen voor NVIDIA en AMD in de starter garanderen geen adapterkeuze in het aparte Godot-proces. Bij problemen met Vulkan kun je `Ember-D3D12.cmd` proberen. `Ember.cmd` blijft de directe Godot-route.
 
-**Alleen spelen?** Pak de [Windows-download](https://github.com/KodeFoxx-Projects/Ember/releases/tag/v0.4-beta.20261215-1158) volledig uit en dubbelklik op `Ember\Ember.exe`. Houd de mappen `engine`, `dotnet` en `Valley` naast het startbestand.
+**Alleen spelen?** Pak de [Windows-download](https://github.com/KodeFoxx-Projects/Ember/releases/tag/v0.4-beta.20261215-1347) volledig uit en dubbelklik op `Ember\Ember.exe`. Houd de mappen `engine`, `dotnet` en `Valley` naast het startbestand.
 
 ## Eerste build op een pc
 
@@ -63,9 +63,9 @@ Expand-Archive -LiteralPath .\build\Ember-Windows-x64.zip -DestinationPath $test
 Start-Process -FilePath (Join-Path $testMap "Ember\Ember-Test.cmd") -Wait
 ```
 
-## Nog te controleren op Windows voor 1158
+## Controle op Windows voor 1347
 
-1. Controleer op de pc de SHA-256 van de zip en start de uitgepakte `Ember.exe`. Druk op **I** voor build 20261215-1158. Voer de automatische test hieronder uit. Noteer GPU, driver, beeldscherm, resolutie, Vulkan of D3D12 en de aanbevolen stand bij [#1](https://github.com/KodeFoxx-Projects/Ember/issues/1). Meet zo mogelijk ook een geïntegreerde GPU voor [#3](https://github.com/KodeFoxx-Projects/Ember/issues/3).
+1. Controleer op de pc de SHA-256 van de zip en start de uitgepakte `Ember.exe`. Druk op **I** voor build 20261215-1347. Voer de automatische test hieronder uit. Noteer GPU, driver, beeldscherm, resolutie, Vulkan of D3D12 en de aanbevolen stand bij [#1](https://github.com/KodeFoxx-Projects/Ember/issues/1). Meet zo mogelijk ook een geïntegreerde GPU voor [#3](https://github.com/KodeFoxx-Projects/Ember/issues/3).
 2. Controleer in `field.log` de regels met `70 distinct paw sounds`, `30 varied calls`, `5 cave round trips` en `waterfalls`. Vergelijk `after-rain.png` met `dry-trail.png` en bekijk `spring-4.png`, `below-map.png` en `frozen-lake.png`.
 3. Luister bij een gewone start met geluid. Kies met **R** regen en laat de bui minstens twintig seconden vallen. Schakel naar zon en wandel door de plassen. Vergelijk je voetstappen met sneeuw, ijs, zand en grotsteen. Roep meermaals met **T**, begroet een ree en blijf vervolgens een tijdje rustig staan. Loop de zeegrot in en uit en controleer of de waterval wegvalt.
 4. Test **E** bij de ingang, het geurspoor naar een ondergrondse vondst, **M → R** en de terugweg via **E**. Open via **H** een gevonden kaart en controleer de bron met **U**. Wissel van taal en ga na een herstart na of de ontdekking bewaard is. Test daarna ook de controller en de wissel terug naar toetsenbord en muis.

@@ -144,7 +144,10 @@ public partial class Valley
         if(!yes)return;
         if(Underground){
             if(Foundry)mineEcho=1;
-            else if(!GreetFish())GreetFauna();
+            else{
+                CaveCall();
+                if(!GreetFish())GreetFauna();
+            }
             return;
         }
         if(location.DistanceTo(Spot(2))<5){Flee();return;}

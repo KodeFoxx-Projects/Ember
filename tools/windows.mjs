@@ -84,6 +84,7 @@ if(win){
  if(compileOnly)process.exit(0);
 }
 const runtime=fetchArchive('runtime');
+node('tools/icons.mjs');
 using work=fs.mkdtempDisposableSync(path.join(win?path.resolve(cache):os.tmpdir(),'ember-windows-'));
 const stage=work.path;
 const out=path.join(stage,'Ember'),project=path.join(out,'Valley');

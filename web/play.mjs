@@ -357,6 +357,7 @@ function load(id){
  gates=world.passages.map(([x,z,destination],i)=>({x,z,destination,id:world.sites.length+4+i,name:lands[destination].name}));
  cairns=world.secrets.map(([x,,z],i)=>({x,z,id:world.sites.length+4+gates.length+i,key:'w'+saved.id+'abcdefghij'[i],
   get name(){return discoveries.has(this.key)?notes.get(this.key)[2+saved.language]:i===5?tr(depthNames[saved.id]):tr('Stenen')+' · '+String(i+1).padStart(2,'0')}}));
+ if(saved.id===2)cairns.push({x:70,z:-54,id:world.sites.length+4+gates.length+cairns.length,ice:true,name:'Bevroren meer'});
  orchard=world.sites.map(([x,z,kind],id)=>({x,z,kind,id,y:floor(x,z),name:fruitLabel(kind)}));
  world.trees=world.groups.filter(g=>g.kind==='tree').flatMap(g=>g.instances).filter(([a,,b])=>inside(a,b));
  for(const g of world.groups)meshData(g);
@@ -747,6 +748,7 @@ function highlight(id){
  route.style.transform='rotate('+atan2(p.z-z,p.x-x)+'rad)';
  $('noteTitle').textContent=memory?tr(area.points[id][3]):labelOf(id);
  $('noteBody').textContent=memory?tr(done(id)?area.points[id][4]:'Je schrijft hier iets na je eerste bezoek.'):
+  p.ice?tr('Volg het spoor naar het ijs in het noordoosten.'):
   tabOf(id)===3?(discoveries.has(p.key)?notes.get(p.key)[5+saved.language]:tr('Zoek een stapel stenen.')):
   tabOf(id)===2?tr('Loop de grot in om verder te reizen.'):meters(id)+'   ·   '+tr(ripe?'Fruit':'Nog niet rijp');
  $('follow').textContent=tr(id===pin?'Stop met volgen':ripe?'Volgen':'Nog niet rijp')+'   ·   '+meters(id);
@@ -763,7 +765,7 @@ function choose(id,focus=false){
    const b=mapButton(k);
    b.base='';
    const symbol=document.createElement('strong'),label=document.createElement('span'),gem=document.createElement('em');
-   if(tab===3)symbol.textContent=discoveries.has(point(k).key)?"◆":"◇";else if(tab)symbol.className=tab===2?'arch':'berry';else symbol.textContent=k+1;
+   if(tab===3)symbol.textContent=point(k).ice?'❄':discoveries.has(point(k).key)?"◆":"◇";else if(tab)symbol.className=tab===2?'arch':'berry';else symbol.textContent=k+1;
    label.textContent=meters(k);gem.textContent=tab?'':done(k)?'◆':'◇';
    b.append(symbol,tr(ready(k)?point(k).name:'Nog niet rijp'),label,gem);
    rows.set(k,b);return b
@@ -846,7 +848,7 @@ function menu(){
  $('mapPins').replaceChildren(...[...listIds(0),...listIds(1),...listIds(2),...listIds(3)].map(id=>{
   const button=mapButton(id),p=point(id);
   if(id<5)button.textContent=id+1;
-  if(tabOf(id)===3)button.textContent=discoveries.has(p.key)?'◆':'◇';
+  if(tabOf(id)===3)button.textContent=p.ice?'❄':discoveries.has(p.key)?'◆':'◇';
   button.base=tabOf(id)===3?'cairn':tabOf(id)===2?'gate':id>=5?'fruit':done(id)?'found':'';
   mapStyle(button,p.x,p.z);pins.set(id,button);return button
  }));
@@ -952,7 +954,7 @@ function walk(dt){
   x/=radius;z/=radius;
   const gate=gates.find(g=>distanceTo(g)<=2);
   if(gate)cross(gate);
-  for(const p of cairns)if(!discoveries.has(p.key)&&distanceTo(p)<3){learn(p.key);audio('bell3',.21,false)}
+  for(const p of cairns)if(p.key&&!discoveries.has(p.key)&&distanceTo(p)<3){learn(p.key);audio('bell3',.21,false)}
   if(pin>=0&&tabOf(pin)!==2&&distanceTo(point(pin))<(pin===4?3.4:tabOf(pin)===3?3:2.14)){pin=goal=-1;trace=0}
  }
  const ground=floor(x,z);actor.position.set(x,max(-.44,ground)+lift,z);actor.rotation.y=face;

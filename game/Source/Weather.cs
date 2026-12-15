@@ -16,7 +16,7 @@ public partial class Valley
     // Sample the weather by game time. Returning from a demo or a preset never
     // consumes random numbers or advances the player's sequence of fronts.
     private readonly uint climateSeed=(uint)System.Random.Shared.Next();
-    private bool ScriptedSky=>demo||capturing&&profileTest==null||benchmark;
+    private bool ScriptedSky=>Intro||demo||capturing&&profileTest==null||benchmark;
 
     // Keep the solar altitude and azimuth separate. Interpolating a wrapped hour
     // would send the sun all the way around the sky on a quick change of preset.

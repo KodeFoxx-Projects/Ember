@@ -224,6 +224,32 @@ for(const [id,f,rasp,count] of [['red',508,.21,2],['fire',637,.31,3],['arctic',4
   }
   save('Sound/'+id+'-'+mood,.54,false)
  }
+ // Four separate performances. Keep this noise stream isolated from music.
+ const prevSeed=seed;
+ for(const [name,n,gap,length,start,end,arch,breath] of [
+   ['yip',2,.245,.173,1.37,.76,.28,.21],
+   ['howl',1,0,.91,.65,.82,.59,.08],
+   ['bark',3,.34,.198,.91,.42,.18,.79],
+   ['chirp',2,.52,.313,.73,1.49,.07,.15]
+ ]){
+  begin(1.48);
+  for(let j=0;j<n;j++){
+   const off=round((.018+j*gap)*sr),len=round(length*sr);
+   let phase=0,air=0;
+   for(let i=0;i<len;i++){
+    const x=i/len,t=i/sr;
+    const hz=f*(start+(end-start)*x+arch*sin(Math.PI*x))*(1+(j%2?.125:0)-.048*j);
+    phase+=tau*hz*(1+.037*sin(t*49)+.022*noise())/sr;
+    air+=.32*(noise()-air);
+    const pulse=sin(phase+.26*sin(phase*2))+.28*sin(2*phase)+(.16+rasp)*sin(.5*phase);
+    const env=sin(Math.PI*x)**(name==='howl'?1.25:.72)*exp(-x*breath*2);
+    const v=(pulse*(1-breath*.42)+breath*air*2.7+.12*rasp*sin(3*phase))*env*(1-.18*j);
+    L[off+i]+=v;R[off+i]+=v*.97;
+   }
+  }
+  save('Sound/'+id+'-'+name,.56,false)
+ }
+ seed=prevSeed;
 }
 for(let k=0;k<4;k++){
  begin(1.7);

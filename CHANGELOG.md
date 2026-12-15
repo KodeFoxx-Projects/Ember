@@ -1,5 +1,13 @@
 # Wijzigingen in Ember
 
+## 0.4 · de vos en de vonk · 20261215-1347
+
+- De vos kijkt naar een gouden vonk op het nieuwe pictogram van Ember. Je ziet het op de Windows-starter, in het spelvenster en op de Mac-app.
+- De desktopgame opent met twintig seconden door de vijf werelden. De camera scheert over het water en het ijs en komt tussen de bloemen bij de vos. Met **Esc**, een klik of **A** sla je de intro over. Je komt altijd in de voskeuze.
+- Volg op de kaart de ingang van elke grot of kies bij het Maanmeer de sneeuwvlok en druk op **G** of **R3** om meteen naar het ijs te gaan.
+- De vijf grotten hebben ruwere rotsen, donkerdere kamers en geslepen edelstenen. Roep voor een echo en een golf van licht. In de kristalgrot en zeegrot wordt je vos nat onder de waterval en droogt hij daarna geleidelijk op.
+- Iedere vos wisselt vijf verschillende roepen af. Wandelen geeft je vos ademruimte, stilstaan kost geen voedsel en de melding over uitrusten toont **Y** op de Xbox-controller.
+
 ## 0.4 · van de rivier tot onder de grond · 20261215-1158
 
 - De vijf werelden beslaan samen 32,13 hectare. Alleen de Zonvallei heeft nog een volledig middenpad. Volg de rivier in het Koperwoud, loop over een bevroren meer, verken de eilandjes in het Bloesemdal en zoek getijdenpoelen in Duinbaai. De 155 vertrouwde fruitplekken kregen er 30 bij.

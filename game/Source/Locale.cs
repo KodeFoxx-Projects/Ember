@@ -15,5 +15,15 @@ public partial class Valley
         }
         return table;
     }
-    internal string Tr(string s)=>language!=0&&Translations.TryGetValue(s,out var t)?t[language]:s;
+    // Resolve the button at draw time, even if the device changes mid-message.
+    internal string Tr(string s){
+        if(usingGamepad)s=s switch{
+            "Ga zitten met X om uit te rusten."=>"Ga zitten met Y om uit te rusten.",
+            "Zoek fruit op de kaart en eet met E."=>"Zoek fruit op de kaart en eet met X.",
+            "Open je dagboek met M om verder te reizen."=>"Open je dagboek met View om verder te reizen.",
+            "Alle vijf sporen gevonden. Reis verder met M."=>"Alle vijf sporen gevonden. Reis verder met View.",
+            "Alle sporen gevonden. Reis verder met M."=>"Alle sporen gevonden. Reis verder met View.",
+            _=>s};
+        return language!=0&&Translations.TryGetValue(s,out var t)?t[language]:s;
+    }
 }

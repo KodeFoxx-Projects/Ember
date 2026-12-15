@@ -24,7 +24,8 @@ public partial class Valley
     private void RefreshHud(){
         bool visible=!photo||settings;
         if(hud.Visible!=visible)hud.Visible=shade.Visible=visible;
-        if(menuShader!=choosing){gradient.SetShaderParameter(ChoosingParam,choosing);menuShader=choosing;}
+        bool menu=choosing&&!Intro;
+        if(menuShader!=menu){gradient.SetShaderParameter(ChoosingParam,menu);menuShader=menu;}
         // Godot retains the letterbox drawing. Redraw it once as the overlay
         // fades, and immediately on hover, resizing, settings or movement.
         bool padChanged=lastHudPad!=usingGamepad;lastHudPad=usingGamepad;
@@ -209,6 +210,7 @@ public partial class Hud : Control
     }
     public override void _Draw(){
         w=Size.X;h=Size.Y;cx=w/2;cy=h/2;
+        if(Game.Intro){IntroScreen();return;}
         if(Game.about)AboutScreen();
         else if(Game.settings)Preferences();
         else if(Game.benchmark||Game.report)Performance();

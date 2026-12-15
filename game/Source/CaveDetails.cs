@@ -7,13 +7,29 @@ namespace kf.ember.game;
 public partial class Valley
 {
     private Shader? grottoShader;
-    private ShaderMaterial? grottoLight;
+    private ShaderMaterial? grottoLight,caveQuartz;
+    private static readonly StringName EchoFront="echo_front";
+    private float echoRadius=-1;
+    private Vector2 callSource;
+    private void CaveCall(){
+        callSource=location;
+        echoRadius=0;
+    }
+    private void AdvanceEcho(float dt){
+        if(echoRadius<0)return;
+        echoRadius+=dt*11.5f;
+        if(echoRadius>55)echoRadius=-1;
+        var front=new Vector3(callSource.X,callSource.Y,echoRadius);
+        caveQuartz?.SetShaderParameter(EchoFront,front);
+        grottoLight?.SetShaderParameter(EchoFront,front);
+    }
     private float grottoAge;
     private static readonly StringName GrottoTime="grotto_time";
     private readonly List<(SpotLight3D beam,float power,float phase)> skylights=[];
-    private sealed class Jewel(MeshInstance3D cut,StandardMaterial3D material,OmniLight3D glow,float phase){
+    private static readonly StringName Brilliance="brilliance";
+    private sealed class Jewel(MeshInstance3D cut,ShaderMaterial material,OmniLight3D glow,float phase){
         public readonly MeshInstance3D Cut=cut;
-        public readonly StandardMaterial3D Material=material;
+        public readonly ShaderMaterial Material=material;
         public readonly OmniLight3D Glow=glow;
         public readonly Vector3 Rest=cut.Position;
         public readonly float Phase=phase;
@@ -28,9 +44,10 @@ public partial class Valley
         float side=id%2==0?-1:1,phase=id*2.39f+.85f*world;
         using var tool=new SurfaceTool();
         tool.Begin(Mesh.PrimitiveType.Triangles);
-        Vector3 Edge(int j,float r,float y){
-            float a=Tau*j/6+phase;
-            return new Vector3(Cos(a)*r,y,Sin(a)*r);
+        int sides=world switch{0=>8,1=>5,2=>6,3=>10,_=>7};
+        Vector3 Edge(float j,float r,float y){
+            float a=Tau*j/sides+phase;
+            return new Vector3(Cos(a)*r,y*(world==2?1.32f:1),Sin(a)*r);
         }
         void Face(Vector3 a,Vector3 b,Vector3 c,float value){
             var n=(b-a).Cross(c-a);
@@ -39,15 +56,17 @@ public partial class Valley
             tool.SetColor(hue.Lerp(Colors.White,value));
             tool.AddVertex(a);tool.AddVertex(c);tool.AddVertex(b);
         }
-        for(int i=0;i<6;i++){
-            var a=Edge(i,.117f,.031f);var b=Edge(i+1,.117f,.031f);
-            var c=Edge(i,.061f,.122f);var d=Edge(i+1,.061f,.122f);
-            Face(a,b,Vector3.Down*.162f,.035f+.084f*(i%3));
-            Face(a,b,c,.19f+.18f*(i%2));Face(c,b,d,.66f);
-            Face(c,d,Vector3.Up*.145f,.83f);
+        for(int i=0;i<sides;i++){
+            var a=Edge(i,.191f,-.015f);var b=Edge(i+1,.191f,-.015f);
+            var c=Edge(i,.19f,.021f);var d=Edge(i+1,.19f,.021f);
+            var mid=Edge(i+.5f,.135f,-.101f);var tip=Vector3.Down*.24f;
+            var e=Edge(i-.5f,.094f,.163f);var f=Edge(i+.5f,.094f,.163f);
+            Face(a,b,mid,.13f);Face(a,mid,tip,.05f);Face(mid,b,tip,.29f);
+            Face(a,b,c,.31f);Face(c,b,d,.46f);
+            Face(c,d,f,.07f+.21f*(i%2));Face(c,e,f,.45f);
+            Face(e,f,Vector3.Up*(world==2?.29f:.181f),.28f);
         }
-        var material=new StandardMaterial3D{VertexColorUseAsAlbedo=true,VertexColorIsSrgb=true,
-            Metallic=.24f,Roughness=.19f,EmissionEnabled=true,Emission=hue,EmissionEnergyMultiplier=.68f};
+        var material=new ShaderMaterial{Shader=CachedShader("quartz")};
         // Clear the tall ice cluster, the limestone column and the basalt fan.
         float reach=(world,id) switch{(2,1) or (3,3) or (3,4) or (4,1)=>1.16f,_=>.48f};
         var cut=new MeshInstance3D{Mesh=tool.Commit(),MaterialOverride=material,
@@ -65,11 +84,16 @@ public partial class Valley
         shader_type spatial;
         render_mode unshaded, cull_disabled, depth_draw_never, blend_add, fog_disabled;
         uniform float grotto_time;
+        uniform vec3 echo_front=vec3(0.,0.,-1.);
         varying float pulse;
         void vertex(){
             float phase=UV.y+grotto_time*.48;
             float depth=distance(INV_VIEW_MATRIX[3].xyz,VERTEX);
             pulse=(.83+.17*sin(phase))*smoothstep(.42,1.52,depth)*(1.-smoothstep(11.,33.,depth));
+            if(echo_front.z>=0. && UV.x!=0.){
+                float d=distance(VERTEX.xz,echo_front.xy);
+                pulse*=1.+3.*(1.-smoothstep(.18,2.4,abs(d-echo_front.z)));
+            }
             if(UV.x>0.){
                 VERTEX+=vec3(.31*sin(phase*.7),.26*cos(phase*.44),.17*sin(phase*.51));
                 pulse*=.61+.39*sin(phase*1.63);
@@ -303,6 +327,27 @@ public partial class Valley
             float y=R(CavernFloor(x,z)+.6f,Roof(z)-.64f);
             Halo(new Vector3(x,y,z),R(.027f,.073f),light,R(.17f,.46f),true);
         }
+        // Fine hanging threads catch the light in pockets of the high vault.
+        // Attach both the filament and its beads to the same static curve.
+        if(world is 1 or 3 or 4){
+            for(int k=0;k<9;k++){
+                float side=k%2==0?1:-1,z=16.7f-4.2f*k;
+                float length=R(.42f,.79f);
+                for(int j=0;j<8+detail*5;j++){
+                    float t=z+R(-.68f,.68f);
+                    float x=TunnelX(t)+side*TunnelRadius(t)*R(.28f,.71f);
+                    var top=new Vector3(x,Roof(t)+.37f,t);
+                    float fall=(top.Y-CavernFloor(x,t)-1.12f)*length*R(.5f,1.1f);
+                    var tip=top+new Vector3(.08f*Sin(j),-fall,.08f*Cos(j));
+                    var width=Vector3.Right*.013f;
+                    Veil(top,tip,width,width,light,.03f,.25f,j*.84f);
+                    for(int i=0;i<4;i++){
+                        var bead=top.Lerp(tip,i==3?1:R(.24f,.94f));
+                        Halo(bead,i==3?.069f:.024f,light,i==3?.73f:.45f);
+                    }
+                }
+            }
+        }
         stone.Build(root,world is 2 or 3);
         grottoShader??=new Shader{Code=GrottoCode};
         grottoLight=new ShaderMaterial{Shader=grottoShader};
@@ -317,13 +362,14 @@ public partial class Valley
         // the cached glance while the pendants and lighting clock stay frozen.
         if(dt>0){
             grottoAge+=dt;
+            AdvanceEcho(dt);
             grottoLight.SetShaderParameter(GrottoTime,grottoAge);
             foreach(var (beam,power,phase) in skylights){
                 float slow=.5f+.5f*Sin(.33f*grottoAge+phase);
                 beam.LightEnergy=power*(.74f+.22f*slow+.04f*Cos(.59f*grottoAge-phase));
             }
             if(lantern!=null)
-                lantern.LightEnergy=1.68f+.075f*Sin(.86f*grottoAge)+.035f*Cos(.43f*grottoAge);
+                lantern.LightEnergy=1.12f+.075f*Sin(.86f*grottoAge)+.035f*Cos(.43f*grottoAge);
             float best=0;
             Vector3 glance=Vector3.Zero;
             foreach(var gem in jewels){
@@ -338,8 +384,9 @@ public partial class Valley
                 float lift=gem.Near*(.91f+.09f*Sin(1.74f*grottoAge+gem.Phase));
                 gem.Cut.Position=gem.Rest+Vector3.Up*(.123f*lift+.043f*crest);
                 gem.Cut.Rotation=new Vector3(.16f*lift,gem.Phase+.26f*grottoAge,.09f*crest);
-                gem.Material.EmissionEnergyMultiplier=.57f+1.45f*crest+1.98f*lift;
-                gem.Glow.LightEnergy=.39f+.84f*crest+1.91f*lift;
+                float echo=echoRadius<0?0:1-Ease(.2f,3.8f,Abs(callSource.DistanceTo(new(gem.Rest.X,gem.Rest.Z))-echoRadius));
+                gem.Material.SetShaderParameter(Brilliance,.54f+.44f*crest+.73f*lift+1.8f*echo);
+                gem.Glow.LightEnergy=.39f+.84f*crest+1.91f*lift+4.3f*echo;
                 if(zen||act>0||speed>3.9f||gem.Near<.025f)continue;
                 var local=actor.ToLocal(gem.Cut.Position);
                 float turn=Atan2(-local.X,-local.Z);
@@ -358,7 +405,7 @@ public partial class Valley
     }
 
     private void ClearCaveDetails(){
-        grottoLight=null;grottoAge=0;gemGlance=unturned=turned=Vector3.Zero;
+        echoRadius=-1;caveQuartz=grottoLight=null;grottoAge=0;gemGlance=unturned=turned=Vector3.Zero;
         skylights.Clear();jewels.Clear();
     }
 }

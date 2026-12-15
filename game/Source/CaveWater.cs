@@ -16,7 +16,7 @@ public partial class Valley
     private readonly List<Seep> seepage=[];
     private readonly Vector4[] caveRings=new Vector4[8];
     private int ringSlot;
-    private float caveSeconds,nextPawWave;
+    private float caveSeconds,nextPawWave,fallContact;
     private MultiMesh? caveDrops;
     private ShaderMaterial? caveMirror;
     private Shader? caveWaterShader;
@@ -45,12 +45,13 @@ public partial class Valley
                 float across=UV.x-2.;
                 float fall=UV.y*23.-clock*21.;
                 float w=across+.014*sin(fall*.41+across*17.);
-                float threads=.5+.5*cos(w*86.+sin(31.*w)*3.3+sin(fall*.73));
+                float sheet=sin(w*13.+sin(w*17.+fall*.47)+.71*sin(fall*.4+place.z));
+                float threads=.5+.5*cos(w*62.+sheet*3.3+sin(fall*.73+place.z*7.));
                 float glint=pow(threads,5.)*(.54+.46*sin(fall*1.52+w*33.));
-                float foam=smoothstep(.72,1.,UV.y);
-                ALBEDO=mix(tint,vec3(.89,.99,1.),foam);
-                EMISSION=tint*(.17+.8*glint+.24*foam);
-                ALPHA=smoothstep(0.,.11,min(across,1.-across))*(.36+.33*threads+.2*foam);
+                float foam=smoothstep(.58,1.,UV.y+.11*sheet+.07*threads);
+                ALBEDO=mix(tint,vec3(.89,.99,1.),foam+.14*threads);
+                EMISSION=tint*(.19+.44*glint+.15*sheet)+vec3(.7,.89,1.)*foam*.68;
+                ALPHA=smoothstep(0.,.14,min(across,1.-across))*(.48+.18*threads+.13*sheet+.2*foam);
                 ROUGHNESS=.14;
             }else{
                 float wave=0.;
@@ -67,6 +68,7 @@ public partial class Valley
                 float edge=smoothstep(.79,.98,UV.x);
                 ALBEDO=tint*(.16+.38*rim+.26*wave);
                 EMISSION=tint*(.055+.064*edge+.86*wave+.19*vein+.21*rim);
+                ALBEDO=mix(ALBEDO,vec3(.84,.96,1.),smoothstep(.16,.65,wave)*(.65+.35*fine));
                 ROUGHNESS=.1+.12*abs(fine);
                 ALPHA=(1.-smoothstep(.89,1.,UV.x))*min(.98,.61+.24*rim+.36*wave);
             }
@@ -74,6 +76,37 @@ public partial class Valley
         """;
 
     private Vector2 CavePoolCenter=>new(TunnelX(10)+.43f*TunnelRadius(10),10);
+    private float BasinSize=>world switch{4=>1.87f,3=>1.55f,2=>1.33f,_=>.91f};
+    private Vector3 SpillOffset=>world==4?new(1.66f,3.27f,-.53f):new(1.04f,1.25f,-.53f);
+    private static bool PoolAt(Vector2 p,Vector2 center,float size){
+        Vector2 v=(p-center)/new Vector2(1,.85f);
+        float a=v.Angle();
+        return v.Length()<size*(1+.081f*Sin(3*a+center.X)+.044f*Cos(7*a));
+    }
+    private bool InCavePool(Vector3 p){
+        if(caveMirror==null)return false;
+        var point=new Vector2(p.X,p.Z);
+        if(PoolAt(point,CavePoolCenter,BasinSize))return true;
+        foreach(var drip in seepage)
+            if(PoolAt(point,new(drip.Pool.X,drip.Pool.Z),world==2?1.22f:.87f))return true;
+        return false;
+    }
+    // Sample the curved sheet at the height of the fox's back, plus the spray.
+    private float WaterfallContact(Vector3 paws){
+        if(world<3||caveMirror==null)return 0;
+        var offset=SpillOffset;
+        float height=paws.Y+.72f*Featured.Size-CaveWaterSource.Y;
+        if(height>offset.Y+.17f)return 0;
+        float t=Sqrt(Math.Clamp((offset.Y-height)/(offset.Y+.15f),0,1));
+        var centre=CaveWaterSource+offset*(1-t);
+        Vector2 v=new(paws.X-centre.X,paws.Z-centre.Z);
+        var across=new Vector2(.31f,1).Normalized();
+        float width=world==4?.86f:.22f,body=.32f*Featured.Size;
+        float hit=(1-Ease(width,width+body,Abs(v.Dot(across))))*
+            (1-Ease(.19f,.32f+body,Abs(v.Cross(across))));
+        float splash=1-Ease(.23f,world==4?1.34f:.83f,location.DistanceTo(CavePoolCenter));
+        return Max(hit,.76f*splash*(1-Ease(.12f,.8f,lift)));
+    }
     private Vector3 WetStone(Vector2 p){
         float tide=world==4?.165f*(1-Ease(.89f,1.51f,p.DistanceTo(CavePoolCenter))):0;
         return XZ(p,CavernFloor(p.X,p.Y)+.027f+tide);
@@ -134,12 +167,12 @@ public partial class Valley
         }
         var main=CavePoolCenter;
         CaveWaterSource=WetStone(main);
-        Pool(main,world switch{4=>1.87f,3=>1.55f,2=>1.33f,_=>.91f});
+        Pool(main,BasinSize);
         if(world is 3 or 4){
             // The broad sea-cave spill peels away from an overhang. Two
             // narrower veins in the crystal chamber run off a low geode.
             bool sea=world==4;
-            var lip=CaveWaterSource+new Vector3(sea?1.66f:1.04f,sea?3.27f:1.25f,-.53f);
+            var lip=CaveWaterSource+SpillOffset;
             var ledge=sea?stone:mineral;
             for(int i=-2;i<=2;i++){
                 var crest=lip+new Vector3(.42f,-.12f-.085f*Abs(i),i*(sea?.46f:.29f));
@@ -151,7 +184,7 @@ public partial class Valley
             int strands=sea?3:2;
             for(int lane=0;lane<strands;lane++){
                 float side=lane-(strands-1)*.5f;
-                float width=sea?(lane==1?.72f:.51f):.115f;
+                float width=sea?(lane==1?.84f:.65f):.20f;
                 var mouth=lip+new Vector3(.31f,0,1)*(side*(sea?.56f:.29f));
                 // A dark, wet stone joins each ribbon to its own outlet.
                 // The first vertices sit inside the lip rather than above it.
@@ -162,6 +195,7 @@ public partial class Valley
                     float spread=(u-.5f)*width*(1-.28f*t+.26f*t*t);
                     var p=lip.Lerp(CaveWaterSource,t);
                     p.Y=lip.Y-(lip.Y-CaveWaterSource.Y+.15f)*t*t;
+                    p.X+=.066f*Sin(4.3f*u+lane*1.35f)*Sin(PI*t);
                     p+=new Vector3(.31f,0,1)*(side*(sea?.56f:.29f)+spread);
                     Vertex(p,2+u,t);
                 }
@@ -186,12 +220,12 @@ public partial class Valley
         }
         skin.SurfaceEnd();
         root.AddChild(new MeshInstance3D{Mesh=skin,CastShadow=GeometryInstance3D.ShadowCastingSetting.Off});
-        stone.Build(root);mineral.Build(root,true);
+        stone.Build(root,false,CaveRock());mineral.Build(root,true,new ShaderMaterial{Shader=CachedShader("quartz")});
         var pearl=new Color("acf2ff").Lerp(GemTint,.29f);
         var material=new StandardMaterial3D{AlbedoColor=pearl,EmissionEnabled=true,Emission=pearl,
             EmissionEnergyMultiplier=1.56f,Roughness=.08f};
         caveDrops=new MultiMesh{Mesh=new SphereMesh{Radius=1,Height=2,RadialSegments=8,Rings=4,Material=material},
-            TransformFormat=MultiMesh.TransformFormatEnum.Transform3D,InstanceCount=72,VisibleInstanceCount=0};
+            TransformFormat=MultiMesh.TransformFormatEnum.Transform3D,InstanceCount=112,VisibleInstanceCount=0};
         root.AddChild(new MultiMeshInstance3D{Multimesh=caveDrops,CastShadow=GeometryInstance3D.ShadowCastingSetting.Off});
         if(world==4)SetupTideFish(root);
         CaveWaterStep(0);
@@ -206,7 +240,7 @@ public partial class Valley
         caveSeconds+=dt;
         int n=0;
         void Bead(Vector3 p,float radius,float stretch){
-            if(radius<.001f)return;
+            if(radius<.001f||n>=112)return;
             caveDrops.SetInstanceTransform(n++,new(Basis.FromScale(new Vector3(1,stretch,1)*radius),p));
         }
         if(dt>0&&tideSchool.Length>0)TideFishStep(dt);
@@ -233,21 +267,34 @@ public partial class Valley
         }
         if(world is 3 or 4){
             bool sea=world==4;
-            int count=sea?20+12*DetailLevel:9+4*DetailLevel;
+            if(dt>0){
+                float contact=WaterfallContact(actor.Position);
+                if(contact>.35f&&fallContact<=.35f){
+                    CaveRing(actor.Position,1);PulsePad(.14f,.08f,.1f);
+                    if(!muted&&ambientLevel>0)Foley("splash");
+                }
+                fallContact=contact;
+            }
+            int count=sea?28+18*DetailLevel:14+7*DetailLevel;
             for(int i=0;i<count;i++){
                 float age=Mathf.PosMod(caveSeconds*(1.59f+.15f*(i%6))+i*.618f,1);
                 var delta=Vector2.FromAngle(2.4f*i)*(age*(sea?.66f:.33f));
                 delta.Y+=(sea?.68f:.2f)*Sin(i*13.8f);
-                var p=CaveWaterSource+XZ(delta,(sea?1.46f:.61f)*age*(1-age));
+                var p=CaveWaterSource+XZ(delta,(sea?2.36f:.98f)*age*(1-age));
                 Bead(p,(sea?.034f:.023f)*Sin(PI*age),1.6f);
             }
             float period=sea?.43f:.82f;
             if(dt>0&&caveSeconds%period<dt)CaveRing(CaveWaterSource,sea?.57f:.37f);
         }
+        if(wetFur>.28f&&dt>0){
+            for(int i=0;i<12;i++){
+                float u=Mathf.PosMod(caveSeconds*(1.9f+.11f*i)+.618f*i,1);
+                var fur=actor.ToGlobal(new Vector3((i%2==0?1:-1)*.19f,.81f-.85f*u*u,.67f*Sin(8.43f*i)));
+                Bead(fur,.017f*wetFur*Sin(PI*u),1.2f+1.7f*u);
+            }
+        }
         if(dt>0&&speed>.46f&&lift<=0&&caveSeconds>=nextPawWave){
-            bool wet=actor.Position.DistanceSquaredTo(CaveWaterSource)<(world>=3?1.5f:.54f);
-            foreach(var drip in seepage)wet|=actor.Position.DistanceSquaredTo(drip.Pool)<.52f;
-            if(wet){CaveRing(actor.Position,.68f);nextPawWave=caveSeconds+.36f;}
+            if(InCavePool(actor.Position)){CaveRing(actor.Position,.68f);nextPawWave=caveSeconds+.36f;}
         }
         caveDrops.VisibleInstanceCount=n;
         caveMirror.SetShaderParameter(ClockParam,caveSeconds);
@@ -256,7 +303,7 @@ public partial class Valley
     private void ClearCaveWater(){
         // All meshes belong to the chamber root and are released with it.
         caveMirror=null;caveDrops=null;seepage.Clear();tideSchool=[];
-        caveSeconds=nextPawWave=0;ringSlot=CaveDripCount=0;
+        caveSeconds=nextPawWave=fallContact=0;ringSlot=CaveDripCount=0;
         CaveDropPoint=CaveWaterSource=Vector3.Zero;
     }
 }

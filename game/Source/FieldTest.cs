@@ -71,6 +71,15 @@ public partial class Valley
 
     private void CheckGamepad(){
         CheckAutomaticScale();
+        int savedLanguage=language;
+        for(language=0;language<3;language++){
+            usingGamepad=true;
+            Check(Tr("Ga zitten met X om uit te rusten.").Contains(" Y ")&&
+                Tr("Zoek fruit op de kaart en eet met E.").Contains(" X"),"Xbox prompts");
+            usingGamepad=false;
+            Check(Tr("Ga zitten met X om uit te rusten.").Contains(" X "),"keyboard prompts");
+        }
+        language=savedLanguage;
         void Check(bool ok,string part){
             if(!ok)throw new InvalidOperationException("Controller: "+part);
         }
@@ -297,7 +306,11 @@ public partial class Valley
         float oldEnergy=energy,oldFood=food,oldSpeed=speed;
         food=energy=100;speed=6.75f;
         for(int i=0;i<550;i++)Metabolism(.04f);
-        if(!Tired||food>=90||Hungry)throw new InvalidOperationException("Sprint balance");
+        if(Tired||Hungry||food is <95 or >96||energy is <82 or >84)
+            throw new InvalidOperationException($"Short sprint after 22s: food {food}, energy {energy}");
+        for(int i=550;i<95*25;i++)Metabolism(.04f);
+        if(!Tired||Hungry||food is <80 or >82||energy is <25 or >27)
+            throw new InvalidOperationException($"Long sprint after 95s: food {food}, energy {energy}");
         energy=4;food=6;Adjust(10,1);
         Metabolism(.5f);
         if(Tired||!Hungry||energy!=4||food>=6)throw new InvalidOperationException("Independent fatigue");

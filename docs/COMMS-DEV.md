@@ -2,9 +2,56 @@
 
 [Ontwikkelbord](BOARD.md) · [Oorspronkelijke overdracht](OPTIMIZATION-HANDOVER.md) · [Windows](BUILD-Windows.md) · [macOS](BUILD-macOS.md)
 
+## 15 december 2026 · Ember 0.4 bèta 20261215-1347
+
+De broncode en de release gebruiken hetzelfde buildnummer. De [spelhandleiding](MANUAL.md) beschrijft de aangepaste bediening.
+
+### Pictogrammen en bouwroute
+
+Het [Ember-beeldmerk](../game/Data/Ember.png) is de gezamenlijke bron voor beide platforms. Draai `node tools/icons.mjs` om de Windows- en Mac-iconen los te genereren. De pakketbouw doet dit automatisch met de reeds gebruikte FFmpeg-versie. De starter krijgt tien formaten via [Ember.rc](../tools/windows/Ember.rc). Na het linken controleert het bouwscript voor elke afmeting of de beeldgegevens in het uitvoerbare bestand zitten. Godot gebruikt in het Windows-venster het pictogram van 256 pixels. De Mac-bundel en het Dock gebruiken dezelfde `Ember.icns` met elf vermeldingen tot 1024 pixels. Het KodeFoxx-beeldmerk in de intro blijft apart.
+
+Voor [#10](https://github.com/KodeFoxx-Projects/Ember/issues/10) gebruiken de twee taken in de releaseworkflow [setup-node 7.2.0](https://github.com/actions/setup-node/releases/tag/v7.2.0) met de volledige commit-ID. Deze release volgt de openbare bètaroute.
+
+### Intro en bediening
+
+[Opening.cs](../game/Source/Opening.cs) tekent de titel en de credits vanaf het begin. Het vossymbool komt uit de [GitHub-avatar van KodeFoxx-Projects](https://avatars.githubusercontent.com/u/33200491?v=4). De vijf camerabewegingen combineren een vlucht, een passage over het water, een bocht langs de duinen, een klim boven het ijs en een laag standpunt bij de vos. De intro schrijft geen voortgang. Zowel het einde als overslaan opent de voskeuze. De vaste test- en traileropnamen starten direct.
+
+De kaart heeft een ingang per eiland en een aparte regel voor het bevroren meer bij **(70, −54)**. Dit zijn reisdoelen zonder nieuwe dagboekbits. De browser toont de sneeuwvlok bij de stenen. De melding over vermoeidheid volgt de gekozen bediening, ook als je tijdens het lezen wisselt. Stilstaan kost geen voedsel. De test controleert na 22 en 95 seconden sprinten de resterende energie en voeding. Daarnaast vergelijkt hij 25 en 120 updates per seconde.
+
+### Grotten en bronnen
+
+- De [formaties van de National Park Service](https://www.nps.gov/subjects/caves/speleothems.htm) en de [Big Room van Carlsbad](https://www.nps.gov/npgallery/SearchResults/albumid/FC3F3C1D-155D-451F-678F10C79C37264B) dienden als referentie voor de geribde kalkgordijnen, de puntige onderranden en de open ruimtes ertussen.
+- De zeegrot heeft zeshoekige zuilen naar de basaltkust van [Staffa](https://www.nts.org.uk/visit/places/staffa/planning-your-visit). Voor de val van het water en het contrast met de donkere ruimte gebruikten we [Ruby Falls](https://www.rubyfalls.com/plan-your-visit/) als referentie. De gekleurde banden rond de geodes verwijzen naar de [Jubilee-agaat van het Natural History Museum](https://www.nhm.ac.uk/discover/news/2022/june/jubilee-agate--a-royal-piece-of-quartz.html).
+- Het rotsmodel [Rock Face 01 van Dario Barresi](https://polyhaven.com/a/rock_face_01) telt 20.174 driehoeken. Het model, [Rock Face](https://polyhaven.com/a/rock_face) en [Rock Ground](https://polyhaven.com/a/rock_ground) komen uit Poly Haven onder [CC0](https://polyhaven.com/license). De bestanden staan in [Geology](../game/Data/Geology/). Houd de glTF, de binaire gegevens en de relatieve textuurpaden samen. Voor de normale build is geen download of import in de editor nodig.
+- [CaveGeology.cs](../game/Source/CaveGeology.cs) deelt het ingelezen model en de materialen tussen bezoeken. Laag, Midden en Hoog gebruiken respectievelijk vier, zeven en tien paren rotswanden. De instantiëring, steenbrokken, kristallen, lichtbronnen en waterlopen horen bij de actieve grot. De fronten van licht en de groei van de glans op de edelstenen pauzeren in fotomodus.
+- Elke vos heeft vijf roepen. De speler hoort steeds een andere dan de twee voorgaande. De grotten krijgen galm via de audiobus `Cave`. In de kristalgrot en de zeegrot volgen de spatten en het nat worden van de vacht de baan van de waterstraal. De mijn behoudt haar eigen muzikale antwoord.
+
+### Testen op beide platformen
+
+Gebruik de lokale SDK van het platform via de [Windows-route](BUILD-Windows.md) of de [Mac-route](BUILD-macOS.md). Genereer de audio opnieuw na wijzigingen aan `score.mjs`. De optie `--quick` veronderstelt actuele bestanden.
+
+| Proef | Windows x64 | macOS op Apple Silicon |
+| --- | --- | --- |
+| Volledige build | `node tools/windows.mjs --locked` | `bash tools/build.sh --locked` |
+| Spel, benchmark en profiel | `Ember-Test.cmd` uit de uitgepakte map | `bash tools/preview.sh` en `node tools/profile-test.mjs` met `EMBER_APP` op de uitgepakte app |
+| Grot en waterval | Onderdeel van `Ember-Test.cmd` | `bash tools/preview.sh --guide-test` |
+| Intro | Start `Ember.exe --resolution 1440x864 --audio-driver Dummy -- --capture "<bestaande absolute map>" --intro-test` | `bash tools/preview.sh --intro-test` |
+
+De introtest bewaart drie opnamen per wereld en de voskeuze. Controleer vooral de hoogte boven water en ijs, het zicht op de vos tussen de bloemen en de overgang naar de selectie. Bekijk ook `soaked-3.png` en `soaked-4.png`. Herhaal bij een gewone start met geluid en een echte controller. De hardwareproeven op de Mac staan bij [#6](https://github.com/KodeFoxx-Projects/Ember/issues/6) en [#7](https://github.com/KodeFoxx-Projects/Ember/issues/7).
+
+### Windows 1347 met het nieuwe pictogram
+
+De lokale Windows-build doorliep de volledige proef na uitpakken. De vijftien metingen op de RTX 4080 bij 1920 × 1061 gaven gemiddeld 59,95 fps op 100%, 59,97 op 83% en 59,97 op 67%. De Windows-API las alle tien formaten uit de starter en het actieve spelvenster toonde de vos. De intro duurde 20,01 seconden. De herstart, vier verzorgingsstanden, dertig portretten en vijf grotbezoeken slaagden. Ook de elf ICNS-vermeldingen zijn op formaat en transparantie gecontroleerd. De echte Finder- en Dock-proef staat bij [#11](https://github.com/KodeFoxx-Projects/Ember/issues/11) en de ondergrondse Metal-proef bij [#12](https://github.com/KodeFoxx-Projects/Ember/issues/12).
+
+### Resultaten van de lokale Windows-proef vóór de nieuwe pictogrammen
+
+De uitgepakte zip doorliep `Ember-Test.cmd` op de RTX 4080 met Vulkan. De profielwaarden kwamen na herstart overeen. Alle vier de verzorgingsstanden, drie rustproeven van 300 spelseconden, dertig verschillende portretten en vijf grotbezoeken slaagden. Onder beide watervallen nam de natheid van de vacht toe en na het weglopen nam ze af. De invoerproef gebruikte gesimuleerde knoppen. De standaardbenchmark op 1920 × 1061 adviseerde 100% bij gemiddeld 60,01 fps. De benchmark meet de vijf landschappen en geeft geen afzonderlijk cijfer voor de grotten.
+
+De verpakte intro duurde 20,01 seconden. De drie manieren van overslaan eindigden bij de voskeuze. Een gewone start gebruikte WASAPI op 48 kHz. Het uitgebreide log meldde drie waarschuwingen over namen van Vulkan-lagen van Galaxy Overlay en één over het opzoeken van een laag in het register. Er waren geen script- of shaderfouten. Een fysieke controller, een luisterproef en macOS blijven open. `node tools/check.mjs --ogg` controleerde alle vijf webwerelden, 360 regels met drie talen en 45 verschillende geluidsfragmenten.
+
 ## 15 december 2026 · openbare bèta 20261215-1158
 
-De [release van 0.4](https://github.com/KodeFoxx-Projects/Ember/releases/tag/v0.4-beta.20261215-1158) heeft de broncode op `main` en `codex/release/0.4-beta`. De conceptbranch wijst naar de vorige ontwikkelbuild. Gebruik de [Windows-checklist](BUILD-Windows.md#nog-te-controleren-op-windows-voor-1158) voor het vervolg op de pc.
+De [release van 0.4](https://github.com/KodeFoxx-Projects/Ember/releases/tag/v0.4-beta.20261215-1158) heeft de broncode op `main` en `codex/release/0.4-beta`. De conceptbranch wijst naar de vorige ontwikkelbuild. Gebruik de [Windows-checklist](BUILD-Windows.md#controle-op-windows-voor-1347) voor het vervolg op de pc.
 
 - Het kaartvenster is 400 bij 400 m. De vijf eilanden beslaan samen 32,13 hectare en hebben elk 557.568 terreindriehoeken. De 25 herinneringen, 155 fruitplekken en 25 oude vindplaatsen behouden hun coördinaten. Het droge raster bereikt de 50 vindplaatsen, 185 fruitplekken en 10 doorgangen naar buureilanden. De test voor drijvend materiaal controleert afzonderlijk de oevers.
 - De eerste 50 veldgidskaarten behouden hun sleutels. De vijf hoofdstukken voor de waterkant en de grotten beginnen bij w0k. De mijn gebruikt w1p tot en met w1t. De profieltest controleert bij een echte herstart ook de nieuwe sleutels, de Franse taal, alle vier de verzorgingsstanden en de drie vorige rustopeningen.

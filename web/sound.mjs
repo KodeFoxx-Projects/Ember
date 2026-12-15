@@ -2,8 +2,9 @@
 // silence in score.mjs and keep a single complete breath from the purr.
 const calls={red:2,arctic:2,gray:1,fire:3,fennec:3};
 export const clips={step0:.21,step1:.21,step2:.21,splash:.9,purr:3.2};
-for(const [id,count] of Object.entries(calls))
- clips[id+'-call']=.04+.41*(count-1)+.62/Math.sqrt(count);
+const phrases=[['call',0,.41,0],['yip',2,.245,.173],['howl',1,0,.91],['bark',3,.34,.198],['chirp',2,.52,.313]];
+for(const [id,count] of Object.entries(calls))for(const [name,n,gap,len] of phrases)
+ clips[id+'-'+name]=.04+gap*((n||count)-1)+(len||.62/Math.sqrt(count));
 
 // Each pair gives a sample and its natural rate. Shared sounds acquire a
 // softer, lower onset on the sand and a crisper one on the packed trail.
@@ -17,21 +18,20 @@ export function footing(region,ground,road){
 }
 
 export function foxSounds(play,random=Math.random){
- let phrase=-1,rate=1,notes=1,length=.62,elapsed=2,side=0,cooldown=0,quiet=0;
+ let phrase=-1,prior=-1,rate=1,notes=1,length=.62,gap=.41,elapsed=2,side=0,cooldown=0,quiet=0;
  let lastStep=-1,airborne=false,purrWait=0;
  function reset(){
   elapsed=2;lastStep=-1;airborne=false;quiet=0;cooldown=0;
  }
  function call(id){
-  if(!Object.hasOwn(calls,id)||elapsed<Math.max(.87,(length+.41*(notes-1)+.08)/rate))return;
+  if(!Object.hasOwn(calls,id)||elapsed<Math.max(.87,(length+gap*(notes-1)+.08)/rate))return;
   const count=calls[id];
-  phrase=phrase<0?Math.floor(random()*4):(phrase+1+Math.floor(random()*3))%4;
-  rate=[1,.89,1.08,.96][phrase]+.048*(random()-.5);
-  length=.62/Math.sqrt(count);
-  // Only the three-note samples have a completely silent gap at .41 s.
-  const skip=count===3?[0,2,1,0][phrase]:0;
-  notes=count-skip;elapsed=quiet=0;
-  play(id+'-call',[.35,.24,.31,.29][phrase],rate,.41*skip);
+  const choices=phrases.map((_,i)=>i).filter(i=>i!==phrase&&i!==prior);
+  prior=phrase;phrase=choices[Math.floor(random()*choices.length)];
+  const [name,n,spacing,len]=phrases[phrase];
+  gap=spacing;length=len||.62/Math.sqrt(count);notes=n||count;
+  rate=.96+.08*random();elapsed=quiet=0;
+  play(id+'-'+name,.34,rate,0);
  }
  function walk(dt,region,step,speed,lift,ground,road,rest){
   elapsed+=dt;cooldown-=dt;purrWait-=dt;
@@ -56,7 +56,7 @@ export function foxSounds(play,random=Math.random){
   }
   let nod=0;
   for(let i=0;i<notes;i++){
-   const phase=(elapsed*rate-.018-i*.41)/length;
+   const phase=(elapsed*rate-.018-i*gap)/length;
    if(phase>0&&phase<1)nod=Math.max(nod,Math.sin(Math.PI*phase));
   }
   return nod;

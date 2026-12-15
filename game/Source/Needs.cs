@@ -44,8 +44,8 @@ public partial class Valley
         launch=pounce?6.1f:5.36f*Condition;
         coil=pounce?.23f:.13f;
         if(demo)return;
-        if(staminaOn)energy=Max(0,energy-(pounce?3.2f:4.15f));
-        if(hungerOn)food=Max(0,food-(pounce?.54f:.71f));
+        if(staminaOn)energy=Max(0,energy-(pounce?.82f:1.12f));
+        if(hungerOn)food=Max(0,food-(pounce?.045f:.065f));
         showNeeds=3.1f;
     }
     private void EatFruit(int type){
@@ -76,11 +76,12 @@ public partial class Valley
             // A gentle walk lets a winded fox catch its breath. No idle refill
             // while jumping in place, shaking a tree or treading deep water.
             float recover=airborne||act>0?0:1-water;
-            float walk=.63f*(1-Ease(37,66,energy));
-            float gain=Smooth(2.48f,walk,moving)*recover*(1-rush);
-            energy=Math.Clamp(energy+dt*(gain-4.39f*rush-1.42f*paddle),0,100);
+            float gain=Smooth(2.48f,.64f,moving)*recover*(1-rush);
+            energy=Math.Clamp(energy+dt*(gain-.78f*rush-.34f*paddle),0,100);
         }
-        if(hungerOn)food=Max(0,food-dt*(.062f+.053f*pace+.61f*rush+.14f*paddle));
+        // A kilometre on foot costs four points. Only sustained running or
+        // swimming makes a meal necessary. Waiting and blocked input are free.
+        if(hungerOn)food=Max(0,food-dt*speed*moving*(.004f+.026f*rush+.012f*paddle));
     }
     private void EndPlea(){
         if(message is "Een knorrend buikje" or "Zware pootjes")messageTimer=0;
@@ -153,18 +154,22 @@ public partial class Valley
             }
             (float food,float energy) Run(int hz){
                 food=92;energy=100;
-                for(int i=0;i<18*hz;i++){speed=6.75f*Condition;Metabolism(1f/hz);}
-                Expect(Tired&&!Hungry&&energy>12&&food<78,"sprint balance");
+                for(int i=0;i<60*hz;i++){speed=6.75f*Condition;Metabolism(1f/hz);}
+                Expect(!Tired&&!Hungry&&energy>52&&food>79&&food<81,"one minute run");
                 return (food,energy);
             }
             var slow=Run(25);var fast=Run(120);
             Expect(Abs(slow.food-fast.food)<.1f&&Abs(slow.energy-fast.energy)<.15f,"frame independence");
-            for(int i=0;i<65*25;i++){speed=6.75f*Condition;Metabolism(.04f);}
+            for(int i=0;i<40*25;i++){speed=6.75f*Condition;Metabolism(.04f);}
+            Expect(Tired&&!Hungry,"fatigue precedes hunger");
+            for(int i=0;i<600*25;i++){speed=6.75f*Condition;Metabolism(.04f);}
             Expect(Hungry&&Condition*6.75f>3.37f,"sustained sprint");
-            speed=3.37f;energy=8;food=92;Metabolism(83);
-            Expect(energy>8&&!Hungry,"walk recovery");
-            swim=1;speed=6.75f*.52f;energy=100;Metabolism(13);
-            Expect(Tired,"swim effort");
+            speed=0;food=92;Metabolism(1800);
+            Expect(food==92,"no idle hunger");
+            speed=3.37f;energy=8;Metabolism(1200);
+            Expect(energy==100&&food>75&&!Hungry,"twenty minute walk");
+            swim=1;speed=6.75f*.52f;energy=100;Metabolism(30);
+            Expect(!Tired&&energy>65&&energy<67,"swim effort");
             rest=5;energy=0;Metabolism(5);
             Expect(energy>=90,"den recovery");
             rest=0;swim=speed=0;food=energy=50;

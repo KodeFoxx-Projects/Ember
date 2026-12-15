@@ -37,9 +37,9 @@ public partial class Valley
                 Face(a,a+e*r,a+f*r,tint,-axis);
             }
         }
-        public void Build(Node3D root,bool crystal=false){
+        public void Build(Node3D root,bool crystal=false,Material? finish=null){
             if(faces==0)return;
-            var mat=new StandardMaterial3D{VertexColorUseAsAlbedo=true,VertexColorIsSrgb=true,
+            var mat=finish??new StandardMaterial3D{VertexColorUseAsAlbedo=true,VertexColorIsSrgb=true,
                 Roughness=crystal?.21f:.86f,Metallic=crystal?.24f:.02f};
             var mesh=tool.Commit();
             root.AddChild(new MeshInstance3D{Mesh=mesh,MaterialOverride=mat});
@@ -115,11 +115,11 @@ public partial class Valley
                     shell.Face(inside,rim[i],rim[k],baseColor.Darkened(R(.14f,.27f)),direction);
                 }
                 if(row==0)continue;
-                float stratum=.075f*Sin(.64f*row+.84f*i)+R(0,.065f);
-                var c=i<columns?baseColor.Lightened(.14f+stratum):baseColor.Darkened(.25f+stratum);
+                float stratum=.025f*Sin(.64f*row+.84f*i)+R(0,.018f);
+                var c=i<columns?baseColor.Lightened(.065f+stratum):baseColor.Darkened(.14f+stratum);
                 var n=i<columns?Vector3.Up:inside-rim[i];
                 shell.Face(last[i],rim[k],last[k],c,n);
-                shell.Face(last[i],rim[i],rim[k],c.Lightened(R(0,.039f)),n);
+                shell.Face(last[i],rim[i],rim[k],c.Lightened(R(0,.008f)),n);
             }
             (last,rim)=(rim,last);
             if(Foundry)continue; // The industrial chamber supplies its own trim.
@@ -170,9 +170,15 @@ public partial class Valley
             var at=GroundAt(new(TunnelX(z)+1.55f*Sin(i*2),z),.12f);
             Gleam(root,at,GemTint,.038f,1.08f);
         }
-        shell.Build(root);ice.Build(root,true);
-        lantern=new OmniLight3D{LightColor=new Color("ffdaa7"),LightEnergy=1.68f,OmniRange=4.9f,
-            LightSpecular=.54f,OmniAttenuation=1.17f,LightVolumetricFogEnergy=.14f};
+        if(!Foundry)BuildGeology(root,shell,ice);
+        shell.Build(root,false,CaveRock());
+        if(!Foundry){
+            caveQuartz=new ShaderMaterial{Shader=CachedShader("quartz")};
+            ice.Build(root,true,caveQuartz);
+        }
+        lantern=new OmniLight3D{LightColor=new Color("ffd2a2"),LightEnergy=1.12f,OmniRange=4.5f,
+            LightSpecular=.74f,OmniAttenuation=1.07f,LightVolumetricFogEnergy=.14f,
+            ShadowEnabled=DetailLevel==2&&!sharedWindowsGpu,ShadowBias=.05f,ShadowNormalBias=.32f};
         root.AddChild(lantern);
     }
 
@@ -230,9 +236,16 @@ public partial class Valley
                     facets.Pillar(p,tip,.06f,.004f,pale,5);
                 }
                 break;
-            case (3,1):facets.Pillar(V(0,Roof(p.Z),0),V(0,.88f,0),1.64f,.05f,amber);break;
-            case (3,2):facets.Pillar(p,V(0,2.42f,0),.82f,.061f,amber);break;
-            case (3,3):rock.Pillar(p,V(0,Roof(p.Z),0),.83f,.64f,new Color("ead5b2"),13);break;
+            case (3,1):case (3,2):case (3,3):
+                for(int j=0;j<12;j++){
+                    float a=Tau*j/12,r=j==0?0:.47f+.12f*Sin(7*j);
+                    var origin=V(r*Cos(a),-.19f,r*Sin(a));
+                    var crown=origin+Vector3.Up*Roof(p.Z);
+                    var ivory=new Color("a48877").Lerp(amber,.24f);
+                    if(i!=2)Flute(rock,crown,origin+Vector3.Up*(j==0?1.12f:2.51f+1.24f*Cos(j*5)),j==0?.79f:.32f,ivory,j);
+                    if(i!=1)Flute(rock,origin,origin+Vector3.Up*((i==3?3.9f:1.66f)+.72f*Cos(j*4)),j==0?.66f:.25f,ivory,j);
+                }
+                break;
             case (3,4):
                 for(int j=0;j<11;j++)facets.Pillar(V(0,-.1f,0),V(.77f*Cos(j),.83f+Abs(Sin(j*11)),.72f*Sin(j)),.28f,.14f,GemTint.Lerp(pale,.09f*j),5);break;
             case (4,1):

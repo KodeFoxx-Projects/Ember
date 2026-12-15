@@ -238,6 +238,11 @@ void fragment(){
      vec2 q=vec2(ground.x+.27*ground.y,ground.y-ground.x*.42);
      float vein=abs(sin(q.x+.12*sin(q.y*4.)+.06*sin(q.y*1.6)+.02*sin(q.y*18.)));
      shine+=.27*(1.-smoothstep(.0,.034+fwidth(vein),vein))*mottling(ground*.63);
+     float frost=mottling(ground*.42)+.24*mottling(ground*3.1);
+     float lip=smoothstep(8.8,12.4,length(ground-vec2(70.,-54.))+1.8*frost);
+     vec3 sheet=mix(vec3(.021,.126,.31),vec3(.17,.56,.78),clamp(.17+.71*frost+.17*gleam,0.,1.));
+     ALBEDO=mix(ALBEDO,mix(sheet,vec3(.73,.88,.94),lip*.88),.79*frozen);
+     ROUGHNESS=mix(ROUGHNESS,.115+.34*lip,frozen);
     }
     if(pool>.0){
      float age=clock-paw_splash.z;

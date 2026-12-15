@@ -2,7 +2,7 @@
 
 [Spelen](../README.md) · [Open tickets](https://github.com/KodeFoxx-Projects/Ember/issues?q=is%3Aissue%20is%3Aopen) · [Releaseprocedure](RELEASING.md)
 
-**[0.4 bèta · 20261215-1158](https://github.com/KodeFoxx-Projects/Ember/releases/tag/v0.4-beta.20261215-1158)** op `main` en `codex/release/0.4-beta`. Met **I** zie je welke build je test. De [oudere bèta 0.2](https://github.com/KodeFoxx-Projects/Ember/releases/tag/v0.2-beta.20261215-0516) blijft apart beschikbaar.
+**[0.4 bèta · 20261215-1347](https://github.com/KodeFoxx-Projects/Ember/releases/tag/v0.4-beta.20261215-1347)** op `main` en `codex/release/0.4-beta`. Met **I** zie je welke build je test. De [oudere bèta 0.2](https://github.com/KodeFoxx-Projects/Ember/releases/tag/v0.2-beta.20261215-0516) blijft apart beschikbaar.
 
 ## Stand van 0.4
 
@@ -11,7 +11,8 @@
 - [x] Op de Mac zijn alle 32 combinaties van vrijgespeelde meditaties en de vijf overgangen van beeld en geluid getest. De tests controleren de landingen, het wassen van de poot en het indommelen in gewone rust.
 - [x] [#8](https://github.com/KodeFoxx-Projects/Ember/issues/8) · Bevroren meer, rivieren, drijvende voorwerpen, vijf grotten met een eigen kaart, 20 vondsten, drogende plassen, 70 stapvarianten, afwisselende begroeting en gespin.
 - [x] [#9](https://github.com/KodeFoxx-Projects/Ember/issues/9) · Snelreizen, ondergrondse muziek, diergedrag en bezoek aan de verlaten mijn. De Mac-test controleert eerst het wortelgewelf, daarna de kaarten in de mijn, de reactie op T en de reis terug. De webtest ging via Snelreizen naar de bramen in de Zonvallei.
-- [ ] Herhaal met het Windows-pakket van 1158 de proef via `Ember-Test.cmd` en luister naar de overgangen tijdens een gewone wandeling. Controleer het openen van een bron met **U**.
+- [x] Windows 1347 doorliep de test vanuit de uitgepakte zip, de profielherstart en alle vijftien metingen. Op de RTX 4080 met Vulkan bij 1920 × 1061 was het advies 100% bij gemiddeld 59,95 fps. De standaardproef meet de vijf werelden. De grotten hebben een afzonderlijke functionele proef.
+- [ ] Luister naar de overgangen tijdens een gewone wandeling. Controleer het openen van een bron met **U** en de knoppen op een fysieke controller.
 
 De uitgepakte Mac-app **1158** haalde op de Apple M5 bij 1920 × 1152 gemiddeld **59,48 fps op 100%**. In het Koperwoud was dat 57,64 fps. Op 83% haalden de vijf eilanden samen 60,00 fps. Beide reeksen adviseerden 100%. De [meetgegevens en geluidsproef](COMMS-DEV.md#metingen-op-de-mac-met-1158) staan bij de overdracht.
 
@@ -76,6 +77,8 @@ De uitgepakte Windows-zip draaide de [stille benchmark](BUILD-Windows.md#meten-o
 | Ticket | Volgende controle |
 | --- | --- |
 | [#6 · MacBook M5](https://github.com/KodeFoxx-Projects/Ember/issues/6) | Herhaal de proef op batterij en vergelijk met vijf minuten handmatig spelen. De M5-metingen op netvoeding en beide benchmarkroutes staan bij de [overdracht](COMMS-DEV.md). |
+| [#11 · Icoon en intro](https://github.com/KodeFoxx-Projects/Ember/issues/11) | Controleer Finder, Dock, de camerabewegingen op Retina en alle routes naar de voskeuze. |
+| [#12 · Grotten en ijs](https://github.com/KodeFoxx-Projects/Ember/issues/12) | Test het ijs, de grotten met Metal, de lichtgolf en de natte vacht onder beide watervallen. |
 | [#7 · Xbox en CoreAudio](https://github.com/KodeFoxx-Projects/Ember/issues/7) | Test Bluetooth, USB en trilling met een echte controller. Beluister de overgangen in de vijf werelden. De CoreAudio-uitvoer en een kort fragment van de spelmix zijn op de Mac gecontroleerd. |
 | [#1 · Windows x64](https://github.com/KodeFoxx-Projects/Ember/issues/1) | **Deels getest.** Herhaal op een pc zonder vooraf geïnstalleerde Godot of .NET. Speel via `Ember.exe` met geluid en controleer de vijf gebieden, taal, vosnaam en het toepassen van het benchmarkadvies. Zie [Windows](BUILD-Windows.md). |
 | [#2 · Developer ID en notarisatie](https://github.com/KodeFoxx-Projects/Ember/issues/2) | **Open.** De lokale audit is uitgevoerd en de optionele [hulpmiddelen voor ondertekening en notarisatie](SIGNING.md) zijn klaar. Nog te doen zijn ondertekenen met Developer ID, notarisatie door Apple en de download testen op een tweede Mac met Gatekeeper. |

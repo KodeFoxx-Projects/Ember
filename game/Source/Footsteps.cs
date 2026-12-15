@@ -17,10 +17,7 @@ public partial class Valley
     // straddling a stream bank or a path can meet different surfaces.
     private StepLayers SurfaceAt(Vector3 pad){
         if(Underground){
-            if(!Foundry){
-                if(pad.DistanceSquaredTo(CaveWaterSource)<(world>=3?1.52f:.54f))return new(Footing.Puddle);
-                foreach(var drip in seepage)if(pad.DistanceSquaredTo(drip.Pool)<.52f)return new(Footing.Puddle);
-            }
+            if(InCavePool(pad))return new(Footing.Puddle);
             return new(Footing.Rock);
         }
         var p=new Vector2(pad.X,pad.Z);
