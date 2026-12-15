@@ -53,6 +53,12 @@ void fragment(){
  float a=noise((p-flow*.43)*vec2(.72,2.4)+vec2(.09,.27)*t);
  float b=noise((p-flow*.21)*vec2(2.1,5.7)-vec2(.31,.53)*t+a*.8);
  vec2 slope=vec2(a-.5,b-.5)*vec2(.084,.106)*(.64+.82*breeze);
+ // Capillary waves vanish at a distance, before they can shimmer between frames.
+ float close_wave=1.-smoothstep(5.,21.,length(world-CAMERA_POSITION_WORLD));
+ if(detail>1.5&&close_wave>0.){
+  vec2 grain=p*vec2(6.7,12.1)-flow*2.7;
+  slope+=vec2(noise(grain+t*.83)-.5,noise(grain.yx-t*.66)-.5)*.021*close_wave;
+ }
  float crest=0.;
  if(rain>.01){
   vec2 cell=p*1.63;
@@ -70,11 +76,13 @@ void fragment(){
   crest+=.79*ring;
  }
  for(int i=0;i<5;i++){
-  vec2 q=p-ripples[i].xy;
   float age=ripples[i].z;
-  float d=length(q)-age*1.35;
+  if(age>=1.8)continue;
+  vec2 q=p-ripples[i].xy;
+  float qlen=length(q);
+  float d=qlen-age*1.35;
   float ring=exp(-19.*d*d)*(1.-smoothstep(.1,1.8,age));
-  slope+=q/max(.001,length(q))*ring*.155*sin(25.*d);
+  slope+=q/max(.001,qlen)*ring*.155*sin(25.*d);
   crest+=ring*max(0.,cos(d*25.));
  }
  vec3 n=normalize(vec3(slope.x,1.,slope.y));
@@ -83,9 +91,29 @@ void fragment(){
  vec2 uv=SCREEN_UV+slope*min(.13,depth*.29);
  if(depth_at(uv,INV_PROJECTION_MATRIX)<-VERTEX.z)uv=SCREEN_UV;
  vec3 sand=textureLod(view_map,uv,.46).rgb;
+ if(detail>.5&&depth>0.03&&depth<1.35&&weather.w<.72){
+  float cwave=1.-abs(a-b)*2.;
+  float caustic=pow(max(0.,cwave),6.)*(1.-smoothstep(.15,1.35,depth))*smoothstep(.02,.18,depth);
+  if(detail>1.5){
+   vec2 drift_uv=p*3.1+vec2(a,b)*2.6;
+   vec2 lattice=sin(drift_uv+vec2(.4,-.54)*t)+sin(drift_uv.yx*1.41+t*.39);
+   float line=1.-smoothstep(.0,.21,abs(lattice.x*lattice.y-.23));
+   caustic+=line*close_wave*.67*smoothstep(.02,.24,depth)*(1.-smoothstep(.4,1.35,depth));
+  }
+  sand+=light_tint*caustic*.19*(1.-weather.w)*(1.-.75*weather.z);
+ }
  vec3 blue=water*(1.04-.43*weather.w)*(1.-.21*weather.z);
- vec3 shallows=mix(sand*vec3(.69,.96,.89),blue,1.-exp(-depth*1.47));
- vec3 sky=mix(light_tint*(.91-.6*weather.w),blue*1.48,smoothstep(.03,.61,r.y));
+ vec3 absorb=exp(-depth*vec3(1.85,1.28,.96));
+ vec3 shallows=mix(blue,sand*vec3(.78,.98,.92),absorb);
+ vec3 sky_horizon=light_tint*(.91-.6*weather.w);
+ float twilight=4.*weather.w*(1.-weather.w);
+ sky_horizon=mix(sky_horizon,vec3(1.,.46,.28),twilight*.28*(1.-weather.z));
+ vec3 sky=mix(sky_horizon,blue*1.48,smoothstep(.03,.61,r.y));
+ if(detail>1.5&&night&&weather.w>.12){
+  float at=r.x*4.+r.z*3.+flow.x*.05;
+  float band=exp(-abs(r.y-(.3+.1*sin(at*1.5)))*9.);
+  sky+=mix(vec3(.05,.82,.48),vec3(.34,.16,.72),smoothstep(.12,.52,r.y))*band*weather.w*.26*(1.-.6*weather.z);
+ }
  float open_sky=1.;
  if(detail>.5&&r.y<.98){
   // Intersect a circular stand-in for the distant bank, with parallax across the lake.
@@ -103,24 +131,39 @@ void fragment(){
  // Trace the mirrored ray in view space, fading to the sky at the screen edges.
  vec3 ray=mat3(VIEW_MATRIX)*r;
  vec3 reflected=sky;
- float previous=.05;
- int steps=detail<.5?11:(detail<1.5?18:25);
- for(int i=1;i<=steps;i++){
-  float u=float(i)/float(steps);
-  float len=2.74*u+35.*u*u;
-  vec3 hit=VERTEX+ray*len;
-  vec4 projected=PROJECTION_MATRIX*vec4(hit,1.);
-  vec2 st=projected.xy/projected.w*.5+.5;
-  if(hit.z>-.06||any(lessThan(st,vec2(.001)))||any(greaterThan(st,vec2(.999))))break;
-  float gap=depth_at(st,INV_PROJECTION_MATRIX)+hit.z;
-  if(gap<0.&&previous>0.&&gap>-.62-len*.21){
-   vec2 edge=min(st,1.-st);
-   float weight=smoothstep(.0,.08,min(edge.x,edge.y));
-   reflected=mix(sky,textureLod(view_map,st,1.16+.63*breeze).rgb,weight);
-   open_sky*=1.-weight;
-   break;
+ if(r.y<.72){
+  float previous=.05,previous_len=0.;
+  int steps=detail<.5?10:(detail<1.5?16:28);
+  float jitter=detail>1.5?hash(FRAGCOORD.xy+fract(t)*37.)*.45:0.;
+  for(int i=1;i<=steps;i++){
+   float u=(float(i)-jitter)/float(steps);
+   float len=2.74*u+35.*u*u;
+   vec3 hit=VERTEX+ray*len;
+   vec4 projected=PROJECTION_MATRIX*vec4(hit,1.);
+   vec2 st=projected.xy/projected.w*.5+.5;
+   if(hit.z>-.06||any(lessThan(st,vec2(.001)))||any(greaterThan(st,vec2(.999))))break;
+   float gap=depth_at(st,INV_PROJECTION_MATRIX)+hit.z;
+   if(gap<0.&&previous>0.&&gap>-.62-len*.21){
+    // Refine the coastline and reflected tree silhouettes at native resolution.
+    if(detail>1.5){
+     float lo=previous_len,hi=len;
+     for(int j=0;j<4;j++){
+      float mid=(lo+hi)*.5;
+      vec3 probe=VERTEX+ray*mid;
+      vec4 clip=PROJECTION_MATRIX*vec4(probe,1.);
+      vec2 tex=clip.xy/clip.w*.5+.5;
+      if(depth_at(tex,INV_PROJECTION_MATRIX)+probe.z>0.)lo=mid;
+      else {hi=mid;st=tex;}
+     }
+    }
+    vec2 edge=min(st,1.-st);
+    float weight=smoothstep(.0,.08,min(edge.x,edge.y));
+    reflected=mix(sky,textureLod(view_map,st,1.16+.63*breeze).rgb,weight);
+    open_sky*=1.-weight;
+    break;
+   }
+   previous=gap;previous_len=len;
   }
-  previous=gap;
  }
  float flecks=detail<.5?smoothstep(.46,.79,b):smoothstep(.56,.78,noise(p*vec2(4.,18.)-flow*1.72+t*.48));
  float gold=glimmer(r,sun,flecks)*(1.-weather.w);

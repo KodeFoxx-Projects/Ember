@@ -4,6 +4,74 @@ namespace kf.ember.game;
 
 public partial class Valley
 {
+    // Short, fixed camera route for comparing lighting and shaders between edits.
+    private bool visualTest;
+    private int visualFrame;
+    private void VisualFrame(){
+        if(visualFrame==0)CheckAutomaticScale();
+        void Shot(string name){
+            using var image=GetViewport().GetTexture().GetImage();
+            if(image.SavePng($"{captureDir}/{name}.png")!=Error.Ok)throw new InvalidOperationException(name);
+            GD.Print($"Ember visual {name} {GetViewport().Scaling3DScale:F2}x {image.GetSize()}");
+        }
+        visualFrame++;
+        if(visualFrame==12){
+            Shot("menu");LeaveDen(true);hud.Visible=shade.Visible=false;
+            angle=0;photo=true;cam.Attributes=null;cam.HOffset=0;
+        }
+        if(visualFrame<12)return;
+        switch(visualFrame){
+            case 28:Shot("portrait");break;
+            case 44:Shot("valley");Enter(3);photo=true;angle=0;break;
+            case 60:Shot("blossom");weatherClock=24;WeatherStep(.04f);break;
+            case 76:Shot("rain");weatherClock=185;WeatherStep(.04f);break;
+            case 92:Shot("moon");Finish();return;
+        }
+        var target=new Vector3(0,Height(0,13),13);
+        bool close=visualFrame<28;
+        cam.Fov=close?38:56;
+        cam.Position=target+(close?new Vector3(1.04f,1.19f,-2.62f):new Vector3(-1.28f,2.1f,4.27f));
+        cam.LookAt(target+(close?new Vector3(0,1.014f,-.53f):new Vector3(0,.84f,-.06f)));
+    }
+
+    private static void CheckAutomaticScale(){
+        var auto=new AutoScale();
+        int current=auto.Reset(new Vector2I(3420,2146),true,false);
+        void Check(int expected){
+            if(current!=expected)throw new InvalidOperationException($"Auto scale {current}, expected {expected}");
+        }
+        void Measure(float fps,int windows){
+            for(int i=0;i<windows;i++)current=auto.Next(current,fps);
+        }
+        Check(100);Measure(60,2);Check(100);Measure(60,7);Check(110);
+        Measure(49,1);Check(100);Measure(60,9);Check(100);
+        current=auto.Reset(new Vector2I(1920,1152),true,false);
+        Measure(60,15);Check(150);Measure(35,1);Check(100);
+        Measure(32,2);Check(67);Measure(60,2);Check(100);
+        current=auto.Reset(new Vector2I(1920,1080),false,false);
+        Measure(60,15);Check(100);
+        current=auto.Reset(new Vector2I(1920,1080),false,true);Check(150);
+        GD.Print("Ember test: automatic Retina, discrete and integrated scale decisions OK.");
+    }
+
+    private void CheckGamepad(){
+        CheckAutomaticScale();
+        void Check(bool ok,string part){
+            if(!ok)throw new InvalidOperationException("Controller: "+part);
+        }
+        Check(FilterStick(new(.11f,.05f))==Vector2.Zero&&FilterStick(new(.5f,0)).Length() is >0 and <1
+            &&Math.Abs(FilterStick(Vector2.One).Length()-1)<.001f,"analog range");
+        int original=preview;
+        GamepadButton(JoyButton.DpadDown);Check(preview!=original,"selection");
+        GamepadButton(JoyButton.DpadUp);Check(preview==original,"return");
+        GamepadButton(JoyButton.Start);Check(settings,"settings");
+        GamepadButton(JoyButton.B);Check(!settings,"back");
+        GamepadButton(JoyButton.X);Check(Naming,"name");
+        GamepadButton(JoyButton.A);GamepadButton(JoyButton.DpadRight);GamepadButton(JoyButton.A);
+        Check(nameBox.Text=="Ab","letters");
+        GamepadButton(JoyButton.X);Check(nameBox.Text=="A","erase");
+        usingGamepad=true;
+    }
     private void StartFieldTest(){
         Enter(0);food=24;energy=21;memories=0;reminder=0;angle=0;
         Command(Key.X);
@@ -95,12 +163,13 @@ public partial class Valley
                 GD.Print("Ember test: caves, name, scent ribbon, rain, moon, grooming, aerial view and sleep OK.");break;
             case 823:
                 Check(DetailLevel==2,"full coat preset");
-                GetViewport().Scaling3DScale=.83f;WorldDetail(.016f);
+                ApplyRenderScale(.83f);WorldDetail(.016f);
                 Check(DetailLevel==1&&!guardHairs[3]!.Visible,"lighter coat");
-                GetViewport().Scaling3DScale=.67f;WorldDetail(.016f);
+                ApplyRenderScale(.67f);WorldDetail(.016f);
+                Check(GetViewport().Scaling3DMode==Viewport.Scaling3DModeEnum.Fsr&&!atmosphere.SsilEnabled,"FSR without SSIL");
                 Check(DetailLevel==0&&!guardHairs[0]!.Visible&&!atmosphere.SsaoEnabled,"reduced geometry");
                 Resolution();WorldDetail(.016f);
-                Check(guardHairs[0]!.Visible&&atmosphere.SsaoEnabled,"restored coat");
+                Check(guardHairs[0]!.Visible&&atmosphere.SsaoEnabled&&atmosphere.SsilEnabled==!sharedWindowsGpu,"restored coat and SSIL");
                 GD.Print("Ember test: adaptive coat and light quality OK.");break;
             case 824:
                 CheckConditionAndGrid();CheckNeeds();

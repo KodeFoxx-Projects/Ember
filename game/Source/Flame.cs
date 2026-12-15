@@ -28,7 +28,7 @@ public partial class Valley
 
     private void AttachFlames(){
         fireRoot=glow;
-        flameShader=new ShaderMaterial{Shader=new Shader{Code=FileAccess.GetFileAsString("res://Shaders/flame.gdshader")}};
+        flameShader=new ShaderMaterial{Shader=CachedShader("flame")};
         var mesh=new CylinderMesh{TopRadius=1,BottomRadius=1,Height=1,RadialSegments=13,Rings=14,
             CapTop=false,CapBottom=false,Material=flameShader};
         var batch=new MultiMesh{TransformFormat=MultiMesh.TransformFormatEnum.Transform3D,Mesh=mesh,

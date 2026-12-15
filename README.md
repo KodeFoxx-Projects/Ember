@@ -6,11 +6,17 @@
 
 ![Een vlinder landt op de neus van de rode vos onder de bloesems](docs/media/blossom.jpg)
 
-## Releasekandidaat 0.3 · 20261215-0736
+## Ember 0.4 · concept voor de Mac-test · 20261215-0836
+
+Je kunt de desktopgame met een Xbox-controller spelen. Kies je vos met het richtingspad en druk op **A**. Met **Y** ga je zitten. Gebruik **X** op het startscherm om je vos met de controller een naam te geven. [Bekijk de bediening](docs/MANUAL.md#xbox-controller).
+
+In het ondiepe water bewegen lichtpatronen mee met de golven. Onderweg mengen vijf muzieklagen zich met de stand van de zon en het weer. Ga je zitten, dan hoor je een van twee arrangementen per wereld. Op afstand krijgen esdoorns een eenvoudiger kroon. De terreinbestanden zijn per wereld ongeveer 5,3 MB. [Ontwikkelnotities en meetresultaten](docs/COMMS-DEV.md).
+
+Op de Mac begint **Automatisch** op 100% en kiest daarna de beeldkwaliteit op basis van de gemeten snelheid en schermresolutie. In **O → Beeld → Beeldkwaliteit** zie je de actuele schaal. Voor een vaste stand kun je op de desktop **150% · SSAA** kiezen. Met **K** vergelijk je die stand op het startscherm met 100% en 83%. [Zo werkt de benchmark](docs/MANUAL.md#benchmark).
 
 > Ik ben Yves Schelpe. Vossen hebben een speciaal plekje in mijn hart. Ik maakte Ember als meditatiespel. Wandel op je eigen tempo, luister naar de wind of ga gewoon even zitten.
 
-De [downloadbare bèta](https://github.com/KodeFoxx-Projects/Ember/releases/tag/v0.2-beta.20261215-0516) blijft **0.2**. De broncode op `main` bevat de volgende versie. Met **I** lees je in [Over Ember](docs/media/about.jpg) het verhaal van Yves en vind je het volledige buildnummer. Fork de [repo](https://github.com/KodeFoxx-Projects/Ember) gerust en maak er je eigen avontuur van.
+De [downloadbare bèta](https://github.com/KodeFoxx-Projects/Ember/releases/tag/v0.2-beta.20261215-0516) blijft **0.2**. Met **I** lees je in [Over Ember](docs/media/about.jpg) het verhaal van Yves en vind je het volledige buildnummer. Fork de [repo](https://github.com/KodeFoxx-Projects/Ember) gerust en maak er je eigen avontuur van.
 
 | De camera volgt een bezoeker | Even schuilen voor de regen |
 | --- | --- |

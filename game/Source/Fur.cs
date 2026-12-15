@@ -28,7 +28,7 @@ public partial class Valley
         var normals=source[(int)Mesh.ArrayType.Normal].AsVector3Array();
         var colors=source[(int)Mesh.ArrayType.Color].AsColorArray();
         var rng=new Random(5801+part);
-        float density=level==2?3100:1250;
+        float density=level==2?(sharedWindowsGpu?3100:7500):1250;
         bool fireBrush=id=="fire"&&part==2;
         float length=(part switch{0=>.046f,1=>.034f,2=>.073f,_=>.024f})
             *(id=="arctic"?1.29f:id=="fennec"?.77f:1);
@@ -39,8 +39,11 @@ public partial class Valley
         var dirs=new List<Vector3>();
         var shades=new List<Color>();
         var uv=new List<Vector2>();
-        for(int i=0;i<points.Length;i+=3){
-            var a=points[i];var b=points[i+1];var c=points[i+2];
+        var indices=source[(int)Mesh.ArrayType.Index].AsInt32Array();
+        bool indexed=indices.Length>0;
+        for(int t=0;t<(indexed?indices.Length:points.Length);t+=3){
+            int i=indexed?indices[t]:t,j1=indexed?indices[t+1]:t+1,j2=indexed?indices[t+2]:t+2;
+            var a=points[i];var b=points[j1];var c=points[j2];
             // The moving eyes have their own rig tag. Keep the muzzle, nose and whiskers bare.
             if(part==1&&(colors[i].A>.5f||Max(a.Z,Max(b.Z,c.Z))<-.34f*muzzle))continue;
             if(part>=3&&colors[i].A>.83f)continue;
@@ -65,7 +68,7 @@ public partial class Valley
                 if(fade<.09f||rng.NextSingle()>Sqrt(fade))continue;
                 float ruff=part==0?Ease(.61f,.9f,p.Y)*Ease(-.19f,-.45f,p.Z):
                     part==1?Ease(.15f,-.087f,p.Y):0;
-                var n=(normals[i]*(1-u-v)+normals[i+1]*u+normals[i+2]*v).Normalized();
+                var n=(normals[i]*(1-u-v)+normals[j1]*u+normals[j2]*v).Normalized();
                 if(n.LengthSquared()<.1f)n=face;
                 var grain=part switch{
                     2=>new Vector3(.08f*n.X,.53f*(p.Z-.72f),1),
@@ -79,16 +82,16 @@ public partial class Valley
                 float seed=rng.NextSingle();
                 float size=length*(.66f+.56f*rng.NextSingle())*(1-.35f*ruff)*fade;
                 float loft=size*(.35f+.24f*seed)*(1-.18f*ruff);
-                var width=side*((.0033f+.0037f*rng.NextSingle())*(level==1?1.26f:1)
+                var width=side*((.0033f+.0037f*rng.NextSingle())*(level==1?1.26f:sharedWindowsGpu?1:.72f)
                     *(1-.29f*ruff)*(part>=3?.66f:1)*Sqrt(fade));
                 var root=p-face*Min(part==2?.006f:.003f,loft*.29f);
                 var tip=p+(lay+side*(seed-.5f)*.39f)*size+n*loft;
-                var col=colors[i]*(1-u-v)+colors[i+1]*u+colors[i+2]*v;
-                var shade=col.Darkened(.08f*rng.NextSingle());
+                var col=colors[i]*(1-u-v)+colors[j1]*u+colors[j2]*v;
+                var shade=col.Darkened(.025f+.16f*rng.NextSingle());
                 verts.Add(root-width);verts.Add(root+width);verts.Add(tip);
                 dirs.Add(n);dirs.Add(n);dirs.Add((n+lay*.18f).Normalized());
                 shades.Add(shade);shades.Add(shade);
-                shades.Add(col.Lightened((.026f+.068f*seed)*(part>=3?.45f:1)));
+                shades.Add(col.Lightened((.018f+.112f*seed)*(part>=3?.45f:1)));
                 uv.Add(new(0,seed));uv.Add(new(0,seed));uv.Add(new(loft,seed));
             }
         }
@@ -119,7 +122,7 @@ public partial class Valley
                     continue;
                 }
                 if(tuft==null){
-                    fibers??=new ShaderMaterial{Shader=new Shader{Code=FileAccess.GetFileAsString("res://Shaders/fur.gdshader")}};
+                    fibers??=new ShaderMaterial{Shader=CachedShader("fur")};
                     tuft=guardHairs[i]=new MeshInstance3D{MaterialOverride=fibers,ExtraCullMargin=i==2?2f:.25f,
                         CastShadow=GeometryInstance3D.ShadowCastingSetting.Off};
                     FurParent(i).AddChild(tuft);
@@ -131,15 +134,21 @@ public partial class Valley
             }
         }
         if(level==0||fibers==null)return;
+        bool closeEnough=choosing||cam.Position.DistanceSquaredTo(actor.Position)<14*14;
+        for(int i=0;i<guardHairs.Length;i++){
+            if(guardHairs[i] is not { } tuft)continue;
+            bool shouldShow=closeEnough&&(i<3||level>=2);
+            if(tuft.Visible!=shouldShow)tuft.Visible=shouldShow;
+        }
+        if(!closeEnough)return;
         fibers.SetShaderParameter(FurClock,choosing?menuTime:tick);
         fibers.SetShaderParameter(FurAir,new Vector4(WindDir.X*Breeze,WindDir.Y*Breeze,Rain,wetFur));
         fibers.SetShaderParameter(FurLight,sun);
         fibers.SetShaderParameter(FurDusk,Nightfall);
         for(int i=0;i<guardHairs.Length;i++){
             if(guardHairs[i] is not {Visible:true} tuft)continue;
-            var parent=FurParent(i);
-            tuft.SetInstanceShaderParameter(FurBend,parent.GetInstanceShaderParameter(FurBend).AsVector4());
-            if(i>=3)tuft.SetInstanceShaderParameter(PawPose,parent.GetInstanceShaderParameter(PawPose).AsVector4());
+            tuft.SetInstanceShaderParameter(FurBend,partBend[i]);
+            if(i>=3)tuft.SetInstanceShaderParameter(PawPose,pawPoses[i-3]);
         }
     }
 }

@@ -43,7 +43,7 @@ public partial class Valley
     private Vector3 Nose=>head.ToGlobal(new(0,.026f,Featured.Id switch{"arctic"=>-.398f,"fennec"=>-.446f,"red"=>-.478f,"gray"=>-.491f,_=>-.521f}));
     private void ResetLife(){
         zen=false;zenAge=0;pin=-1;nearPlant=picking=null;calling=whine=0;
-        lake.SetShaderParameter("clock",tick);
+        lake.SetShaderParameter(ClockParam,tick);
     }
     private void Proximity(){
         nearest=-1;nearPlant=null;
@@ -90,7 +90,7 @@ public partial class Valley
                 var retreat=picking.Tree?Forward(angle)*(.46f*Featured.Size*Ease(1.43f,2.1f,PickTime)):Vector2.Zero;
                 location=location.MoveToward(approach-retreat,dt*3.1f);
             }
-            if(!fallen&&picking.Tree&&PickTime>.84f){fallen=true;Scatter(XZ(picking.Center,actor.Position.Y+1.43f));}
+            if(!fallen&&picking.Tree&&PickTime>.84f){fallen=true;PulsePad(.24f,.14f,.15f);Scatter(XZ(picking.Center,actor.Position.Y+1.43f));}
             if(!eaten&&BiteTime>.84f){
                 eaten=true;
                 Voice("bite");

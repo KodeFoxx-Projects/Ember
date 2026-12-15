@@ -1,6 +1,14 @@
-# Ember 0.3 bèta · releasekandidaat 20261215-0736
+# Ember 0.4 bèta · build 20261215-0836
 
-Ga in het Koperwoud met **X** zitten. Misschien rekt de vos zich uit en kijkt hij een dwarrelend blad na. Probeer het nog eens bij het Maanmeer. Een sneeuwvlok kan precies op zijn neus belanden.
+Ga bij het meer staan en kijk hoe de zon over het ondiepe water beweegt. Blijf tot de avond om te horen hoe de fluit plaatsmaakt voor strijkers en de nachtelijke melodie.
+
+- Met een Xbox-controller kies je een vos met het richtingspad en start je met **A**. Gebruik **X** op het startscherm om je vos een naam te geven. Met **Y** ga je tijdens het wandelen zitten. Je kunt tussendoor je toetsenbord en muis gebruiken.
+- De vijf werelden hebben elk vijf muzieklagen en twee arrangementen voor de rustmodus. De lagen volgen de zon en het weer.
+- Het terrein en de vossen delen hoekpunten. Verre esdoorns krijgen een eenvoudiger kroon. Vooral in Bloesemdal scheelt dat tekenwerk.
+- Op hoge kwaliteit valt zonlicht door de nevel tussen de bomen. De vacht heeft meer fijne haartjes en het pad, de boomschors en de bladeren hebben meer structuur.
+- Op 67% en 83% gebruikt de desktopgame FSR. Op de Mac begint **Automatisch** op 100% en past daarna de scherpte aan de gemeten beeldsnelheid en het aantal schermpixels aan. Onder **O → Beeld → Beeldkwaliteit** staat de actuele schaal. Wie zelf **150% · SSAA** kiest, kan op het startscherm met **K** de prestaties vergelijken met 100% en 83%.
+
+## Ook uit de ontwikkelreeks 0.3
 
 - Vijftien rustscènes met vijf rustige camerabewegingen. De vos kan zijn kin op de voorpoten leggen en even één oog openen. Pootjes wassen, slapen en de bezoekjes van de vlinder en het roodborstje komen eerder terug als je ze lang gemist hebt. De game onthoudt de laatste drie openingen, ook na opnieuw opstarten. De strijkers en harp veranderen mee met het landschap en de bui.
 - Motregen, windvlagen en sneeuwbuien komen geleidelijk op en verschillen per wandeling. Na een bui wachten dieren even voordat ze hun schuilplaats verlaten.
@@ -10,14 +18,14 @@ Ga in het Koperwoud met **X** zitten. Misschien rekt de vos zich uit en kijkt hi
 
 ## Spelen
 
-De [laatste publieke download](https://github.com/KodeFoxx-Projects/Ember/releases/tag/v0.2-beta.20261215-0516) is 0.2. Voor 0.3 kun je [op een Mac](BUILD-macOS.md) of [op Windows](BUILD-Windows.md) zelf bouwen vanaf `main`.
+Kies hieronder de download voor je platform. De bouwgidsen voor [Mac](https://github.com/KodeFoxx-Projects/Ember/blob/main/docs/BUILD-macOS.md) en [Windows](https://github.com/KodeFoxx-Projects/Ember/blob/main/docs/BUILD-Windows.md) beschrijven de controles.
 
 | Platform | Starten |
 | --- | --- |
 | Mac met Apple Silicon | Pak de Mac-zip uit en open Ember.app. Deze bèta is ad hoc ondertekend en nog niet door Apple genotariseerd. |
-| Windows x64 | Pak de volledige zip uit en open Ember.cmd. De automatische speeltest op Windows 11 met een RTX 4080 is geslaagd. |
+| Windows x64 | Pak de volledige zip uit en open Ember.exe. Bij problemen met Vulkan kun je Ember-D3D12.cmd gebruiken. |
 | WebGL 2 | Open het HTML-bestand in je browser. Deze lichtere versie bevat de vijf werelden, kaart, grotten, fruit, muziek en demo. De uitgebreide dieren, weerscyclus, zenmodus en benchmark horen bij de desktopgame. |
 
-De buildscripts voor Windows en macOS kiezen nu elk hun eigen Godot-pakketten. De automatische Windows-test gebruikt stille audio. Een gewone speelsessie met geluid en een Mac-build met de nieuwe configuratie staan nog open. Bekijk de [testresultaten](BOARD.md).
+Op Windows 11 met een RTX 4080 en Vulkan doorliep de uitgepakte game alle vijf werelden en de herstarttest. De vijftien standaardmetingen bij 1920 × 1061 met VSync en stille audio gaven 100% als advies. De fysieke [M5-test](https://github.com/KodeFoxx-Projects/Ember/issues/6) en de [controller- en geluidsproef](https://github.com/KodeFoxx-Projects/Ember/issues/7) staan nog open. Bekijk de [testresultaten](https://github.com/KodeFoxx-Projects/Ember/blob/main/docs/BOARD.md).
 
 [Handleiding](https://github.com/KodeFoxx-Projects/Ember/blob/main/docs/MANUAL.md) · [Wijzigingen](https://github.com/KodeFoxx-Projects/Ember/blob/main/CHANGELOG.md) · [Probleem melden](https://github.com/KodeFoxx-Projects/Ember/issues/new/choose)

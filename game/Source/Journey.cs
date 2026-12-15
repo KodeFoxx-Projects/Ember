@@ -40,6 +40,28 @@ public partial class Valley
 
     private readonly Dictionary<string,string> names=[];
     private LineEdit nameBox=null!;
+    internal const string PadLetters="ABCDEFGHIJKLMNOPQRSTUVWXYZÀÂÉÈÊËÎÏÔÙÛÜÇŸ- '0123456789.";
+    internal int letter;
+    internal bool upper;
+    private void EditPadName(JoyButton key){
+        int n=PadLetters.Length;
+        switch(key){
+            case JoyButton.DpadLeft:letter=(letter+n-1)%n;break;
+            case JoyButton.DpadRight:letter=(letter+1)%n;break;
+            case JoyButton.DpadUp:letter=(letter+n-9)%n;break;
+            case JoyButton.DpadDown:letter=(letter+9)%n;break;
+            case JoyButton.Y:upper=!upper;break;
+            case JoyButton.X:
+                if(nameBox.HasSelection())nameBox.DeleteText(nameBox.GetSelectionFromColumn(),nameBox.GetSelectionToColumn());
+                else if(nameBox.CaretColumn>0)nameBox.DeleteText(nameBox.CaretColumn-1,nameBox.CaretColumn);
+                break;
+            case JoyButton.A:
+                if(nameBox.HasSelection())nameBox.DeleteText(nameBox.GetSelectionFromColumn(),nameBox.GetSelectionToColumn());
+                char ch=PadLetters[letter];
+                nameBox.InsertTextAtCaret((upper?ch:char.ToLowerInvariant(ch)).ToString());upper=false;
+                break;
+        }
+    }
     internal bool Naming=>nameBox.Visible;
     internal string PersonalName=>names.GetValueOrDefault(Featured.Id,"");
     private void SetupNames(CanvasLayer layer){
@@ -51,6 +73,7 @@ public partial class Valley
         nameBox.TextSubmitted+=_=>CloseName(true);
     }
     private void EditName(){
+        letter=0;upper=true;
         nameBox.Position=GetViewport().GetVisibleRect().Size*.5f-new Vector2(224,43);
         nameBox.Text=PersonalName;nameBox.PlaceholderText=Tr(Featured.Name);
         nameBox.Show();nameBox.GrabFocus();nameBox.SelectAll();
@@ -71,5 +94,18 @@ public partial class Hud
         Text("Terug",cx-118,cy+82,22,Paper,true);
         Panel(cx+15,cy+47,209,55,Gold,13);
         Text("Bewaren",cx+118,cy+82,22,Ink,true,false,false);
+        if(!Game.usingGamepad)return;
+        DrawPadIcon(PadGlyph.B,cx-193,cy+74);DrawPadIcon(PadGlyph.Menu,cx+195,cy+74);
+        Panel(cx-264,cy+147,528,275,Ink,22);
+        for(int i=0;i<Valley.PadLetters.Length;i++){
+            float x=cx-216+54*(i%9),y=cy+173+35*(i/9);
+            bool active=i==Game.letter;
+            if(active)Panel(x-23,y-16,46,33,Gold,8);
+            char ch=Valley.PadLetters[i];
+            Text(ch==' '?"␣":(Game.upper?ch:char.ToLowerInvariant(ch)).ToString(),x,y+7,20,active?Ink:Paper,true);
+        }
+        ControlBadge("",PadGlyph.A,"Letter",cx-233,cy+398);
+        ControlBadge("",PadGlyph.X,"Wissen",cx-85,cy+398);
+        ControlBadge("",PadGlyph.Y,"Aa",cx+120,cy+398);
     }
 }

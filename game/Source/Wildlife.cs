@@ -145,7 +145,7 @@ public partial class Valley
             ages[i]+=dt;
             circles[i]=new Vector4(ripples[i].X,ripples[i].Z,ages[i],0);
         }
-        lake.SetShaderParameter("ripples",circles);
+        lake.SetShaderParameter(RipplesParam,circles);
     }
     private void Soar(){
         // Two loose formations at different altitudes. Fly along the tangent, leaning into the turn.

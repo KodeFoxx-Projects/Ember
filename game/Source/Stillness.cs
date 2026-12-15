@@ -54,7 +54,7 @@ public partial class Valley
             restRate=4.65f+.81f*Sin(location.X+location.Y)+.32f*Cos(tick);
             if(capturing&&!reel&&!restChecked)CheckRestDirection();
             cam.Attributes=cinema;lastAim=entryAim;
-            if(FixedRest){washPaw=1;strings.Play();}
+            if(FixedRest){washPaw=1;strings.Stream=restTheme;strings.Play();}
             else BeginRest();
         }else{
             returnTime=1.36f;returnPos=cam.Position;returnFov=cam.Fov;returnAim=lastAim;

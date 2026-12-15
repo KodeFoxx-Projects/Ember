@@ -9,7 +9,7 @@ if [[ "${1:-}" == "--reel" ]]; then
     grep 'Ember reel' artifacts/reel.log
     exit 0
 fi
-"$app" --verbose --resolution 1920x1152 --audio-driver Dummy -- --capture "$PWD/artifacts" "${1:-}" > artifacts/engine.log 2>&1
+"$app" --verbose --resolution 1920x1152 --audio-driver Dummy -- --capture "$PWD/artifacts" "$@" > artifacts/engine.log 2>&1
 grep -E 'FPS |ERROR:|WARNING:|Leaked|Metal [0-9]|Ember test' artifacts/engine.log
 if grep -Eq 'ERROR:|Leaked instance|WARNING:|test failed' artifacts/engine.log; then exit 1; fi
 if [[ "${1:-}" != "--benchmark-only" ]]; then
@@ -40,4 +40,8 @@ fi
 grep -q 'Ember test: fullscreen' artifacts/engine.log
 grep -q 'Ember test: benchmark' artifacts/engine.log
 test "$(grep -c '^Ember trial ' artifacts/engine.log)" = 15
-node -e 'const b=require("./artifacts/benchmark.json"),r=require("./game/Data/release.json"); require("node:assert")(b.build===r.tag && b.results.length===15 && b.results.every(t=>t.fps>0 && t.slowFps>0))'
+if [[ "${2:-}" == "--supersample" ]]; then
+    node tools/benchmark-report.mjs --current --supersample
+else
+    node tools/benchmark-report.mjs --current --standard
+fi

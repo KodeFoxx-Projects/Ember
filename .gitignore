@@ -5,6 +5,7 @@
 /web/vendor/three.*.js
 /game/Data/*.bin
 /game/Data/*.wav
+/game/Data/*.ogg
 /game/Data/Sound/
 /game/.godot/
 /game/.mono/

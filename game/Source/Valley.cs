@@ -12,7 +12,6 @@ public partial class Valley : Node3D
     internal int memories, nearest=-1, target=-1, action=-1;
     internal bool journal, photo, muted, capturing;
     internal string message="", line="";
-    private static readonly string[] Foliage=["plant","grass"];
     private int frame=-180;
     private string? captureDir;
     private static float Smooth(float a,float b,float f)=>a+(b-a)*Mathf.Clamp(f,0,1);
@@ -32,7 +31,11 @@ public partial class Valley : Node3D
         capturing=args.Length>=2&&args[0]=="--capture";
         if(capturing){
             captureDir=args[1];
-            if(args.Length>2&&args[2]=="--benchmark-only")frame=TestEnd-1;
+            visualTest=args.Length>2&&args[2]=="--visual";
+            if(args.Length>2&&args[2]=="--benchmark-only"){
+                frame=TestEnd-1;
+                if(Array.IndexOf(args,"--supersample")>=0)quality=SuperQuality;
+            }
             if(args.Length>2&&args[2] is "--write-profile" or "--read-profile"){
                 profileTest=args[2];
                 if(profileTest=="--read-profile"){
@@ -46,6 +49,7 @@ public partial class Valley : Node3D
             reel=restReel||args.Length>2&&args[2]=="--reel";
         }
         if(!capturing)ReadSave();
+        SetupGamepad();
         Resolution();
         cam=new Camera3D{Fov=54,Near=.045f,Far=230,Current=true};
         AddChild(cam);
@@ -89,7 +93,7 @@ public partial class Valley : Node3D
         wasd=file.GetValue("settings","wasd",false).AsBool();
         toggleRun=file.GetValue("settings","toggleRun",false).AsBool();
         musicLevel=Level("music",8,0,10);ambientLevel=Level("ambient",8,0,10);
-        sensitivity=Level("sensitivity",5,1,10);quality=Level("quality",3,0,3);
+        sensitivity=Level("sensitivity",5,1,10);quality=Level("quality",AutoQuality,0,SuperQuality);
         if(file.GetValue("settings","fullscreen",false).AsBool())FullscreenMode(true);
     }
     private void Save(){
@@ -139,6 +143,7 @@ public partial class Valley : Node3D
         bool fresh=!Done(action);memories|=1<<(world*5+action);
         if(!demo)Save();
         Chime(action+1);
+        PulsePad(.22f,.16f,.18f);
         if(demo)Say(entries[action][0],entries[action][2],action==4?5:3.38f);
         else if(fresh&&memories==AllMemories)Say("Thuis in vijf werelden","Je hebt alle vijfentwintig herinneringen verzameld.",7);
         else if(fresh&&Score(world)==5)Say(worldName+" verkend","Alle vijf sporen gevonden. Reis verder met M.",6);
@@ -179,6 +184,9 @@ public partial class Valley : Node3D
         if(key==Key.Space)BeginLeap();
     }
     public override void _Input(InputEvent e){
+        if(capturing)return;
+        if(HandleGamepadInput(e)){GetViewport().SetInputAsHandled();return;}
+        NoteKeyboardOrMouse(e);
         if(Naming){
             if(e is InputEventKey {Pressed:true,Keycode:Key.Escape}){CloseName(false);GetViewport().SetInputAsHandled();}
             if(e is InputEventMouseButton {Pressed:true,ButtonIndex:MouseButton.Left} click){
@@ -209,9 +217,11 @@ public partial class Valley : Node3D
     public override void _Process(double delta){
         Adapt(delta);
         float dt=Min((float)delta,.05f);
+        if(visualTest)dt=1f/60;
         if(capturing&&demo&&!benchmark)dt=.05f;
         if(capturing&&frame>=225&&!benchmark)dt=.04f;
         if(reel)dt=1f/25;
+        PollGamepad(dt);
         if(!settings&&choosing)ShowFox(dt);
         else if(!settings&&!journal){
             if(!photo){
@@ -241,18 +251,21 @@ public partial class Valley : Node3D
             var face=head.GlobalPosition;
             focal=new Vector4(face.X,face.Y,face.Z,Ease(0,1.3f,zenAge)*(1-Ease(5,9,cam.Position.DistanceTo(foxAt))));
         }
-        foreach(string kind in Foliage){
-            if(portrait||partFlowers)materials[kind].SetShaderParameter(RestFocus,focal);
-            materials[kind].SetShaderParameter(FoxParam,foxAt);
-            materials[kind].SetShaderParameter(MouseParam,mouseAt);
+        if(portrait||partFlowers){
+            matPlant.SetShaderParameter(RestFocus,focal);
+            matGrass.SetShaderParameter(RestFocus,focal);
+            season.SetShaderParameter(RestFocus,focal);
         }
-        if(portrait||partFlowers)season.SetShaderParameter(RestFocus,focal);
+        matPlant.SetShaderParameter(FoxParam,foxAt);
+        matPlant.SetShaderParameter(MouseParam,mouseAt);
+        matGrass.SetShaderParameter(FoxParam,foxAt);
+        matGrass.SetShaderParameter(MouseParam,mouseAt);
         partFlowers=portrait;
-        materials["tree"].SetShaderParameter(FoxParam,foxAt);
-        materials["ground"].SetShaderParameter(FoxParam,foxAt);
+        matTree.SetShaderParameter(FoxParam,foxAt);
+        matGround.SetShaderParameter(FoxParam,foxAt);
         MixAudio(dt);RefreshHud();
         if(capturing){
-            try{if(profileTest!=null)ProfileFrame();else if(reel)ReelFrame();else Capture();}
+            try{if(visualTest)VisualFrame();else if(profileTest!=null)ProfileFrame();else if(reel)ReelFrame();else Capture();}
             catch(Exception e){GD.PushError(e.ToString());GetTree().Quit(1);}
         }
     }
@@ -265,6 +278,7 @@ public partial class Valley : Node3D
         closing=true;
         SetProcess(false);SetProcessInput(false);
         var tree=GetTree();
+        Input.Singleton.JoyConnectionChanged-=OnJoyConnectionChanged;
         foreach(var player in new[]{music,air,water,bells,river,den,strings,restAccent,voice,foley,steps,rainfall,rumble,snore}){
             player.Stop();player.Stream=null;player.QueueFree();
         }
@@ -296,6 +310,12 @@ public partial class Valley : Node3D
             Command(Key.M);
             Command((Key)((int)Key.Key1+id));
             Require(world==id&&!journal,"travel");
+            Require(music.Playing&&layers.StreamCount==5&&music.Bus==MusicBus&&rainfall.Bus==AmbienceBus&&voice.Bus==SfxBus,"audio routing");
+            for(int i=0;i<5;i++){
+                var layer=layers.GetSyncStream(i);
+                Require(layer!=null&&layer.GetLength()>5,"world music");
+            }
+            Require(restTheme!=restEcho&&Math.Abs(restTheme.GetLength()-restEcho.GetLength())<.005,"rest arrangement length");
             Command(Key.Space);for(int j=0;j<5;j++)Move(.04f);
             Require(lift>0,"jump");
             for(int t=0;t<45;t++)Move(.04f);
@@ -317,10 +337,21 @@ public partial class Valley : Node3D
         }
         Require(memories==AllMemories,"all worlds");
         GD.Print("Ember test: 5 worlds, 25 memories, scent, jump, landing and terrain OK.");
+        GD.Print("Ember test: five synchronized music layers, alternate rest arrangements and audio routing OK.");
     }
     private void VerifyControls(){
         if(!choosing||wasd||toggleRun)throw new InvalidOperationException("Incorrect defaults");
         Command(Key.Key1);Command(Key.Enter);
+        GamepadButton(JoyButton.Back);
+        if(!journal)throw new InvalidOperationException("Controller atlas");
+        GamepadButton(JoyButton.B);
+        GamepadButton(JoyButton.Y);
+        if(!zen||journal)throw new InvalidOperationException("Controller rest");
+        GamepadButton(JoyButton.B);
+        GamepadButton(JoyButton.RightStick);
+        if(!photo||zen)throw new InvalidOperationException("Controller photo");
+        GamepadButton(JoyButton.B);
+        if(photo)throw new InvalidOperationException("Controller exit");
         var original=location;
         for(int i=0;i<32;i++)MoveInput(.016f,k=>k==Key.Right);
         float walk=speed;
@@ -360,6 +391,14 @@ public partial class Valley : Node3D
     private void Capture(){
         frame++;
         if(frame<0){
+            if(frame==-176)CheckGamepad();
+            if(frame==-168){
+                using var image=GetViewport().GetTexture().GetImage();
+                if(image.SavePng($"{captureDir}/pad-name.png")!=Error.Ok)throw new InvalidOperationException("Controller image");
+                GamepadButton(JoyButton.B);usingGamepad=false;
+                if(Naming||preview!=0)throw new InvalidOperationException("Controller return");
+                GD.Print("Ember test: controller stick range, selection, menu and name editing OK.");
+            }
             if(frame==-93)Command(Key.I);
             if(frame==-85){
                 if(!settings||!about||!Build.EndsWith(BuildNumber))throw new InvalidOperationException("About from settings");
@@ -423,7 +462,7 @@ public partial class Valley : Node3D
             if(fullWait++<12)return;
             GetViewport().GetTexture().GetImage().SavePng($"{captureDir}/benchmark.png");
             Command(Key.Enter);
-            if(quality!=recommended||report)throw new InvalidOperationException("Recommendation");
+            if(quality!=trialQuality[recommended]||report)throw new InvalidOperationException("Recommendation");
             if(Recommend([70,62,43],[46,42,21])!=1||Recommend([61,60,59],[52,51,50])!=2)throw new InvalidOperationException("Benchmark selection");
             Command(Key.K);Command(Key.Escape);
             if(benchmark||!choosing)throw new InvalidOperationException("Cancel benchmark");

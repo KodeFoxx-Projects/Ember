@@ -4,6 +4,7 @@ uniform int kind;
 uniform vec3 sun;
 uniform bool night;
 uniform float darkness;
+uniform float detail;
 uniform float clock;
 uniform vec4 weather;
 uniform bool flame=false;
@@ -14,11 +15,15 @@ instance uniform int rig = 0;
 instance uniform vec4 bend = vec4(0.);
 instance uniform vec4 paw_pose = vec4(0.);
 varying vec3 world;
+varying vec3 v_color;
+varying vec3 local_point;
 varying flat float cover;
 varying flat float eye_closure;
 void vertex(){
+ local_point=VERTEX;
  cover=0.;
  eye_closure=0.;
+ v_color=pow(COLOR.rgb,vec3(2.2));
  if((rig==1||rig==5)&&bend.x<-.001){
   // Segment endpoints follow the solved knee and hock. Rotate the normal with
   // the bone, keeping the width of the limb and the shape of the toes intact.
@@ -73,7 +78,6 @@ void vertex(){
  }
  world=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
  if(flame){VERTEX.x+=.056*sin(TIME*4.+VERTEX.z*9.)*max(0.,VERTEX.y);}
- float gust=sin(world.x*1.57+world.z*.94+TIME*1.57)+.47*sin(world.z*3.1+TIME*2.3);
  if(kind==1||kind==2){
   // Let grass bend below passing paws without lifting its roots.
   float part=min(smoothstep(.43,1.22,distance(world.xz,mouse_pos.xz)),smoothstep(.72,1.77,distance(world.xz,fox_pos.xz)));
@@ -88,12 +92,28 @@ void vertex(){
   }
   VERTEX.y*=mix(.12,1.,part);
  }
- vec2 breeze=weather.xy*(.27+weather.z*1.7)*(.48+gust);
- if(kind==1){VERTEX.xz+=breeze*.084*COLOR.a;}
- else if(kind==2){VERTEX.xz+=breeze*VERTEX.y*.12;}
- else if(kind==3){VERTEX.xz+=breeze*max(0.,VERTEX.y-2.)*.017;}
+ if(kind>=1&&kind<=3){
+  float gust=sin(world.x*1.57+world.z*.94+TIME*1.57)+.47*sin(world.z*3.1+TIME*2.3);
+  vec2 breeze=weather.xy*(.27+weather.z*1.7)*(.48+gust);
+  if(kind==1){VERTEX.xz+=breeze*.084*COLOR.a;}
+  else if(kind==2){VERTEX.xz+=breeze*VERTEX.y*.12;}
+  else {VERTEX.xz+=breeze*max(0.,VERTEX.y-2.)*.017;}
+ }
+}
+// Material variation is locked to the model, so grass and fur carry it with them.
+float fleck(vec2 p){
+ vec3 q=fract(p.xyx*vec3(.1031,.1030,.0973));
+ q+=dot(q,q.yzx+33.33);
+ return fract((q.x+q.y)*q.z);
+}
+float mottling(vec2 p){
+ vec2 i=floor(p),u=fract(p);
+ u=u*u*(3.-2.*u);
+ return mix(mix(fleck(i),fleck(i+vec2(1.,0.)),u.x),
+            mix(fleck(i+vec2(0.,1.)),fleck(i+1.),u.x),u.y);
 }
 void fragment(){
+ // CUTOUT_START
  if(kind==1||kind==2){
   float dist=length(world-CAMERA_POSITION_WORLD);
   if(dist<1.6)discard;
@@ -109,13 +129,57 @@ void fragment(){
   float dither=fract(52.982*fract(dot(FRAGCOORD.xy,vec2(.06711056,.00583715))));
   if(cover>dither)discard;
  }
- vec3 c=pow(COLOR.rgb,vec3(2.2));
+ // CUTOUT_END
+ vec3 c=v_color;
+ if(detail>1.5){
+  float near_view=1.-smoothstep(8.,30.,length(VERTEX));
+  if(kind==3){
+   vec2 surface=vec2(local_point.x+.71*local_point.z,local_point.y+.28*local_point.z);
+   float bark=(1.-smoothstep(.04,.09,c.g))*(1.-smoothstep(.12,.18,c.r))*smoothstep(.008,.025,c.r-c.g);
+   float canopy=.53*mottling(surface*vec2(3.1,4.7))+.47*mottling(local_point.xz*4.9);
+   float speck=.56*mottling(surface*vec2(13.,18.)+canopy*2.7)+.44*mottling(local_point.zy*17.);
+   float grain=mottling(surface*vec2(37.,3.1)+canopy);
+   float clusters=.62+canopy*.49+smoothstep(.28,.76,speck)*.36;
+   c*=mix(1.,mix(clusters,.64+.83*grain,bark),near_view);
+   c*=mix(vec3(.71,.81,.9),vec3(1.09,1.04,.98),smoothstep(.1,6.1,local_point.y));
+  }else if(kind==1||kind==2){
+   float tip=smoothstep(.01,.39,local_point.y);
+   c*=mix(vec3(.38,.51,.47),vec3(1.06,1.05,.94),tip);
+   c*=.81+.34*mottling(world.xz*1.94);
+  }else if(kind==0||kind==6){
+   vec2 patch=world.xz+world.y*vec2(.73,.61);
+   float m1=mottling(patch*2.7);
+   float m2=mottling(patch*11.3+m1*1.7);
+   c*=.84+.26*m1+.12*(m2-.5)*near_view;
+   if(kind==0){
+    float top=smoothstep(.45,.92,NORMAL.y);
+    c*=mix(vec3(.88,.9,.95),vec3(1.04,1.03,.97),top);
+    NORMAL=normalize(NORMAL+mat3(VIEW_MATRIX)*vec3(m2-.5,0.,m1-.5)*near_view*.14);
+   }
+  }
+ }
  if(kind==1 || kind==2)NORMAL=normalize(mix(NORMAL,(VIEW_MATRIX*vec4(0.,1.,0.,0.)).xyz,.72));
  if(kind==4){
   float n=sin(world.x*5.7+sin(world.z*3.1))*cos(world.z*6.4+world.x*4.3);
   vec3 offset=world-fox_pos;
   c*=1.-.39*exp(-dot(offset,offset)*3.2);
-  c*=1.+.041*n+.02*sin(world.z*51.+world.x*26.);
+  float grain=world.z*51.+world.x*26.;
+  c*=1.+.041*n+.02*sin(grain)*(1.-smoothstep(.8,3.,fwidth(grain)));
+  if(detail>1.5){
+   // Broad pools of light, drifting over the trail without moving the terrain.
+   vec2 q=world.xz*.31+weather.xy*.17+vec2(.024,-.017)*clock;
+   float shade=smoothstep(.08,1.41,sin(q.x+.52*sin(q.y))+cos(q.y*1.7-q.x*.28));
+   c*=mix(vec3(1.),mix(vec3(.86,.91,.98),vec3(1.07,1.035,.97),shade),1.-darkness);
+   vec2 soil=world.xz;
+   float earth=mottling(soil*2.1);
+   float grit=mottling(soil*37.+earth*2.);
+   float coarse=mottling(soil*11.+earth);
+   float closeup=1.-smoothstep(4.,17.,length(VERTEX));
+   c*=mix(vec3(.78,.83,.88),vec3(1.06,1.03,.96),earth);
+   c*=1.+closeup*((grit-.5)*.24+(coarse-.5)*.32);
+   c+=vec3(.048,.038,.03)*smoothstep(.68,.92,coarse)*closeup;
+   NORMAL=normalize(NORMAL+mat3(VIEW_MATRIX)*vec3(grit-.5,0.,coarse-.5)*closeup*.18);
+  }
  }
  float rim=pow(1.-clamp(dot(NORMAL,VIEW),0.,1.),3.);
  float glow=pow(max(0.,dot(-VIEW,(VIEW_MATRIX*vec4(sun,0.)).xyz)),3.);
@@ -124,10 +188,20 @@ void fragment(){
  if(flame){
   EMISSION=c*(.22+.66*COLOR.g+.15*sin(TIME*4.+world.y*6.))+vec3(.35,.023,.01)*rim;
  } else if(kind==5){
+  if(detail>1.5&&!(rig==3&&COLOR.a>.5)){
+   vec3 p=local_point;
+   vec2 grain=p.xy*vec2(228.,71.)+p.z*vec2(31.,124.);
+   float wool=.66*mottling(grain+2.7*mottling(p.xy*18.))+.34*mottling(p.zy*vec2(201.,84.));
+   c*=mix(.68,1.09,wool)*mix(.77,1.,smoothstep(-.4,.74,NORMAL.y));
+   if(rig==3){
+    float brow=1.-smoothstep(.02,.083,length((vec2(abs(p.x),p.y)-vec2(.165,.133))*vec2(.82,1.52)));
+    c+=vec3(.084,.047,.018)*brow*smoothstep(.14,.28,-p.z);
+   }
+  }
   float wet=weather.w;
   float sheen=pow(max(0.,dot(NORMAL,normalize(VIEW+(VIEW_MATRIX*vec4(sun,0.)).xyz))),18.);
   ALBEDO=c*(1.-wet*.35);
-  EMISSION=c*(.18-wet*.074)+vec3(1.,.56,.23)*rim*mix(.57,.16,darkness)*(.35+glow);
+  EMISSION=c*(.125-wet*.056)+vec3(1.,.56,.23)*rim*mix(.53,.16,darkness)*(.19+glow);
   EMISSION+=wet*(.21*sheen+.09*rim)*vec3(.75,.91,1.);
   if(rig==3&&COLOR.a>.5){
    float open_eye=1.-eye_closure;
@@ -141,7 +215,11 @@ void fragment(){
   ALBEDO*=1.-weather.w*.13;
   EMISSION=c*.047;
  } else if(kind==1 || kind==2) {
-  EMISSION=c*(.13+glow*.21);
+  EMISSION=c*(.13+glow*.26);
+ } else if(kind==3){
+  float leaves=smoothstep(1.5,4.,world.y);
+  vec3 backlight=vec3(1.,.75,.39)*glow*(1.-darkness);
+  EMISSION=c*(.063+leaves*(backlight*.27+rim*.042));
  } else if(kind==6){
   EMISSION=vec3(.014,.028,.05)+c*.16;
  } else {EMISSION=c*.063;}

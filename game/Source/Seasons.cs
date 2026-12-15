@@ -12,7 +12,7 @@ public partial class Valley
     private static readonly StringName SeasonClock="clock", SeasonPaws="paws";
     private enum Drift { Rooted, Floating, Falling, Crystal }
 
-    // One small faceted mesh and a single draw batch per motif, rebuilt only on land changes.
+    // One faceted mesh per motif. Wide fields share it across spatial batches.
     private sealed class Motif(Drift motion)
     {
         private readonly List<Vector3> vertices=[], normals=[];
@@ -182,9 +182,9 @@ public partial class Valley
             float phase=rng.NextSingle(),rate=rng.NextSingle();
             copies.Add((new Transform3D(basis,point),new Color((int)motion/3f,phase,rate,(13*phase+41*rate)%1)));
         }
-        public void Draw(Node3D land,ShaderMaterial material){
+        public void Draw(Node3D land,ShaderMaterial material,float range=0){
             if(copies.Count==0)return;
-            var data=new Godot.Collections.Array();
+            using var data=new Godot.Collections.Array();
             data.Resize((int)Mesh.ArrayType.Max);
             data[(int)Mesh.ArrayType.Vertex]=vertices.ToArray();
             data[(int)Mesh.ArrayType.Normal]=normals.ToArray();
@@ -192,14 +192,24 @@ public partial class Valley
             var mesh=new ArrayMesh();
             mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles,data);
             mesh.SurfaceSetMaterial(0,material);
-            var batch=new MultiMesh{Mesh=mesh,TransformFormat=MultiMesh.TransformFormatEnum.Transform3D,
-                UseCustomData=true,InstanceCount=copies.Count};
+            var cells=new Dictionary<Vector2I,List<int>>();
             for(int i=0;i<copies.Count;i++){
-                batch.SetInstanceTransform(i,copies[i].transform);
-                batch.SetInstanceCustomData(i,copies[i].data);
+                var p=copies[i].transform.Origin;
+                var cell=range>0?new Vector2I((int)Floor(p.X/18),(int)Floor(p.Z/18)):Vector2I.Zero;
+                if(!cells.TryGetValue(cell,out var items))cells[cell]=items=[];
+                items.Add(i);
             }
-            land.AddChild(new MultiMeshInstance3D{Multimesh=batch,ExtraCullMargin=motion==Drift.Falling?8f:1f,
-                CastShadow=GeometryInstance3D.ShadowCastingSetting.Off});
+            foreach(var items in cells.Values){
+                var batch=new MultiMesh{Mesh=mesh,TransformFormat=MultiMesh.TransformFormatEnum.Transform3D,
+                    UseCustomData=true,InstanceCount=items.Count};
+                for(int i=0;i<items.Count;i++){
+                    var copy=copies[items[i]];
+                    batch.SetInstanceTransform(i,copy.transform);
+                    batch.SetInstanceCustomData(i,copy.data);
+                }
+                land.AddChild(new MultiMeshInstance3D{Multimesh=batch,ExtraCullMargin=motion==Drift.Falling?8f:1f,
+                    VisibilityRangeEnd=range,CastShadow=GeometryInstance3D.ShadowCastingSetting.Off});
+            }
         }
     }
 
@@ -292,8 +302,8 @@ public partial class Valley
                 leaves.Place(XZ(p,Max(.04f,Ground(p))),Range(.61f,1.06f),rng);
             }
         }
-        verge.Draw(land,season);bank.Draw(land,season);raft.Draw(land,season);
-        bloom?.Draw(land,season);leaves?.Draw(land,season);
+        verge.Draw(land,season,39);bank.Draw(land,season);raft.Draw(land,season);
+        bloom?.Draw(land,season);leaves?.Draw(land,season,46);
         SetupWeather();
     }
     private void SeasonStep(float dt){

@@ -8,6 +8,9 @@ uniform vec4 rest_focus=vec4(0.);
 uniform vec4 weather;
 uniform vec4 leaf_flow;
 varying float shimmer;
+varying vec3 v_color;
+varying float v_height;
+varying flat float v_motion;
 
 mat2 turn(float a){
     float c=cos(a), s=sin(a);
@@ -73,12 +76,21 @@ void vertex(){
         shimmer=pow(glint,18.)*smoothstep(.24,.83,p.y);
     }
     VERTEX=anchor+p;
-    COLOR.rgb*=mix(vec3(1.,.86,.89),vec3(.91,1.,1.),variety);
+    v_height=p.y;
+    v_motion=float(motion);
+    v_color=pow(COLOR.rgb*mix(vec3(1.,.86,.89),vec3(.91,1.,1.),variety),vec3(2.2));
 }
 
 void fragment(){
-    vec3 tint=pow(COLOR.rgb,vec3(2.2));
+    vec3 tint=v_color;
+    if(v_motion<.5){
+        float tip=smoothstep(-.02,.48,v_height);
+        tint*=mix(vec3(.52,.62,.58),vec3(1.05,1.03,.96),tip);
+    }
+    float glow=pow(max(0.,dot(-VIEW,(VIEW_MATRIX*vec4(sun,0.)).xyz)),3.);
+    float rim=pow(1.-clamp(dot(NORMAL,VIEW),0.,1.),3.);
+    float translucency=(v_motion<.5||abs(v_motion-2.)<.5)?glow*(1.-weather.w)*.24:0.;
     ALBEDO=tint*(1.-.15*weather.z);
     ROUGHNESS=.86-.32*weather.z;
-    EMISSION=tint*(.14+.12*weather.w+shimmer*1.34);
+    EMISSION=tint*(.11+.11*weather.w+translucency+shimmer*1.34)+vec3(1.,.86,.62)*tint*rim*(1.-weather.w)*.09;
 }

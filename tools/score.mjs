@@ -1,5 +1,9 @@
 // Original scores. Render a continuous stereo loop with tails wrapped across the seam.
 import fs from 'node:fs';
+import {execFileSync} from 'node:child_process';
+import {desktopTool} from './desktop-tools.mjs';
+const ffmpeg=process.argv.includes('--ogg')?desktopTool('ffmpeg'):null;
+const worldBeats=[.86,.755,1.055,.928,1.12];
 const sr=24000,tau=Math.PI*2,{sin,cos,exp,pow,round,floor,abs,min,max}=Math;
 let L,R,N,seed=521;
 function noise(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/2147483648-1}
@@ -50,7 +54,12 @@ function save(name,level=.78,space=true,compact=false){
   b.writeInt16LE(round(32760*level*L[i]/peak),44+i*stride);
   if(!compact)b.writeInt16LE(round(32760*level*R[i]/peak),46+i*stride);
  }
- fs.writeFileSync('game/Data/'+name+'.wav',b)
+ const base='game/Data/'+name;
+ fs.writeFileSync(base+'.wav',b);
+ if(ffmpeg&&/^(music|Sound\/(zen|echo|harp|dawn|dusk|night|storm))\d$/.test(name)){
+  execFileSync(ffmpeg,['-nostdin','-v','error','-y','-i',base+'.wav','-map_metadata','-1',
+    '-c:a','libvorbis','-q:a','3','-fflags','+bitexact',base+'.ogg'],{stdio:'inherit'});
+ }
 }
 const scores=[
  [[38,45,52,54,57],[35,42,50,54,57],[31,38,47,50,57],[33,40,47,52,57],[35,42,50,54,57],[30,37,45,52,57],[31,38,45,50,54],[33,40,47,50,52]],
@@ -69,7 +78,7 @@ motifs.push(
  [[.25,69],[1.5,72],[2,77],[3.25,76],[5,72],[7,67],[8,69],[10,74],[11.5,77],[12,72],[14,70],[15.5,69]],
  [[0,64],[2,71],[3,68],[5,66],[6.25,63],[8,64],[10.5,73],[12,71],[13.5,69],[14,68]]);
 for(let w=0;w<scores.length;w++){
- const beat=[.86,.755,1.055,.928,1.12][w],bar=beat*4;
+ const beat=worldBeats[w],bar=beat*4;
  begin(bar*16);
  for(let m=0;m<16;m++){
   const chord=scores[w][m%8],at=m*bar;
@@ -308,4 +317,92 @@ for(let w=0;w<scores.length;w++){
   if(m%4===3||verse===1&&m%2===1)note(at+2.55*beat,c[0]+12,3.8,.61,0,3);
  }
  save('Sound/harp'+w,.56,true,true);
+}
+
+// Seamless polymetric mood stems for exploration. Exact world beat, co-prime bar counts:
+// music (16 bars) + dawn (24 bars, lcm 48) + night (20 bars, lcm 80) => 240-bar macro cycle.
+function flute(start,midi,dur,volume,pan=0){
+ const f=440*pow(2,(midi-69)/12),off=round(start*sr),len=round(sr*dur);
+ const a=volume*Math.sqrt(.5-.5*pan),b=volume*Math.sqrt(.5+.5*pan);
+ let phase=0,air=0;
+ const vibRate=tau*(4.4+noise()*.35),vibOff=noise()*3;
+ for(let j=0;j<len;j++){
+  const t=j/sr,u=j/len,i=(j+off)%N;
+  phase+=tau*f/sr*(1+.0042*sin(t*vibRate+vibOff)*min(1,t*1.8));
+  air+=.19*(noise()-air);
+  const env=sin(Math.PI*u)**1.45*min(1,t*3.2)*min(1,(len-j)/(.32*sr));
+  const v=env*(sin(phase)+.24*sin(2*phase)+.06*sin(3*phase)+air*(.045+.05*exp(-t*4)));
+  L[i]+=a*v;R[i]+=b*v;
+ }
+}
+const dawnPatterns=[
+ [[.25,4],[1.5,2],[2.75,3]],
+ [[.5,3],[1.75,4],[3.0,2]],
+ [[.5,2],[2.25,4]],
+ [[.25,4],[1.25,3],[2.5,2],[3.25,4]],
+ [[.5,3],[2.0,4],[3.25,1]]
+];
+for(let w=0;w<scores.length;w++){
+ const beat=worldBeats[w],bar=beat*4;
+ // 24-bar Dawn & Daylight pastoral layer (realigns with 16-bar music every 48 bars).
+ begin(bar*24);
+ for(let m=0;m<24;m++){
+  const c=scores[w][m%8],verse=floor(m/8),at=m*bar;
+  if(m%4===0||m%4===2)flute(at+beat*.5,c[verse===1?4:3]+12,bar*1.15,.16,verse===2?.25:-.25);
+  if(m%8!==7){
+   for(const [t,deg] of dawnPatterns[w]){
+    if(verse===2&&t>2.4)continue;
+    const shift=verse===1&&deg>=3?24:12;
+    note(at+beat*t,c[deg]+shift,3.6,.095,.2*sin(m+t),3);
+   }
+  }
+  if(m%8===3||m%8===6)flute(at+beat*1.5,c[2]+24,bar*.82,.11,.15*cos(m));
+ }
+ save('Sound/dawn'+w,.54);
+
+ // 20-bar Nightfall & Deep Night nocturnal layer (realigns with 16-bar music every 80 bars).
+ begin(bar*20);
+ for(let m=0;m<20;m++){
+  const c=scores[w][m%8],at=m*bar;
+  note(at,c[0],bar*1.92,.21,-.18,1);
+  note(at+beat*.25,c[1]+12,bar*1.65,.12,.22,1);
+  if(m%2===0){
+   const starDeg=m%4===0?4:3;
+   note(at+beat*(.75+(m%3)*.6),c[starDeg]+24,4.2,.115,.35*sin(m*1.7),2);
+  }
+  if(m%5===2||m%5===4){
+   note(at+beat*2.5,c[2]+24,4.6,.085,-.3,2);
+  }
+ }
+ save('Sound/night'+w,.54);
+ // Evening answers the dawn flute from the other side of the stereo field.
+ const colors=[6,3,7,9,2];
+ begin(bar*16);
+ for(let m=0;m<16;m++){
+  const c=scores[w][m%8],at=m*bar;
+  bow(at,c[2],bar*1.35,.105,.36);
+  if(m%4!==3)flute(at+beat*1.25,c[3]+12,bar*.93,.094,-.38);
+  if(m%4===2)note(at+beat*2.7,c[0]+24+colors[w],3,.06,.26,2);
+ }
+ save('Sound/dusk'+w,.50);
+ // Low open fifths and irregular glass drops sit behind rain and snow.
+ begin(bar*8);
+ for(let m=0;m<8;m++){
+  const c=scores[w][m],at=m*bar;
+  note(at,c[0],bar*1.75,.14,-.25,1);
+  note(at+beat*.4,c[1],bar*1.6,.096,.23,1);
+  for(let j=0;j<3;j++)note(at+(j+.3+noise()*.19)*beat,c[2+j]+24,2.1,.024,noise()*.76,2);
+ }
+ save('Sound/storm'+w,.50);
+ // Second sixteen-bar rest arrangement. Same tempo and phrase boundaries.
+ const slow=restBeats[w]*4;
+ begin(slow*16);
+ for(let m=0;m<16;m++){
+  const c=scores[w][m%8],at=m*slow;
+  bow(at,c[0]+12,slow*1.42,.19,-.29);
+  bow(at+.32,c[3],slow*1.16,.11,.38);
+  if(m%4!==3)flute(at+slow*.32,c[m%2?4:2]+12,slow*.93,.094,.1);
+  if(m%2===1)note(at+slow*.72,c[1]+24,4,.063,-.41,3);
+ }
+ save('Sound/echo'+w,.66);
 }

@@ -137,7 +137,9 @@ public partial class Valley
         DiskParam=new("sun"), MoonParam=new("moon"), DarknessParam=new("darkness"),
         LightTintParam=new("light_tint"), DetailParam=new("detail"), RainTravelParam=new("travel"),
         SnowParam=new("snowfall"), ActiveDropsParam=new("active_drops"),LeafFlowParam=new("leaf_flow"),
-        HumidityParam=new("humidity");
+        HumidityParam=new("humidity"), NightParam=new("night"), ClockParam=new("clock"),
+        RipplesParam=new("ripples"), TintParam=new("tint"), SourceParam=new("source"),
+        IntensityParam=new("intensity"), AmountParam=new("amount"), ChoosingParam=new("choosing");
 
     private void SetupWeather(){
         if(benchmark||capturing&&!demo)weatherClock=0;
@@ -149,7 +151,7 @@ public partial class Valley
         if(stormDrops==null){
             // The same world-space particle lattice works in every region. Upload
             // the identity transforms in one pass. The shader handles all motion.
-            shower=new ShaderMaterial{Shader=new Shader{Code=FileAccess.GetFileAsString("res://Shaders/shower.gdshader")},
+            shower=new ShaderMaterial{Shader=CachedShader("shower"),
                 RenderPriority=1};
             stormDrops=new MultiMesh{Mesh=new QuadMesh{Material=shower},
                 TransformFormat=MultiMesh.TransformFormatEnum.Transform3D,InstanceCount=2700,
@@ -276,6 +278,8 @@ public partial class Valley
         var fog=dayFog.Lerp(new Color("ec9b88"),afterglow*.83f).Lerp(nightFog,Nightfall);
         atmosphere.FogLightColor=fog.Lerp(new Color("94abc4"),squall*.44f);
         atmosphere.FogLightEnergy=.95f-.66f*Nightfall;
+        atmosphere.VolumetricFogDensity=(.0021f+.0017f*afterglow+.0035f*squall)*(1-.32f*Nightfall);
+        atmosphere.VolumetricFogAlbedo=new Color("ffeddb").Lerp(new Color("b0cdf7"),Nightfall);
         atmosphere.FogDepthEnd=(world==1?108:168)*(1-.34f*squall);
         atmosphere.AmbientLightColor=new Color("b2cced").Lerp(new Color("91b5fe"),Nightfall);
         atmosphere.AmbientLightEnergy=.54f-.11f*Nightfall+.08f*squall;
@@ -292,6 +296,10 @@ public partial class Valley
         foreach(var mat in materials.Values){
             mat.SetShaderParameter(DiskParam,sun);
             mat.SetShaderParameter(DarknessParam,Nightfall);
+        }
+        if(fireTailMat!=null){
+            fireTailMat.SetShaderParameter(DiskParam,sun);
+            fireTailMat.SetShaderParameter(DarknessParam,Nightfall);
         }
     }
 }

@@ -21,9 +21,11 @@ public partial class Valley
     private double stageTime;
     private ulong stamp,missingSince;
     private long drawnFrame=-1;
-    internal static readonly float[] Scales=[.67f,.83f,1];
-    internal static string Percent(int i)=>Round(Scales[i]*100)+"%";
+    private static readonly int[] StandardTrials=[0,1,2],SuperTrials=[1,2,SuperQuality];
+    private int[] trialQuality=StandardTrials;
+    internal string Percent(int i)=>trialQuality[i]==SuperQuality?"150%":QualityLabels[trialQuality[i]];
     private void StartBenchmark(){
+        trialQuality=quality==SuperQuality?SuperTrials:StandardTrials;
         // Borrow the demo controller. The profile and save file are never changed by a trial.
         beforeDemo=(world,memories,location,angle,yaw,pitch,distance);
         savedSky=weatherClock;selection=preview;choosing=report=false;demo=benchmark=true;
@@ -42,7 +44,7 @@ public partial class Valley
         BeginTour(id,stage%3==0);
         ApplyFox(selection);samples.Clear();
         pauseAtStop=.35f;stageTime=0;stamp=missingSince=0;drawnFrame=-1;
-        GetViewport().Scaling3DScale=Scales[2-stage%3];
+        ApplyRenderScale(QualityScales[trialQuality[2-stage%3]]);
         ResetMotion();UpdatePose(0);Camera(1);
     }
     private static int Recommend(float[] mean,float[] low){
@@ -93,7 +95,7 @@ public partial class Valley
         if(capturing)GD.Print($"Ember trial {stage+1}: {samples.Count} frames on {Percent(i)}, engine frame {drawn}");
         if(++stage<Trials){BeginTrial();return;}
         recommended=Recommend(worst,slow);
-        GD.Print($"Ember benchmark {testSize}: 67% {fps[0]:F1}, 83% {fps[1]:F1}, 100% {fps[2]:F1} FPS, recommended {Percent(recommended)}");
+        GD.Print($"Ember benchmark {testSize}: {Percent(0)} {fps[0]:F1}, {Percent(1)} {fps[1]:F1}, {Percent(2)} {fps[2]:F1} FPS, recommended {Percent(recommended)}");
         SaveBenchmark();
         StopBenchmark();report=true;
     }
@@ -112,7 +114,7 @@ public partial class Valley
         output.StoreString(System.Text.Json.JsonSerializer.Serialize(new {
             build=Build,system=OS.GetName(),version=OS.GetVersion(),
             gpu=RenderingServer.GetVideoAdapterName(),width=testSize.X,height=testSize.Y,
-            recommendedScale=Percent(recommended),results
+            sharedWindowsGpu,recommendedScale=Percent(recommended),results
         },new System.Text.Json.JsonSerializerOptions{WriteIndented=true}));
     }
     private void StopBenchmark(){
@@ -121,7 +123,7 @@ public partial class Valley
     private bool BenchmarkKey(Key key){
         if(report){
             if(key is Key.Enter or Key.KpEnter or Key.Space){
-                quality=recommended;Resolution();Save();report=false;
+                quality=trialQuality[recommended];Resolution();Save();report=false;
             }
             if(key==Key.Escape)report=false;
             if(key==Key.K)StartBenchmark();
@@ -142,12 +144,13 @@ public partial class Hud
             Panel(48,39,563,117,Fade(Ink,.89f),21);
             Text("Benchmark",75,81,27,Paper,false,true);
             Text((Game.stage+1)+" / "+(Valley.RegionCount*3),272,79,20,Gold);
-            Text(Valley.Percent(2-Game.stage%3),535,79,20,Gold,true);
+            Text(Game.Percent(2-Game.stage%3),535,79,20,Gold,true);
             Text(Game.worldName,75,111,19,Dim);
             Panel(75,130,505,6,Fade(Paper,.18f),3);
             Panel(75,130,Max(1,505*Game.progress),6,Gold,3);
             Panel(w-275,h-93,226,52,Fade(Ink,.73f),24);
-            Text("Esc    Stoppen",w-162,h-60,20,Paper,true);
+            if(Game.usingGamepad)ControlBadge("Esc",PadGlyph.B,"Stoppen",w-245,h-60);
+            else Text("Esc    Stoppen",w-162,h-60,20,Paper,true);
             UtilityButtons();return;
         }
         DrawRect(new Rect2(0,0,w,h),Fade(new Color("031416"),.67f));
@@ -162,18 +165,20 @@ public partial class Hud
             float a=y+161+(2-i)*64;
             bool pick=Game.recommended==i;
             Panel(x+47,a,714,56,pick?new Color("36594b"):new Color("1c3431"),10);
-            Text(Valley.Percent(i),x+70,a+36,22,pick?Gold:Paper);
+            Text(Game.Percent(i),x+70,a+36,22,pick?Gold:Paper);
             Text(Game.fps[i].ToString("F1")+" fps",x+340,a+36,21,Paper,true);
             Text(Game.slow[i].ToString("F1")+" fps",x+533,a+36,21,Paper,true);
             if(pick)Gem(x+722,a+28,11,Gold,true);
         }
         Text("Aanbevolen",x+50,y+402,30,Gold,false,true);
-        Text(Valley.Percent(Game.recommended),x+342,y+402,30,Gold,false,true);
+        Text(Game.Percent(Game.recommended),x+342,y+402,30,Gold,false,true);
         DrawMultilineString(sans,new(x+50,y+449),Game.Tr("Het advies houdt rekening met de zwaarste wereld. Trage frames toont de laagste snelheid op de grens van de traagste 5%."),HorizontalAlignment.Left,704,19,3,Dim);
         Panel(x+47,y+527,249,67,Over(x+47,y+527,249,67)?Moss:new Color("1e3733"),16);
-        Text("Terug",x+171,y+569,22,Paper,true);
+        if(Game.usingGamepad){DrawPadIcon(PadGlyph.B,x+112,y+561);Text("Terug",x+142,y+569,22,Paper);}
+        else Text("Terug",x+171,y+569,22,Paper,true);
         Panel(x+320,y+527,441,67,Over(x+320,y+527,441,67)?Paper:Gold,16);
-        Text("Advies toepassen",x+540,y+569,23,Ink,true,false,false);
+        if(Game.usingGamepad){DrawPadIcon(PadGlyph.A,x+384,y+561);Text("Advies toepassen",x+556,y+569,23,Ink,true,false,false);}
+        else Text("Advies toepassen",x+540,y+569,23,Ink,true,false,false);
         UtilityButtons();
     }
 }

@@ -1,5 +1,20 @@
 # Wijzigingen in Ember
 
+## 0.4 · concept voor de Mac-test · 20261215-0836
+
+- De Mac kiest de 3D-schaal op basis van gemeten beeldsnelheid en schermgrootte. De instellingen tonen het actieve percentage. Op Retina-schermen kan de game ook een tussenstand boven 100% kiezen.
+- De vuurstaart werpt licht en schaduwen in de nevel. Planten laten tegenlicht door. Wolken, noorderlicht, rotsen en de diepte van het meer hebben meer detail.
+- De conceptbranch bouwt en controleert de vier releasebestanden voor de Mac-test. De openbare download blijft 0.2.
+
+- Bij hoge kwaliteit krijgen de vossen meer en fijnere haren, de boomkruinen en paden meer structuur en de schaduwen zachtere randen. Zonlicht valt door de nevel tussen de bomen. Een korte beeldtest legt zes vaste scènes vast.
+
+- De desktopgame wisselt de bedieningstips tussen toetsenbord en controller. Het naamveld heeft een schermtoetsenbord. De webversie leest ook standaardcontrollers uit.
+- Gedeelde terreinindices, compacte plaatsingsgegevens en een tweede esdoornmodel op afstand verminderen opslag en tekenwerk. De spelwereld, fruitplekken, grotten en opgeslagen herinneringen blijven gelijk.
+- De game hergebruikt de vossen, de reeën, de kaart en de shaders. FSR schaalt het 3D-beeld op bij 67% en 83%. Op 100% zijn de reflecties preciezer. Op een losse GPU en op de Mac komt daar indirect licht bij.
+- De handmatige stand **150% · SSAA** tekent de wereld op een hogere resolutie en verkleint die voor het scherm. Wie deze stand kiest, kan met **K** de prestaties vergelijken met 100% en 83%. Automatisch kan op een krachtige GPU ook zelf naar 150% gaan.
+- Vijf gesynchroniseerde muzieklagen per wereld reageren op dageraad, dag, avond, nacht en neerslag. De rustmodus krijgt een tweede arrangement. De desktopversie gebruikt Vorbis, een muziekfilter en galm.
+- Het Windows-pakket bevat een native starter en een aparte Direct3D 12-optie. De oorspronkelijke starter blijft beschikbaar.
+
 ## 0.3 bèta · releasekandidaat 20261215-0736
 
 - Windows en macOS kiezen elk hun eigen lokale Godot-pakketten voordat .NET de SDK zoekt. Windows kan nu ook met een lege NuGet-cache bouwen. Na de eerste build compileert `node tools/windows.mjs --compile-only` alleen de C#-code. Op de Mac gebruik je `bash tools/compile.sh`.

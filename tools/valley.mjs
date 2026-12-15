@@ -48,15 +48,28 @@ export function height(x,z,k){
 }
 // A stream of coloured vertices. The fourth colour channel encodes wind weight.
 let data,n,groups;
-function begin(){data=new ArrayBuffer(1024*1024);n=0}
+function begin(){data=new ArrayBuffer(16384);n=0}
 function vertex(p,col,normal,w=0){
  if(n*20+20>data.byteLength){const b=new ArrayBuffer(data.byteLength*2);new Uint8Array(b).set(new Uint8Array(data));data=b}
  const pos=new Float32Array(data,n*20,3),v=new Uint8ClampedArray(data,n*20+12,8);
  for(let i=0;i<3;i++){pos[i]=p[i];v[i]=normal[i]*127+128;v[4+i]=col[i]}
  v[7]=w*255;n++;
 }
-function end(name,kind='solid',instances=[]){
- groups.push({name,kind,instances,count:n,bytes:new Uint8Array(data,0,n*20)});begin();
+// Weld only identical packed vertices. Normals, wind and rig tags are part of the key.
+function weld(){
+ const words=new Uint32Array(data),indices=new Uint16Array(n),slots=new Map();
+ let size=0;
+ for(let i=0;i<n;i++){
+  const j=5*i,key=String.fromCharCode(...new Uint16Array(data,i*20,10));
+  let k=slots.get(key);
+  if(k===undefined){k=size++;slots.set(key,k);words.copyWithin(k*5,j,j+5)}
+  indices[i]=k;
+ }
+ return {count:size,bytes:new Uint8Array(data,0,size*20),indices};
+}
+function end(name,kind='solid',instances=[],indices=null){
+ const geo=kind==='fox'&&n<=65535?weld():{count:n,bytes:new Uint8Array(data,0,n*20),indices};
+ groups.push({name,kind,instances,...geo});begin();
 }
 function tri(a,b,c,col,dir=null,smooth=0,ns=null){
  let normal=unit(cross(sub(b,a),sub(c,a)));
@@ -403,20 +416,28 @@ function pine(color,snow){
   }
  }
 }
-function maple(color,winter){
+function maple(color,winter,far=false){
  const bark=0x503232;
  const base=[0,-.26,0],mid=[.21,2.25,-.11];
  stick(base,mid,.39,.251,bark,9);
- for(let i=0;i<6;i++)stick([0,.42,0],[cos(i)*1.12,-.11,sin(i)*1.12],.215,.058,bark);
+ if(!far)for(let i=0;i<6;i++)stick([0,.42,0],[cos(i)*1.12,-.11,sin(i)*1.12],.215,.058,bark);
  for(let i=0;i<10;i++){
   const a=i*2.39, r=i===9?0:range(1.6,2.64)-i*.088;
   const p=[r*cos(a),3.7+i*.285,r*sin(a)],joint=mix(mid,p,.54);joint[1]-=.43;
-  stick(mid,joint,.155,.095,bark);stick(joint,p,.109,.04,bark);
+  if(far)stick(mid,p,.15,.035,bark,4);
+  else {stick(mid,joint,.155,.095,bark);stick(joint,p,.109,.04,bark)}
   const c=mul(tint(color),range(.77,1.04)+i*.013);
+  if(far){
+   ball(p,[1.94,1.29,1.88],c,6,4,.34,.19);
+   // Consume exactly the same random stream as the detailed crown.
+   for(let j=0;j<8*4-6*3+6*20+61*5;j++)rand();
+   continue;
+  }
   ball(p,[1.55,1.15,1.39],c,8,5,.24,.2);
   for(let k=0;k<6;k++){
    const b=add(p,[cos(k*2.4)*1.18,range(-.43,.68),sin(k*2.4)*1.24]);
-   ball(b,[.73,.63,.79],mul(c,range(.88,1.15)),6,4,.34,.23)
+   ball(b,[.73,.63,.79],mul(c,range(.88,1.15)),5,3,.34,.23);
+   for(let j=0;j<8;j++)rand(); // keep all later landmarks on the original seed
   }
   for(let j=0;j<61;j++){
    const a=rand()*TAU,d=range(1.19,2.09),q=add(p,[d*cos(a),range(-1.04,1.09),d*sin(a)]),o=range(.07,.24);
@@ -449,8 +470,16 @@ function flora(k,l){
  }
  seed=centreSeed;
  for(let i=0;i<6;i++){
+  const treeSeed=seed;
   if(i<3)pine(l.fir[i],k===2);else maple(l.leaf[i-3],k===2);
-  end('tree'+i,'tree',inst[i])
+  end('tree'+i,'tree',inst[i]);
+  if(i>=3){
+   const next=seed;seed=treeSeed;
+   maple(l.leaf[i-3],k===2,true);
+   if(seed!==next)throw Error('Maple variants use different seeds');
+   groups.at(-1).far={count:n,bytes:new Uint8Array(data,0,n*20)};
+   begin();
+  }
  }
  for(let i=0;i<560;i++){
   const x=range(-44,44),z=range(-44,44),y=height(x,z,k),s=range(.19,1.29)*(y<.65?1.27:.66);
@@ -504,7 +533,7 @@ function flora(k,l){
  return trees
 }
 function soil(k,l){
- const L=168, step=.43, rows=[];
+ const L=168, step=.43, side=2*L+1;
  // Coarser skirt beyond the playable area hides the map edge in aerial shots.
  const axis=i=>step*i+Math.sign(i)*max(0,abs(i)-160)**1.9*.58;
  function sample(x,z){
@@ -517,16 +546,23 @@ function soil(k,l){
   let normal=unit([height(x-.18,z,k)-height(x+.18,z,k),.36,height(x,z-.18,k)-height(x,z+.18,k)]);
   return [[x,y,z],mul(c,range(.94,1.05)),normal]
  }
- for(let j=-L;j<=L;j++){
-  const row=[];
-  for(let i=-L;i<=L;i++)row.push(sample(axis(i),axis(j)));
-  if(j>-L)for(let i=0;i<2*L;i++){
-   const a=rows[i],b=rows[i+1],c=row[i],d=row[i+1];
-   for(let p of [a,c,b,b,c,d])vertex(...p)
-  }
-  rows.splice(0,rows.length,...row)
+ for(let j=-L;j<=L;j++)for(let i=-L;i<=L;i++)vertex(...sample(axis(i),axis(j)));
+ // Tile the grid for frustum culling. Border vertices are copied bit-for-bit.
+ const grid=new Uint8Array(data),span=84,stride=span+1;
+ const indices=new Uint16Array(span*span*6);
+ for(let z=0,o=0;z<span;z++)for(let x=0;x<span;x++){
+  const a=z*stride+x,c=a+stride;
+  indices.set([a,c,a+1,a+1,c,c+1],o);o+=6;
  }
- end('terrain','ground');
+ for(let z=0;z<side-1;z+=span)for(let x=0;x<side-1;x+=span){
+  n=stride*stride;data=new ArrayBuffer(n*20);
+  const tile=new Uint8Array(data);
+  for(let j=0;j<stride;j++){
+   const offset=((z+j)*side+x)*20;
+   tile.set(grid.subarray(offset,offset+stride*20),j*stride*20);
+  }
+  end('terrain_'+x+'_'+z,'ground',[],indices);
+ }
  // Bands of alpine rock, each crest is broken into ridges with snow on steep faces.
  for(let ring=0;ring<2;ring++){
   const len=420, layers=14, cells=[];

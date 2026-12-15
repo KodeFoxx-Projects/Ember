@@ -29,13 +29,18 @@ void sky(){
  if(!AT_CUBEMAP_PASS){
   if(dusk>.01){
    vec2 st=d.xz/(h+.32)*230.;
-   float star=smoothstep(.995,1.,hash(floor(st)))*(1.-smoothstep(.07,.33,length(fract(st)-.5)));
-   col+=star*2.8*dusk*smoothstep(.04,.27,h);
+   float sseed=hash(floor(st));
+   float twinkle=.76+.24*sin(weather.x*2.4+sseed*62.8);
+   float star=smoothstep(.995,1.,sseed)*(1.-smoothstep(.07,.33,length(fract(st)-.5)));
+   col+=star*twinkle*2.8*dusk*smoothstep(.04,.27,h);
    if(night){
     float t=d.x*4.+d.z*3.+weather.x*.008;
     float a=h-(.285+.11*sin(t*1.52)+.07*sin(t*3.+weather.y*.027));
+    float b=h-(.41+.08*cos(t*1.9-weather.y*.019)+.05*sin(t*3.7));
     col+=mix(vec3(.05,.95,.53),vec3(.37,.13,.8),smoothstep(.0,.3,a))
        *smoothstep(-.03,.044,a)*exp(-abs(a)*8.)*(.25+.75*noise(vec2(t*26.,weather.y*.023)))*dusk;
+    col+=mix(vec3(.12,.76,.92),vec3(.52,.22,.85),smoothstep(.0,.26,b))
+       *smoothstep(-.025,.04,b)*exp(-abs(b)*10.)*(.2+.65*noise(vec2(t*19.+4.,weather.x*.019)))*dusk*.55;
    }
   }
   float dist=length(d-sun), lunar=length(d-moon);
@@ -51,7 +56,13 @@ void sky(){
   vec2 cloud=(d.xz/(h+.09)-weather.xy*.011)*vec2(1.7,3.8);
   float cumulus=noise(cloud)*.58+noise(cloud*2.7)*.28+noise(cloud*6.)*.14;
   float cover=smoothstep(.54-.31*storm,.77-.24*storm,cumulus)*smoothstep(.035,.28,h);
-  vec3 vapor=mix(light_tint*1.31,vec3(.26,.36,.49)*(.68+cumulus*.57),storm);
+  // Directional self-shadowing and sunlit silver-lining on cumulus edges.
+  vec2 sun_step=sun.xz*vec2(.11,.22);
+  float sun_sample=noise(cloud+sun_step)*.66+noise((cloud+sun_step)*2.7)*.34;
+  float lit_edge=clamp(.58+(cumulus-sun_sample)*1.85,0.,1.25);
+  float lining=pow(max(0.,dot(d,sun)),8.)*(1.-smoothstep(.35,.95,cover))*cover*warm;
+  vec3 vapor=mix(light_tint*(.96+.36*lit_edge),vec3(.24,.34,.47)*(.58+cumulus*.56+.18*lit_edge),storm);
+  vapor+=light_tint*lining*.55*(1.-.5*storm);
   vapor=mix(vapor,vec3(.042,.072,.15)*(.53+cumulus),dusk);
   col=mix(col,vapor,cover*mix(.82,.43,dusk)+storm*.12);
   // The bow appears opposite the sun while droplets linger in clear air.

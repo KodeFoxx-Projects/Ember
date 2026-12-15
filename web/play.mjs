@@ -85,7 +85,7 @@ function unlock(){
  unlocked=true;audio('music'+saved.id,.33);audio('breeze',.05);audio('brook',0);audio('river'+saved.id,0);audio('den'+saved.id,0)
 }
 addEventListener('pointerdown',unlock);addEventListener('keydown',unlock);
-function meshData(g){
+function geometryData(g){
  const geo=new T.BufferGeometry(),p=new Float32Array(g.count*3),n=new Float32Array(p.length),c=new Float32Array(p.length);
  const f=new Float32Array(g.bytes.buffer,g.bytes.byteOffset,g.count*5);
  for(let i=0;i<g.count;i++)for(let j=0;j<3;j++){
@@ -94,6 +94,11 @@ function meshData(g){
  geo.setAttribute('position',new T.BufferAttribute(p,3));
  geo.setAttribute('normal',new T.BufferAttribute(n,3));
  geo.setAttribute('color',new T.BufferAttribute(c,3));
+ if(g.indices)geo.setIndex(new T.BufferAttribute(g.indices,1));
+ return geo;
+}
+function meshData(g){
+ const geo=geometryData(g);
  const little=['plant','grass'].includes(g.kind);
  const mat=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
  if(g.kind==='tree'&&!g.name.startsWith('orchard'))mat.onBeforeCompile=shader=>{
@@ -110,8 +115,27 @@ function meshData(g){
   shader.vertexShader='uniform float seconds;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n transformed.x+=.12*max(0.,position.y)*sin(seconds*2.+instanceMatrix[3].x*1.35+instanceMatrix[3].z);');
  };
  if(g.instances.length){
-  const inst=new T.InstancedMesh(geo,mat,g.instances.length),temp=new T.Object3D();
-  g.instances.forEach(([x,y,z,s,r],i)=>{temp.position.set(x,y,z);temp.rotation.y=r;temp.scale.setScalar(s);temp.updateMatrix();inst.setMatrixAt(i,temp.matrix)});
+  const temp=new T.Object3D();
+  function batch(geometry,items,ox=0,oz=0){
+   const mesh=new T.InstancedMesh(geometry,mat,items.length);
+   items.forEach(([x,y,z,s,r],i)=>{temp.position.set(x-ox,y,z-oz);temp.rotation.y=r;temp.scale.setScalar(s);temp.updateMatrix();mesh.setMatrixAt(i,temp.matrix)});
+   mesh.receiveShadow=true;return mesh;
+  }
+  if(g.far){
+   const distant=geometryData(g.far),cells=new Map();
+   for(const p of g.instances){
+    const x=round(p[0]/16)*16,z=round(p[2]/16)*16,key=x+','+z;
+    if(!cells.has(key))cells.set(key,{x,z,items:[]});
+    cells.get(key).items.push(p);
+   }
+   for(const {x,z,items} of cells.values()){
+    const lod=new T.LOD(),near=batch(geo,items,x,z);
+    near.castShadow=true;lod.position.set(x,0,z);
+    lod.addLevel(near,0);lod.addLevel(batch(distant,items,x,z),36,.08);scene.add(lod);
+   }
+   return;
+  }
+  const inst=batch(geo,g.instances);
   const patch=/^(fruit|orchard)(\d+)$/.exec(g.name);
   if(patch){
    const site=orchard[Number(patch[2])];
@@ -123,7 +147,7 @@ function meshData(g){
   }
   inst.castShadow=!little;inst.receiveShadow=true;scene.add(inst);return
  }
- const obj=new T.Mesh(geo,mat);obj.receiveShadow=true;obj.castShadow=g.kind!=='mountain';
+ const obj=new T.Mesh(geo,mat);obj.name=g.name;obj.receiveShadow=true;obj.castShadow=g.kind!=='mountain'&&g.kind!=='ground';
  if(g.kind==='fox'){
   if(g.name==='fire.tail'){
    mat.onBeforeCompile=shader=>{
@@ -158,7 +182,7 @@ function environment(){
  col+=vec3(.09,.5,.36)*smoothstep(-.04,.05,b)*exp(-abs(b)*8.)*(.8+.2*sin(t*64.));}
  gl_FragColor=vec4(col,1.);`,{zenith:{value:tint(area.sky[0])},horizon:{value:tint(area.sky[1])},night:{value:night}});
  scene.add(sky);
- lake=shader(new T.PlaneGeometry(190,190),`
+ lake=shader(new T.PlaneGeometry(48,44),`
  uniform vec3 water; uniform bool sea; void main(){
  vec3 d=normalize(p-cameraPosition);float a=sin(p.x*3.8+p.z*5.1+time)+sin(p.x*6.2-p.z*8.3-time)+sin(p.x*1.2+p.z*17.3+time*2.);
  float b=sin(p.z*26.+a*1.3)+sin(p.x*7.+time*1.6+p.z*4.);
@@ -172,6 +196,7 @@ function environment(){
  if(sea)col+=vec3(.76,.97,1.)*smoothstep(2.2,2.85,b)*.51;
  col+=tint*smoothstep(1.81,1.96,b)*.33;
  gl_FragColor=vec4(col,1.);`,{water:{value:new T.Color(area.water)},sea:{value:saved.id===4}});
+ lake.position.set((saved.id<3?1:-1)*(9-5*(saved.id%3)),0,-11);
  lake.rotation.x=-PI/2;scene.add(lake);
  scene.add(new T.HemisphereLight(night?0xa2c5ff:0xdfecff,night?0x536da3:0xf8c090,night?1.18:1.77));
  const key=new T.DirectionalLight(tint(area.sky[2]),night?2.16:3.94);
@@ -213,20 +238,27 @@ function followSun(a,b){
 }
 function load(id){
  if(scene){
-  for(const p of Object.values(parts)){p.geometry.dispose();p.material.dispose()}
-  scene.traverse(o=>{o.geometry?.dispose();o.material?.dispose();o.dispose?.()});
+  actor.removeFromParent();glow.removeFromParent();glow.dispose();
+  const released=new Set();
+  scene.traverse(o=>{
+   for(const resource of [o.geometry,o.material,o])if(resource?.dispose&&!released.has(resource)){
+    resource.dispose();released.add(resource);
+   }
+  });
   for(let name of ['music','den','river'])sounds[name+saved.id]?.pause();
  }
  saved.id=id;save();
- area=lands[id];world=generate(id);scene=new T.Scene();swish={value:0};
+ area=lands[id];world=generate(id);scene=new T.Scene();swish??={value:0};swish.value=0;
  environment();
  pin=nearCrop=-1;selectedPin=0;forage=null;
  gates=world.passages.map(([x,z,destination],i)=>({x,z,destination,id:world.sites.length+4+i,name:lands[destination].name}));
  orchard=world.sites.map(([x,z,kind],id)=>({x,z,kind,id,y:floor(x,z),name:fruitLabel(kind)}));
  world.trees=world.groups.filter(g=>g.kind==='tree').flatMap(g=>g.instances).filter(([a,,b])=>inside(a,b));
- parts={};
  for(const g of world.groups)meshData(g);
- for(const g of generateFoxes().groups)parts[g.name]=meshData(g);
+ if(!parts){
+  parts={};
+  for(const g of generateFoxes().groups)parts[g.name]=meshData(g);
+ }
  world.groups=null;
  actor=new T.Group();scene.add(actor);body=null;
  glow=new T.PointLight(0xff5d13,1.1,2.3);glow.position.set(0,.32,1.23);
@@ -686,6 +718,42 @@ addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>key
 canvas.domElement.onpointermove=e=>{if(e.buttons&&!auto){if(choosing)spin+=e.movementX*.008;else{yaw-=e.movementX*.001*saved.sensitivity;pitch=clamp(pitch+e.movementY*.0008*saved.sensitivity,-.21,1.15)}}};
 canvas.domElement.onwheel=e=>{if(choosing||auto)return;distance=clamp(distance+e.deltaY*.008,photo?1.7:2.6,10)};
 const held=(...codes)=>Number(codes.some(c=>keys.has(c)));
+let padMask=0,padX=0,padY=0,padRun=false;
+function pollPad(dt,pad){
+ padX=padY=0;padRun=false;
+ if(!pad){padMask=0;return}
+ const axis=i=>pad.axes[i]||0;
+ const x=axis(0),y=axis(1),length=hypot(x,y);
+ const button=i=>!!pad.buttons[i]?.pressed;
+ const menu=$('menu').open,prefs=$('settings').open;
+ let mask=0;
+ for(let i=0;i<16;i++)if(button(i))mask|=1<<i;
+ if(choosing||prefs||menu){
+  if(abs(y)>.62)mask|=1<<(y<0?12:13);
+  else if(abs(x)>.62)mask|=1<<(x<0?14:15);
+ }
+ const pressed=mask&~padMask;padMask=mask;
+ if(pressed){
+  const actions=[choosing||prefs||menu||photo?'Enter':'Space','Escape',menu?'KeyR':'KeyE',
+    choosing?'KeyD':'KeyV',menu?'Digit'+(1+(saved.id+lands.length-1)%lands.length):'ShiftLeft',
+    menu?'Digit'+(1+(saved.id+1)%lands.length):'KeyF',null,'ShiftLeft',
+    prefs||choosing?'KeyI':'KeyM','KeyO','ShiftLeft','KeyP','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'];
+  for(let i=0;i<actions.length;i++)if((pressed&(1<<i))&&actions[i]){
+   command(actions[i]);break;
+  }
+ }
+ if(about.open||$('settings').open||$('menu').open||auto)return;
+ const look=i=>abs(axis(i))>.18?axis(i):0;
+ if(choosing){spin+=look(2)*dt*2.6;return}
+ if(length>.18){
+  const scale=clamp((length-.18)/.82)/length;
+  padX=x*scale;padY=y*scale;
+ }
+ padRun=button(4)||button(7);
+ yaw-=look(2)*dt*(1.25+saved.sensitivity*.26);
+ pitch=clamp(pitch+look(3)*dt*(.95+saved.sensitivity*.19),-.21,1.15);
+ if(button(12)||button(13))distance=clamp(distance+(button(12)?-1:1)*dt*4,photo?1.7:2.6,10);
+}
 function walk(dt){
  if(choosing){portrait(dt);return}
  if(!auto)yaw+=((photo||saved.wasd?held('ArrowLeft')-held('ArrowRight'):0)+held('KeyJ')-held('KeyL'))*dt*1.95;
@@ -695,7 +763,8 @@ function walk(dt){
  else{
  fruitClock+=dt;
  let h=saved.wasd?held('KeyD')-held('KeyA'):held('KeyD','ArrowRight')-held('KeyA','ArrowLeft'),v=held('KeyS','ArrowDown')-held('KeyW','ArrowUp');
- const rate=((saved.toggleRun?running:held('ShiftLeft','ShiftRight'))?6.75:3.37)/max(1,hypot(h,v)),f=1-exp(-11*dt);
+ if(!h&&!v){h=padX;v=padY}
+ const rate=((saved.toggleRun?running:padRun||held('ShiftLeft','ShiftRight'))?6.75:3.37)/max(1,hypot(h,v)),f=1-exp(-11*dt);
  vx+=((h*cos(yaw)+v*sin(yaw))*rate-vx)*f;
  vz+=((v*cos(yaw)-h*sin(yaw))*rate-vz)*f;
  if(act>0)vx=vz=0;
@@ -818,7 +887,16 @@ function draw(){
 }
 load(saved.id);refreshLanguage();controls();den(false);$('boot').hidden=true;
 let last=clock();
-function animate(){let now=clock(),dt=min(.05,now-last);last=now;if(!about.open&&!$('settings').open&&!$('menu').open){walk(dt);if(!choosing)draw()}requestAnimationFrame(animate)}
+function animate(){
+ let now=clock(),dt=min(.05,now-last);last=now;
+ const pads=globalThis.navigator?.getGamepads;
+ if(pads&&document.hasFocus?.()){
+  try{pollPad(dt,Array.from(pads.call(navigator)).find(p=>p?.mapping==='standard'))}
+  catch(e){if(e.name!=='SecurityError')throw e;pollPad(dt,null)}
+ }else pollPad(dt,null);
+ if(!about.open&&!$('settings').open&&!$('menu').open){walk(dt);if(!choosing)draw()}
+ requestAnimationFrame(animate)
+}
 animate();
-return {command,travel,walk,draw,keys,inspect:()=>({x,z,world,scene,goal,closest,pin,selectedPin,nearCrop,orchard,fruitClock,score:score(saved.id),lift,choosing,preview,auto,saved,actor,yaw})};
+return {command,travel,walk,draw,keys,pollPad,inspect:()=>({x,z,world,scene,goal,closest,pin,selectedPin,nearCrop,orchard,fruitClock,score:score(saved.id),lift,choosing,preview,auto,saved,actor,yaw})};
 }

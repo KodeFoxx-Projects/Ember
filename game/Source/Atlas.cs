@@ -34,6 +34,7 @@ public partial class Valley
     }
     private void OpenAtlas(){
         row=pin>=0&&pin<5?pin:0;
+        atlas??=mapCache[world];
         if(atlas!=null)return;
         // Derive bathymetry, ridges and trails directly from the playable terrain.
         const int n=640;
@@ -41,23 +42,26 @@ public partial class Valley
         var low=new Color(new[]{"629076","a07951","75959f","8eae84","baa16e"}[world]);
         var high=new Color(new[]{"baad6c","dca65b","dcebdd","ffd3e4","ffe0ad"}[world]);
         var deep=new Color("174862");var shore=new Color("5fb9b4");var sand=new Color("f5cf82");
-        for(int i=0;i<n;i++)for(int j=0;j<n;j++){
-            float x=(j-n/2)*170f/n,z=(i-n/2)*170f/n;
-            float radius=Sqrt(x*x+z*z);
-            float border=Boundary(Atan2(z,x));
-            if(radius>border+2.3f)continue;
-            float h=Height(x,z);
-            float light=Height(x+.28f,z+.31f)-h;
-            float path=(world<3?1:-1)*(3.2f*Sin((z-13)*.24f)-.21f*(13-z)+(world%3)*.65f*Sin(z*.37f));
-            var col=h<0?deep.Lerp(shore,Exp(h*1.13f)):low.Lerp(high,Ease(.6f,4.7f,h));
-            if(h>=0)col=col.Lerp(sand,.68f*(1-Ease(.39f,.79f,Abs(x-path))));
-            float contour=Abs(h*1.28f-Round(h*1.28f));
-            col*=.94f+light*.64f+.081f*Sin(i*13.8f+j*1.53f)*Cos(j*2.35f)+.109f*(1-Ease(0,.1f,contour));
-            if(Abs(h)<.066f)col=col.Lerp(sand,.64f);
-            int k=(i*n+j)*4;
-            pixels[k]=(byte)Math.Clamp(col.R8,0,255);pixels[k+1]=(byte)Math.Clamp(col.G8,0,255);pixels[k+2]=(byte)Math.Clamp(col.B8,0,255);pixels[k+3]=(byte)(255*(1-Ease(border,border+2.3f,radius)));
-        }
-        atlas=ImageTexture.CreateFromImage(Image.CreateFromData(n,n,false,Image.Format.Rgba8,pixels));
+        System.Threading.Tasks.Parallel.For(0,n,i=>{
+            for(int j=0;j<n;j++){
+                float x=(j-n/2)*170f/n,z=(i-n/2)*170f/n;
+                float radius=Sqrt(x*x+z*z);
+                float border=Boundary(Atan2(z,x));
+                if(radius>border+2.3f)continue;
+                float h=Height(x,z);
+                float light=Height(x+.28f,z+.31f)-h;
+                float path=(world<3?1:-1)*(3.2f*Sin((z-13)*.24f)-.21f*(13-z)+(world%3)*.65f*Sin(z*.37f));
+                var col=h<0?deep.Lerp(shore,Exp(h*1.13f)):low.Lerp(high,Ease(.6f,4.7f,h));
+                if(h>=0)col=col.Lerp(sand,.68f*(1-Ease(.39f,.79f,Abs(x-path))));
+                float contour=Abs(h*1.28f-Round(h*1.28f));
+                col*=.94f+light*.64f+.081f*Sin(i*13.8f+j*1.53f)*Cos(j*2.35f)+.109f*(1-Ease(0,.1f,contour));
+                if(Abs(h)<.066f)col=col.Lerp(sand,.64f);
+                int k=(i*n+j)*4;
+                pixels[k]=(byte)Math.Clamp(col.R8,0,255);pixels[k+1]=(byte)Math.Clamp(col.G8,0,255);pixels[k+2]=(byte)Math.Clamp(col.B8,0,255);pixels[k+3]=(byte)(255*(1-Ease(border,border+2.3f,radius)));
+            }
+        });
+        using var image=Image.CreateFromData(n,n,false,Image.Format.Rgba8,pixels);
+        atlas=mapCache[world]=ImageTexture.CreateFromImage(image);
     }
 }
 
@@ -85,9 +89,11 @@ public partial class Hud
                 Text((Game.language==0?"NOZW":Game.language==1?"NESW":"NESO")[i/12].ToString(),p.X,p.Y+6,18,Gold,true);
             }
         }
+        var treeTint=Fade(Ink,.61f);
         foreach(var tree in Game.forest){
             var p=MapPoint(tree);
-            DrawColoredPolygon([p+new Vector2(0,-3),p+new Vector2(2.5f,2.4f),p+new Vector2(-2.5f,2.4f)],Fade(Ink,.61f));
+            poly3[0]=new(p.X,p.Y-3);poly3[1]=new(p.X+2.5f,p.Y+2.4f);poly3[2]=new(p.X-2.5f,p.Y+2.4f);
+            DrawColoredPolygon(poly3,treeTint);
         }
         void Fruit(Vector2 p,bool ready){
             DrawCircle(p,6,Ink,true,-1,true);
@@ -152,6 +158,10 @@ public partial class Hud
             Text("Ree begroet",x+985,y+624,18,Gold);
         }
         Text("Reizen",x+700,y+628,28,Paper,false,true);
+        if(Game.usingGamepad){
+            DrawPadIcon(PadGlyph.LB,x+814,y+620);
+            DrawPadIcon(PadGlyph.RB,x+862,y+620);
+        }
         for(int i=0;i<Valley.RegionCount;i++){
             float b=x+692+i*95;
             Panel(b,y+647,91,73,Game.world==i?Moss:Over(b,y+647,91,73)?new Color("365346"):new Color("1c3331"),12);
@@ -162,10 +172,10 @@ public partial class Hud
         Fruit(new(x+67,y+792),true);Text("Fruit",x+84,y+798,18,Dim);
         Gem(x+207,y+792,8,Gold,true);Text("Gevonden",x+225,y+798,18,Dim);
         DrawArc(new(x+386,y+797),8,PI,Tau,24,Gold,3,true);Text("Grot",x+402,y+798,18,Dim);
-        Keycap("R","Startplek",x+481,y+799);
-        Keycap("↑ ↓","Kiezen",x+683,y+799,55);
-        Keycap("Enter","Volgen",x+856,y+799,64);
-        Keycap("M","Terug",x+1040,y+799);
+        ControlBadge("R",PadGlyph.X,"Startplek",x+481,y+799);
+        ControlBadge("↑ ↓",PadGlyph.DPadUD,"Kiezen",x+683,y+799,55);
+        ControlBadge("Enter",PadGlyph.A,"Volgen",x+856,y+799,64);
+        ControlBadge("M",PadGlyph.B,"Terug",x+1040,y+799);
     }
     private void AtlasClick(Vector2 p){
         float x=p.X-cx+609,y=p.Y-cy+416;

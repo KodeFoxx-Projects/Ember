@@ -2,11 +2,49 @@ import {start} from '../web/play.mjs';
 import {height,lands,foxes,boundary} from './valley.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import {inflateSync} from 'node:zlib';
 import {REVISION} from '../web/vendor/three.module.js';
 
 // Exercise the real Three.js scene graph and input state without a browser or graphics driver.
 const elements=new Map();
 const release=JSON.parse(fs.readFileSync('game/Data/release.json','utf8'));
+function checkMeshFile(name,live){
+ const file=fs.readFileSync('game/Data/'+name+'.bin');
+ let offset=4+file.readUInt32LE(0);
+ const data=JSON.parse(file.subarray(4,offset));
+ assert.equal(data.format,2);
+ function take(size){
+  offset+=size;assert(offset<=file.length,name+' truncated');return file.subarray(offset-size,offset);
+ }
+ let grid,triangles=0,trees=0;
+ for(const g of data.groups){
+  const raw=g.compressedBytes?inflateSync(take(g.compressedBytes)):take(g.count*20);
+  assert.equal(raw.length,g.count*20);
+  if(g.indexCount){
+   const list=g.sharedGrid?grid:take(g.indexCount*2);
+   assert.equal(list.length,g.indexCount*2);
+   assert.equal(g.indexCount%3,0);
+   for(let j=0;j<list.length;j+=2)assert(list.readUInt16LE(j)<g.count,g.name);
+   if(g.kind==='ground'){
+    grid=list;triangles+=g.indexCount/3;
+    const tile=live?.getObjectByName(g.name);
+    assert(tile?.geometry.index?.count===g.indexCount,'indexed Three.js terrain');
+    assert.equal(tile.geometry.attributes.position.count,g.count);
+    assert(Buffer.from(tile.geometry.index.array.buffer).equals(list),'matching tile winding');
+   }
+  }else assert.equal(g.count%3,0);
+  if(g.farCount){assert(g.farCount<g.count/3);take(g.farCount*20);trees++}
+  if(g.instanceCount){
+   const poses=take(g.instanceCount*20);
+   for(let j=0;j<poses.length;j+=4)assert(Number.isFinite(poses.readFloatLE(j)));
+  }
+ }
+ if(live){assert.equal(triangles,225792);assert.equal(trees,3)}
+ else assert(data.groups.every(g=>g.indexCount>0));
+ assert.equal(offset,file.length);
+ return data;
+}
+checkMeshFile('foxes');
 const layer={
  createImageData(w,h){return {data:new Uint8ClampedArray(w*h*4)}},putImageData(image){this.image=image},
  save(){},translate(){},scale(){},beginPath(){},moveTo(){},lineTo(){},closePath(){},fill(){},arc(){},stroke(){},restore(){}
@@ -46,6 +84,28 @@ for(const fox of foxes){
 assert.equal(samples.size,25);
 for(let i=0;i<lands.length;i++){
  const zen=fs.readFileSync('game/Data/Sound/zen'+i+'.wav');
+ const day=fs.readFileSync('game/Data/music'+i+'.wav');
+ for(const [part,bars] of Object.entries({music:16,dawn:24,night:20,dusk:16,storm:8,zen:16,echo:16,harp:24})){
+  const path='game/Data/'+(part==='music'?'':'Sound/')+part+i;
+  const wav=fs.readFileSync(path+'.wav'),mono=part==='harp';
+  const base=['zen','echo','harp'].includes(part)?zen:day;
+  assert.equal(wav.readUInt16LE(22),mono?1:2);
+  assert.equal(wav.readUInt32LE(24),mono?12000:24000);
+  assert.equal((wav.length-44)*(mono?4:1)*16,(base.length-44)*bars,path);
+  if(!mono){
+   let stereo=false;
+   for(let j=44;j<wav.length;j+=400)if(wav.readInt16LE(j)!==wav.readInt16LE(j+2)){stereo=true;break}
+   assert(stereo,path+' is silent or mono');
+  }
+  if(process.argv.includes('--ogg')){
+   const ogg=fs.readFileSync(path+'.ogg'),last=ogg.lastIndexOf('OggS');
+   assert.equal(ogg.toString('ascii',29,35),'vorbis');
+   assert.equal(ogg[39],wav.readUInt16LE(22));
+   assert.equal(ogg.readUInt32LE(40),wav.readUInt32LE(24));
+   assert(last>0&&(ogg[last+5]&4));
+   assert.equal(Number(ogg.readBigUInt64LE(last+6)),(wav.length-44)/(mono?2:4),path+' loop frames');
+  }
+ }
  const harp=fs.readFileSync('game/Data/Sound/harp'+i+'.wav');
  assert(zen.length>60*96000);
  assert.equal(harp.readUInt32LE(40),harp.length-44);
@@ -58,6 +118,14 @@ for(let i=0;i<lands.length;i++){
 console.log('Verified 25 distinct voice clips,',lands.length,'zen scores with harp and',translations.size,'trilingual strings');
 const boot=()=>start({shadowMap:{},domElement:{style:{}},setPixelRatio(){},setSize(){},render(scene,camera){camera.updateMatrixWorld();scene.updateMatrixWorld()}},text);
 const game=boot();
+const pad={axes:[0,0,0,0],buttons:[]};
+pad.buttons[13]={pressed:true};
+game.pollPad(.016,pad);game.pollPad(.016,pad);
+assert.equal(game.inspect().preview,1,'held D-pad advances once');
+game.pollPad(.016,null);
+pad.buttons=[];pad.axes[1]=-.8;
+game.pollPad(.016,pad);assert.equal(game.inspect().preview,0,'analog menu');
+game.pollPad(.016,null);
 const advance=n=>{for(let i=0;i<n;i++)game.walk(1/60)};
 assert(game.inspect().choosing);
 elements.get('startAbout').onclick();
@@ -226,10 +294,8 @@ for(let k=0;k<lands.length;k++){
    meshes++;o.geometry.computeBoundingSphere();assert(Number.isFinite(o.geometry.boundingSphere.radius));
   }
  });
- const file=fs.readFileSync('game/Data/land'+k+'.bin');
- const len=file.readUInt32LE(0);const data=JSON.parse(file.subarray(4,len+4));
+ const data=checkMeshFile('land'+k,scene);
  for(const group of data.groups.filter(g=>g.name.startsWith('orchard')))assert.equal(group.instances.length,1,group.name);
- assert.equal(file.length,4+len+data.groups.reduce((n,g)=>n+g.count*20,0));
  assert(data.groups.some(g=>g.name==='gate'&&g.count>0));
  assert.equal(world.passages.length,2);
  world.passages.forEach(([a,b,destination],i)=>{

@@ -15,8 +15,12 @@ public partial class Valley
     private ImmediateMesh pathLight=null!;
     private MeshInstance3D guide=null!;
     private int lastDetail=-1;
-    private static ShaderMaterial GlowShader(string id)=>new(){
-        Shader=new Shader{Code=FileAccess.GetFileAsString($"res://Shaders/{id}.gdshader")}
+    private int atlasDetail=-1;
+    // Apple Silicon also reports integrated graphics. Keep the Metal path independent.
+    private readonly bool sharedWindowsGpu=OperatingSystem.IsWindows()&&
+        RenderingServer.GetVideoAdapterType()==RenderingDevice.DeviceType.IntegratedGpu;
+    private ShaderMaterial GlowShader(string id)=>new(){
+        Shader=CachedShader(id)
     };
     private void SetupRays(){
         lastDetail=-1;wetFur=0;
@@ -46,10 +50,29 @@ public partial class Valley
     private void WorldDetail(float dt){
         int level=DetailLevel;
         if(level!=lastDetail){
+            bool rich=level==2&&!sharedWindowsGpu;
+            if(atlasDetail!=level){
+                RenderingServer.DirectionalShadowAtlasSetSize(level switch{0=>1024,1=>2048,_=>sharedWindowsGpu?2048:4096},true);
+                RenderingServer.DirectionalSoftShadowFilterSetQuality(rich?RenderingServer.ShadowQuality.SoftHigh:RenderingServer.ShadowQuality.SoftVeryLow);
+                atlasDetail=level;
+            }
+            float detailVal=rich?2f:Min(1,level);
+            foreach(var mat in materials.Values)mat.SetShaderParameter(DetailParam,detailVal);
+            fireTailMat?.SetShaderParameter(DetailParam,detailVal);
+            glow.OmniRange=rich?3.4f:2.3f;
+            glow.LightVolumetricFogEnergy=rich?2.2f:1f;
+            glow.ShadowEnabled=rich;
+            keyLight.DirectionalShadowMode=level==0?DirectionalLight3D.ShadowMode.Orthogonal:
+                rich?DirectionalLight3D.ShadowMode.Parallel4Splits:DirectionalLight3D.ShadowMode.Parallel2Splits;
+            keyLight.DirectionalShadowBlendSplits=rich;
+            keyLight.LightVolumetricFogEnergy=1.8f;
+            atmosphere.VolumetricFogEnabled=rich;
             keyLight.DirectionalShadowMaxDistance=level switch{0=>19,1=>30,_=>43};
             keyLight.ShadowBlur=level==0?.66f:1.28f;
+            GetViewport().Msaa3D=level==0||sharedWindowsGpu&&level==1?Viewport.Msaa.Disabled:Viewport.Msaa.Msaa2X;
             atmosphere.SsaoEnabled=level>0;
             atmosphere.SsaoIntensity=level==2?2.36f:1.59f;
+            atmosphere.SsilEnabled=rich;
             atmosphere.GlowEnabled=level>0;
             lights.Multimesh.VisibleInstanceCount=lights.Multimesh.InstanceCount*(level+2)/4;
             lastDetail=level;
@@ -60,7 +83,12 @@ public partial class Valley
         }
         var wind=new Vector4(WindDir.X,WindDir.Y,Breeze,wetFur);
         foreach(var mat in materials.Values)mat.SetShaderParameter(WeatherParam,wind);
-        materials["fox"].SetShaderParameter("clock",tick);
+        if(fireTailMat!=null){
+            fireTailMat.SetShaderParameter(WeatherParam,wind);
+            fireTailMat.SetShaderParameter(ClockParam,tick);
+        }
+        matFox.SetShaderParameter(ClockParam,tick);
+        if(level==2)matGround.SetShaderParameter(ClockParam,tick);
         CoatDetail(dt);
         beams.Visible=zen&&!choosing;
         if(beams.Visible){
@@ -68,10 +96,10 @@ public partial class Valley
             beams.Multimesh.VisibleInstanceCount=level==0?4:level==1?9:16;
             Color tint=new Color(world switch{1=>"ffb15e",2=>"83ffdf",3=>"ffb6cc",4=>"ffb26e",_=>"ffdd89"});
             tint=tint.Lerp(new Color("91ccff"),.65f*Nightfall).Lerp(new Color("d2e7ff"),.56f*Rain);
-            rays.SetShaderParameter("tint",tint);
-            rays.SetShaderParameter("clock",tick);
-            rays.SetShaderParameter("source",new Vector3(sun.X,Max(.5f,sun.Y),sun.Z).Normalized());
-            rays.SetShaderParameter("intensity",Ease(0,2.1f,zenAge)*(.271f+.085f*Sin(tick*.53f))*(1-.46f*Rain)*ShaftWeight);
+            rays.SetShaderParameter(TintParam,tint);
+            rays.SetShaderParameter(ClockParam,tick);
+            rays.SetShaderParameter(SourceParam,new Vector3(sun.X,Max(.5f,sun.Y),sun.Z).Normalized());
+            rays.SetShaderParameter(IntensityParam,Ease(0,2.1f,zenAge)*(.271f+.085f*Sin(tick*.53f))*(1-.46f*Rain)*ShaftWeight);
         }
         guide.Visible=!choosing&&Tracking&&!zen;
         if(guide.Visible)ScentPath();
@@ -80,9 +108,9 @@ public partial class Valley
         var end=Waypoint;
         var side=(end-location).Normalized().Orthogonal();
         float strength=Ease(0,.64f,sniff)*Ease(0,.41f,8-sniff);
-        streamer.SetShaderParameter("clock",tick);streamer.SetShaderParameter("amount",strength);
-        streamer.SetShaderParameter("darkness",Nightfall);
-        pillar.SetShaderParameter("amount",strength);
+        streamer.SetShaderParameter(ClockParam,tick);streamer.SetShaderParameter(AmountParam,strength);
+        streamer.SetShaderParameter(DarknessParam,Nightfall);
+        pillar.SetShaderParameter(AmountParam,strength);
         Vector3 PathAt(float f){
             var v=location.Lerp(end,f)+side*(.42f*Sin(f*15+tick*.81f)*Sin(PI*f));
             return XZ(v,Max(0,Height(v.X,v.Y))+.51f+.114f*Sin(19*f-tick*1.2f));

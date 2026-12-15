@@ -8,8 +8,10 @@ uniform float clock;
 uniform vec3 source_dir;
 uniform float dusk;
 varying vec3 coat_normal;
+varying vec3 v_color;
 
 void vertex(){
+    v_color=pow(COLOR.rgb,vec3(2.2));
     // Keep roots in the skin. UV.x stores the free tip height in model metres.
     float z=VERTEX.z;
     if((rig==1||rig==5)&&bend.x<-.001){
@@ -56,14 +58,17 @@ void vertex(){
 
 void fragment(){
     NORMAL=normalize(coat_normal);
-    vec3 tint=pow(COLOR.rgb,vec3(2.2))*(1.-.35*air.w);
+    vec3 tint=v_color*(1.-.35*air.w);
     float rim=pow(1.-clamp(dot(NORMAL,VIEW),0.,1.),3.);
     float glow=pow(max(0.,dot(-VIEW,mat3(VIEW_MATRIX)*source_dir)),3.);
     vec3 halo=mix(vec3(1.,.51,.19),vec3(.46,.69,1.),dusk);
-    ALBEDO=tint;
+    float edge=clamp(dot(NORMAL,VIEW),0.,1.);
+    float scatter=smoothstep(-.45,.78,NORMAL.y);
+    float fiber=mix(.72,1.12,UV.y)*mix(.81,1.,scatter);
+    ALBEDO=tint*fiber*(.81+.19*edge);
     ROUGHNESS=.93-.38*air.w;
     SPECULAR=.15+.19*air.w;
-    EMISSION=tint*(.194-.046*air.w)+halo*rim*mix(.57,.16,dusk)*(.35+glow);
+    EMISSION=tint*(.121-.04*air.w)+halo*rim*mix(.57,.16,dusk)*(.2+glow)*fiber;
     if(rig==6){
         float warmth=.32+.58*COLOR.g+.1*sin(clock*4.+UV.y*TAU);
         EMISSION=tint*warmth+vec3(.36,.044,.008)*rim;

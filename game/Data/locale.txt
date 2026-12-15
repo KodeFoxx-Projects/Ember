@@ -263,3 +263,13 @@ GitHub openen lukt niet|Could not open GitHub|Impossible d’ouvrir GitHub
 Dichte sneeuw|Heavy snow|Neige forte
 Lichte sneeuw|Light snow|Neige légère
 Motregen|Drizzle|Bruine
+C O N T R O L L E R|C O N T R O L L E R|M A N E T T E
+Xbox-controller|Xbox controller|Manette Xbox
+Draaien|Rotate|Tourner
+Verder|Resume|Reprendre
+Wijzigen|Change|Modifier
+Startscherm|Start screen|Accueil
+Demo stoppen|Stop demo|Quitter
+Stoppen|Stop|Arrêter
+Letter|Letter|Lettre
+Wissen|Erase|Effacer

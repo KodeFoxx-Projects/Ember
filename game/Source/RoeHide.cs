@@ -7,7 +7,8 @@ namespace kf.ember.game;
 public partial class Valley
 {
     // Cross sections store distance, centre height and the two radii.
-    private readonly Dictionary<int,ArrayMesh> roeSkin=[];
+    private Dictionary<int,ArrayMesh> roeSkin=[];
+    private readonly Dictionary<int,Dictionary<int,ArrayMesh>> roeSkinCache=[];
     private ArrayMesh RoeLoft(Vector4[] sections,int rings,int sides,Func<Vector3,Color> dye,bool upright=false){
         var points=new Vector3[(rings+1)*sides];var normals=new Vector3[points.Length];
         var colors=new Color[points.Length];var indices=new int[rings*sides*6];
@@ -46,7 +47,8 @@ public partial class Valley
         return mesh;
     }
     private void ShapeRoe(){
-        roeSkin.Clear();
+        if(roeSkinCache.TryGetValue(world,out var cached)){roeSkin=cached;return;}
+        roeSkin=roeSkinCache[world]=[];
         Color coat=new(world switch{0=>"b66c36",1=>"a55430",2=>"8f817c",3=>"bc764e",_=>"c88a50"});
         Color white=new("fce4c1"),warm=coat.Lightened(.19f),dark=coat.Darkened(.32f);
         Color Flank(Vector3 p){
@@ -70,17 +72,17 @@ public partial class Valley
             new(-.659f,.036f,0,0),new(-.603f,.026f,.135f,.182f),new(-.472f,.009f,.221f,.287f),
             new(-.316f,-.012f,.233f,.304f),new(-.094f,-.031f,.243f,.296f),new(.114f,-.017f,.224f,.266f),
             new(.237f,.011f,.2f,.246f),new(.416f,.018f,.231f,.263f),new(.555f,.023f,.189f,.21f),
-            new(.642f,.032f,.104f,.132f),new(.685f,.044f,0,0)],108,64,Flank);
+            new(.642f,.032f,.104f,.132f),new(.685f,.044f,0,0)],72,40,Flank);
         roeSkin[Neck]=RoeLoft([
             new(-.758f,0,0,0),new(-.656f,0,.129f,.141f),new(-.52f,.008f,.137f,.141f),
             new(-.324f,.018f,.14f,.155f),new(-.12f,-.007f,.186f,.208f),
-            new(.02f,-.021f,.207f,.219f),new(.169f,0,0,0)],36,28,
+            new(.02f,-.021f,.207f,.219f),new(.169f,0,0,0)],28,22,
             p=>coat.Lerp(warm,.45f).Lerp(white,Ease(-.093f,-.15f,p.Y)*.88f));
         roeSkin[Face]=RoeLoft([
             new(-.386f,-.081f,0,0),new(-.34f,-.089f,.077f,.064f),new(-.265f,-.065f,.092f,.094f),
             new(-.196f,-.023f,.12f,.135f),new(-.116f,.004f,.161f,.174f),
             new(-.033f,.009f,.179f,.19f),new(.061f,.016f,.155f,.165f),
-            new(.126f,.029f,.101f,.116f),new(.162f,.035f,0,0)],52,40,p=>{
+            new(.126f,.029f,.101f,.116f),new(.162f,.035f,0,0)],40,30,p=>{
                 float y=p.Y,z=p.Z;
                 var tint=warm.Lerp(coat,Ease(-.06f,.15f,y));
                 tint=tint.Lerp(white,.84f*Ease(-.066f,-.13f,y));
@@ -91,7 +93,7 @@ public partial class Valley
             });
         roeSkin[Ear]=roeSkin[Ear+1]=RoeLoft([
             new(-.045f,0,0,0),new(.024f,0,.039f,.028f),new(.121f,0,.082f,.039f),
-            new(.209f,0,.065f,.031f),new(.298f,0,.026f,.014f),new(.336f,0,0,0)],30,24,
+            new(.209f,0,.065f,.031f),new(.298f,0,.026f,.014f),new(.336f,0,0,0)],24,18,
             p=>dark.Lerp(white,Ease(.004f,.014f,p.Y)).Lerp(new Color("c57966"),Ease(.015f,.03f,p.Y)),true);
         for(int i=0;i<4;i++){
             int j=Legs+i*4;

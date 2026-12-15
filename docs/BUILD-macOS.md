@@ -4,7 +4,11 @@
 
 Deze gids is voor een **Mac met Apple Silicon**. Het app-pakket richt zich op macOS 14 of hoger en gebruikt Metal. Wil je alleen spelen, pak dan de [Mac-download](https://github.com/KodeFoxx-Projects/Ember/releases) uit. De engine en de .NET-runtime zitten in de app.
 
-Deze gids volgt de releasekandidaat van **0.3 · `20261215-0736`**. De openbare download is nog 0.2. Controleer bij een lokale build in **Over Ember** met **I** of je de verwachte versie en het juiste buildnummer ziet.
+Deze gids volgt **0.4 · concept voor de Mac-test · `20261215-0836`**. De openbare download is nog 0.2. Controleer bij een lokale build in **Over Ember** met **I** of je de verwachte versie en het juiste buildnummer ziet.
+
+Voor de M5-proef open je als beheerder het concept op [GitHub Releases](https://github.com/KodeFoxx-Projects/Ember/releases) en pak je de Mac-zip uit. Controleer onder **O → Beeld → Beeldkwaliteit** het percentage bij Automatisch, eerst in een venster en daarna op volledig scherm. Laat in elke stand minstens een minuut speeltijd voorbijgaan. Noteer de uitkomst in [#6](https://github.com/KodeFoxx-Projects/Ember/issues/6). De Bluetooth- en CoreAudio-proef staat in [#7](https://github.com/KodeFoxx-Projects/Ember/issues/7).
+
+De eerste volledige build haalt ook de ARM64-versie van FFmpeg op. Het script codeert de muzieklagen met `libvorbis`. Voor een Windows-zip op de Mac gebruikt het script Zig om de x64-starter te compileren. De [downloadadressen en controlesommen](../tools/desktop-tools.mjs) liggen vast. Beide programma’s blijven in `.tools/`. Volg de [controle voor Metal, geluid en controller](COMMS-DEV.md) voordat je deze build als getest op de Mac markeert.
 
 ## Eerste build
 
@@ -60,7 +64,16 @@ Om een uitgepakte app te testen zet je voor een van beide opdrachten `EMBER_APP=
 
 Met `bash tools/preview.sh --benchmark-only` herhaal je alleen de vijftien metingen en de controle op volledig scherm. Laat de app zichtbaar tijdens het meten. Als Godot tijdens de test acht seconden geen nieuw beeld tekent, stopt de meting met een foutmelding.
 
+Bewaar eerst een kopie van `artifacts/benchmark.json` wanneer je de standaardmeting wilt vergelijken met supersampling. Met `bash tools/preview.sh --benchmark-only --supersample` meet je 150%, 100% en 83%. De twee routes controleren de build en alle vijftien combinaties van wereld en schaal. Met `node tools/benchmark-report.mjs --current` lees je het laatste rapport.
+
 Met `bash tools/preview.sh --short` sla je de benchmark en het omschakelen naar volledig scherm over. Een eerder rapport kan dan nog in `artifacts/` staan. Controleer bij elke vergelijking de build in het rapport.
+
+Voor een snelle controle van belichting, vacht en weer kun je zes beelden laten maken zonder de hele speeltest. Deze korte proef gebruikt de beginschaal en meet geen automatische aanpassingen tijdens een langere wandeling.
+
+```sh
+mkdir -p artifacts/visual
+build/Ember.app/Contents/MacOS/Ember --resolution 1440x864 --audio-driver Dummy -- --capture "$PWD/artifacts/visual" --visual
+```
 
 ## Benchmark op de Mac
 

@@ -15,8 +15,25 @@ const dir=p=>fs.mkdirSync(p,{recursive:true});
 const copy=(from,to)=>fs.cpSync(from,to,{recursive:true});
 const locked=process.argv.includes('--locked');
 const compileOnly=process.argv.includes('--compile-only');
+const quick=process.argv.includes('--quick');
+if(quick){
+ assert(win&&!compileOnly,'Use --quick on Windows after a full local build.');
+ // Reuse only an up-to-date desktop and browser asset set for C# and shader edits.
+ const inputs=['versions.json','tools/geometry.mjs','tools/valley.mjs','tools/score.mjs','tools/desktop-tools.mjs'];
+ const newest=Math.max(...inputs.map(f=>fs.statSync(f).mtimeMs));
+ const generated=['foxes.bin'];
+ for(let w=0;w<5;w++){
+  generated.push('land'+w+'.bin','music'+w+'.ogg');
+  for(const name of ['dawn','night','dusk','storm','zen','echo','harp'])generated.push('Sound/'+name+w+'.ogg');
+ }
+ for(const f of generated){
+  const file=path.join('game/Data',f);
+  assert(fs.existsSync(file)&&fs.statSync(file).mtimeMs>=newest&&fs.statSync(file).size>0,
+   'Missing or stale '+file+'. Run node tools/windows.mjs --locked first.');
+ }
+}
 if(compileOnly&&!win)throw Error('Use bash tools/compile.sh on macOS.');
-if(win&&!compileOnly)node('tools/versions.mjs',locked?'install':'update');
+if(win&&!compileOnly&&!quick)node('tools/versions.mjs',locked?'install':'update');
 const lock=JSON.parse(fs.readFileSync('versions.json','utf8')),meta=lock.windows;
 assert.equal(lock.godot.version,meta.godot.version);
 assert.equal(lock.dotnet.version,meta.dotnet.version);
@@ -25,7 +42,7 @@ const cache='.tools/windows';
 dir(cache);
 function fetchArchive(name){
  const data=meta[name],dest=cache+'/'+name+'-'+data.version,archive=dest+'.zip';
- if(compileOnly){
+ if(compileOnly||quick){
   if(!fs.existsSync(dest))throw Error('Missing '+dest+'. Run node tools/windows.mjs --locked first.');
   return path.resolve(dest);
  }
@@ -53,7 +70,9 @@ if(win){
  console.log('Godot SDK:',sdkPackage);
  if(!compileOnly){
   dir('game/Data');dir('build');
-  for(const step of ['geometry','score','web','check'])node('tools/'+step+'.mjs');
+  if(!quick){node('tools/geometry.mjs');node('tools/score.mjs','--ogg');}
+  node('tools/web.mjs');
+  if(!quick)node('tools/check.mjs','--ogg');
  }
  process.env.DOTNET_ROOT=sdk;process.env.DOTNET_CLI_HOME=path.resolve(cache,'cli');
  process.env.NUGET_PACKAGES=path.resolve(cache,'nuget');
@@ -65,11 +84,13 @@ if(win){
  if(compileOnly)process.exit(0);
 }
 const runtime=fetchArchive('runtime');
-const stage=fs.mkdtempSync(path.join(os.tmpdir(),'ember-windows-'));
+using work=fs.mkdtempDisposableSync(path.join(win?path.resolve(cache):os.tmpdir(),'ember-windows-'));
+const stage=work.path;
 const out=path.join(stage,'Ember'),project=path.join(out,'Valley');
 dir(project);
 const assembly='.godot/mono/temp/bin/Debug';
-for(const file of ['Data','Shaders','Source','Valley.tscn','Ember.csproj','project.godot'])copy('game/'+file,path.join(project,file));
+node('tools/desktop-data.mjs',project);
+for(const file of ['Shaders','Source','Valley.tscn','Ember.csproj','project.godot'])copy('game/'+file,path.join(project,file));
 dir(path.join(project,assembly));
 for(const file of fs.readdirSync('game/'+assembly).filter(f=>/\.(dll|json)$/.test(f)))copy('game/'+assembly+'/'+file,path.join(project,assembly,file));
 const deps=JSON.parse(fs.readFileSync(path.join(project,assembly,'Ember.deps.json')));
@@ -78,11 +99,15 @@ assert(deps.libraries['GodotSharp/'+meta.godot.version]);
 copy(runtime,path.join(out,'dotnet'));copy(engine,path.join(out,'engine'));
 const start=['@echo off','setlocal','cd /d "%~dp0"','set "DOTNET_ROOT=%~dp0dotnet"','set "DOTNET_ROOT_X64=%DOTNET_ROOT%"','set "PATH=%DOTNET_ROOT%;%PATH%"','start "" "%~dp0engine\\'+path.basename(exe)+'" --path "%~dp0Valley"'];
 fs.writeFileSync(path.join(out,'Ember.cmd'),start.join('\r\n')+'\r\n');
+node('tools/windows/launcher.mjs',path.basename(exe),path.join(stage,'Ember.exe'));
+copy(path.join(stage,'Ember.exe'),path.join(out,'Ember.exe'));
+fs.writeFileSync(path.join(out,'Ember-D3D12.cmd'),'@echo off\r\nstart "" "%~dp0Ember.exe" --rendering-driver d3d12\r\n');
 // Portable test entry point, isolated from the player's journal. No SDK or shell addons.
 const testLaunch=start.at(-1).replace('start ""','start "" /wait');
 const profileChecks=['write','read'].flatMap(mode=>[
  testLaunch+' --log-file "%REPORT%\\'+mode+'.log" --resolution 900x720 --audio-driver Dummy -- --capture "%REPORT%" --'+mode+'-profile',
  'if errorlevel 1 goto failed',
+ 'findstr /c:"ERROR:" /c:"Leaked instance" "%REPORT%\\'+mode+'.log" >nul && goto failed',
  'findstr /c:"Ember profile:" "%REPORT%\\'+mode+'.log" >nul || goto failed'
 ]);
 const test=[...start.slice(0,-1),
@@ -92,6 +117,8 @@ const test=[...start.slice(0,-1),
  start.at(-1).replace('start ""','start "" /wait')+' --log-file "%REPORT%\\engine.log" --resolution 1920x1152 --audio-driver Dummy -- --capture "%REPORT%"',
  'if errorlevel 1 goto failed',
  'if not exist "%REPORT%\\benchmark.json" goto failed',
+ 'findstr /c:"ERROR:" /c:"Leaked instance" "%REPORT%\\engine.log" >nul && goto failed',
+ 'findstr /c:"Ember test: automatic Retina" "%REPORT%\\engine.log" >nul || goto failed',
  'findstr /c:"Ember test: fullscreen" "%REPORT%\\engine.log" >nul || goto failed',
  ...profileChecks,
  'findstr /c:"fresh process and 30 portraits OK" "%REPORT%\\read.log" >nul || goto failed',
@@ -100,7 +127,7 @@ const test=[...start.slice(0,-1),
  'exit /b 0',
  ':failed','echo Test failed. Inspect logs in "%REPORT%"','pause','exit /b 1'];
 fs.writeFileSync(path.join(out,'Ember-Test.cmd'),test.join('\r\n')+'\r\n');
-for(const f of ['dotnet/dotnet.exe','engine/'+path.basename(exe)]){
+for(const f of ['Ember.exe','dotnet/dotnet.exe','engine/'+path.basename(exe)]){
  const buf=fs.readFileSync(path.join(out,f));
  assert.equal(buf.readUInt16LE(buf.readUInt32LE(60)+4),0x8664,'Expected x64 PE binary');
 }

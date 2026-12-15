@@ -4,7 +4,9 @@
 
 Mac en Windows gebruiken dezelfde C#-game, shaders, modellen, muziek en vertalingen. Het Windows-pakket bevat de x64-versies van Godot .NET en de .NET-runtime. De pakketstructuur en de uitvoerbare bestanden worden tijdens de build gecontroleerd. Zie het [ontwikkelbord](BOARD.md) voor de automatische Windows-test en de resterende speelproeven.
 
-Deze gids volgt **0.3 releasekandidaat · `20261215-0736`**. De extra teststarter `Ember-Test.cmd` hoort bij het nieuwe ontwikkelpakket. De openbare download is nog 0.2.
+Deze gids volgt **0.4 · concept voor de Mac-test · `20261215-0836`**. De openbare download is nog 0.2.
+
+Start de uitgepakte 0.4-game met **`Ember.exe`**. Deze gebruikt de meegeleverde .NET-runtime en geeft extra argumenten zoals `--gpu-index 1` door aan Godot. Controleer het GPU-nummer op je eigen pc. De voorkeurssymbolen voor NVIDIA en AMD in de starter garanderen geen adapterkeuze in het aparte Godot-proces. Bij problemen met Vulkan kun je `Ember-D3D12.cmd` proberen. `Ember.cmd` blijft de directe Godot-route.
 
 **Alleen spelen?** Pak de [Windows-download](https://github.com/KodeFoxx-Projects/Ember/releases) volledig uit en dubbelklik op `Ember\Ember.cmd`. Houd de mappen `engine`, `dotnet` en `Valley` naast het startbestand.
 
@@ -31,7 +33,19 @@ De controle geeft exitcode **2** als er stabiele updates beschikbaar zijn. De ge
 
 Gebruik `node tools/windows.mjs --locked` om te bouwen met de versies uit `versions.json`. Deze variant hergebruikt de gedownloade archieven en kan zonder netwerk draaien zodra de volledige cache voor die versies aanwezig is. Ontbrekende archieven vereisen internet.
 
+De eerste volledige build haalt ook FFmpeg voor Vorbis en Zig voor de x64-starter op. [De downloadadressen en controlesommen](../tools/desktop-tools.mjs) liggen vast. Beide programma’s blijven in `.tools/`. Een volledige build met `--locked` hergebruikt de archieven. Na wijzigingen aan muziek kun je ook `node tools/score.mjs --ogg`, `node tools/web.mjs` en `node tools/check.mjs --ogg` achter elkaar uitvoeren.
+
 ## Dagelijks ontwikkelen
+
+Voor wijzigingen aan C# of shaders na een volledige build maakt `node tools/windows.mjs --quick` een nieuwe zip met de lokale SDK, bestaande modellen en muziek. De snelle route slaat het genereren en de uitgebreide webtest over. Gebruik na wijzigingen aan de generatoren en vóór een release `node tools/windows.mjs --locked`.
+
+Voor een korte beeldcontrole open je PowerShell naast de uitgepakte `Ember.exe`. Hiermee krijg je zes beelden, de automatisch gekozen GPU en de beginschaal. De test gebruikt een eigen map en stille audio.
+
+```powershell
+$map = (New-Item -ItemType Directory -Path (Join-Path $env:TEMP ("Ember-beeld-" + [guid]::NewGuid()))).FullName
+Start-Process -FilePath .\Ember.exe -Wait -ArgumentList "--resolution 1440x864 --audio-driver Dummy --log-file `"$map\engine.log`" -- --capture `"$map`" --visual"
+Get-Content "$map\engine.log"
+```
 
 Voer na een eerste volledige build `node tools/windows.mjs --compile-only` uit om alleen C# te compileren. Deze opdracht toont het gevonden Godot-pakket en gebruikt de al uitgepakte tools zonder downloads. Ze werkt de zip en een eerder uitgepakte game niet bij. Gebruik voor een nieuwe speeltest opnieuw `node tools/windows.mjs --locked` en pak de nieuwe zip uit.
 
@@ -55,9 +69,11 @@ Dubbelklik op `Ember\Ember-Test.cmd` als je de test nog niet met PowerShell hebt
 
 Na een geslaagde test opent Verkenner een nieuwe map onder `%TEMP%` met een naam als `Ember-test-1234-5678`. Bekijk de schermafbeeldingen en controleer `engine.log`, `benchmark.json`, `write.log` en `read.log`. Bij een fout toont het opdrachtvenster het pad naar het logbestand. De automatische test gebruikt de stille audiodriver `Dummy`. Voor een geluidscontrole gebruik je de gewone starter.
 
+Vanuit de bronmap kun je het rapport met `node tools/benchmark-report.mjs --current --standard "pad-naar-testmap"` controleren. Gebruik `--supersample` in plaats van `--standard` voor de extra proef met 150%. Geef meerdere mappen mee om de resultaten onder elkaar te zien. Laat `--current` weg voor de vergelijking met een oudere build.
+
 ## Checklist op de doelmachine
 
-1. Start `Ember\Ember.cmd`. Controleer versie en buildnummer met **I**. Wissel met **O** van taal en geef je vos een naam. Controleer na herstart of beide keuzes bewaard zijn.
+1. Start `Ember\Ember.exe`. Controleer versie en buildnummer met **I**. Wissel met **O** van taal en geef je vos een naam. Controleer na herstart of beide keuzes bewaard zijn.
 2. Test in venster en met **G** op volledig scherm. Start op het keuzescherm met **K** de benchmark, wacht op alle vijftien proeven en probeer **Advies toepassen**.
 3. Wandel met de pijltjes, ren met **Shift** en spring met **Spatie**. Kijk of de camera soepel meedraait en of je kunt zoomen. Probeer **M**, **E**, **T** en **X** bij fruit, water en dieren. Luister ook naar de wisselende muziek.
 4. Test **P** en **Enter**. De PNG en `journal.cfg` staan in `%APPDATA%\Godot\app_userdata\Ember\`. Ga met **V** terug naar het startscherm, schakel de demo in met **D** en druk op **Enter**. Controleer met **Esc** of je eigen voortgang behouden blijft.
@@ -90,6 +106,14 @@ Get-Content "$rapport\benchmark.json"
 ```
 
 Controleer de werkelijke venstergrootte in beide rapporten. Windows kan het venster verkleinen om het op het scherm te laten passen. Gebruik **K** en vergelijk het advies met vijf minuten spelen.
+
+Voor de extra proef op een krachtige GPU kun je een aparte rapportmap gebruiken en `--supersample` achter `--benchmark-only` zetten. Deze proef meet 150%, 100% en 83%. De twee opties vóór `--` voor VSync en de limiet van 240 fps gelden alleen voor dit proces. Laat ze weg voor de gewone meting met de instellingen van je beeldscherm.
+
+```powershell
+$rapport = (New-Item -ItemType Directory -Path (Join-Path $env:TEMP ("Ember-SSAA-" + [guid]::NewGuid()))).FullName
+& $godot --path .\Valley --disable-vsync --max-fps 240 --resolution 1920x1152 --audio-driver Dummy --log-file "$rapport\engine.log" -- --capture $rapport --benchmark-only --supersample
+Get-Content "$rapport\benchmark.json"
+```
 
 ## Windows-pakket samenstellen op de Mac
 

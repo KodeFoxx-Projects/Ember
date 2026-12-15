@@ -118,7 +118,7 @@ public partial class Valley
         foreach(var coat in wildlifeCoats){
             bool near=detail>0&&coat.Owner.Visible&&coat.Owner.Position.DistanceSquaredTo(cam.Position)<range*range;
             if(near&&coat.Level!=detail){
-                softCoat??=new ShaderMaterial{Shader=new Shader{Code=FileAccess.GetFileAsString("res://Shaders/animal_coat.gdshader")}};
+                softCoat??=new ShaderMaterial{Shader=CachedShader("animal_coat")};
                 var meshes=MakeAnimalCoat(coat,detail);
                 foreach(var (joint,mesh) in meshes){
                     if(!coat.Layers.TryGetValue(joint,out var layer)){

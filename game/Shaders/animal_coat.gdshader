@@ -4,8 +4,10 @@ uniform vec3 breeze;
 uniform float phase;
 uniform vec3 light_dir;
 varying vec3 skin_normal;
+varying vec3 v_color;
 
 void vertex(){
+    v_color=pow(COLOR.rgb,vec3(2.2));
     vec3 n=normalize(NORMAL);
     vec3 wind=transpose(mat3(MODEL_MATRIX))*vec3(breeze.x,-.16*breeze.y,breeze.z);
     float ripple=.61+.23*sin(phase*3.1+VERTEX.z*9.)+.16*cos(phase*5.+UV.y*TAU);
@@ -15,7 +17,7 @@ void vertex(){
 
 void fragment(){
     NORMAL=normalize(skin_normal);
-    vec3 tint=pow(COLOR.rgb,vec3(2.2))*(1.-.21*breeze.y);
+    vec3 tint=v_color*(1.-.21*breeze.y);
     float edge=pow(1.-clamp(dot(NORMAL,VIEW),0.,1.),3.);
     float backlight=pow(max(0.,dot(-VIEW,mat3(VIEW_MATRIX)*light_dir)),3.);
     ALBEDO=tint;

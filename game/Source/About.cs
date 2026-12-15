@@ -27,7 +27,8 @@ public partial class Hud
         Panel(x,y,244,48,Over(x,y,244,48)?Moss:Fade(Ink,.83f),24);
         Text("Over Ember",x+105,y+31,20,Paper,true);
         Line(new(x+198,y+13),new(x+198,y+35),Fade(Dim,.4f));
-        Text("I",x+220,y+31,19,Gold,true);
+        if(Game.usingGamepad)DrawPadIcon(PadGlyph.View,x+220,y+24);
+        else Text("I",x+220,y+31,19,Gold,true);
     }
     private void AboutScreen(){
         DrawRect(new Rect2(0,0,w,h),Fade(new Color("041617"),.68f));
@@ -59,9 +60,11 @@ public partial class Hud
         Paragraph("Fork Ember gerust en maak er je eigen avontuur van.",y+492,21,Dim);
         Text(Game.linkError?"GitHub openen lukt niet":Valley.Repository,cx,y+551,19,Game.linkError?Gold:Dim,true);
         Panel(x+103,y+589,244,61,Over(x+103,y+589,244,61)?new Color("335446"):Moss,19);
-        Text("Esc    "+Game.Tr("Terug"),x+225,y+628,21,Paper,true);
+        if(Game.usingGamepad){DrawPadIcon(PadGlyph.B,x+164,y+620);Text("Terug",x+192,y+628,21,Paper);}
+        else Text("Esc    "+Game.Tr("Terug"),x+225,y+628,21,Paper,true);
         Panel(x+371,y+589,408,61,Over(x+371,y+589,408,61)?new Color("ffe9ab"):Gold,19);
-        Text(Game.Tr("Open op GitHub")+"    ↗",x+575,y+628,23,Ink,true,false,false);
+        if(Game.usingGamepad){DrawPadIcon(PadGlyph.A,x+418,y+620);Text(Game.Tr("Open op GitHub")+"    ↗",x+588,y+628,23,Ink,true,false,false);}
+        else Text(Game.Tr("Open op GitHub")+"    ↗",x+575,y+628,23,Ink,true,false,false);
     }
     private bool AboutClick(Vector2 p){
         if(Game.about){

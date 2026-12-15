@@ -48,8 +48,7 @@ public partial class Valley
             root.Scale=Vector3.One*f.Scale;
             root.Position=XZ(start,-.23f);
         }
-        var soap=new ShaderMaterial{RenderPriority=2,Shader=new Shader{
-            Code=FileAccess.GetFileAsString("res://Shaders/pearl.gdshader")}};
+        var soap=new ShaderMaterial{RenderPriority=2,Shader=CachedShader("pearl")};
         pearls=new MultiMesh{Mesh=new SphereMesh{Radius=1,Height=2,RadialSegments=9,Rings=5,Material=soap},
             TransformFormat=MultiMesh.TransformFormatEnum.Transform3D,InstanceCount=sprayAge.Length,VisibleInstanceCount=0};
         pond.AddChild(new MultiMeshInstance3D{Multimesh=pearls,CastShadow=GeometryInstance3D.ShadowCastingSetting.Off});

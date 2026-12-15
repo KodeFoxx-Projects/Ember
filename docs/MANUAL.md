@@ -2,7 +2,7 @@
 
 [Startpagina](../README.md) · [Downloads](https://github.com/KodeFoxx-Projects/Ember/releases) · [Bediening](#bediening) · [Benchmark](#benchmark)
 
-Deze handleiding volgt de releasekandidaat van 0.3. De [handleiding van de downloadbare 0.2-bèta](https://github.com/KodeFoxx-Projects/Ember/blob/v0.2-beta.20261215-0516/docs/MANUAL.md) blijft beschikbaar.
+Deze handleiding volgt ontwikkelversie 0.4. De [handleiding van de downloadbare 0.2-bèta](https://github.com/KodeFoxx-Projects/Ember/blob/v0.2-beta.20261215-0516/docs/MANUAL.md) blijft beschikbaar.
 
 Je staat op een pad in de **Zonvallei**. Druk op **F** en volg het gouden geurspoor naar de bramen. Zodra de actie in beeld komt, druk je op **E**. Daarmee schrijf je de eerste herinnering in je dagboek. Je bepaalt zelf waar je daarna heen gaat. Er is geen tijdslimiet.
 
@@ -11,7 +11,7 @@ Je staat op een pad in de **Zonvallei**. Druk op **F** en volg het gouden geursp
 | Platform | Starten |
 | --- | --- |
 | Mac met Apple Silicon | Pak de Mac-download uit en dubbelklik op `Ember.app`. De bèta is lokaal ondertekend. Apple heeft deze build nog niet genotariseerd. |
-| Windows x64 | Pak de hele zip uit. Open de map `Ember` en start `Ember.cmd`. Laat de mappen ernaast staan. De uitvoering op een Windows-pc moet nog worden bevestigd. |
+| Windows x64 | Pak de hele zip uit. Open de map `Ember` en start `Ember.exe` of `Ember.cmd`. Bij problemen met Vulkan kun je `Ember-D3D12.cmd` proberen. Laat de mappen ernaast staan. |
 | Browser | Open `Ember.html` in een recente desktopbrowser met WebGL 2. Klik of druk op een toets voor geluid. |
 
 Deze gids beschrijft de Mac- en Windows-game. In de browser kun je ook alle vijf werelden bezoeken, grotten volgen, fruit plukken en het dagboek en de demo gebruiken. Kies op de webkaart met **← →** tussen dagboek, fruit en grotten. Gebruik **↑ ↓** en **Enter** om een bestemming te volgen. De verzorging, persoonsnamen, uitgebreide dierenontmoetingen, het weer, de zenmodus en de benchmark horen bij de desktopgame.
@@ -19,6 +19,21 @@ Deze gids beschrijft de Mac- en Windows-game. In de browser kun je ook alle vijf
 Op het startscherm kies je met de pijltjes, de muis of **1–5** een rode vos, vuurvos, poolvos, fennek of grijze vos. Sleep over het model om het te draaien. Druk op **N** of klik op **Naam** en geef je vos een naam van maximaal 16 tekens. Met **Enter** bewaar je de naam voor die vos. Bewaar een leeg veld om de soortnaam terug te zetten. Klik op **Spelen** of druk op **Enter**. Met **V** wissel je later van vos. Je houdt je herinneringen.
 
 **Taal wijzigen** kan ook midden in een sessie. Open met **O** of **F1** de instellingen en kies bij **Taal** voor Nederlands, English of Français. Nederlands is de standaard. Elke wijziging is meteen zichtbaar en wordt bewaard.
+
+## Xbox-controller
+
+Sluit je controller aan voor of tijdens het spelen. Op desktop volgen de knoppen in beeld de laatst gebruikte bediening. Je kunt tussendoor de muis en het toetsenbord blijven gebruiken.
+
+| Waar | Bediening |
+| --- | --- |
+| Startscherm | Kies met het richtingspad of de linkerstick. Draai de vos met rechts. **A** speelt, **X** opent de naam, **Y** wisselt de demo en **RB** start de benchmark. |
+| Naam | Kies een teken met het richtingspad. **A** voegt het toe, **X** wist, **Y** wisselt hoofdletters, **Menu** bewaart en **B** annuleert. |
+| Wandelen | Linkerstick beweegt, rechterstick draait de camera. **LB** of **RT** laat je rennen. **A** springt, **X** onderzoekt, **B** roept en **RB** volgt een geurspoor. |
+| Kijken | Omhoog en omlaag zoomen. Rechts wisselt het weer. Links opent de voskeuze. Druk de rechterstick in voor een foto, druk op **A** om vast te leggen en op **B** om terug te gaan. |
+| Rust | **Y** gaat zitten. **B**, **Y** of bewegen met de linkerstick laat je opstaan. |
+| Kaart en opties | **View** opent de kaart. Met **LB/RB** reis je naar de vorige of volgende wereld. **Menu** opent de instellingen. Keuzes bevestig je met **A**, teruggaan doe je met **B**. |
+
+De browser ondersteunt standaardcontrollers voor bewegen, de camera, springen, rennen, onderzoeken, ruiken, de kaart en menu’s. Klik eerst in het spel voor geluid. De rustmodus, naamkeuze en trillingen horen bij de desktopgame.
 
 ## Bediening
 
@@ -86,13 +101,15 @@ Kies op het startscherm een vos en zet **Demomodus** aan met de schakelaar of **
 
 Wil je weten welke beeldkwaliteit past bij je computer? Stel eerst het venster of volledig scherm in zoals je wilt spelen. Druk op het startscherm op **K** of klik op **Benchmark starten**. Je hoeft de demo niet aan te zetten.
 
-Ember speelt vijftien korte stukken van de demoroute af. De metingen gebruiken steeds een regenbui, onafhankelijk van je eigen weerkeuze. Elke wereld komt aan bod op **100%, 83% en 67%** van de 3D-resolutie. Reken op anderhalve tot twee minuten. Laat het spel op de voorgrond staan. Verander je de venstergrootte, dan begint de meting opnieuw. Met **Esc** breek je de test af.
+Ember speelt vijftien korte stukken van de demoroute af. De metingen gebruiken steeds een regenbui, onafhankelijk van je eigen weerkeuze. Elke wereld komt standaard aan bod op **100%, 83% en 67%** van de 3D-resolutie. Reken op anderhalve tot twee minuten. Laat het spel op de voorgrond staan. Verander je de venstergrootte, dan begint de meting opnieuw. Met **Esc** breek je de test af.
+
+Heb je een krachtige videokaart? Kies met **O → Beeld → Beeldkwaliteit** de stand **150% · SSAA**. Ember tekent dan 2,25 keer zoveel pixels en verkleint het beeld om fijne randen in gras en vacht gladder te maken. Dit kost extra videogeheugen. Druk met deze stand actief op het startscherm op **K** om **150%, 100% en 83%** te vergelijken. Bij haperingen kun je terug naar **Automatisch** en opnieuw meten.
 
 **Gemiddeld** toont per resolutie het gemiddelde aantal beelden per seconde over de vijf werelden. **Trage frames** toont hoe snel de zwaarste scènes draaien, gemeten op de grens van de traagste 5% van de beelden. Het advies houdt ook rekening met de wereld die op jouw computer het traagst draait.
 
 - **Advies toepassen** of **Enter** bewaart de aanbevolen **vaste** beeldkwaliteit.
 - **Terug** of **Esc** behoudt je vorige keuze. **K** herhaalt de test.
-- **Automatisch** in **Instellingen → Beeld → Beeldkwaliteit** past de resolutie tijdens het spelen aan. Deze instelling staat standaard aan. Menu’s en tekst blijven scherp.
+- **Automatisch** in **Instellingen → Beeld → Beeldkwaliteit** toont de actuele 3D-schaal. De Mac start op 100%. Bij een stabiele beeldsnelheid verhoogt Ember de schaal in kleine stappen tot maximaal 150%, afhankelijk van de schermresolutie. Bij haperingen schakelt het spel terug. Na een verandering van venstergrootte meet Ember opnieuw. Automatisch staat standaard aan. Menu’s en tekst blijven scherp.
 
 De beeldkwaliteit bepaalt ook de vacht, de veren, de schaduwafstand en de waterreflecties. Op 83% blijft een dunnere vacht over. Op 67% schakelt Ember de extra haren en veren uit. Menu’s behouden in elke stand hun eigen resolutie.
 

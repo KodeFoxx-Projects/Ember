@@ -11,7 +11,7 @@ public partial class Valley
     private void SetupUi(){
         var layer=new CanvasLayer();AddChild(layer);
         shade=new ColorRect{MouseFilter=Control.MouseFilterEnum.Ignore,Material=gradient=new ShaderMaterial{
-            Shader=new Shader{Code=FileAccess.GetFileAsString("res://Shaders/frame.gdshader")}}};
+            Shader=CachedShader("frame")}};
         layer.AddChild(shade);
         shade.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         hud=new Hud{Game=this,MouseFilter=Control.MouseFilterEnum.Ignore};layer.AddChild(hud);
@@ -19,15 +19,16 @@ public partial class Valley
         hud.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
     }
     private bool ClickHud(Vector2 p)=>hud!=null&&hud.Click(p);
-    private bool quietFrame;
+    private bool quietFrame,lastHudPad;
     private bool? menuShader;
     private void RefreshHud(){
         bool visible=!photo||settings;
         if(hud.Visible!=visible)hud.Visible=shade.Visible=visible;
-        if(menuShader!=choosing){gradient.SetShaderParameter("choosing",choosing);menuShader=choosing;}
+        if(menuShader!=choosing){gradient.SetShaderParameter(ChoosingParam,choosing);menuShader=choosing;}
         // Godot retains the letterbox drawing. Redraw it once as the overlay
         // fades, and immediately on hover, resizing, settings or movement.
-        bool still=visible&&zen&&!demo&&!settings&&!journal&&crossing<=0&&zenAge>=4.2f&&hud.GetLocalMousePosition().Y>=98;
+        bool padChanged=lastHudPad!=usingGamepad;lastHudPad=usingGamepad;
+        bool still=!padChanged&&visible&&zen&&!demo&&!settings&&!journal&&crossing<=0&&zenAge>=4.2f&&hud.GetLocalMousePosition().Y>=98;
         if(visible&&!(still&&quietFrame))hud.QueueRedraw();
         quietFrame=still;
     }
@@ -40,6 +41,7 @@ public partial class Hud : Control
     private readonly Font roman=new SystemFont{FontNames=["Georgia","Baskerville","serif"]};
     private readonly Font sans=new SystemFont{FontNames=["Avenir Next","Helvetica Neue","Segoe UI","sans-serif"],FontWeight=550};
     private readonly StyleBoxFlat box=new(){AntiAliasing=true};
+    private readonly Vector2[] poly3=new Vector2[3],poly4=new Vector2[4],poly5=new Vector2[5];
     private float w,h,cx,cy;
     private static Color Fade(Color c,float a)=>new(c,a);
     private void Panel(float x,float y,float a,float b,Color c,int radius=14){
@@ -55,8 +57,8 @@ public partial class Hud : Control
         DrawString(font,p,s,HorizontalAlignment.Left,-1,size,c);
     }
     private void Gem(float x,float y,float s,Color c,bool filled){
-        Vector2[] outline=[new(x,y-s),new(x+s*.78f,y),new(x,y+s),new(x-s*.78f,y),new(x,y-s)];
-        if(filled)DrawColoredPolygon(outline,c);else DrawPolyline(outline,c,1.8f,true);
+        poly5[0]=new(x,y-s);poly5[1]=new(x+s*.78f,y);poly5[2]=new(x,y+s);poly5[3]=new(x-s*.78f,y);poly5[4]=poly5[0];
+        if(filled)DrawColoredPolygon(poly5,c);else DrawPolyline(poly5,c,1.8f,true);
     }
     private void Paw(float x,float y,float r,Color col){
         DrawCircle(new(x,y+.24f*r),r*.41f,col,true,-1,true);
@@ -77,9 +79,11 @@ public partial class Hud : Control
         DrawCircle(Point(0,.435f),s*.089f,Ink,true,-1,true);
     }
     private void Keycap(string key,string label,float x,float y,float width=35){
-        Panel(x,y-25,width,34,Fade(Ink,.55f),8);
+        Panel(x,y-25,width,34,Fade(Ink,.66f),8);
+        box.BgColor=Colors.Transparent;box.BorderColor=Fade(Paper,.28f);box.SetBorderWidthAll(1);
+        box.SetCornerRadiusAll(8);DrawStyleBox(box,new Rect2(x,y-25,width,34));box.SetBorderWidthAll(0);
         Text(key,x+width/2,y,18,Paper,true);
-        Text(label,x+width+11,y,20,Paper);
+        if(label.Length>0)Text(label,x+width+11,y,20,Paper);
     }
     private float Bearing(){
         var d=Game.Waypoint-Game.Pos;
@@ -133,18 +137,19 @@ public partial class Hud : Control
             string prompt=Game.Tr(greet?Game.DeerHint:Game.Prompt);
             float width=sans.GetStringSize(prompt,HorizontalAlignment.Left,-1,20).X+93;
             Panel(cx-width/2,h-176,width,60,Fade(Ink,.84f),30);
-            Keycap(greet?"T":"E",prompt,cx-width/2+14,h-138);
+            ControlBadge(greet?"T":"E",greet?PadGlyph.B:PadGlyph.X,prompt,cx-width/2+14,h-138);
         }
         float bottom=h-54;
         if(Game.hintTimer>0){
-            Keycap(Game.wasd?"WASD":"←↑↓→","Stappen",51,bottom,86);Keycap("Shift","Rennen",266,bottom,64);
-            Keycap("Spatie","Springen",465,bottom,82);
+            ControlBadge(Game.wasd?"WASD":"←↑↓→",PadGlyph.LS,"Stappen",51,bottom,86);
+            ControlBadge("Shift",PadGlyph.RT,"Rennen",Game.usingGamepad?216:266,bottom,64);
+            ControlBadge("Spatie",PadGlyph.A,"Springen",Game.usingGamepad?378:465,bottom,82);
         }
-        Keycap("F","Ruiken",Game.hintTimer>0?685:51,bottom);
-        Keycap("T","Roepen",w-741,bottom);
-        Keycap("X","Zitten",w-539,bottom);
-        Keycap("V","Vos",w-358,bottom);
-        Keycap("M","Kaart",w-192,bottom);
+        ControlBadge("F",PadGlyph.RB,"Ruiken",Game.hintTimer>0?(Game.usingGamepad?548:685):51,bottom);
+        ControlBadge("T",PadGlyph.B,"Roepen",w-741,bottom);
+        ControlBadge("X",PadGlyph.Y,"Zitten",w-539,bottom);
+        ControlBadge("V",PadGlyph.DPadLR,"Vos",w-358,bottom);
+        ControlBadge("M",PadGlyph.View,"Kaart",w-192,bottom);
         Needs();
     }
     private void Needs(){
@@ -166,7 +171,8 @@ public partial class Hud : Control
         DrawRect(new Rect2(0,h*(1-.068f*k),w,h*.068f*k),new Color("071214"));
         if(t<4.2f||GetLocalMousePosition().Y<98){
             Text(Game.worldName,55,48,30,Paper,false,true);
-            Text("X    Verder",w-159,h-27,20,Paper,true);
+            if(Game.usingGamepad)ControlBadge("X",PadGlyph.Y,"Verder",w-205,h-27);
+            else Text("X    Verder",w-159,h-27,20,Paper,true);
             if(Game.staminaOn){
                 Text("Conditie",56,h-27,19,Dim);
                 Panel(174,h-40,188,10,Fade(Paper,.2f),5);

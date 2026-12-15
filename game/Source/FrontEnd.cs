@@ -56,7 +56,8 @@ public partial class Hud
         Fox(new(x+36,y+82),36);
         Text("Ember",x+94,y+107,75,Paper,false,true);
         Text("K I E S   J E   V O S",x+4,y+179,18,Gold);
-        Text("↑   ↓",x+397,y+179,22,Paper,true);
+        if(Game.usingGamepad)DrawPadIcon(PadGlyph.DPadUD,x+397,y+171);
+        else Text("↑   ↓",x+397,y+179,22,Paper,true);
         for(int i=0;i<Game.foxes.Length;i++){
             var spec=Game.foxes[i];float a=y+204+i*91;
             bool chosen=i==Game.preview;
@@ -75,24 +76,31 @@ public partial class Hud
         float d=y+690;
         Line(new(x,d-19),new(x+443,d-19),Fade(Paper,.21f));
         Text("Demomodus",x+2,d+23,24,Paper);
-        Text("D",x+309,d+21,17,Dim,true);
+        if(Game.usingGamepad)DrawPadIcon(PadGlyph.Y,x+309,d+14);
+        else Text("D",x+309,d+21,17,Dim,true);
         Panel(x+367,d-5,74,37,Game.showDemo?Gold:new Color("50655e"),19);
         DrawCircle(new(x+(Game.showDemo?423:386),d+13.5f),13,Game.showDemo?Ink:Paper,true,-1,true);
         Text(Game.showDemo?"De vos verkent zelf de vijf werelden.":"Zet aan om de vos zelf op pad te laten gaan.",x+2,d+59,18,Dim);
         Panel(x,y+765,443,44,Over(x,y+765,443,44)?Moss:Fade(Ink,.71f),14);
         Text("Benchmark starten",x+19,y+794,19,Paper);
-        Text("K",x+409,y+794,18,Gold,true);
+        if(Game.usingGamepad)DrawPadIcon(PadGlyph.RB,x+405,y+787);
+        else Text("K",x+409,y+794,18,Gold,true);
         float b=y+823;
         Panel(x,b,443,66,Over(x,b,443,74)?new Color("ffe9ab"):Gold,19);
         DrawColoredPolygon([new(x+29,b+26),new(x+29,b+48),new(x+46,b+37)],Ink);
         Text(Game.showDemo?"Demo starten":Game.Resuming?"Verder spelen":"Spelen",x+67,b+43,27,Ink,false,false,false);
-        Text("Enter  ↵",x+373,b+42,18,Ink,true,false,false);
+        if(Game.usingGamepad)DrawPadIcon(PadGlyph.A,x+399,b+33);
+        else Text("Enter  ↵",x+373,b+42,18,Ink,true,false,false);
         float column=w*.674f;
         Text(Game.PersonalName.Length>0?Game.PersonalName:Game.Featured.Name,column,h-135,55,Paper,true,true);
         Text(Game.Featured.Detail,column,h-90,22,Paper,true);
         Panel(column-172,h-74,344,50,Over(column-172,h-74,344,50)?Moss:Fade(Ink,.7f),19);
-        Keycap("N","Naam",column-149,h-42);
-        Text("Sleep om te draaien",column+67,h-42,16,Dim,true);
+        ControlBadge("N",PadGlyph.X,"Naam",column-149,h-42);
+        if(Game.usingGamepad){
+            DrawPadIcon(PadGlyph.RS,column+6,h-49);
+            Text("Draaien",column+30,h-42,16,Dim);
+        }else Text("Sleep om te draaien",column+67,h-42,16,Dim,true);
+        DrawGamepadStatus(w-684,46);
         AboutButton(w-471,40);
         UtilityButtons();
     }
@@ -120,14 +128,32 @@ public partial class Hud
             Text("›",x+575,a+30,31,Gold,true);
         }
         Line(new(x+671,y+97),new(x+671,y+731),Fade(Paper,.17f));
-        Text("T O E T S E N",x+704,y+126,17,Gold);
-        string[] keys=["E","T","X","F","M","Spatie","Shift","J  L","+  −","P","R","G","O"];
-        string[] labels=["Onderzoeken","Roepen","Zitten","Ruiken","Kaart","Springen","Rennen","Rondkijken","Zoomen","Fotomodus","Weer","Volledig scherm","Instellingen"];
-        for(int i=0;i<keys.Length;i++)Keycap(keys[i],labels[i],x+702,y+179+i*46,88);
-        Text("↑ ↓   Kiezen        ← →   Wijzigen        Esc   Terug",cx,y+782,19,Dim,true);
+        if(Game.usingGamepad){
+            Text("C O N T R O L L E R",x+704,y+126,17,Gold);
+            PadGlyph[] pads=[PadGlyph.X,PadGlyph.B,PadGlyph.Y,PadGlyph.RB,PadGlyph.View,PadGlyph.A,PadGlyph.RT,PadGlyph.RS,PadGlyph.DPadUD,PadGlyph.R3,PadGlyph.DPadLR,PadGlyph.LS,PadGlyph.Menu];
+            string[] padLabels=["Onderzoeken","Roepen","Zitten","Ruiken","Kaart","Springen","Rennen","Rondkijken","Zoomen","Fotomodus","Weer","Stappen","Instellingen"];
+            for(int i=0;i<pads.Length;i++){
+                float rowY=y+179+i*46;
+                DrawPadIcon(pads[i],x+726,rowY-8);
+                Text(padLabels[i],x+762,rowY,20,Paper);
+            }
+            DrawPadIcon(PadGlyph.DPadUD,cx-258,y+774);Text("Kiezen",cx-230,y+782,19,Dim);
+            DrawPadIcon(PadGlyph.DPadLR,cx-68,y+774);Text("Wijzigen",cx-40,y+782,19,Dim);
+            DrawPadIcon(PadGlyph.B,cx+138,y+774);Text("Terug",cx+166,y+782,19,Dim);
+        }else{
+            Text("T O E T S E N",x+704,y+126,17,Gold);
+            string[] keys=["E","T","X","F","M","Spatie","Shift","J  L","+  −","P","R","G","O"];
+            string[] labels=["Onderzoeken","Roepen","Zitten","Ruiken","Kaart","Springen","Rennen","Rondkijken","Zoomen","Fotomodus","Weer","Volledig scherm","Instellingen"];
+            for(int i=0;i<keys.Length;i++)Keycap(keys[i],labels[i],x+702,y+179+i*46,88);
+            Text("↑ ↓   Kiezen        ← →   Wijzigen        Esc   Terug",cx,y+782,19,Dim,true);
+        }
+        DrawGamepadStatus(x+428,y+44);
         if(!Game.choosing){
             Panel(x+156,y+803,362,49,Moss,13);
-            Text("V    Startscherm",x+337,y+836,20,Paper,true);
+            if(Game.usingGamepad){
+                DrawPadIcon(PadGlyph.Y,x+258,y+828);
+                Text("Startscherm",x+286,y+836,20,Paper);
+            }else Text("V    Startscherm",x+337,y+836,20,Paper,true);
         }
         Panel(Game.choosing?x+350:x+551,y+803,362,49,Gold,13);
         Text("Klaar",Game.choosing?cx:x+732,y+836,21,Ink,true,false,false);
@@ -170,7 +196,8 @@ public partial class Hud
         Text("DEMO",95,74,19,Gold);
         Text(Game.worldName,184,75,25,Paper,false,true);
         Panel(w-278,h-96,230,51,Fade(Ink,.65f),25);
-        Text("Esc    Demo stoppen",w-163,h-63,20,Paper,true);
+        if(Game.usingGamepad)ControlBadge("Esc",PadGlyph.B,"Demo stoppen",w-258,h-63);
+        else Text("Esc    Demo stoppen",w-163,h-63,20,Paper,true);
         if(Game.messageTimer>0){
             Panel(cx-342,h-163,684,119,Fade(Ink,.64f),23);
             Text(Game.message,cx,h-113,37,Gold,true,true);

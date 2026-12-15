@@ -2,7 +2,18 @@
 
 [Spelen](../README.md) · [Open tickets](https://github.com/KodeFoxx-Projects/Ember/issues?q=is%3Aissue%20is%3Aopen) · [Releaseprocedure](RELEASING.md)
 
-**Releasekandidaat 0.3 · build `20261215-0736`** op `main`. De [downloadbare bèta 0.2](https://github.com/KodeFoxx-Projects/Ember/releases/tag/v0.2-beta.20261215-0516) blijft apart beschikbaar. Controleer in **Over Ember** met **I** welke versie je test.
+**0.4 · concept voor de Mac-test · build `20261215-0836`**. De [downloadbare bèta 0.2](https://github.com/KodeFoxx-Projects/Ember/releases/tag/v0.2-beta.20261215-0516) blijft apart beschikbaar. Controleer in **Over Ember** met **I** welke versie je test.
+
+## Eerst afronden voor 0.4
+
+De uitgepakte Windows-zip van **0836** doorliep `Ember-Test.cmd` op de RTX 4080 met Vulkan. Op 1920 × 1061 gaven de vijftien proeven met VSync gemiddeld 60,00 fps bij 100%, 60,01 bij 83% en 60,00 bij 67%. Het advies was 100%. Volledig scherm, de herstart, 30 unieke portretten en de schaalkeuzes bij gesimuleerde Retina-resoluties slaagden. Alle drie de logs waren vrij van shader- en runtimefouten.
+
+- [x] Het terrein en de vossen delen hoekpunten. Verre esdoorns krijgen een eenvoudiger model. De vijf landschappen, routes, obstakels en grotten zijn vergeleken met 0.3.
+- [x] Op de Windows-testbank zijn de drie standaardstanden gemeten op de RTX 4080 en Intel UHD 770. Zie [de metingen en overdracht](COMMS-DEV.md).
+- [x] Op build 0823 koos Ember op de test-pc automatisch de RTX 4080. De extra proef op 150% haalde gemiddeld 228,34 fps bij 1920 × 1061 met VSync uit en een testlimiet van 240 fps. De zes vaste scènes zijn op beide GPU’s gerenderd.
+- [ ] Controleer het wisselen tussen controller en toetsenbord, de trilling en de nieuwe muziekmix tijdens een gewone wandeling op beide platformen.
+- [ ] Bouw en test op een Mac met Apple Silicon. Controleer vooral Metal, FSR, indirecte verlichting, de handmatige stand van 150% en het hervatten van een dagboek.
+- [ ] Rond de [hardware- en distributiecontroles](#resterende-controles) af. Houd de resultaten van 0.3 en 0.4 apart.
 
 ## Vier prioriteiten van Yves voor 0.3
 
@@ -51,7 +62,9 @@ De uitgepakte Windows-zip draaide de [stille benchmark](BUILD-Windows.md#meten-o
 
 | Ticket | Volgende controle |
 | --- | --- |
-| [#1 · Windows x64](https://github.com/KodeFoxx-Projects/Ember/issues/1) | **Deels getest.** Herhaal op een pc zonder vooraf geïnstalleerde Godot of .NET. Speel via `Ember.cmd` met geluid en controleer de vijf gebieden, taal, vosnaam en het toepassen van het benchmarkadvies. Zie [Windows](BUILD-Windows.md). |
+| [#6 · MacBook M5](https://github.com/KodeFoxx-Projects/Ember/issues/6) | Meet Metal en Automatisch in een venster en op het volledige Retina-scherm. Vergelijk met de twee handmatige benchmarkroutes. |
+| [#7 · Xbox en CoreAudio](https://github.com/KodeFoxx-Projects/Ember/issues/7) | Probeer de echte controller en de muziek in alle vijf werelden op Apple Silicon. |
+| [#1 · Windows x64](https://github.com/KodeFoxx-Projects/Ember/issues/1) | **Deels getest.** Herhaal op een pc zonder vooraf geïnstalleerde Godot of .NET. Speel via `Ember.exe` met geluid en controleer de vijf gebieden, taal, vosnaam en het toepassen van het benchmarkadvies. Zie [Windows](BUILD-Windows.md). |
 | [#2 · Developer ID en notarisatie](https://github.com/KodeFoxx-Projects/Ember/issues/2) | **Open.** De lokale audit is uitgevoerd en de optionele [hulpmiddelen voor ondertekening en notarisatie](SIGNING.md) zijn klaar. Nog te doen zijn ondertekenen met Developer ID, notarisatie door Apple en de download testen op een tweede Mac met Gatekeeper. |
 | [#3 · Oudere GPU’s](https://github.com/KodeFoxx-Projects/Ember/issues/3) | **Deels getest.** Meet op een M1-Mac. Vergelijk op de M1 en de Intel UHD 770 het advies met vijf minuten spelen met geluid. Let op vacht, ogen, water bij regen, de muizensprong en de camera boven de boomgrens. |
 

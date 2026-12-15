@@ -1,7 +1,7 @@
 name: Ember beta
 on:
   push:
-    branches: ['main', 'codex/release/*']
+    branches: ['main', 'codex/draft/*', 'codex/release/*']
   pull_request:
   workflow_dispatch:
 
@@ -42,7 +42,7 @@ jobs:
 
   beta:
     needs: verify
-    if: github.event_name != 'pull_request' && startsWith(github.ref, 'refs/heads/codex/release/')
+    if: github.event_name != 'pull_request' && (startsWith(github.ref, 'refs/heads/codex/draft/') || startsWith(github.ref, 'refs/heads/codex/release/'))
     permissions:
       contents: write
     runs-on: macos-15
@@ -59,16 +59,35 @@ jobs:
       - name: Build locked desktop and web packages
         run: |
           test "$(uname -m)" = arm64
-          test "$GITHUB_REF_NAME" = "$(node tools/release.mjs branch)"
+          case "$GITHUB_REF_NAME" in
+            codex/draft/*) test "$GITHUB_REF_NAME" = "$(node tools/release.mjs draft)" ;;
+            codex/release/*) test "$GITHUB_REF_NAME" = "$(node tools/release.mjs branch)" ;;
+            *) exit 1 ;;
+          esac
           bash tools/build.sh --locked
+          node tools/mac/sign.mjs audit build/Ember.app
           node tools/windows.mjs --locked
           node tools/release.mjs pack
+          (cd "build/releases/$(node tools/release.mjs tag)" && shasum -a 256 -c SHA256SUMS.txt)
           git diff --exit-code
-      - name: Publish GitHub prerelease
+      - name: Prepare private GitHub draft for testing
+        if: startsWith(github.ref, 'refs/heads/codex/draft/')
         env:
           GH_REPO: ${{ github.repository }}
           GH_TOKEN: ${{ github.token }}
         run: |
+          test "$GITHUB_REF_NAME" = "$(node tools/release.mjs draft)"
+          tag="$(node tools/release.mjs tag)"
+          gh release create "$tag" "build/releases/$tag/"* --target "$GITHUB_SHA" --draft --prerelease --title "Ember $tag" --notes-file docs/RELEASE-NOTES.md
+          gh release view "$tag" --json isDraft,isPrerelease,targetCommitish,url,assets > "$RUNNER_TEMP/ember-draft.json"
+          node tools/release.mjs verify-draft "$RUNNER_TEMP/ember-draft.json"
+      - name: Publish GitHub prerelease
+        if: startsWith(github.ref, 'refs/heads/codex/release/')
+        env:
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$GITHUB_REF_NAME" = "$(node tools/release.mjs branch)"
           tag="$(node tools/release.mjs tag)"
           gh release create "$tag" "build/releases/$tag/"* --target "$GITHUB_SHA" --prerelease --title "Ember $tag" --notes-file docs/RELEASE-NOTES.md
           gh release view "$tag" --json url,assets

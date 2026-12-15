@@ -17,7 +17,12 @@ public partial class Valley
     internal record Fox(string Id,string Name,string Latin,string Detail,float Size,Color[] Colors);
     internal Fox[] foxes=[];
     internal bool choosing,settings,demo,showDemo,wasd,toggleRun;
-    internal int fox,preview,setting,musicLevel=8,ambientLevel=8,sensitivity=5,quality=3;
+    // Keep saved IDs 0..3 intact. Only an explicit 150% changes the benchmark route.
+    private const int AutoQuality=3,SuperQuality=4;
+    private static readonly int[] QualityOrder=[0,1,2,SuperQuality,AutoQuality];
+    private static readonly string[] QualityLabels=["67%","83%","100%","Automatisch","150% · SSAA"];
+    private static readonly float[] QualityScales=[.67f,.83f,1,1,1.5f];
+    internal int fox,preview,setting,musicLevel=8,ambientLevel=8,sensitivity=5,quality=AutoQuality;
     internal float menuTime;
     private bool running,fromJournal,canResume;
     private float spin;
@@ -44,11 +49,12 @@ public partial class Valley
             p.GetProperty("scale").GetSingle(),p.GetProperty("colors").EnumerateArray().Select(Hex).ToArray())).ToArray();
         foreach(var group in doc.RootElement.GetProperty("groups").EnumerateArray()){
             string key=group.GetProperty("name").GetString()!;
-            var mesh=ReadMesh(file.GetBuffer(group.GetProperty("count").GetInt32()*20),"fox");
+            int[]? grid=null;
+            var mesh=ReadMesh(ReadVertices(file,group),"fox",ReadIndices(file,group,ref grid));
             if(key=="fire.tail"){
-                var mat=(ShaderMaterial)materials["fox"].Duplicate();
-                mat.SetShaderParameter("flame",true);
-                mesh.SurfaceSetMaterial(0,mat);
+                fireTailMat=(ShaderMaterial)materials["fox"].Duplicate();
+                fireTailMat.SetShaderParameter("flame",true);
+                mesh.SurfaceSetMaterial(0,fireTailMat);
             }
             foxParts.Add(key,mesh);
         }
@@ -64,7 +70,7 @@ public partial class Valley
     }
     private void SparksAtTail(float t){
         if(!glow.Visible)return;
-        AnimateFlames(t,((MeshInstance3D)tail).GetInstanceShaderParameter(FlameBend).AsVector4());
+        AnimateFlames(t,partBend[2]);
     }
     private void Select(int index){
         preview=(index+foxes.Length)%foxes.Length;menuTime=spin=0;
@@ -190,23 +196,72 @@ public partial class Valley
     private void FullscreenMode(bool enabled){
         GetWindow().Mode=enabled?Window.ModeEnum.Fullscreen:Window.ModeEnum.Windowed;
     }
-    private float measured,elapsed;
+    private float measured;
     private int frames;
+    private Vector2I measuredSize;
+    private AutoScale autoScale;
+    private readonly bool discrete=RenderingServer.GetVideoAdapterType()==RenderingDevice.DeviceType.DiscreteGpu;
+    private struct AutoScale {
+        private int fastWindows,ceiling;
+        // Above native resolution, keep the 3D target within 9.216 MP. Metal can
+        // use intermediate steps on Retina screens irrespective of the chip name.
+        internal int Reset(Vector2I size,bool mac,bool discreteGpu){
+            fastWindows=0;
+            long pixels=(long)size.X*size.Y;
+            ceiling=mac&&pixels>0
+                ?Math.Clamp((int)(Math.Sqrt(9_216_000d/pixels)*20)*5,100,150)
+                :discreteGpu&&pixels is >0 and <=4_096_000?150:100;
+            return mac?100:ceiling;
+        }
+        internal int Next(int percent,float fps){
+            if(percent>100&&fps<52){
+                fastWindows=0;
+                // Remember an expensive step until the window size or mode changes.
+                ceiling=fps<43?100:Math.Max(100,percent-10);
+                return ceiling;
+            }
+            if(fps<=57){
+                fastWindows=0;
+                return fps<43?(percent>83?83:67):percent;
+            }
+            if(percent<100)return percent<83?83:100;
+            if(percent>=ceiling||++fastWindows<3)return percent;
+            fastWindows=0;
+            return Math.Min(percent+10,ceiling);
+        }
+    }
+    private void ApplyRenderScale(float scale){
+        var view=GetViewport();
+        bool upscaling=scale<.99f;
+        if(!upscaling)view.Scaling3DMode=Viewport.Scaling3DModeEnum.Bilinear;
+        view.Scaling3DScale=scale;
+        if(upscaling){
+            view.Scaling3DMode=Viewport.Scaling3DModeEnum.Fsr;
+            view.FsrSharpness=.25f;
+        }
+    }
     private void Resolution(){
-        frames=0;elapsed=measured=0;
-        GetViewport().Scaling3DScale=quality switch{0=>.67f,1=>.83f,_=>1};
+        frames=0;measured=0;
+        measuredSize=GetWindow().Size;
+        int initial=autoScale.Reset(measuredSize,OperatingSystem.IsMacOS(),discrete);
+        ApplyRenderScale(quality==AutoQuality&&(!capturing||visualTest)?initial/100f:QualityScales[quality]);
     }
     private void Adapt(double delta){
-        if(benchmark||quality!=3||journal||settings||choosing||photo||capturing)return;
-        // Only change the 3D target after a sustained change. Keep the HUD at native resolution.
-        elapsed+=(float)delta;
-        if(!GetWindow().HasFocus()&&!capturing){elapsed=measured=0;frames=0;return;}
+        if(benchmark||quality!=AutoQuality||capturing)return;
+        var window=GetWindow();
+        if(journal||settings||photo||!window.HasFocus()){measured=0;frames=0;return;}
+        if(measuredSize!=window.Size){
+            measuredSize=window.Size;frames=0;measured=0;
+            int initial=autoScale.Reset(measuredSize,OperatingSystem.IsMacOS(),discrete);
+            if(GetViewport().Scaling3DScale>initial/100f)ApplyRenderScale(initial/100f);
+            return;
+        }
         measured+=Min(.35f,(float)delta);frames++;
-        if(elapsed<2.8f)return;
-        var view=GetViewport();float factor=view.Scaling3DScale;
-        if(frames>3&&measured/frames>1f/43&&factor>.68f)view.Scaling3DScale=factor>.9f?.83f:.67f;
-        else if(frames>16&&measured/frames<1f/57&&factor<.99f)view.Scaling3DScale=factor<.72f?.83f:1;
-        elapsed=measured=0;frames=0;
+        if(measured<2.8f)return;
+        int percent=(int)Round(GetViewport().Scaling3DScale*100);
+        int next=autoScale.Next(percent,frames/measured);
+        if(next!=percent)ApplyRenderScale(next/100f);
+        measured=0;frames=0;
     }
     private static readonly int[] Rows=[8,0,1,2,10,11,3,4,9,5,6,7];
     private void SelectSetting(int delta){
@@ -215,7 +270,8 @@ public partial class Valley
     }
     internal string SettingValue(int row)=>row switch{
         0=>wasd?"WASD":"Pijltjes",1=>toggleRun?"Wisselen":"Ingedrukt houden",2=>sensitivity+" / 10",
-        3=>Fullscreen?"Aan":"Uit",4=>new[]{"67%","83%","100%","Automatisch"}[quality],
+        3=>Fullscreen?"Aan":"Uit",4=>quality==AutoQuality&&!benchmark
+            ?$"{Tr("Automatisch")} · {Round(GetViewport().Scaling3DScale*100)}%":QualityLabels[quality],
         5=>muted?"Uit":"Aan",6=>musicLevel*10+"%",7=>ambientLevel*10+"%",8=>new[]{"Nederlands","English","Français"}[language],9=>Forecasts[forecast],
         10=>staminaOn?"Aan":"Uit",11=>hungerOn?"Aan":"Uit",_=>""
     };
@@ -226,7 +282,11 @@ public partial class Valley
             case 1:toggleRun=!toggleRun;running=false;break;
             case 2:sensitivity=Math.Clamp(sensitivity+by,1,10);break;
             case 3:FullscreenMode(!Fullscreen);break;
-            case 4:quality=(quality+by+4)%4;if(!benchmark)Resolution();break;
+            case 4:
+                int index=Array.IndexOf(QualityOrder,quality);
+                quality=QualityOrder[(index+by+QualityOrder.Length)%QualityOrder.Length];
+                if(!benchmark)Resolution();
+                break;
             case 5:muted=!muted;break;
             case 6:musicLevel=Math.Clamp(musicLevel+by,0,10);break;
             case 9:ChangeForecast(by);break;

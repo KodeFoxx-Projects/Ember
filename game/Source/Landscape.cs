@@ -17,6 +17,10 @@ public partial class Valley
     internal string[][] entries = [];
     internal string worldName = "", hour = "", track = "";
     private readonly Dictionary<string,ShaderMaterial> materials = [];
+    private readonly Dictionary<string,Shader> shaderCache = [];
+    private readonly ImageTexture?[] mapCache=new ImageTexture?[RegionCount];
+    private ShaderMaterial matPlant=null!,matGrass=null!,matTree=null!,matGround=null!,matFox=null!;
+    private ShaderMaterial? fireTailMat;
     private Vector3 sun;
     private Env atmosphere=null!;
     private ShaderMaterial skyMaterial=null!;
@@ -38,10 +42,31 @@ public partial class Valley
         return 1.65f+roll+1.2f*Exp(-Square((z-14)/8)) - 4.1f/(1+Exp((lake-1)*7))+island
             +Min(13,border*border*.265f)+Max(0,r-28)*(.078f+.065f*Sin(Atan2(z,x)*8+k))+Max(0,r-50)*.035f;
     }
+    private Shader CachedShader(string name){
+        if(!shaderCache.TryGetValue(name,out var shader)){
+            shader=new Shader{Code=FileAccess.GetFileAsString($"res://Shaders/{name}.gdshader")};
+            shaderCache[name]=shader;
+        }
+        return shader;
+    }
+    private Shader LandShaderVariant(string variant,Func<string,string> transform){
+        string key="land:"+variant;
+        if(!shaderCache.TryGetValue(key,out var shader)){
+            shader=new Shader{Code=transform(CachedShader("land").Code)};
+            shaderCache[key]=shader;
+        }
+        return shader;
+    }
+    private static string StripCutout(string code){
+        const string start="// CUTOUT_START",end="// CUTOUT_END";
+        int a=code.IndexOf(start,StringComparison.Ordinal);
+        int b=code.IndexOf(end,StringComparison.Ordinal);
+        return a>=0&&b>a?code[..a]+code[(b+end.Length)..]:code;
+    }
     private ShaderMaterial ShaderFor(string name){
-        var mat = new ShaderMaterial{Shader=new Shader{Code=FileAccess.GetFileAsString($"res://Shaders/{name}.gdshader")}};
-        mat.SetShaderParameter("sun",sun);
-        mat.SetShaderParameter("night",world==2);
+        var mat = new ShaderMaterial{Shader=CachedShader(name)};
+        mat.SetShaderParameter(DiskParam,sun);
+        mat.SetShaderParameter(NightParam,world==2);
         return mat;
     }
     private void Atmosphere(JsonElement info){
@@ -55,54 +80,97 @@ public partial class Valley
         skyMaterial.SetShaderParameter("horizon",Hex(tones[1]));
         atmosphere=new Env{
             BackgroundMode=Env.BGMode.Sky,
-            Sky=new Sky{SkyMaterial=skyMaterial,RadianceSize=Sky.RadianceSizeEnum.Size32},
+            Sky=new Sky{SkyMaterial=skyMaterial,RadianceSize=Sky.RadianceSizeEnum.Size32,ProcessMode=Sky.ProcessModeEnum.Incremental},
             // The lake traces its own reflections. No IBL convolution for the moving sky.
             AmbientLightSource=Env.AmbientSource.Color,ReflectedLightSource=Env.ReflectionSource.Disabled,
             AmbientLightColor=new Color(night?"91b5fe":"b2cced"),AmbientLightEnergy=night?.43f:.54f,
             TonemapMode=Env.ToneMapper.Aces,TonemapExposure=1.09f,TonemapWhite=5,
             FogEnabled=true,FogLightColor=firstFog,FogLightEnergy=night?.29f:.95f,
             FogSkyAffect=0,FogMode=Env.FogModeEnum.Depth,FogDepthBegin=6,FogDepthEnd=world==1?108:168,FogDepthCurve=.78f,FogDensity=.91f,FogSunScatter=.065f,
+            VolumetricFogLength=48,VolumetricFogDensity=.0021f,VolumetricFogSkyAffect=.12f,
+            VolumetricFogAlbedo=new Color("ffeddb"),VolumetricFogAnisotropy=.61f,VolumetricFogAmbientInject=.18f,
+            VolumetricFogTemporalReprojectionEnabled=true,VolumetricFogTemporalReprojectionAmount=.74f,
             GlowEnabled=true,GlowIntensity=.48f,GlowBloom=.028f,GlowHdrThreshold=1.15f,
             SsaoEnabled=true,SsaoRadius=1.12f,SsaoPower=1.55f,SsaoIntensity=2.3f,
+            SsilEnabled=false,SsilRadius=3.2f,SsilIntensity=.42f,SsilSharpness=.9f,
         };
         land.AddChild(new WorldEnvironment{Environment=atmosphere});
         keyLight = new DirectionalLight3D{LightColor=firstLight,LightEnergy=night?.77f:2.03f,
             SkyMode=DirectionalLight3D.SkyModeEnum.LightOnly,
-            ShadowEnabled=true,DirectionalShadowMode=DirectionalLight3D.ShadowMode.Parallel2Splits,DirectionalShadowMaxDistance=34,ShadowNormalBias=1.36f,ShadowBias=.056f,LightAngularDistance=1.3f};
+            ShadowEnabled=true,DirectionalShadowMode=DirectionalLight3D.ShadowMode.Parallel2Splits,DirectionalShadowMaxDistance=34,ShadowNormalBias=1.36f,ShadowBias=.056f,LightAngularDistance=.72f};
         land.AddChild(keyLight);
         keyLight.LookAtFromPosition(new Vector3(sun.X,Max(.46f,sun.Y),sun.Z)*56,Vector3.Zero);
         lake=ShaderFor("lake");
         lake.SetShaderParameter("water",Color.FromHtml("#"+info.GetProperty("water").GetInt32().ToString("x6")));
-        lake.SetShaderParameter("light_tint",firstLight);
-        land.AddChild(new MeshInstance3D{Mesh=new PlaneMesh{Size=new Vector2(136,136)},MaterialOverride=lake,CastShadow=GeometryInstance3D.ShadowCastingSetting.Off});
-        // Only the fox needs individual joint uniforms. Thousands of plant cells
-        // sharing them would exhaust the renderer's instance buffer on fast travel.
-        var shader=ShaderFor("land");
-        var staticShader=new Shader{Code=shader.Shader.Code.Replace("instance uniform","const")};
-        foreach(var type in new[]{"solid","grass","plant","tree","ground","fox","mountain"}){
-            var mat=(ShaderMaterial)shader.Duplicate();
-            if(type!="fox")mat.Shader=staticShader;
-            mat.SetShaderParameter("kind",materials.Count);
-            materials.Add(type,mat);
+        lake.SetShaderParameter(LightTintParam,firstLight);
+        land.AddChild(new MeshInstance3D{Mesh=new PlaneMesh{Size=new Vector2(48,44)},Position=XZ(LakeCenter),MaterialOverride=lake,CastShadow=GeometryInstance3D.ShadowCastingSetting.Off});
+        // Separate opaque (Early-Z/HSR) from cutout (grass/plant/tree) and instanced fox shaders.
+        // Reuse the seven materials across worlds so cached fox meshes and GPU pipelines stay hot.
+        if(materials.Count==0){
+            var foxShader=LandShaderVariant("fox",StripCutout);
+            var opaqueShader=LandShaderVariant("opaque",code=>StripCutout(code).Replace("instance uniform","const"));
+            var cutoutShader=LandShaderVariant("cutout",code=>code.Replace("instance uniform","const"));
+            int index=0;
+            foreach(var type in new[]{"solid","grass","plant","tree","ground","fox","mountain"}){
+                var shader=type=="fox"?foxShader:type is "grass" or "plant" or "tree"?cutoutShader:opaqueShader;
+                var mat=new ShaderMaterial{Shader=shader};
+                mat.SetShaderParameter("kind",index++);
+                materials.Add(type,mat);
+            }
+            matPlant=materials["plant"];matGrass=materials["grass"];matTree=materials["tree"];
+            matGround=materials["ground"];matFox=materials["fox"];
+        }
+        foreach(var mat in materials.Values){
+            mat.SetShaderParameter(DiskParam,sun);
+            mat.SetShaderParameter(NightParam,night);
+            mat.SetShaderParameter(RestFocus,Vector4.Zero);
+        }
+        if(fireTailMat!=null){
+            fireTailMat.SetShaderParameter(DiskParam,sun);
+            fireTailMat.SetShaderParameter(NightParam,night);
         }
     }
     // Packed vertex layout shared with Three.js. Convert winding from CCW to clockwise.
-    private ArrayMesh ReadMesh(byte[] raw,string kind){
+    private static byte[] ReadVertices(FileAccess file,JsonElement group){
+        int length=group.GetProperty("count").GetInt32()*20;
+        var data=group.TryGetProperty("compressedBytes",out var size)
+            ?file.GetBuffer(size.GetInt32()).Decompress(length,FileAccess.CompressionMode.Deflate)
+            :file.GetBuffer(length);
+        if(data.Length!=length)throw new InvalidOperationException("Bad vertex buffer");
+        return data;
+    }
+    private static int[]? ReadIndices(FileAccess file,JsonElement group,ref int[]? grid){
+        if(!group.TryGetProperty("indexCount",out var field))return null;
+        if(group.TryGetProperty("sharedGrid",out _))return grid??throw new InvalidOperationException("Missing terrain indices");
+        int length=field.GetInt32(),count=group.GetProperty("count").GetInt32();
+        var bytes=file.GetBuffer(length*2);
+        if(bytes.Length!=length*2||length%3!=0)throw new InvalidOperationException("Truncated index buffer");
+        var indices=new int[length];
+        for(int i=0;i<length;i++){
+            int index=BitConverter.ToUInt16(bytes,i*2);
+            if(index>=count)throw new InvalidOperationException("Mesh index out of bounds");
+            indices[(i/3)*3+2-i%3]=index;
+        }
+        if(group.GetProperty("kind").GetString()=="ground")grid=indices;
+        return indices;
+    }
+    private ArrayMesh ReadMesh(byte[] raw,string kind,int[]? indices=null){
         var size=raw.Length/20;var xyz=new Vector3[size];var normal=new Vector3[size];var color=new Color[size];
         for(int i=0;i<size;i++){
-            int b=i*20,j=(i/3)*3+2-i%3;
+            int b=i*20,j=indices==null?(i/3)*3+2-i%3:i;
             xyz[j]=new(BitConverter.ToSingle(raw,b),BitConverter.ToSingle(raw,b+4),BitConverter.ToSingle(raw,b+8));
             normal[j]=new Vector3(raw[b+12]-128,raw[b+13]-128,raw[b+14]-128).Normalized();
             color[j]=Color.Color8(raw[b+16],raw[b+17],raw[b+18],raw[b+19]);
         }
-        var arr=new Godot.Collections.Array();arr.Resize((int)Mesh.ArrayType.Max);
+        using var arr=new Godot.Collections.Array();arr.Resize((int)Mesh.ArrayType.Max);
+        if(indices!=null)arr[(int)Mesh.ArrayType.Index]=indices;
         arr[(int)Mesh.ArrayType.Vertex]=xyz;arr[(int)Mesh.ArrayType.Normal]=normal;arr[(int)Mesh.ArrayType.Color]=color;
         var mesh=new ArrayMesh();
         mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles,arr);
         mesh.SurfaceSetMaterial(0,materials[kind]);
         return mesh;
     }
-    private void Populate(JsonElement group,ArrayMesh mesh){
+    private void Populate(JsonElement group,ArrayMesh mesh,ArrayMesh? far,FileAccess file){
         string kind=group.GetProperty("kind").GetString()!, name=group.GetProperty("name").GetString()!;
 
         var instances=group.GetProperty("instances");
@@ -120,26 +188,40 @@ public partial class Valley
             land.AddChild(site.Plant);
             return;
         }
-        if(kind=="tree")foreach(var item in instances.EnumerateArray()){
-            var t=V(item);
-            if(t.X*t.X+t.Z*t.Z<Square(Boundary(Atan2(t.Z,t.X))))forest.Add(new(t.X,t.Z));
-        }
-        if(instances.GetArrayLength()==0){
+        int packed=group.TryGetProperty("instanceCount",out var number)?number.GetInt32():0;
+        if(packed==0&&instances.GetArrayLength()==0){
             land.AddChild(new MeshInstance3D{Mesh=mesh,Name=name,CastShadow=kind is "ground" or "mountain"?GeometryInstance3D.ShadowCastingSetting.Off:GeometryInstance3D.ShadowCastingSetting.On});return;
         }
         // Split vegetation into cells so distant grass and off-camera trees can be culled.
         bool small=kind is "grass" or "plant";
         var cells=new Dictionary<Vector2I,List<Transform3D>>();
-        foreach(var instance in instances.EnumerateArray()){
-            var p=V(instance);int width=small?11:24;
+        void Place(Vector3 p,float scale,float angle){
+            if(kind=="tree"&&p.X*p.X+p.Z*p.Z<Square(Boundary(Atan2(p.Z,p.X))))forest.Add(new(p.X,p.Z));
+            int width=small?11:far!=null?16:24;
             var cell=new Vector2I((int)Floor(p.X/width),(int)Floor(p.Z/width));
             if(!cells.TryGetValue(cell,out var transforms))cells[cell]=transforms=[];
-            transforms.Add(new Transform3D(new Basis(Vector3.Up,instance[4].GetSingle()).Scaled(Vector3.One*instance[3].GetSingle()),p));
+            transforms.Add(new Transform3D(new Basis(Vector3.Up,angle).Scaled(Vector3.One*scale),p));
         }
+        if(packed>0){
+            var raw=file.GetBuffer(packed*20);
+            for(int i=0;i<packed*20;i+=20)
+                Place(new(BitConverter.ToSingle(raw,i),BitConverter.ToSingle(raw,i+4),BitConverter.ToSingle(raw,i+8)),
+                    BitConverter.ToSingle(raw,i+12),BitConverter.ToSingle(raw,i+16));
+        }else foreach(var instance in instances.EnumerateArray())Place(V(instance),instance[3].GetSingle(),instance[4].GetSingle());
         foreach(var batch in cells.Values){
             var geo=new MultiMesh{TransformFormat=MultiMesh.TransformFormatEnum.Transform3D,Mesh=mesh,InstanceCount=batch.Count};
             for(int i=0;i<batch.Count;i++)geo.SetInstanceTransform(i,batch[i]);
-            land.AddChild(new MultiMeshInstance3D{Multimesh=geo,VisibilityRangeEnd=small?27:kind=="tree"?94:0,CastShadow=small?GeometryInstance3D.ShadowCastingSetting.Off:GeometryInstance3D.ShadowCastingSetting.On});
+            var near=new MultiMeshInstance3D{Multimesh=geo,VisibilityRangeEnd=small?27:kind=="tree"?94:0,CastShadow=small?GeometryInstance3D.ShadowCastingSetting.Off:GeometryInstance3D.ShadowCastingSetting.On};
+            land.AddChild(near);
+            if(far!=null){
+                var distant=new MultiMesh{TransformFormat=MultiMesh.TransformFormatEnum.Transform3D,Mesh=far,InstanceCount=batch.Count};
+                for(int i=0;i<batch.Count;i++)distant.SetInstanceTransform(i,batch[i]);
+                // Match both range origins even when the coarse silhouette is smaller.
+                var bounds=geo.GetAabb().Merge(distant.GetAabb());
+                near.CustomAabb=bounds;near.VisibilityRangeEnd=36;
+                land.AddChild(new MultiMeshInstance3D{Multimesh=distant,CustomAabb=bounds,VisibilityRangeBegin=36,
+                    VisibilityRangeEnd=94,CastShadow=GeometryInstance3D.ShadowCastingSetting.Off});
+            }
         }
     }
     private Node3D Part(string name, Node3D parent, Vector3 pos=default){
@@ -149,7 +231,7 @@ public partial class Valley
     private void LoadLand(int id){
         if(land!=null){RemoveChild(land);land.QueueFree();}
         world=id;land=new Node3D();AddChild(land);
-        forest.Clear();atlas=null;foxParts.Clear();obstacles.Clear();materials.Clear();
+        forest.Clear();atlas=null;obstacles.Clear();
         using var file=FileAccess.Open($"res://Data/land{id}.bin",FileAccess.ModeFlags.Read);
         using var document=JsonDocument.Parse(file.GetBuffer(file.Get32()));
         var data=document.RootElement;
@@ -167,11 +249,16 @@ public partial class Valley
         sites=data.GetProperty("sites").EnumerateArray().Select((p,i)=>new Patch(
             new Vector2(p[0].GetSingle(),p[1].GetSingle()),p[2].GetInt32(),i)).ToArray();
         Atmosphere(info);
-        ReadFoxes();
+        if(foxParts.Count==0)ReadFoxes();
+        int[]? grid=null;
         foreach(var group in data.GetProperty("groups").EnumerateArray()){
-            var mesh=ReadMesh(file.GetBuffer(group.GetProperty("count").GetInt32()*20),group.GetProperty("kind").GetString()!);
-            Populate(group,mesh);
+            string kind=group.GetProperty("kind").GetString()!;
+            var bytes=ReadVertices(file,group);
+            var mesh=ReadMesh(bytes,kind,ReadIndices(file,group,ref grid));
+            var far=group.TryGetProperty("farCount",out var count)?ReadMesh(file.GetBuffer(count.GetInt32()*20),kind):null;
+            Populate(group,mesh,far,file);
         }
+        if(file.GetPosition()!=file.GetLength())throw new InvalidOperationException("Unexpected terrain payload");
         actor=new Node3D();land.AddChild(actor);coat=Part("body",actor);
         tail=Part("tail",coat,new(0,.757f,.425f));head=Part("head",coat,new(0,1.085f,-.656f));
         glow=new OmniLight3D{LightColor=new Color("ff5d13"),OmniRange=2.3f,Position=new(0,.32f,1.23f)};

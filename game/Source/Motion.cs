@@ -17,8 +17,16 @@ public partial class Valley
     private static float Damp(float rate,float dt)=>1-Exp(-rate*dt);
     private static Vector2 Forward(float a)=>new(-Sin(a),-Cos(a));
     private static Vector3 XZ(Vector2 p,float y=0)=>new(p.X,y,p.Y);
-    private static void Rig(Node3D node,int kind)=>((MeshInstance3D)node).SetInstanceShaderParameter("rig",kind);
-    private static void Bend(Node3D node,Vector4 value)=>((MeshInstance3D)node).SetInstanceShaderParameter("bend",value);
+    private static readonly StringName RigParam=new("rig");
+    private readonly Vector4[] partBend=new Vector4[7],pawPoses=new Vector4[4];
+    private static void Rig(Node3D node,int kind)=>((MeshInstance3D)node).SetInstanceShaderParameter(RigParam,kind);
+    private void Bend(Node3D node,Vector4 value){
+        ((MeshInstance3D)node).SetInstanceShaderParameter(FurBend,value);
+        if(ReferenceEquals(node,coat))partBend[0]=value;
+        else if(ReferenceEquals(node,head))partBend[1]=value;
+        else if(ReferenceEquals(node,tail))partBend[2]=value;
+        else for(int i=0;i<4;i++)if(ReferenceEquals(node,feet[i])){partBend[3+i]=value;break;}
+    }
     private float brush,drenched,shake,greetingTime,greetingBlend;
     private bool met;
     private int friends;
@@ -108,14 +116,19 @@ public partial class Valley
             pitch=Math.Clamp(pitch+((held(Key.Up)?1:0)-(held(Key.Down)?1:0))*dt,-.21f,1.15f);
             return;
         }
-        Vector2 direction=new((held(Key.D)||!wasd&&held(Key.Right)?1:0)-(held(Key.A)||!wasd&&held(Key.Left)?1:0),(held(Key.S)||held(Key.Down)?1:0)-(held(Key.W)||held(Key.Up)?1:0));
+        Vector2 kbDir=new((held(Key.D)||!wasd&&held(Key.Right)?1:0)-(held(Key.A)||!wasd&&held(Key.Left)?1:0),(held(Key.S)||held(Key.Down)?1:0)-(held(Key.W)||held(Key.Up)?1:0));
+        if(kbDir.LengthSquared()>1)kbDir=kbDir.Normalized();
+        Vector2 direction=kbDir.LengthSquared()>.01f?kbDir:padMove;
         if(act>0)direction=Vector2.Zero;
         if(direction!=Vector2.Zero)rest=0;
         // Hold the original world heading while the follow camera catches up.
-        if(direction!=lastKeys||orbit>0)basisYaw=yaw;
+        // A slightly noisy analog stick must not feed the camera's own rotation
+        // back into the desired direction while strafing.
+        if(direction==Vector2.Zero||lastKeys==Vector2.Zero||orbit>0||
+            kbDir!=Vector2.Zero&&direction!=lastKeys)basisYaw=yaw;
         lastKeys=direction;
-        Vector2 wish=direction.Normalized().Rotated(-basisYaw);
-        float rate=(toggleRun?running:held(Key.Shift))?6.75f*Condition:3.37f;
+        Vector2 wish=direction.LimitLength(1).Rotated(-basisYaw);
+        float rate=(toggleRun?running:(held(Key.Shift)||padSprint))?6.75f*Condition:3.37f;
         Vector2 old=location;
         vel=vel.MoveToward(wish*rate*(1-.48f*swim),dt*(direction==Vector2.Zero?21:lift>.1f?8:18));
         if(act>0)vel=Vector2.Zero;
@@ -154,6 +167,7 @@ public partial class Valley
         lift+=vy*dt-6.65f*dt*dt;vy-=dt*13.3f;
         if(lift<=0){
             lift=vy=0;impact=.28f;
+            PulsePad(.12f,.05f,.08f);
             if(Height(location.X,location.Y)<.08f){Droplets(XZ(location));Foley("splash");}
             else if(action==2&&act>0)Scatter(places[2]);
         }
@@ -170,7 +184,7 @@ public partial class Valley
                 if(!met&&closestRoe.Greet<2.1f){
                     met=true;
                     if(!FriendHere){
-                        friends|=1<<world;Save();Chime(5);
+                        friends|=1<<world;Save();Chime(5);PulsePad(.16f,.1f,.15f);
                         Say("Neus aan neus","Een nieuwe ontmoeting in je dagboek.",5);
                     }
                 }

@@ -149,6 +149,8 @@ public partial class Valley
         Vector2 axis=dist<.018f?Vector2.Left:hock/dist;
         Vector2 knee=axis*(along*dist/reach)+new Vector2(axis.Y,-axis.X)*bend;
         Bend(feet[i],new(knee.X,knee.Y,hock.X,hock.Y));
-        ((MeshInstance3D)feet[i]).SetInstanceShaderParameter(PawPose,new Vector4(toe.X,toe.Y,roll,Math.Clamp(goal.X,-.11f,.11f)));
+        var pawPose=new Vector4(toe.X,toe.Y,roll,Math.Clamp(goal.X,-.11f,.11f));
+        pawPoses[i]=pawPose;
+        ((MeshInstance3D)feet[i]).SetInstanceShaderParameter(PawPose,pawPose);
     }
 }

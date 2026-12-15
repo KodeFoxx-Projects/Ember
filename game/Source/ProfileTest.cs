@@ -30,12 +30,17 @@ public partial class Valley
                 RequireProfile(mode.Save(TestProfile+i)==Error.Ok,"write switch settings");
             }
             hungerOn=false;staminaOn=true;
+            Adjust(4,-1);
+            RequireProfile(quality==SuperQuality&&GetViewport().Scaling3DScale==1.5f,"select 150%");
             using var file=JournalConfig();
             RequireProfile(file.Save(TestProfile)==Error.Ok,"write");
             GD.Print($"Ember profile: {Build} {string.Join(",",openings)} {musicPhrase}");
             Finish();return;
         }
         if(profileFrame==6){
+            RequireProfile(quality==SuperQuality&&GetViewport().Scaling3DScale==1.5f,"restore 150%");
+            Adjust(4,1);
+            RequireProfile(quality==AutoQuality&&GetViewport().Scaling3DScale==1,"restore automatic");
             RequireProfile(fox==2&&names[Featured.Id]=="Étoile"&&language==2&&friends==13&&memories==0x1007fff,"identity");
             RequireProfile(!hungerOn&&!Hungry&&Tired&&energy==28.75f&&food==31.75f,"condition");
             GD.Print($"Ember profile: {Build} {string.Join(",",openings)} {musicPhrase}");

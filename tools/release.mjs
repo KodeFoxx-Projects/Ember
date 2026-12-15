@@ -40,6 +40,25 @@ sync('tools/mac/Info.plist',/<key>CFBundleShortVersionString<\/key><string>[^<]+
 sync('tools/mac/Info.plist',/<key>EmberBuild<\/key><string>[^<]+<\/string>/,
  '<key>EmberBuild</key><string>'+build+'</string>');
 if(mode==='branch')console.log(branch);
+else if(mode==='draft')console.log('codex/draft/'+version+'-beta');
+else if(mode==='verify-draft'){
+ const draft=JSON.parse(read(process.argv[3]));
+ assert(draft.isDraft&&draft.isPrerelease,'Expected a draft prerelease');
+ assert.equal(draft.targetCommitish,process.env.GITHUB_SHA,'Unexpected commit');
+ const out='build/releases/'+tag;
+ const files=fs.readdirSync(out).sort();
+ assert.equal(files.length,4);
+ assert.deepEqual(draft.assets.map(a=>a.name).sort(),files);
+ for(const a of draft.assets){
+  const file=out+'/'+a.name;
+  assert.equal(a.size,fs.statSync(file).size,a.name);
+  if(a.digest)assert.equal(a.digest,'sha256:'+createHash('sha256').update(fs.readFileSync(file)).digest('hex'),a.name);
+  console.log(a.name,a.size);
+ }
+ console.log('Verified draft',draft.url);
+ if(process.env.GITHUB_STEP_SUMMARY)fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,
+  '[Ember '+tag+' · concept met vier bestanden]('+draft.url+')\n');
+}
 else if(mode==='tag')console.log(tag);
 else if(mode==='pack'){
  const out='build/releases/'+tag;
@@ -58,4 +77,4 @@ else if(mode==='pack'){
  fs.writeFileSync(out+'/SHA256SUMS.txt',sums.join('\n')+'\n');
  console.log(out);
 }else if(['check','stamp'].includes(mode))console.log('Ember',tag,branch);
-else throw Error('Use stamp, check, tag, branch or pack');
+else throw Error('Use stamp, check, tag, branch, draft, verify-draft or pack');

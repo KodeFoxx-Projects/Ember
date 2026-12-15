@@ -8,6 +8,12 @@ public partial class Valley
     private Node3D? tongue;
     private AudioStreamPlayer rumble=null!,snore=null!;
     private AudioStreamPlayer music=null!, air=null!, water=null!, bells=null!, river=null!, den=null!;
+    private AudioStreamSynchronized layers=null!;
+    private AudioStream restTheme=null!,restEcho=null!;
+    private readonly AudioEffectLowPassFilter tone=new(){CutoffHz=19000};
+    private readonly AudioEffectReverb hall=new(){RoomSize=.61f,Damping=.67f,Wet=.025f,Dry=1};
+    private static readonly StringName MusicBus="Music",AmbienceBus="Ambience",SfxBus="Sfx";
+    private int musicWorld=-1;
     private AudioStreamPlayer strings=null!,restAccent=null!,voice=null!,foley=null!,steps=null!,rainfall=null!;
     private readonly System.Collections.Generic.Dictionary<string,AudioStreamWav> sounds=[];
     private void PlayClip(AudioStreamPlayer player,string clip){
@@ -33,19 +39,53 @@ public partial class Valley
         if(clip!=null){player.Stream=Sound(clip);player.Play();}
         return player;
     }
+    private static void Bus(StringName name,params AudioEffect[] effects){
+        int index=AudioServer.GetBusIndex(name);
+        if(index<0){
+            index=AudioServer.BusCount;
+            AudioServer.AddBus();
+            AudioServer.SetBusName(index,name);
+        }
+        foreach(var effect in effects)AudioServer.AddBusEffect(index,effect);
+    }
+    private AudioStream? Track(string name,bool optional=false){
+        string path="res://Data/"+name;
+        if(FileAccess.FileExists(path+".ogg")){
+            var ogg=AudioStreamOggVorbis.LoadFromFile(path+".ogg");
+            if(ogg==null)throw new InvalidOperationException("Invalid Vorbis track "+name);
+            ogg.Loop=true;
+            return ogg;
+        }
+        return optional&&!FileAccess.FileExists(path+".wav")?null:Sound(name);
+    }
     private void Music(){
         if(music==null){
+            Bus(MusicBus,tone,hall);Bus(AmbienceBus);Bus(SfxBus);
             restAccent=Player();
             rumble=Player("Sound/purr");snore=Player("Sound/snore");rainfall=Player("Sound/rain");steps=Player();strings=Player();voice=Player();foley=Player();music=Player();river=Player();den=Player();air=Player("breeze");water=Player("brook");bells=Player();
             for(int i=0;i<6;i++)notes[i]=Sound("bell"+i,false);
+            foreach(var p in new[]{music,strings,restAccent,river,den})p.Bus=MusicBus;
+            foreach(var p in new[]{air,water,rainfall})p.Bus=AmbienceBus;
+            foreach(var p in new[]{voice,steps,bells,foley,rumble,snore})p.Bus=SfxBus;
         }
-        strings.Stream=Sound("Sound/zen"+world);strings.VolumeDb=-75;
-        // Keep only this world's part in memory. Older offline asset sets still play the strings.
-        string harp="Sound/harp"+world;
-        restAccent.Stream=FileAccess.FileExists("res://Data/"+harp+".wav")?Sound(harp):null;
+        strings.Stop();restAccent.Stop();
+        if(musicWorld==world){strings.Stream=restTheme;return;}
+        musicWorld=world;
+        restTheme=Track("Sound/zen"+world)!;
+        restEcho=Track("Sound/echo"+world,true)??restTheme;
+        strings.Stream=restTheme;strings.VolumeDb=-75;
+        restAccent.Stream=Track("Sound/harp"+world,true);
+        // One mixer start for all five looping streams. Change gains without seeking.
+        layers=new AudioStreamSynchronized{StreamCount=5};
+        string[] names=["music","Sound/dawn","Sound/dusk","Sound/night","Sound/storm"];
+        for(int i=0;i<names.Length;i++){
+            var stream=Track(names[i]+world,i>0);
+            if(stream!=null)layers.SetSyncStream(i,stream);
+            layers.SetSyncStreamVolume(i,i==0?0:-54);
+        }
         river.Stream=Sound("river"+world);river.VolumeDb=-65;river.Play();
         den.Stream=Sound("den"+world);den.VolumeDb=-65;den.Play();
-        music.VolumeDb=-45;music.Stream=Sound("music"+world);music.Play();
+        music.VolumeDb=-45;music.Stream=layers;music.Play();
     }
     private void StartRestAccent(float offset){
         if(!LiveRest||restAccent.Stream==null)return;
@@ -84,9 +124,26 @@ public partial class Valley
         float hushed=(zen?38:0)+(journal||settings?5:0)+(rest>0?18:home*7);
         float Gain(int level)=>muted||level==0?-80:20*Log10(level/8f);
         float song=Gain(musicLevel),ambient=Gain(ambientLevel);
+        float altitude=currentFront.Orbit.X;
+        float afterglow=1-Ease(.02f,.55f,Abs(altitude));
+        // Orbit.X = cos(t), so positive Y is the descending sun.
+        float dawnWeight=afterglow*Ease(-.2f,.45f,-currentFront.Orbit.Y);
+        float duskWeight=afterglow*Ease(-.2f,.45f,currentFront.Orbit.Y);
+        float deepNight=Ease(.58f,.96f,Nightfall);
+        float brightDay=(1-Nightfall)*(1-.5f*Rain);
+        float lightMix=Math.Clamp(dawnWeight*1.1f+brightDay*.62f,0,1);
+        float nightMix=Math.Clamp(Nightfall*.55f+deepNight*.55f,0,1);
         river.VolumeDb=Smooth(river.VolumeDb,song+(-52+stream*38-(zen?5:hushed)),dt*1.35f);
         den.VolumeDb=Smooth(den.VolumeDb,song+(rest>0?-11:-52+home*40),dt*1.7f);
-        music.VolumeDb=Smooth(music.VolumeDb,song+(-10-stream*4-hushed),dt*2);
+        music.VolumeDb=Smooth(music.VolumeDb,song-10-stream*4-hushed,dt*2);
+        void Layer(int i,float db)=>layers.SetSyncStreamVolume(i,Smooth(layers.GetSyncStreamVolume(i),db,Damp(1.4f,dt)));
+        Layer(0,-deepNight*6.5f-Rain*3);
+        Layer(1,-44+lightMix*38);
+        Layer(2,-44+duskWeight*38);
+        Layer(3,-44+nightMix*39);
+        Layer(4,-44+Rain*37);
+        tone.CutoffHz=Smooth(tone.CutoffHz,settings||journal?4200:19000-8400*deepNight-4700*Rain,Damp(2,dt));
+        hall.Wet=Smooth(hall.Wet,.025f+(zen?.086f:0)+Snow*Rain*.047f,Damp(1.5f,dt));
         water.VolumeDb=Smooth(water.VolumeDb,ambient+(-52+stream*34-hushed),dt*3);
         air.VolumeDb=Smooth(air.VolumeDb,ambient+(world==2?-36:-29)+13*Breeze-.22f*hushed,dt*2);
         rainfall.VolumeDb=Smooth(rainfall.VolumeDb,ambient-66+Rain*(53-16*Snow),dt*2);
@@ -113,7 +170,7 @@ public partial class Valley
     private void SetupEffects(){
         Animals();CreateVisitors();SetupDeer();SetupSeason();SetupPond();SetupTracks();SetupRays();
         tongue=Shape(head,"ed8690",Vector3.Zero,new(.03f,.025f,.08f));tongue.Visible=false;
-        drift=new ShaderMaterial{Shader=new Shader{Code=FileAccess.GetFileAsString("res://Shaders/drift.gdshader")}};
+        drift=new ShaderMaterial{Shader=CachedShader("drift")};
         drift.SetShaderParameter("snow",world==2);
         drift.SetShaderParameter("tint",new Color(world==2?"cbf9ff":world==1?"ff9641":"ffdd66"));
         var body=new SphereMesh{Radius=1,Height=2,RadialSegments=5,Rings=2,Material=drift};
@@ -129,12 +186,12 @@ public partial class Valley
         PondStep(photo?0:dt);
         Wildlife(photo?0:dt);
         Visitors(photo?0:dt);
-        lake.SetShaderParameter("clock",tick);
+        lake.SetShaderParameter(ClockParam,tick);
         UpdateDeer(photo?0:dt);
         SeasonStep(photo?0:dt);
         FadePrints();
         lights.Position=actor.Position;
-        drift.SetShaderParameter("clock",tick);
+        drift.SetShaderParameter(ClockParam,tick);
         scent.VisibleInstanceCount=Tracking?68:0;
         if(!Tracking)return;
         var to=XZ(Waypoint);

@@ -190,6 +190,7 @@ public partial class Valley
         };
         if(start==musicPhrase)start=(start+1+restRandom.Next(3))%4;
         if(!demo)musicPhrase=start;
+        strings.Stream=start%2==0?restTheme:restEcho;
         strings.VolumeDb=Min(-32,strings.VolumeDb);
         strings.Play(start*restBar*4);
         StartRestAccent(start*restBar*4);
