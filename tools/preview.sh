@@ -7,6 +7,7 @@ if [[ "${1:-}" == "--intro-test" ]]; then
     mkdir -p artifacts/opening
     "$app" --resolution 1440x864 --audio-driver Dummy -- --capture "$PWD/artifacts/opening" --intro-test > artifacts/opening/engine.log 2>&1
     grep 'Ember test: five camera paths' artifacts/opening/engine.log
+    grep 'Ember test: cold start, saved world' artifacts/opening/engine.log
     grep 'Ember test: keyboard, controller and mouse skip to fox selection OK' artifacts/opening/engine.log
     if grep -Eq 'ERROR:|Leaked instance|WARNING:' artifacts/opening/engine.log; then exit 1; fi
     exit 0
@@ -19,6 +20,8 @@ if [[ "${1:-}" == "--guide-test" ]]; then
     grep 'Ember test: mine, 5 mineral' artifacts/field/engine.log
     grep 'Ember test: 70 distinct paw sounds' artifacts/field/engine.log
     grep 'Ember test: waterfalls' artifacts/field/engine.log
+    grep 'Ember test: ice footsteps' artifacts/field/engine.log
+    grep 'Ember test: eight crystal cave returns' artifacts/field/engine.log
     if grep -Eq 'ERROR:|Leaked instance|WARNING:' artifacts/field/engine.log; then exit 1; fi
     exit 0
 fi

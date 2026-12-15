@@ -12,7 +12,37 @@ cp tools/mac/Info.plist "$base/"
 cp build/Ember.icns "$res/"
 cp build/Ember.icns "$game/"
 clang -Wall -O2 tools/mac/launcher.c -o "$base/MacOS/Ember"
-ditto "$GODOT_APP" "$res/Godot_mono.app"
+# execv makes the nested application the running app in the Dock and Cmd-Tab.
+# Verify upstream first. Brand and sign only the staged copy of the engine.
+runtime="$res/Godot_mono.app"
+codesign --verify --strict --deep --all-architectures "$GODOT_APP"
+ditto "$GODOT_APP" "$runtime"
+info="$runtime/Contents/Info.plist"
+plutil -replace CFBundleIdentifier -string be.ember.foxvalley.runtime "$info"
+plutil -replace CFBundleName -string Ember "$info"
+for key in CFBundleVersion CFBundleShortVersionString; do
+    plutil -replace "$key" -string "$(plutil -extract "$key" raw "$base/Info.plist")" "$info"
+done
+plutil -replace CFBundleDisplayName -string Ember "$info"
+plutil -replace CFBundleIconFile -string Ember.icns "$info"
+plutil -replace LSApplicationCategoryType -string public.app-category.adventure-games "$info"
+# Keep the editor's document types and asset catalog icon out of Launch Services.
+for key in CFBundleIconName CFBundleDocumentTypes UTExportedTypeDeclarations UTImportedTypeDeclarations CFBundleSignature; do
+    if plutil -extract "$key" xml1 -o - "$info" >/dev/null 2>&1; then
+        plutil -remove "$key" "$info"
+    fi
+done
+# Recent Finder versions prefer the editor's compiled app icon even with a
+# different CFBundleIconFile. Keep that catalogue out of the game bundle.
+if [[ -f "$runtime/Contents/Resources/Assets.car" ]]; then
+    mv "$runtime/Contents/Resources/Assets.car" "$stage/editor-assets.car"
+fi
+cp build/Ember.icns "$runtime/Contents/Resources/"
+if [[ -f "$runtime/Contents/CodeResources" ]]; then
+    mv "$runtime/Contents/CodeResources" "$stage/upstream-ticket"
+fi
+codesign --force --sign - --timestamp=none "$runtime"
+codesign --verify --strict --deep "$runtime"
 cp -R "$DOTNET_ROOT"/{dotnet,host,LICENSE.txt,ThirdPartyNotices.txt} "$res/dotnet/"
 cp -R "$DOTNET_ROOT/shared/Microsoft.NETCore.App" "$res/dotnet/shared/"
 node tools/desktop-data.mjs "$game"

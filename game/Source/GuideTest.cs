@@ -8,6 +8,38 @@ public partial class Valley
     // and proximity checks, but cannot read or write the player's journal.
     private bool guideTest;
     private int guideFrame;
+    private WeakReference<Node3D>? lastChamber;
+    private void Revisit(int frame){
+        // Alternate both exit paths. Wait several real frames between visits so
+        // queued nodes can leave the scene tree before the next descent.
+        int visit=frame/12;
+        switch(frame%12){
+            case 0:
+                VisitDoor();
+                lastChamber=new(hollow!);
+                calling=0;Command(Key.T);
+                break;
+            case 4:
+                RequireProfile(Underground&&echoRadius>0&&trickle is {Playing:true},"echo and water on return");
+                if(visit%2==0){
+                    SetDoorPose(Below(0),0);Command(Key.E);
+                    for(int i=0;i<14;i++)CaveStep(.1f);
+                }else{Command(Key.M);Command(Key.R);}
+                break;
+            case 6 when visit is 0 or 7:
+                // In this accelerated test only, compare live resources after
+                // the same managed collection at either end of the run.
+                GC.Collect();GC.WaitForPendingFinalizers();
+                break;
+            case 10:
+                RequireProfile(!Underground&&!journal&&land.Visible&&actor.GetParent()==land&&cam.Environment==null,
+                    "restore daylight and controls");
+                RequireProfile(lastChamber!=null&&(!lastChamber.TryGetTarget(out var old)||!GodotObject.IsInstanceValid(old)),
+                    "release previous cave");
+                GD.Print($"Ember cave return {visit+1}: {GetTree().GetNodeCount()} nodes, {OS.GetStaticMemoryUsage()/1048576} MiB static.");
+                break;
+        }
+    }
     private void VisitDoor(){
         var mouth=Cairn(5);
         SetDoorPose(mouth-mouth.Normalized()*2.75f,MathF.Atan2(-mouth.X,-mouth.Y));
@@ -16,6 +48,26 @@ public partial class Valley
         Command(Key.E);
         for(int i=0;i<14;i++)CaveStep(.1f);
         RequireProfile(Underground&&actor.GetParent()==hollow&&crossing==0,"enter "+world);
+    }
+    private void CheckIceShore(){
+        var pad=new Vector3(IceLake.X,Height(IceLake.X,IceLake.Y),IceLake.Y);
+        RequireProfile(SurfaceAt(pad).Bed==Footing.Ice,"ice steps");
+        int slot=nextPrint%TrailLength;
+        LeavePrint(pad,0);
+        RequireProfile(fadeAt[slot]>tick&&fadeAt[slot]<=tick+8,"frost print");
+        // Walk west across the snow lip into open water and back to the ice.
+        SetDoorPose(IceLake,MathF.PI*.5f);
+        for(int i=1;i<=88;i++){
+            location=IceLake+Vector2.Left*(.25f*i);
+            UpdatePose(.05f);
+        }
+        RequireProfile(!FrozenAt(location)&&swim>.9f,"open water beside ice");
+        for(int i=87;i>=40;i--){
+            location=IceLake+Vector2.Left*(.25f*i);
+            UpdatePose(.05f);
+        }
+        RequireProfile(FrozenAt(location)&&swim<.01f,"back on ice");
+        GD.Print("Ember test: ice footsteps, frost prints and swimming at the west bank OK.");
     }
     private void CheckDepths(){
         CheckDrift();CheckShoal();
@@ -29,8 +81,11 @@ public partial class Valley
         RequireProfile(echoRadius==0&&voice.Bus==CaveBus,"call in cavern");
         BelowStep(.04f);
         float front=echoRadius;
-        BelowStep(0);
+        Command(Key.P);
+        RequireProfile(photo,"enter photo in cave");
+        BelowStep(photo?0:.04f);
         RequireProfile(front>0&&echoRadius==front,"echo freezes with cave");
+        Command(Key.P);
         calling=0;
         for(int i=0;i<118;i++){
             BelowStep(.04f);MixCave(.04f,0);
@@ -70,9 +125,11 @@ public partial class Valley
             UpdatePose(.02f);Camera(.04f);CaveCamera();BelowStep();
             RequireProfile(Known(15+world,i)&&cam.Position.IsFinite(),"underground discovery "+i);
         }
+        var waterfall=trickle;
         location=Below(0)-Vector2.Down;
         Command(Key.E);
         for(int i=0;i<14;i++)CaveStep(.1f);
+        RequireProfile(waterfall==null||!waterfall.Playing,"waterfall stops on exit");
         RequireProfile(deepMusic==null&&mineReply==null,"release cavern score");
         RequireProfile(denGuests.Length==0&&trickle==null&&drips==null,"cave teardown");
         RequireProfile(echoRadius<0&&voice.Bus==SfxBus,"end cavern echo");
@@ -171,7 +228,18 @@ public partial class Valley
                 int island=(guideFrame-152)/25;
                 switch((guideFrame-152)%25){
                     case 0:Enter(island);Command(Key.M);break;
-                    case 6:Shot("region-"+island);Command(Key.M);VisitDoor();messageTimer=noteTime=hintTimer=0;break;
+                    case 6:
+                        Shot("region-"+island);
+                        for(int i=0;i<5;i++)Command(Key.Down);
+                        RequireProfile(row==5,"map to cave");
+                        Command(Key.G);
+                        for(int i=0;i<8;i++)CaveStep(.1f);
+                        RequireProfile(!journal&&!Underground&&DoorPrompt=="Daal af","travel to cave "+island);
+                        Command(Key.E);
+                        for(int i=0;i<14;i++)CaveStep(.1f);
+                        RequireProfile(Underground&&actor.GetParent()==hollow,"descend from map");
+                        messageTimer=noteTime=hintTimer=0;
+                        break;
                     case 12:
                         Shot("below-"+island);
                         for(int i=0;i<60;i++)BelowStep(.04f);
@@ -221,6 +289,7 @@ public partial class Valley
             case 334:
                 Shot("frozen-lake");
                 RequireProfile(swim<.01f&&FrozenAt(location),"ice supports fox");
+                CheckIceShore();
                 Command(Key.M);Command(Key.Down);GamepadButton(JoyButton.RightStick);
                 RequireProfile(!journal&&location.DistanceTo(Spot(1))<7,"quick travel via controller");
                 Command(Key.H);SelectChapter(16);SelectNote(3);Command(Key.G);
@@ -252,6 +321,11 @@ public partial class Valley
                 GD.Print("Ember test: waterfalls, drops, cave visitors, pause and exit OK.");
                 GD.Print("Ember test: 5 cave round trips, 20 underground discoveries, 5 floating sites and cave maps OK.");
                 GD.Print("Ember test: 50 landmarks, 12 fruits, controller guide, three languages, demo isolation and cross-island scent OK.");
+                Enter(3);break;
+            case >=384 and <480:
+                Revisit(guideFrame-384);break;
+            case 480:
+                GD.Print("Ember test: eight crystal cave returns by door and map OK.");
                 Finish();break;
         }
     }

@@ -1,8 +1,8 @@
 # Ember · Spelhandleiding
 
-[Startpagina](../README.md) · [Downloads](https://github.com/KodeFoxx-Projects/Ember/releases/tag/v0.4-beta.20261215-1347) · [Bediening](#bediening) · [Benchmark](#benchmark)
+[Startpagina](../README.md) · [Downloads](https://github.com/KodeFoxx-Projects/Ember/releases/tag/v0.4-beta.20261215-1416) · [Bediening](#bediening) · [Benchmark](#benchmark)
 
-Deze handleiding hoort bij **Ember 0.4 bèta · build 20261215-1347**. Bekijk alle [105 kaarten in 21 hoofdstukken](VELDGIDS.md) met hun bronnen.
+Deze handleiding hoort bij **Ember 0.4 bèta · build 20261215-1416**. Bekijk alle [105 kaarten in 21 hoofdstukken](VELDGIDS.md) met hun bronnen.
 
 Je staat op een pad in de **Zonvallei**. Druk op **F** en volg het gouden geurspoor naar de bramen. Zodra de actie in beeld komt, druk je op **E**. Daarmee schrijf je de eerste herinnering in je dagboek. Je bepaalt zelf waar je daarna heen gaat. Er is geen tijdslimiet.
 

@@ -2,10 +2,15 @@
 
 [Spelen](../README.md) · [Open tickets](https://github.com/KodeFoxx-Projects/Ember/issues?q=is%3Aissue%20is%3Aopen) · [Releaseprocedure](RELEASING.md)
 
-**[Ember 0.4 · 20261215-1347](https://github.com/KodeFoxx-Projects/Ember/releases/tag/v0.4-beta.20261215-1347)** is de huidige GitHub-release. De tag en de releasebranch wijzen naar dezelfde commit. De documentatie op `main` is daarna bijgewerkt met ontwikkelnummer 20261215-1405. Met **I** zie je welke build je test.
+**[Ember 0.4 bèta · 20261215-1416](https://github.com/KodeFoxx-Projects/Ember/releases/tag/v0.4-beta.20261215-1416)** bevat de Mac-correcties. De [uitgave van 1347](https://github.com/KodeFoxx-Projects/Ember/releases/tag/v0.4-beta.20261215-1347) blijft beschikbaar. Met **I** zie je welke build je test.
 
 ## Stand van 0.4
 
+- [x] [#11 · Intro en pictogram](https://github.com/KodeFoxx-Projects/Ember/issues/11) · Op de M5 miste de eerste start van 1347 twee landschappen. De proef in 1416 controleert de vijf scènes na een gesimuleerde laadpauze, de drie manieren om over te slaan en het herstel van de spelerkeuzes. Het icoon van de actieve app is vergeleken met dat van Finder op 32, 128 en 256 pixels.
+- [x] [#12 · Grotten en ijs](https://github.com/KodeFoxx-Projects/Ember/issues/12) · Op Metal zijn de vijf ingangen bereikbaar via de kaart. Echo, pauzeren in fotomodus, twee watervallen, natte vacht, opdrogen, pootafdrukken en de overgang naar zwemmen zijn gecontroleerd. De kristalgrot is acht keer achter elkaar verlaten via de kaart en de deur. Elke keer keerde het aantal knooppunten terug naar 4.328.
+- [ ] Herhaal de [Windows-test voor 1416](BUILD-Windows.md#controle-op-windows-voor-1416) op een fysieke pc. De controles voor de M1, batterij, Developer ID, notarisatie, hardwarecontroller en de volledige luisterproef blijven open.
+
+- [x] [#6 · M5 op netvoeding](https://github.com/KodeFoxx-Projects/Ember/issues/6) · Beide [benchmarkreeksen van 1416](COMMS-DEV.md) adviseerden 100%. Op 1920 × 1152 gaven de standaardmetingen 59,58 fps op 100% en 60,00 fps op 83%.
 - [x] [#10 · Releaseworkflow](https://github.com/KodeFoxx-Projects/Ember/issues/10) · De beide taken gebruiken setup-node 7.2.0. Linux en macOS slaagden zonder waarschuwing over Node 20. De vier gedownloade bijlagen kwamen overeen met de SHA-256-waarden. De Windows-download doorliep de intro en de drie manieren om over te slaan.
 
 - [x] 105 veldnotities, 95 verschillende bronnen, 3 talen. De kaarten hebben eigen sleutels en laten bestaande dagboeken intact. Voor de browser zijn 68 kaarten bereikbaar.

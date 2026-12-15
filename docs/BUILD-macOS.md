@@ -2,9 +2,9 @@
 
 [Startpagina](../README.md) · [Windows x64](BUILD-Windows.md) · [Spelhandleiding](MANUAL.md) · [Ondertekening](SIGNING.md) · [Releases](RELEASING.md)
 
-Deze gids is voor een **Mac met Apple Silicon**. Het app-pakket richt zich op macOS 14 of hoger en gebruikt Metal. Wil je alleen spelen, pak dan de [Mac-download](https://github.com/KodeFoxx-Projects/Ember/releases/tag/v0.4-beta.20261215-1347) uit. De engine en de .NET-runtime zitten in de app.
+Deze gids is voor een **Mac met Apple Silicon**. Het app-pakket richt zich op macOS 14 of hoger en gebruikt Metal. Wil je alleen spelen, pak dan de [Mac-download](https://github.com/KodeFoxx-Projects/Ember/releases/tag/v0.4-beta.20261215-1416) uit. De engine en de .NET-runtime zitten in de app.
 
-Deze gids hoort bij **Ember 0.4 bèta · build `20261215-1347`**. Gebruik voor dezelfde broncode de tag `v0.4-beta.20261215-1347`. Controleer bij een lokale build in **Over Ember** met **I** of je de verwachte versie en het juiste buildnummer ziet.
+Deze gids hoort bij **Ember 0.4 bèta · build `20261215-1416`**. Gebruik voor dezelfde broncode de tag `v0.4-beta.20261215-1416`. Controleer bij een lokale build in **Over Ember** met **I** of je de verwachte versie en het juiste buildnummer ziet.
 
 Start de uitgepakte app. Controleer onder **O → Beeld → Beeldkwaliteit** het percentage bij Automatisch, eerst in een venster en daarna op volledig scherm. Laat in elke stand minstens een minuut speeltijd voorbijgaan. Noteer de uitkomst in [#6](https://github.com/KodeFoxx-Projects/Ember/issues/6). De Bluetooth- en CoreAudio-proef staat in [#7](https://github.com/KodeFoxx-Projects/Ember/issues/7).
 
@@ -35,7 +35,7 @@ open build/Ember.app
 
 De versiecontrole meldt beschikbare updates met exitcode **2**. De gewone build haalt de nieuwste stabiele versies van de .NET SDK, Godot .NET en Three.js op. De scripts controleren de downloads, installeren de tools lokaal in `.tools/` en zetten de browsermodules in `web/vendor/`. Een losse installatie van Godot of .NET en een stap met `npm install` zijn overbodig.
 
-De build genereert modellen, werelden en muziek, maakt `build/Ember.html`, test de Three.js-spellogica en compileert de C#-game. Als laatste bundelt en ondertekent het script `build/Ember.app` lokaal. Deze bèta is nog niet door Apple genotariseerd.
+De build gebruikt de Mac-tool `iconutil` voor Finder en het Dock. De build genereert modellen, werelden en muziek, maakt `build/Ember.html`, test de Three.js-spellogica en compileert de C#-game. Als laatste bundelt en ondertekent het script `build/Ember.app` lokaal. Deze bèta is nog niet door Apple genotariseerd.
 
 ## Dagelijks ontwikkelen
 
@@ -51,7 +51,7 @@ Voer de opdrachten uit vanuit de hoofdmap. Sluit de vorige spelversie voordat je
 | Alle lokale handtekeningen in de app controleren | `node tools/mac/sign.mjs audit build/Ember.app` |
 | Na een volledige Mac-build ook het Windows-pakket maken | `node tools/windows.mjs` |
 
-Gebruik na wijzigingen in `tools/valley.mjs` of `tools/score.mjs` een volledige build. De app bevat een eigen kopie van de spelbestanden. Losse bewerkingen in `game/` worden pas na opnieuw bundelen zichtbaar in de app.
+Gebruik na wijzigingen in `tools/valley.mjs` of `tools/score.mjs` een volledige build. De app bevat een eigen kopie van de spelbestanden. Het pakket controleert eerst de oorspronkelijke Godot-bundel. Voor het Dock krijgen de kopie in de app en de starter dezelfde naam, versie en hetzelfde door `iconutil` gemaakte pictogram. Zie de [twee lokale handtekeningen](SIGNING.md). Losse bewerkingen in `game/` worden pas na opnieuw bundelen zichtbaar in de app.
 
 ## Controleren
 
@@ -60,7 +60,7 @@ Gebruik na wijzigingen in `tools/valley.mjs` of `tools/score.mjs` een volledige 
 3. Open `build/Ember.html` in een desktopbrowser met WebGL 2. Test **Over Ember** met **I** vanaf het startscherm en de instellingen. Sluit met **Esc** en controleer of je naar het juiste scherm terugkeert.
 4. Optioneel maakt `bash tools/reel.sh` een gameplayvideo met muziek in `build/Ember-Preview.mp4`. Voor de aparte film over de rustmodus gebruik je `bash tools/reel.sh --rest`. Met `bash tools/reel.sh --visits` maak je `build/Ember-Momenten.mp4` met het wassen, het slapen en de twee landingen. Voor een tweede codering van bestaande gameplaybeelden gebruik je `bash tools/reel.sh --encode`.
 
-Draai `bash tools/preview.sh --guide-test`. Deze proef controleert onder meer de oude herinneringen, 50 vindplaatsen, vijf afdalingen en terugtochten, twintig vondsten in de grotten, vijf mijnkaarten, snelreizen, twaalf fruitsoorten, de nieuwe geluidsvarianten en 32 combinaties van meditaties. Vergelijk in `artifacts/field/` de drie talen, de kaart en het beeld van Duinvlucht. Vergelijk ook `after-rain.png` en `dry-trail.png` en bekijk `frozen-lake.png`, `below-map.png`, `foundry.png`, `mine-map.png` en de beelden `spring-0.png` tot en met `spring-4.png`. De test gebruikt een eigen profiel en opent geen externe bronnen.
+Draai `bash tools/preview.sh --guide-test`. De proef controleert ook acht terugtochten uit de kristalgrot, het verdwijnen van de watervalgeluiden bij de uitgang en de oversteek van het ijs naar open water en terug. Deze proef controleert onder meer de oude herinneringen, 50 vindplaatsen, vijf afdalingen en terugtochten, twintig vondsten in de grotten, vijf mijnkaarten, snelreizen, twaalf fruitsoorten, de nieuwe geluidsvarianten en 32 combinaties van meditaties. Vergelijk in `artifacts/field/` de drie talen, de kaart en het beeld van Duinvlucht. Vergelijk ook `after-rain.png` en `dry-trail.png` en bekijk `frozen-lake.png`, `below-map.png`, `foundry.png`, `mine-map.png` en de beelden `spring-0.png` tot en met `spring-4.png`. De test gebruikt een eigen profiel en opent geen externe bronnen.
 
 Controleer in een gewone sessie met geluid of de [veldgids](VELDGIDS.md) 21 hoofdstukken met samen 105 kaarten telt. Reis via **G** of **R3** naar een genummerde bestemming op de kaart en daarna via de gids naar een vondst in het wortelgewelf. Ga met **E** bij het blauwe licht de mijn in. Roep met **T** en controleer de lichtreactie en de muzikale echo. Probeer **G** op de mijnkaart, **E** bij de deur terug naar het gewelf en **M → R** naar buiten.
 

@@ -15,6 +15,10 @@ const rock=JSON.parse(fs.readFileSync('game/Data/Geology/rock_face_01_1k.gltf','
 for(const buffer of rock.buffers)
  assert.equal(fs.statSync('game/Data/Geology/'+buffer.uri).size,buffer.byteLength,buffer.uri);
 assert.equal(rock.accessors[rock.meshes[0].primitives[0].indices].count,20174*3);
+for(const index of Object.values(rock.meshes[0].primitives[0].attributes)){
+ const a=rock.accessors[index],view=rock.bufferViews[a.bufferView];
+ assert.equal(view.byteStride*a.count,view.byteLength,'rock vertex stride');
+}
 const images=['kodefoxx.jpg',...rock.images.map(i=>'Geology/'+i.uri)];
 for(const surface of ['ground','face'])for(const channel of ['diff','nor_gl','arm'])
  images.push('Geology/textures/rock_'+surface+'_'+channel+'_1k.jpg');

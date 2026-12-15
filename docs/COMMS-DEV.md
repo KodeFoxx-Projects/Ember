@@ -2,6 +2,18 @@
 
 [Ontwikkelbord](BOARD.md) · [Oorspronkelijke overdracht](OPTIMIZATION-HANDOVER.md) · [Windows](BUILD-Windows.md) · [macOS](BUILD-macOS.md)
 
+## 15 december 2026 · 0.4 bèta 20261215-1416 op Apple M5
+
+De eerste proef op macOS 27.2.1 met de Mac-download van 1347 miste de eerste twee landschappen. Een volgende start toonde de vijf scènes. De cameraklok in 1416 telt per beeld hoogstens 80 ms mee. Gebruik `bash tools/preview.sh --intro-test` met de uitgepakte app in `EMBER_APP`. De test voert een eerste stap van negen seconden in en bewaart zestien opnamen. Controleer ook een schermvullende start met CoreAudio.
+
+De native Mac-verpakking gebruikt `iconutil` voor de klassieke en Retina-formaten. Finder en het actieve proces tonen dezelfde vos. De geneste bundel heeft een eigen identificatie, de weergavenaam Ember en het buildnummer van de game. Controleer beide lokale handtekeningen volgens de [ondertekeningsgids](SIGNING.md).
+
+Op deze Mac kon Zig 0.15.2 het hulpprogramma voor Windows-pictogrammen niet koppelen. De Mac-bouwroute schrijft de tien icoonformaten en hun groep rechtstreeks naar een Windows-resourcebestand. Windows zelf gebruikt nog steeds `Ember.rc`. Bij de Mac-proef zijn de tien afbeeldingen ook via de groep in de uiteindelijke EXE vergeleken met de ICO.
+
+De uitgepakte Mac-app doorliep de herstart met dertig portretten en twee reeksen van vijftien proeven. Apple M5, macOS 27.2.1, netvoeding, Metal 4, 1920 × 1152, 60 Hz. De standaardreeks gaf 59,58 fps op 100% en 60,00 op zowel 83% als 67%. De tweede reeks gaf 35,51 op 150%, 59,40 op 100% en 60,00 op 83%. Beide adviseerden 100%. Het Koperwoud was op die stand het zwaarst met 58,03 en 57,21 fps. De bekende melding over de twee textuurformaten bij FSR staat nog in het uitgebreide log. Volledig scherm werkte bij 3420 × 2146.
+
+Na acht versnelde terugtochten uit de kristalgrot bleven telkens 4.328 knooppunten over. De test laat bij de eerste en laatste terugkeer ongebruikte C#-objecten opruimen. Godot rapporteerde 284 en 279 MiB statisch geheugen. Deze meting betreft de proef op de M5. De gewone game dwingt geen geheugenopruiming af.
+
 ## 15 december 2026 · Ember 0.4 bèta 20261215-1347
 
 De broncode en de release gebruiken hetzelfde buildnummer. De [spelhandleiding](MANUAL.md) beschrijft de aangepaste bediening.

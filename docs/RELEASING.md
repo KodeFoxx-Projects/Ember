@@ -2,6 +2,8 @@
 
 [Startpagina](../README.md) · [Mac-build](BUILD-macOS.md) · [Windows-build](BUILD-Windows.md) · [Ondertekening](SIGNING.md) · [Bord](BOARD.md)
 
+**De Mac-correcties van 0.4 staan in [bèta 20261215-1416](https://github.com/KodeFoxx-Projects/Ember/releases/tag/v0.4-beta.20261215-1416).** Gebruik de tag `v0.4-beta.20261215-1416` om deze versie met de juiste scripts te testen. Een nieuwe bèta laat de voorgaande stabiele download beschikbaar.
+
 **Ember 0.4 · `20261215-1347`**. De [release](https://github.com/KodeFoxx-Projects/Ember/releases/tag/v0.4-beta.20261215-1347) verscheen via `codex/release/0.4-beta` en is daarna als **Latest** gemarkeerd. De tag, de vier bijlagen en de controlesommen bleven gelijk. Gebruik de tag om deze uitgave te reproduceren. Houd de fysieke proeven bij op het [ontwikkelbord](BOARD.md).
 
 Gebruik `main` voor de geïntegreerde ontwikkeling van 0.4. De gepubliceerde branches voor 0.1 en 0.2 blijven bestaan. Een correctie binnen dezelfde reeks krijgt een nieuw buildnummer in de tijdzone Europe/Brussels.

@@ -43,14 +43,15 @@ public partial class Valley
         if(InPuddle(new(pos.X,pos.Z))){
             matGround.SetShaderParameter(SplashParam,new Vector3(pos.X,pos.Z,tick));return;
         }
-        if(FrozenAt(new(pos.X,pos.Z)))return;
+        // A faint frost mark lasts a few strides on bare ice, longer in powder.
+        bool ice=FrozenAt(new(pos.X,pos.Z));
         int slot=nextPrint++%TrailLength;
         var normal=new Vector3(Height(pos.X-.05f,pos.Z)-Height(pos.X+.05f,pos.Z),.1f,
             Height(pos.X,pos.Z-.05f)-Height(pos.X,pos.Z+.05f)).Normalized();
         var axis=XZ(-Forward(angle)).Slide(normal).Normalized();
         var stamp=new Basis(normal.Cross(axis),normal,axis).Scaled(Vector3.One*Featured.Size);
         prints[slot]=new Transform3D(stamp,pos+Vector3.Up*.014f);
-        fadeAt[slot]=tick+(world==2?10:4);
+        fadeAt[slot]=tick+(ice?2.2f+5.8f*powderDepth:world==2?10:4);
         trail.SetInstanceTransform(slot,prints[slot]);
         if(nextPrint<=TrailLength)trail.VisibleInstanceCount=nextPrint;
     }

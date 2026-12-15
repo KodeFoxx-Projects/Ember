@@ -1,8 +1,14 @@
-# Ember 0.4 bèta · build 20261215-1347
+# Ember 0.4 bèta · build 20261215-1416
 
 De vos met de gouden vonk is het nieuwe pictogram voor Windows en Mac. Bij het starten neemt de camera je mee door vijf werelden. Met **Esc**, een klik of de Xbox-knop **A** kom je meteen bij de voskeuze.
 
-**Nieuw in deze build**
+**Verbeterd in 1416**
+
+- Ook bij een trage eerste start zie je de vijf landschappen. De klok van de intro slaat bij een laadpauze geen hele scène meer over.
+- Finder en de draaiende Mac-app gebruiken hetzelfde vosicoon, ook op kleine formaten.
+- Op het bevroren meer vervagen de pootafdrukken geleidelijk. In verse sneeuw blijven ze langer staan. De waterval valt stil zodra je de grot verlaat.
+
+**Nieuw in 0.4**
 
 - Roep met **T** of **B** in de donkere grotten. Een lichtgolf trekt langs de kristallen. Loop in Bloesemdal en Duinbaai door de waterval om de vacht nat te zien worden.
 - Open op het Maanmeer de kaart, kies **Bevroren meer** en druk op **G** of **R3**. Op de webkaart vind je de sneeuwvlok onder **Stenen**.
@@ -47,6 +53,6 @@ Gebruik het pakket voor jouw platform en controleer met **I** dat je de gewenste
 | Windows x64 | Pak de volledige zip uit en open Ember.exe. Bij problemen met Vulkan kun je Ember-D3D12.cmd gebruiken. |
 | WebGL 2 | Open het HTML-bestand in je browser. Deze lichtere versie bevat de vijf werelden, kaart, doorgangen, fruit, 68 natuurkaarten, muziek, roepjes, stapgeluiden en demo. De ondergrondse kamers, uitgebreide dieren, weerscyclus, zenmodus en benchmark horen bij de desktopgame. |
 
-De uitgepakte Windows-build doorliep de automatische speltest en de profielherstart op de RTX 4080 met Vulkan. Bij 1920 × 1061 adviseerde de benchmark 100% en haalde deze stand gemiddeld 59,95 fps. De fysieke Mac-proeven voor deze versie staan open voor [icoon en intro](https://github.com/KodeFoxx-Projects/Ember/issues/11), [grotten en ijs](https://github.com/KodeFoxx-Projects/Ember/issues/12), [beeldkwaliteit op M5](https://github.com/KodeFoxx-Projects/Ember/issues/6) en [Xbox en geluid](https://github.com/KodeFoxx-Projects/Ember/issues/7).
+De Mac-proeven op de M5 staan bij [intro en pictogram](https://github.com/KodeFoxx-Projects/Ember/issues/11) en [grotten en ijs](https://github.com/KodeFoxx-Projects/Ember/issues/12). De Windows-test op de RTX 4080 gold voor 1347. De [Windows-proef voor 1416](https://github.com/KodeFoxx-Projects/Ember/issues/1), de [Xbox-proef](https://github.com/KodeFoxx-Projects/Ember/issues/7) en [notarisatie](https://github.com/KodeFoxx-Projects/Ember/issues/2) blijven open.
 
 [Handleiding](https://github.com/KodeFoxx-Projects/Ember/blob/main/docs/MANUAL.md) · [Wijzigingen](https://github.com/KodeFoxx-Projects/Ember/blob/main/CHANGELOG.md) · [Probleem melden](https://github.com/KodeFoxx-Projects/Ember/issues/new/choose)

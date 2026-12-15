@@ -4,11 +4,11 @@
 
 Mac en Windows gebruiken dezelfde C#-game, shaders, modellen, muziek en vertalingen. Het Windows-pakket bevat de x64-versies van Godot .NET en de .NET-runtime. De pakketstructuur en de uitvoerbare bestanden worden tijdens de build gecontroleerd. Zie het [ontwikkelbord](BOARD.md) voor de automatische Windows-test en de resterende speelproeven.
 
-Deze gids hoort bij **Ember 0.4 bèta · build `20261215-1347`**. Gebruik voor dezelfde broncode de tag `v0.4-beta.20261215-1347`.
+Deze gids hoort bij **Ember 0.4 bèta · build `20261215-1416`**. Gebruik voor dezelfde broncode de tag `v0.4-beta.20261215-1416`.
 
 Start de uitgepakte 0.4-game met **`Ember.exe`**. Deze gebruikt de meegeleverde .NET-runtime en geeft extra argumenten zoals `--gpu-index 1` door aan Godot. Controleer het GPU-nummer op je eigen pc. De voorkeurssymbolen voor NVIDIA en AMD in de starter garanderen geen adapterkeuze in het aparte Godot-proces. Bij problemen met Vulkan kun je `Ember-D3D12.cmd` proberen. `Ember.cmd` blijft de directe Godot-route.
 
-**Alleen spelen?** Pak de [Windows-download](https://github.com/KodeFoxx-Projects/Ember/releases/tag/v0.4-beta.20261215-1347) volledig uit en dubbelklik op `Ember\Ember.exe`. Houd de mappen `engine`, `dotnet` en `Valley` naast het startbestand.
+**Alleen spelen?** Pak de [Windows-download](https://github.com/KodeFoxx-Projects/Ember/releases/tag/v0.4-beta.20261215-1416) volledig uit en dubbelklik op `Ember\Ember.exe`. Houd de mappen `engine`, `dotnet` en `Valley` naast het startbestand.
 
 ## Eerste build op een pc
 
@@ -33,7 +33,7 @@ De controle geeft exitcode **2** als er stabiele updates beschikbaar zijn. De ge
 
 Gebruik `node tools/windows.mjs --locked` om te bouwen met de versies uit `versions.json`. Deze variant hergebruikt de gedownloade archieven en kan zonder netwerk draaien zodra de volledige cache voor die versies aanwezig is. Ontbrekende archieven vereisen internet.
 
-De eerste volledige build haalt ook FFmpeg voor Vorbis en Zig voor de x64-starter op. [De downloadadressen en controlesommen](../tools/desktop-tools.mjs) liggen vast. Beide programma’s blijven in `.tools/`. Een volledige build met `--locked` hergebruikt de archieven. Na wijzigingen aan muziek kun je ook `node tools/score.mjs --ogg`, `node tools/web.mjs` en `node tools/check.mjs --ogg` achter elkaar uitvoeren.
+De eerste volledige build haalt ook FFmpeg voor Vorbis en Zig voor de x64-starter op. [De downloadadressen en controlesommen](../tools/desktop-tools.mjs) liggen vast. Beide programma’s blijven in `.tools/`. Een volledige build met `--locked` hergebruikt de archieven. Bij het bouwen van de Windows-starter op een Mac worden de tien afbeeldingen in `Ember.ico` rechtstreeks in `Ember.res` verpakt. Windows gebruikt `Ember.rc`. Beide routes controleren de ingesloten pictogrammen. Na wijzigingen aan muziek kun je ook `node tools/score.mjs --ogg`, `node tools/web.mjs` en `node tools/check.mjs --ogg` achter elkaar uitvoeren.
 
 ## Dagelijks ontwikkelen
 
@@ -63,17 +63,17 @@ Expand-Archive -LiteralPath .\build\Ember-Windows-x64.zip -DestinationPath $test
 Start-Process -FilePath (Join-Path $testMap "Ember\Ember-Test.cmd") -Wait
 ```
 
-## Controle op Windows voor 1347
+## Controle op Windows voor 1416
 
-1. Controleer op de pc de SHA-256 van de zip en start de uitgepakte `Ember.exe`. Druk op **I** voor build 20261215-1347. Voer de automatische test hieronder uit. Noteer GPU, driver, beeldscherm, resolutie, Vulkan of D3D12 en de aanbevolen stand bij [#1](https://github.com/KodeFoxx-Projects/Ember/issues/1). Meet zo mogelijk ook een geïntegreerde GPU voor [#3](https://github.com/KodeFoxx-Projects/Ember/issues/3).
-2. Controleer in `field.log` de regels met `70 distinct paw sounds`, `30 varied calls`, `5 cave round trips` en `waterfalls`. Vergelijk `after-rain.png` met `dry-trail.png` en bekijk `spring-4.png`, `below-map.png` en `frozen-lake.png`.
+1. Controleer op de pc de SHA-256 van de zip en start de uitgepakte `Ember.exe`. Druk op **I** voor build 20261215-1416. Voer de automatische test hieronder uit. Noteer GPU, driver, beeldscherm, resolutie, Vulkan of D3D12 en de aanbevolen stand bij [#1](https://github.com/KodeFoxx-Projects/Ember/issues/1). Meet zo mogelijk ook een geïntegreerde GPU voor [#3](https://github.com/KodeFoxx-Projects/Ember/issues/3).
+2. Controleer in `field.log` de regels met `70 distinct paw sounds`, `30 varied calls`, `5 cave round trips`, `waterfalls`, `ice footsteps` en `eight crystal cave returns`. Vergelijk `after-rain.png` met `dry-trail.png` en bekijk `spring-4.png`, `below-map.png` en `frozen-lake.png`.
 3. Luister bij een gewone start met geluid. Kies met **R** regen en laat de bui minstens twintig seconden vallen. Schakel naar zon en wandel door de plassen. Vergelijk je voetstappen met sneeuw, ijs, zand en grotsteen. Roep meermaals met **T**, begroet een ree en blijf vervolgens een tijdje rustig staan. Loop de zeegrot in en uit en controleer of de waterval wegvalt.
 4. Test **E** bij de ingang, het geurspoor naar een ondergrondse vondst, **M → R** en de terugweg via **E**. Open via **H** een gevonden kaart en controleer de bron met **U**. Wissel van taal en ga na een herstart na of de ontdekking bewaard is. Test daarna ook de controller en de wissel terug naar toetsenbord en muis.
 5. Controleer in een gewone sessie met geluid of de [veldgids](VELDGIDS.md) 21 hoofdstukken met samen 105 kaarten telt. Reis via **G** of **R3** naar een genummerde bestemming op de kaart en daarna via de gids naar een vondst in het wortelgewelf. Ga met **E** bij het blauwe licht de mijn in. Roep met **T** en controleer de lichtreactie en de muzikale echo. Probeer **G** op de mijnkaart, **E** bij de deur terug naar het gewelf en **M → R** naar buiten.
 
 ## Automatische test op een fysieke Windows-pc
 
-Dubbelklik op `Ember\Ember-Test.cmd` als je de test nog niet met PowerShell hebt gestart. Voor deze stap zijn Godot en .NET al in de zip aanwezig. Laat het spel op de voorgrond staan tot het zelf sluit. De test start op 1920 × 1152, controleert onder meer volledig scherm en doorloopt de vijf werelden in drie kwaliteitsstanden. Daarna start het spel twee keer met een apart dagboek voor naam, taal, de vier verzorgingsstanden en de variatie van de rustscènes. Het simuleert per kwaliteitsstand vijf minuten rust en maakt dertig portretten van vossen. De laatste stap voert `--guide-test` uit voor de veldgids, fruitsoorten en meditaties. Bekijk `field.log`, `island-map.png`, `field-guide.png`, `guide-en.png`, `guide-fr.png`, `drift.png`, `foundry.png` en `mine-map.png` in dezelfde tijdelijke map. Je eigen dagboek blijft ongemoeid.
+Dubbelklik op `Ember\Ember-Test.cmd` als je de test nog niet met PowerShell hebt gestart. Voor deze stap zijn Godot en .NET al in de zip aanwezig. Laat het spel op de voorgrond staan tot het zelf sluit. De test start op 1920 × 1152, controleert onder meer volledig scherm en doorloopt de vijf werelden in drie kwaliteitsstanden. Daarna start het spel twee keer met een apart dagboek voor naam, taal, de vier verzorgingsstanden en de variatie van de rustscènes. Het simuleert per kwaliteitsstand vijf minuten rust en maakt dertig portretten van vossen. Vervolgens simuleert `--intro-test` een vertraging van negen seconden en controleert het of alle vijf landschappen en de voskeuze verschijnen. Kijk in `intro.log` en vergelijk de zestien beelden. De laatste stap voert `--guide-test` uit voor de veldgids, fruitsoorten en meditaties. Bekijk `field.log`, `island-map.png`, `field-guide.png`, `guide-en.png`, `guide-fr.png`, `drift.png`, `foundry.png` en `mine-map.png` in dezelfde tijdelijke map. Je eigen dagboek blijft ongemoeid.
 
 Na een geslaagde test opent Verkenner een nieuwe map onder `%TEMP%` met een naam als `Ember-test-1234-5678`. Bekijk de schermafbeeldingen en controleer `engine.log`, `benchmark.json`, `write.log` en `read.log`. Bij een fout toont het opdrachtvenster het pad naar het logbestand. De automatische test gebruikt de stille audiodriver `Dummy`. Voor een geluidscontrole gebruik je de gewone starter.
 

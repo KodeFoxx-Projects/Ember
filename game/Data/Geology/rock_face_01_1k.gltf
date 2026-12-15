@@ -124,18 +124,21 @@
       "buffer": 0,
       "byteLength": 133272,
       "byteOffset": 0,
+      "byteStride": 12,
       "target": 34962
     },
     {
       "buffer": 0,
       "byteLength": 133272,
       "byteOffset": 133272,
+      "byteStride": 12,
       "target": 34962
     },
     {
       "buffer": 0,
       "byteLength": 88848,
       "byteOffset": 266544,
+      "byteStride": 8,
       "target": 34962
     },
     {

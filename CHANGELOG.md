@@ -1,5 +1,13 @@
 # Wijzigingen in Ember
 
+## 0.4 bèta · Mac en grotten · 20261215-1416
+
+- De openingsfilm houdt elk landschap in beeld als het laden of de eerste Metal-render langer duurt. De test simuleert een wachttijd van negen seconden en controleert de voskeuze na Esc, een klik en de A-knop.
+- Het Finder-icoon blijft ook klein herkenbaar. De draaiende Mac-app heeft nu de naam en het pictogram van Ember. De pakketbouw verifieert de originele engine en ondertekent de aangepaste kopie lokaal.
+- Op het Maanmeer blijven nu kort pootafdrukken op het ijs achter. Verse sneeuw verlengt hun levensduur. De waterval stopt meteen bij het verlaten van een grot.
+- De Mac-bouwroute koppelt de tien Windows-icoonformaten rechtstreeks aan de starter. Dit verhelpt een fout in de lokale verwerking van `Ember.rc` op Apple Silicon.
+- De veldgidsproef controleert alle vijf routes via de kaart, het zwemmen naast de ijsplaat en acht terugtochten uit de kristalgrot. De Windows-test voert nu ook de introproef uit.
+
 ## Ontwikkeling · 20261215-1405
 
 - De startpagina toont de drie downloads, bewegende spelbeelden en twee opnamen uit de nieuwe grotten. GitHub markeert de uitgave van 1347 als **Latest**. De tag, de spelbestanden en de controlesommen zijn ongewijzigd.

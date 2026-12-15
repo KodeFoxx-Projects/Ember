@@ -46,12 +46,16 @@ const images=sizes.map((n,i)=>{
 fs.writeFileSync('build/Ember.ico',Buffer.concat([table,...images]));
 fs.writeFileSync('build/Ember.png',png(256));
 
-function chunk(type,payload){
- const header=Buffer.alloc(8);
- header.write(type);header.writeUInt32BE(payload.length+8,4);
- return Buffer.concat([header,payload]);
+// Finder expects legacy small representations in addition to the Retina
+// PNGs. Let the system encoder produce both from the same transparent source.
+if(process.platform==='darwin'){
+ const folder='build/Ember.iconset';
+ fs.mkdirSync(folder,{recursive:true});
+ for(const n of [16,32,128,256,512]){
+  fs.writeFileSync(folder+'/icon_'+n+'x'+n+'.png',png(n,true));
+  fs.writeFileSync(folder+'/icon_'+n+'x'+n+'@2x.png',png(2*n,true));
+ }
+ execFileSync('/usr/bin/iconutil',['-c','icns',folder,'-o','build/Ember.icns']);
+ console.log('Ember.icns (16–1024)');
 }
-const macSizes={icp4:16,icp5:32,icp6:64,ic07:128,ic08:256,ic09:512,ic10:1024,ic11:32,ic12:64,ic13:256,ic14:512};
-const icons=Object.entries(macSizes).map(([id,n])=>chunk(id,png(n,true)));
-fs.writeFileSync('build/Ember.icns',chunk('icns',Buffer.concat(icons)));
-console.log('Ember.ico (16–256), Ember.png (256) and Ember.icns (16–1024)');
+console.log('Ember.ico (16–256), Ember.png (256)');

@@ -10,7 +10,6 @@ public partial class Valley
     private bool introTest;
     private int introWorld,openingShot,openingShots,earlyShots,lateShots;
     private float introWeather,introTick;
-    private ulong introStart;
     private int introForecast;
     private readonly record struct Flight(int Region,Vector3 From,Vector3 Through,Vector3 Toward,Vector3 To,
         Vector3 Focus,Vector3 Horizon,float Fov);
@@ -29,7 +28,6 @@ public partial class Valley
         Intro=true;IntroTime=0;openingShot=-1;openingShots=earlyShots=lateShots=0;
         forecast=0;
         FlyOver(0,0);
-        introStart=Time.GetTicksMsec();
     }
     private bool SkipIntro(InputEvent e){
         if(e is InputEventJoypadButton {Pressed:true,ButtonIndex:JoyButton.A or JoyButton.Start or JoyButton.B} button){
@@ -50,8 +48,11 @@ public partial class Valley
         lastNavX=lastNavY=0;RefreshHud();
     }
     private void IntroStep(double delta){
-        // Wall time includes streaming the next island under a dark transition.
-        IntroTime=(Time.GetTicksMsec()-introStart)*.001f;
+        // A cold Metal pipeline or a slow island load can block display for seconds.
+        // Advance on rendered frames so a stall cannot consume an unseen shot.
+        if(GetWindow().Mode==Window.ModeEnum.Minimized)return;
+        if(introTest&&IntroTime==0)delta=9; // Replay the first-launch stall without sleeping.
+        IntroTime+=Min((float)delta,.08f);
         if(IntroTime>=20){EndIntro();return;}
         int shot=Math.Min(4,(int)(IntroTime/4));
         float t=IntroTime*.25f-shot;
@@ -109,15 +110,21 @@ public partial class Valley
             using var image=GetViewport().GetTexture().GetImage();
             RequireProfile(image.SavePng($"{captureDir}/selection.png")==Error.Ok,"fox selection image");
             GD.Print($"Ember test: five camera paths in {IntroTime:F2}s, automatic fox selection OK.");
+            // Repeat from a non-default world, with an existing fox and journal.
+            Enter(2);fox=2;OpenDen(false);
+            names[Featured.Id]="Étoile";language=2;memories=0x1007fff;
             StartIntro();
-            using var key=new InputEventKey{Keycode=Key.Space,Pressed=true};
-            RequireProfile(SkipIntro(key)&&!Intro&&choosing&&world==introWorld,"skip to selection");
+            using var key=new InputEventKey{Keycode=Key.Escape,Pressed=true};
+            RequireProfile(SkipIntro(key)&&!Intro&&choosing&&world==2,"escape to selection");
             StartIntro();
             using var pad=new InputEventJoypadButton{ButtonIndex=JoyButton.A,Pressed=true};
             RequireProfile(SkipIntro(pad)&&!Intro&&choosing&&world==introWorld,"controller skip to selection");
             StartIntro();
             using var mouse=new InputEventMouseButton{ButtonIndex=MouseButton.Left,Pressed=true};
             RequireProfile(SkipIntro(mouse)&&!Intro&&choosing&&world==introWorld,"mouse skip to selection");
+            RequireProfile(world==2&&fox==2&&preview==fox&&language==2&&names[Featured.Id]=="Étoile"
+                &&memories==0x1007fff,"journal after intro");
+            GD.Print("Ember test: cold start, saved world, fox, name, language and memories OK.");
             GD.Print("Ember test: keyboard, controller and mouse skip to fox selection OK.");
             Finish();
         }else{GD.PushError("Missing opening shots");Finish(1);}

@@ -2,7 +2,7 @@
 
 [Mac-build](BUILD-macOS.md) · [Releaseprocedure](RELEASING.md) · [Issue #2](https://github.com/KodeFoxx-Projects/Ember/issues/2)
 
-De gewone build ondertekent de launcher lokaal en bewaart de handtekeningen van Godot en Microsoft. Dat volstaat voor lokale ontwikkeling. Voor distributie buiten de Mac App Store biedt [sign.mjs](../tools/mac/sign.mjs) drie afzonderlijke acties. Alleen `notarize` uploadt de game naar Apple. De twee schrijvende acties maken elk een **nieuwe map** met een kopie. Ze overschrijven geen bestaande uitvoer of bronapp.
+Vanaf 0.4-bèta 1416 controleert de gewone build eerst de oorspronkelijke Godot-handtekening. Alleen de kopie in de tijdelijke verpakking krijgt de naam, het pictogram en de versie van Ember. De oude notarisatie van de editor hoort bij de oorspronkelijke bundel en wordt niet meegeleverd. De ingebedde app en de starter krijgen elk een lokale ad-hochandtekening. De Microsoft-bestanden behouden hun handtekeningen. Dat volstaat voor lokale ontwikkeling. Voor distributie buiten de Mac App Store biedt [sign.mjs](../tools/mac/sign.mjs) drie afzonderlijke acties. Alleen `notarize` uploadt de game naar Apple. De twee schrijvende acties maken elk een **nieuwe map** met een kopie. Ze overschrijven geen bestaande uitvoer of bronapp.
 
 Voer de opdrachten uit vanuit de projectmap op een Mac met Node.js 24 of hoger en de Xcode Command Line Tools. Gebruik een vertrouwde Ember-build. Controleer bij een gedownloade release eerst de SHA-256 van het oorspronkelijke archief.
 

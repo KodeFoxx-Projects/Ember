@@ -122,6 +122,9 @@ public partial class Valley
         if(Foundry)ClearFoundry();
         else{ClearCaveWater();ClearCaveLife();ClearCaveDetails();voice.Bus=SfxBus;}
         Foundry=false;
+        // QueueFree runs at the end of the frame. Silence the spatial sources
+        // before restoring outdoor acoustics, even on a same-frame map jump.
+        trickle?.Stop();drips?.Stop();
         trickle=drips=null;
         hollow.QueueFree();hollow=null;lantern=null;
         land.Visible=true;cam.Environment=null;Rain=oldRain;Snow=oldSnow;Breeze=oldWind;
