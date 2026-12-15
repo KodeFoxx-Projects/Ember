@@ -126,11 +126,14 @@ function fox(spec){
   for(let i=from;i<n;i++)bytes[20*i+19]=id;
  }
  const finish=name=>end(spec.id+'.'+name,'fox');
- const wide=ice?1.27:sand?.93:1, deep=ice?1.15:1;
- const bib=fur;
+ const wide=ice?1.27:sand?.91:1, deep=ice?1.15:sand?.94:1;
+ const bib=gray?0xaf6543:fur;
  coat([[-.7,.79,.02,.02],[-.56,.75,.22,.33],[-.35,.72,.28,.34],[.04,.71,.237,.27],[.33,.72,.265,.29],[.5,.71,.21,.23],[.59,.7,.04,.05]]
   .map(([z,y,w,h])=>[z,y,w*wide,h*deep]),
-  (q,i,h)=>h<-.66&&q<5?cream:gray?h>.7?0x656771:h<-.32?side:i%3===0?0x87898c:fur:h>.68?light:h<-.32?side:fur);
+  (q,i,h)=>h<-.66&&q<5?cream:
+   gray?h>.7?0x656771:h<-.16?side:i%3===0?0x87898c:fur:
+   fire?h>.89||q===2&&h>.02?0x6a2441:h>.53?rust:h<-.32?side:fur:
+   h>.68?light:h<-.32?side:fur);
  ball([0,.89,-.47],[.268*wide,.407*deep,.28],bib,14,10,.65);
  ball([0,.775,-.591],[.239*wide,.32*deep,.18*deep],cream,13,9,.75);
  for(let s of [-1,1])for(let i=0;i<4;i++)stick([s*.19*wide,.73+i*.084,-.51],[s*(.225+i*.016)*wide,.55+i*.086,-.38],.083,0,i===0?cream:bib);
@@ -138,61 +141,103 @@ function fox(spec){
   const a=TAU*i/16;
   ball([.249*sin(a),.925,-.414+.22*cos(a)],[.126,.223,.118],i%3?fur:cream,8,6,.86)
  }
- if(fire)for(let s of [-1,1])for(let i=0;i<5;i++){
-  stick([s*.125,1.016-.024*i,-.41+.075*i],[s*.23,1.337-.062*i,-.136+.098*i],.103,0,i%2?light:0xff5d1c,8)
+ if(fire)for(let s of [-1,1])for(let i=0;i<4;i++){
+  stick([s*.111,1.016-.024*i,-.41+.075*i],[s*.17,1.192-.051*i,-.13+.098*i],.094,0,i%2?rust:0xd43a30,8)
  }
  finish('body');
  const muzzle=ice?.77:sand?.86:1;
- coat([[-.533,-.055,0,0],[-.46,-.04,.092,.073],[-.378,-.032,.142,.102],[-.31,-.011,.185,.157],[-.25,.011,.233,.206],[-.207,.035,.262,.241],[-.032,.04,.323,.289],[.136,.056,.285,.262],[.244,.041,.19,.19],[.302,.02,.001,.001]]
-  .map(([z,y,w,h])=>[z*muzzle,y,w*(ice?1.11:1),h*(ice?1.09:1)]),
-  (q,i,h)=>h<((q<=5)?-.21:-.49)?cream:gray?h<-.09?cream:h>.7?light:q<5?0x60595b:fur:h>.7?light:fur,32);
+ const faceWidth=ice?1.11:1;
+ const snout=sand?.84:ice?1.05:gray?.96:.92;
+ coat([[-.533,-.055,0,0],[-.46,-.04,.092*snout,.073],[-.378,-.032,.142*snout,.102],[-.31,-.011,.185,.157],[-.25,.011,.233,.206],[-.207,.035,.262,.241],[-.032,.04,.323,.289],[.136,.056,.285,.262],[.244,.041,.19,.19],[.302,.02,.001,.001]]
+  .map(([z,y,w,h])=>[z*muzzle,y,w*faceWidth,h*(ice?1.09:1)]),
+  (q,i,h)=>h<(q<=5?-.21:-.49)?cream:
+   gray?h<-.09?cream:h>.7?light:q<4?0x71686a:fur:
+   fire&&q<5&&h<.5?0x753048:h>.7?light:fur,32);
  for(let s of [-1,1]){
-  const X=x=>x*s*(ice?1.11:1);
+  const X=x=>x*s*faceWidth;
   for(let i=0;i<3;i++){
    stick([X(.19),-.053+i*.041,-.045],[X(.326+.023*i),-.152+i*.068,.058],.101,0,i===2?fur:cream,8)
   }
   if(gray){
-   stick([X(.208),.05,-.253],[X(.096),-.034,-.43],.038,.009,soot,8);
-   ball([X(.216),-.038,-.185],[.074,.059,.095],cream,10,7,.7);
-   stick([X(.265),.055,-.132],[X(.267),-.052,.102],.055,.084,0x95614a);
+   stick([X(.265),.055,-.132],[X(.267),-.052,.102],.055,.084,0xab6137);
   }
-  // A convex almond-shaped cornea on the tangent of the cheek. Both the
-  // coloured iris and the pupil conform to the dome, even in profile.
-  const ey=sand?.985:ice?.86:gray?.84:fire?.865:.835, eye=n;
-  const outward=[.786*s,0,-.619],sideways=[.619*s,0,.786];
-  const eyePoint=(u,v,d)=>add([X(.208),.051,-.257*muzzle],add(mul(sideways,u*ey),[outward[0]*d*ey,(v+u*.125)*ey,outward[2]*d*ey]));
-  const dome=(u,v)=>.043-.024*min(1.46,sq(u/.073)+sq(v/.064));
-  const iris=ice?0x5ca4b6:fire?0xff8024:sand?0xb96327:gray?0xc2874d:0xc57124;
-  const pupil=0x18131c;
-  const bands=[[.006,.007],[.032,.042],[.037,.048],[.048,.052],[.057,.059],[.071,.066],[.078,.075]];
+  // Local corneal coordinates. The lids taper into two unequal corners.
+  // The gray fox has an oval pupil, the fennec a larger, darker eye.
+  const ey=sand?.975:ice?.81:gray?.87:.89,eye=n;
+  const outward=unit([.786*s/faceWidth,0,-.619/muzzle]),sideways=[.619*s*faceWidth,0,.786*muzzle];
+  const slope=sand?.065:ice?.09:gray?.105:fire?.15:.062;
+  const eyePoint=(u,v,d)=>[X(.208+ey*(u*.619+d*.786)),.051+(v+u*slope)*ey,(-.257+ey*(u*.786-d*.619))*muzzle];
+  const dome=(u,v)=>.033-.016*min(1.55,sq(u/.079)+sq(v/.059));
+  const iris=ice?0x967646:fire?0xff9f2d:sand?0x8c4b28:gray?0xae6933:0xdc8329;
+  const aperture=sand?1.19:ice?.99:gray?1.035:fire?1.04:1.10;
+  const pupil=sand?.031:gray?.027:ice?.023:fire?.019:.023;
+  const bands=[[pupil,.034],[.035,.037],[.046,.04],[.059,.044],[.068,.047],[.076,.052],[.087,.059]];
+  // Keep the upper lash line, feather the lower lid into the local coat.
+  const upper=ice?0x343140:sand?0x543325:gray?0x423338:fire?0x532238:0x572a22;
+  const lower=ice?0x6a6774:sand?0x9c6639:gray?0x756158:fire?0x923339:0x99512f;
+  const surround=ice?0xadb9ca:gray?0x877979:sand?0xcd8c53:fire?0x892c40:0xb74a1c;
+  const normal=(u,v)=>unit(add(outward,add(mul(sideways,5.75*u),[0,10.3*v,0])));
+  const ring=(k,t)=>{
+   let u=-.006,v=.002;
+   if(k>=0){
+    const [w,h]=bands[k],corner=cos(t);
+    u=w*corner-(k<2?.006:k<4?.003:0);
+    v=h*sin(t)*aperture*(1-.46*sq(u/.087));
+    if(v<0)v*=.84;
+   }
+   return [eyePoint(u,v,dome(u,v)-(k===6?.018:0)),normal(u,v)];
+  };
   for(let j=0;j<32;j++){
-   const a=j*TAU/32;
-   const point=(k,t)=>{
-    if(k<0)return eyePoint(-.009,.005,dome(-.009,.005));
-    const [w,h]=bands[k],dl=k<2?-.009:k<4?-.005:0;
-    const u=w*cos(t)+dl,v=h*sin(t)*(1-.13*abs(cos(t)))+(k<2?.004:0);
-    return eyePoint(u,v,dome(u,v)-(k===6?.019:0));
-   };
+   const a=j*TAU/32,b=(j+1)*TAU/32;
+   const lit=.8-.39*sin(a)+.082*sin(a*13)+.061*cos(a*7);
    for(let k=0;k<bands.length;k++){
-    const c=k<2?pupil:k<4?mul(tint(iris),(.8-.42*sin(a)+.11*sin(a*13))*(k===2?.76:1)):k===4?0x44202a:0x311d23;
-    const p0=point(k-1,a),p1=point(k,a),p2=point(k,a+TAU/32),p3=point(k-1,a+TAU/32);
-    tri(p0,p1,p2,c,outward);if(k>0)tri(p0,p2,p3,c,outward);
+    const c=k===0?0x130f16:k<4?mul(tint(iris),lit*(k===1?.8:k===2?1:.73)):
+     k===4?0x342021:k===5?(sin(a)>0?upper:lower):surround;
+    const [p0,n0]=ring(k-1,a),[p1,n1]=ring(k,a),[p2,n2]=ring(k,b),[p3,n3]=ring(k-1,b);
+    tri(p0,p1,p2,c,outward,.94,[n0,n1,n2]);if(k>0)tri(p0,p2,p3,c,outward,.94,[n0,n2,n3]);
    }
   }
-  tag(eye,186);
+  // Store the normalised distance along the lid in the spare tag channel.
+  // This keeps the blink arc anchored on either skull, including the broad polar face.
+  const bytes=new Uint8Array(data),positions=new Float32Array(data);
+  for(let i=eye;i<n;i++){
+   const u=(abs(positions[5*i])/faceWidth-.208)*.619+(positions[5*i+2]/muzzle+.257)*.786;
+   bytes[20*i+19]=Math.round(186+49*u/(ey*.087));
+  }
   const gleam=n;
-  for(const [u,v,r] of [[-.022,.025,.014],[.014,-.015,.006]]){
-   ball(eyePoint(u,v,dome(u,v)+.002),[r,r*.97,r],0xfffdf4,12,8,.95);
+  for(const [u,v,r] of [[-.018,.019,.0108],[.014,-.013,.0047]]){
+   // The catchlight follows the cornea so it vanishes at grazing angles.
+   // Building a thin patch also removes the two little spheres per eye.
+   const glint=(a,b)=>eyePoint(a,b,dome(a,b)+.0014);
+   const edge=t=>glint(u+1.15*r*cos(t),v+r*sin(t));
+   const center=glint(u,v),axis=normal(u,v);
+   for(let j=0;j<12;j++)tri(center,edge(TAU*j/12),edge(TAU*(j+1)/12),0xfffdf4,axis,.95);
   }
   tag(gleam,255);
-  for(let w of [-1,0,1]){
-   stick([X(.09),-.064+w*.017,-.418*muzzle],[X(.274+w*.016),-.084+w*.046,-.37*muzzle],.0018,.0006,cream,5)
+  // A short, tapered tear mark follows the cheek, ending before the muzzle.
+  if(!ice){
+   const ink=gray?0x4c3b39:sand?0xb7794b:fire?0x6d263c:0xb04b24;
+   const a=[X(.195),.022,-.303*muzzle],b=[X(.19),.04,-.31*muzzle];
+   const tip=gray?[X(.145*snout),-.017,-.378*muzzle]:[X(.17),.007,-.335*muzzle];
+   tri(a,b,tip,ink,outward);
+   tri(a,b,[X(.218),.029,-.277*muzzle],ink,outward);
   }
-  ball([X(.212),.147,-.211*muzzle],[.039,.014,.026],brow,11,7,.89);
-  stick([X(.038),-.099,-.492*muzzle],[X(.139),-.104,-.372*muzzle],.009,.004,soot);
+  for(let w of [-1,0,1]){
+   const root=[X(.095*snout),-.064+w*.017,-.418*muzzle],tip=[X(.274+w*.016),-.084+w*.046,-.37*muzzle];
+   const arch=add(mix(root,tip,.45),[0,.011,-.016]);
+   stick(root,arch,.0018,.0012,ice?inner:soot,4);
+   stick(arch,tip,.0012,.0004,ice?fur:cream,4);
+  }
+  // Taper the light guard hairs into the cheek instead of a separate brow spot.
+  stick([X(.183),.124,-.233*muzzle],[X(.243),.148,-.159*muzzle],.016,.005,ice?light:brow,8);
+  const corner=[X(.139*snout),-.092,-.37*muzzle];
+  stick([X(.041*snout),-.102,-.486*muzzle],corner,.007,.004,soot);
+  stick(corner,[X(.174),-.067,-.318*muzzle],.004,.0007,soot,5);
  }
- ball([0,-.013,-.509*muzzle],[.077,.046,.048],soot,11,7,.82);
- ball([0,.012,-.509*muzzle-.023],[.031,.01,.015],0x78605d);
+ const nose=sand?.79:ice?.87:gray?.89:1;
+ ball([0,-.013,-.509*muzzle],[.071*nose,.043*nose,.046*nose],soot,14,8,.87);
+ for(let s of [-1,1])ball([s*.031*nose,-.01,-.509*muzzle-.039*nose],[.017*nose,.012*nose,.007*nose],0x130f16,8,5,.88);
+ ball([0,.016*nose,-.509*muzzle-.026*nose],[.026*nose,.005,.009],0x776762,9,5,.94);
  // Scale the skull, muzzle and ears as a unit about the neck socket.
  const skull=gray?.88:spec.id==='red'?.845:1;
  function headPart(name){
@@ -206,28 +251,28 @@ function fox(spec){
  headPart('head');
  for(let s of [-1,1]){
   if(ice){
-   ball([s*.218,.254,.006],[.112,.16,.099],fur,14,8,.79);
-   ball([s*.218,.281,-.057],[.07,.098,.048],inner,12,8,.79)
+   ball([s*.208,.258,.006],[.112,.143,.099],fur,14,8,.79);
+   ball([s*.208,.283,-.059],[.062,.073,.042],0xc0c0c6,12,8,.79)
   }else if(sand||fire){
    // A shallow concave ear with a lifted rim and soft inner lining.
-   const contour=sand?[[.066,.197],[.152,.49],[.405,.833],[.474,.857],[.503,.756],[.485,.483],[.389,.217],[.277,.102]]
+   const contour=sand?[[.066,.197],[.134,.486],[.334,.735],[.467,.794],[.516,.759],[.545,.61],[.51,.415],[.396,.222],[.277,.102]]
                      :[[.07,.19],[.136,.371],[.326,.62],[.327,.468],[.385,.515],[.35,.241],[.287,.125]];
    const center=[s*(sand?.298:.227),sand?.392:.29,-.026];
    const edge=contour.map(([x,y])=>[s*x,y,-.097+.1*y]);
    const inside=edge.map(v=>add(mix(v,center,.196),[0,0,-.026]));
    for(let j=0;j<edge.length;j++){
     const u=(j+1)%edge.length,front=[0,0,-1];
-    const rim=sand?light:soot;
+    const rim=sand?cream:soot;
     tri(edge[j],edge[u],inside[j],rim,front);tri(inside[j],inside[u],edge[u],rim,front);
     tri(inside[j],inside[u],center,j%3===0?0xffc299:inner,front);
-    tri(edge[j],edge[u],add(center,[0,0,.179]),sand?fur:j<3?soot:rust,[0,0,1])
+    tri(edge[j],edge[u],add(center,[0,0,.179]),sand?j===3?0xb87040:fur:j<3?soot:rust,[0,0,1])
    }
   }else{
-   const a=[s*.078,.213,-.106],b=[s*.311,.117,-.008],c=[s*.245,.522,.031],d=[s*.169,.196,.14],e=[s*.234,.247,-.053];
+   const a=[s*.078,.213,-.106],b=[s*.311,.117,-.008],c=[s*(gray?.292:.245),gray?.488:.522,.031],d=[s*.169,.196,.14],e=[s*.234,.247,-.053];
    const rim=gray?0x4d4644:soot;
    for(let [x,y,z,k] of [[a,b,e,rim],[a,e,c,rim],[b,c,e,rim],[a,d,c,rim],[b,d,c,rim],[a,b,d,fur]])
     tri(x,y,z,k,sub(mix(x,y,.5),[s*.193,.22,.038]));
-   tri([s*.12,.22,-.113],[s*.282,.163,-.043],[s*.235,.438,-.024],inner,[0,0,-1]);
+   tri([s*.12,.22,-.113],[s*.282,.163,-.043],[s*(gray?.273:.235),gray?.411:.438,-.024],inner,[0,0,-1]);
    stick([s*.094,.213,.05],[s*.237,.389,.065],.074,.016,light);
   }
   headPart(s>0?'earR':'earL')
@@ -243,7 +288,7 @@ function fox(spec){
   }
  }else{
   coat(tail.map(([z,y,w,h])=>[z*(ice?.91:1),y,w*wide,h*wide]),(q,i,h)=>{
-   if(gray)return q>6||h>.79?soot:h<-.41?light:fur;
+   if(gray)return q>6||h>.88?soot:h<-.41?light:fur;
    if(sand)return q>6?soot:h<-.29?cream:fur;
    if(ice)return h<-.31?side:h>.33?light:fur;
    return q>6||(q===6&&i%3!==0)?cream:q===1?rust:h<-.25?0xcf4315:h>.4?light:fur

@@ -4,6 +4,8 @@
 
 Mac en Windows gebruiken dezelfde C#-game, shaders, modellen, muziek en vertalingen. Het Windows-pakket bevat de x64-versies van Godot .NET en de .NET-runtime. De pakketstructuur en de uitvoerbare bestanden worden tijdens de build gecontroleerd. De uitvoering op een echte Windows-pc moet in deze bèta nog worden bevestigd.
 
+Deze gids volgt **0.3 in ontwikkeling · `20261215-0600`**. De extra teststarter `Ember-Test.cmd` hoort bij het nieuwe ontwikkelpakket. De openbare download is nog 0.2.
+
 **Alleen spelen?** Pak de [Windows-download](https://github.com/KodeFoxx-Projects/Ember/releases) volledig uit en dubbelklik op `Ember\Ember.cmd`. Houd de mappen `engine`, `dotnet` en `Valley` naast het startbestand.
 
 ## Eerste build op een pc
@@ -29,7 +31,7 @@ De controle geeft exitcode **2** als er stabiele updates beschikbaar zijn. De ge
 
 Gebruik `node tools/windows.mjs --locked` om te bouwen met de versies uit `versions.json`. Deze variant hergebruikt de gedownloade archieven en kan zonder netwerk draaien zodra de volledige cache voor die versies aanwezig is. Ontbrekende archieven vereisen internet.
 
-## Uitpakken en spelen
+## Uitpakken en testen
 
 De build maakt `build/Ember-Windows-x64.zip` en `build/Ember.html`. Het script genereert de modellen en audio, test de Three.js-versie, compileert het C#-project en controleert de architectuur van de gebundelde programma’s.
 
@@ -38,18 +40,26 @@ Pak de zip voor iedere test uit in een nieuwe map. Zo gebruik je geen bestanden 
 ```powershell
 $testMap = Join-Path $env:TEMP ("Ember-" + [guid]::NewGuid().ToString("N"))
 Expand-Archive -LiteralPath .\build\Ember-Windows-x64.zip -DestinationPath $testMap
-Start-Process -FilePath (Join-Path $testMap "Ember\Ember.cmd")
+Start-Process -FilePath (Join-Path $testMap "Ember\Ember-Test.cmd") -Wait
 ```
+
+## Automatische test op een fysieke Windows-pc
+
+Dubbelklik op `Ember\Ember-Test.cmd` als je de test nog niet met PowerShell hebt gestart. Voor deze stap zijn Godot en .NET al in de zip aanwezig. Laat het spel op de voorgrond staan tot het zelf sluit. De test start op 1920 × 1152, controleert onder meer volledig scherm en doorloopt de vijf werelden in drie kwaliteitsstanden. Hij laat je eigen dagboek ongemoeid.
+
+Na een geslaagde test opent Verkenner een nieuwe map onder `%TEMP%` met een naam als `Ember-test-1234-5678`. Bekijk de schermafbeeldingen en controleer `engine.log` en `benchmark.json`. Bij een fout toont het opdrachtvenster het pad naar het logbestand. De automatische test gebruikt de stille audiodriver `Dummy`. Voor een geluidscontrole gebruik je de gewone starter.
 
 ## Checklist op de doelmachine
 
-1. Start de game uit de uitgepakte map. Wissel met **O** van taal. Sluit de game en open haar opnieuw om de opgeslagen keuze te controleren.
+1. Start `Ember\Ember.cmd`. Controleer versie en buildnummer met **I**. Wissel met **O** van taal en geef je vos een naam. Controleer na herstart of beide keuzes bewaard zijn.
 2. Test in venster en met **G** op volledig scherm. Start op het keuzescherm met **K** de benchmark, wacht op alle vijftien proeven en probeer **Advies toepassen**.
 3. Wandel met de pijltjes, ren met **Shift** en spring met **Spatie**. Kijk of de camera soepel meedraait en of je kunt zoomen. Probeer **M**, **E**, **T** en **X** bij fruit, water en dieren. Luister ook naar de wisselende muziek.
 4. Test **P** en **Enter**. De PNG en `journal.cfg` staan in `%APPDATA%\Godot\app_userdata\Ember\`. Ga met **V** terug naar het startscherm, schakel de demo in met **D** en druk op **Enter**. Controleer met **Esc** of je eigen voortgang behouden blijft.
 5. Open `build/Ember.html` in een actuele desktopbrowser met WebGL 2 voor een afzonderlijke visuele controle van de browserversie.
 
-Bij een fout zijn de buildcode, Windows-versie, GPU, driverversie, resolutie en reproductiestappen nuttig voor een [ticket](https://github.com/KodeFoxx-Projects/Ember/issues). Controleer logfragmenten op privégegevens voordat je ze deelt.
+De gewone benchmark met **K** bewaart `%APPDATA%\Godot\app_userdata\Ember\benchmark.json` naast het dagboek. Elke volledige meting via **K** vervangt dit rapport. De tijdelijke testmap van `Ember-Test.cmd` blijft apart. Beide rapporten blijven lokaal en bevatten de build, het platform, de GPU, de resolutie, de vijftien metingen en het advies.
+
+Voor [ticket #1](https://github.com/KodeFoxx-Projects/Ember/issues/1) zijn beide routes op een fysieke Windows-pc nodig. Noteer de buildcode, Windows-versie, GPU, driverversie, resolutie en eventuele reproductiestappen. Gebruik voor [ticket #3](https://github.com/KodeFoxx-Projects/Ember/issues/3) een pc met geïntegreerde GPU en vergelijk het advies met vijf minuten gewoon spelen. Controleer logfragmenten op privégegevens voordat je ze deelt.
 
 ## Windows-pakket samenstellen op de Mac
 

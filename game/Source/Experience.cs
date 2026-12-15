@@ -8,7 +8,7 @@ public partial class Valley
     private Node3D? tongue;
     private AudioStreamPlayer rumble=null!,snore=null!;
     private AudioStreamPlayer music=null!, air=null!, water=null!, bells=null!, river=null!, den=null!;
-    private AudioStreamPlayer strings=null!,voice=null!,foley=null!,steps=null!,rainfall=null!;
+    private AudioStreamPlayer strings=null!,restAccent=null!,voice=null!,foley=null!,steps=null!,rainfall=null!;
     private readonly System.Collections.Generic.Dictionary<string,AudioStreamWav> sounds=[];
     private void PlayClip(AudioStreamPlayer player,string clip){
         if(!sounds.TryGetValue(clip,out var wav))sounds[clip]=wav=Sound("Sound/"+clip,false);
@@ -19,9 +19,11 @@ public partial class Valley
     private readonly AudioStreamWav[] notes=new AudioStreamWav[6];
     private AudioStreamWav Sound(string name,bool loop=true){
         var bytes=FileAccess.GetFileAsBytes("res://Data/"+name+".wav");
+        // score.mjs writes canonical PCM16 WAVs. Count sample frames, not individual channels.
+        int channels=BitConverter.ToUInt16(bytes,22),rate=BitConverter.ToInt32(bytes,24);
         return new AudioStreamWav{
-            Data=bytes.AsSpan(44).ToArray(),MixRate=24000,Stereo=true,
-            Format=AudioStreamWav.FormatEnum.Format16Bits,LoopEnd=(bytes.Length-44)/4,
+            Data=bytes.AsSpan(44).ToArray(),MixRate=rate,Stereo=channels==2,
+            Format=AudioStreamWav.FormatEnum.Format16Bits,LoopEnd=(bytes.Length-44)/(2*channels),
             LoopMode=loop?AudioStreamWav.LoopModeEnum.Forward:AudioStreamWav.LoopModeEnum.Disabled
         };
     }
@@ -33,13 +35,48 @@ public partial class Valley
     }
     private void Music(){
         if(music==null){
+            restAccent=Player();
             rumble=Player("Sound/purr");snore=Player("Sound/snore");rainfall=Player("Sound/rain");steps=Player();strings=Player();voice=Player();foley=Player();music=Player();river=Player();den=Player();air=Player("breeze");water=Player("brook");bells=Player();
             for(int i=0;i<6;i++)notes[i]=Sound("bell"+i,false);
         }
         strings.Stream=Sound("Sound/zen"+world);strings.VolumeDb=-75;
+        // Keep only this world's part in memory. Older offline asset sets still play the strings.
+        string harp="Sound/harp"+world;
+        restAccent.Stream=FileAccess.FileExists("res://Data/"+harp+".wav")?Sound(harp):null;
         river.Stream=Sound("river"+world);river.VolumeDb=-65;river.Play();
         den.Stream=Sound("den"+world);den.VolumeDb=-65;den.Play();
         music.VolumeDb=-45;music.Stream=Sound("music"+world);music.Play();
+    }
+    private void StartRestAccent(float offset){
+        if(!LiveRest||restAccent.Stream==null)return;
+        restAccent.VolumeDb=-56;
+        restAccent.Play(offset);
+    }
+    private void MixRest(float dt,float song){
+        // Both tracks and the shot clock wait together while inspecting the journal or settings.
+        bool paused=LiveRest&&(settings||journal||photo);
+        if(strings.StreamPaused!=paused)strings.StreamPaused=paused;
+        if(restAccent.StreamPaused!=paused)restAccent.StreamPaused=paused;
+        if(song<=-80)strings.VolumeDb=restAccent.VolumeDb=-80;
+        if(paused)return;
+        strings.VolumeDb=Smooth(strings.VolumeDb,song+(zen?-8+RestDynamics:-69),dt*(zen?1.26f:2.5f));
+        if(!zen&&strings.Playing&&strings.VolumeDb< -58)strings.Stop();
+        if(!restAccent.Playing)return;
+        if(!LiveRest){
+            restAccent.VolumeDb=Smooth(restAccent.VolumeDb,-72,dt*2.5f);
+            if(restAccent.VolumeDb< -58||zen)restAccent.Stop();
+            return;
+        }
+        float rise=take.Kind switch{
+            Moment.Snowflake=>7+2*FlakeContact, Moment.Water or Moment.Twilight=>8,
+            Moment.Above or Moment.ValleyView=>6, Moment.Moth or Moment.Robin=>4,
+            Moment.Drizzle=>3, Moment.Stretch=>2, Moment.Scent=>-4,
+            Moment.Nap=>-14, Moment.Listen or Moment.Neighbour=>-6, _=>-2
+        };
+        float swell=Ramp(Progress,0,.27f,.7f,1);
+        float weather=Rain*(4*Snow-3)-1.5f*Breeze;
+        float target=song-20+rise*swell+weather+.5f*RestDynamics+2*Sin(.12f*zenAge);
+        restAccent.VolumeDb=Smooth(restAccent.VolumeDb,target,Damp(.79f,dt));
     }
     private void MixAudio(float dt){
         float stream=Math.Clamp(1-Height(location.X,location.Y)*.51f,0,1);
@@ -57,8 +94,7 @@ public partial class Valley
         bells.VolumeDb=ambient-11;voice.VolumeDb=ambient-9;foley.VolumeDb=ambient-11;
         rumble.VolumeDb=Smooth(rumble.VolumeDb,ambient+(zen||Meeting?-22+Wash*6-Doze*48:-72),Min(1,dt*3));
         snore.VolumeDb=Smooth(snore.VolumeDb,ambient-72+Doze*54,Min(1,dt*4));
-        strings.VolumeDb=Smooth(strings.VolumeDb,song+(zen&&!settings?-8:zen?-16:-69),dt*(zen?1.26f:2.5f));
-        if(!zen&&strings.Playing&&strings.VolumeDb< -58)strings.Stop();
+        MixRest(dt,song);
     }
     private void Chime(int id){
         bells.Stream=notes[id];bells.Play();
@@ -86,6 +122,7 @@ public partial class Valley
         for(int i=0;i<dots.InstanceCount;i++)dots.SetInstanceTransform(i,Transform3D.Identity);
         lights=new MultiMeshInstance3D{Multimesh=dots,CastShadow=GeometryInstance3D.ShadowCastingSetting.Off};
         land.AddChild(lights);
+        petals=glints=null;
         scent=Sparks(68,new Color("ffce63"));
     }
     private void Effects(float dt){

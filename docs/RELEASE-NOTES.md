@@ -1,14 +1,16 @@
-# Ember 0.2 bèta
+# Ember 0.3 bèta · in ontwikkeling
 
-Blijf bij de start even staan en druk op **T**. Het ree komt dichterbij, buigt naar je toe en loopt nog even mee. Spring je te vroeg, dan schrikt het.
+Ga in het Koperwoud met **X** zitten. Misschien rekt de vos zich uit en kijkt hij een dwarrelend blad na. Probeer het nog eens bij het Maanmeer. Een sneeuwvlok kan precies op zijn neus belanden.
 
-- Verken Bloesemdal en Duinbaai en wandel door de grotten tussen de vijf werelden. De eerste vijftien herinneringen uit 0.1 blijven bewaard.
-- Kies een vos, geef hem met **N** een naam en volg met **F** de lichtstroom naar een plek op de kaart.
-- Ga met **X** zitten. Kijk naar het bezoek op je snuit en tussen je oren, de veranderende lucht en het uitzicht boven de bomen.
-- Zoek het roodborstje, volg een vlinder onder de bloesems en let bij het zwemmen op springende visjes. Met **R** verander je het weer tijdens het wandelen en zitten.
-- Met **K** vergelijk je drie kwaliteitsstanden. Het advies houdt ook rekening met vacht, veren, schaduwen en water.
+- Veertien rustscènes met vijf rustige camerabewegingen. Kleine gebeurtenissen hebben een eigen ritme. De strijkers en harp veranderen mee met het landschap en de bui.
+- Motregen, windvlagen en sneeuwbuien komen geleidelijk op. Na een bui wachten dieren even voordat ze hun schuilplaats verlaten.
+- Sprinten maakt de vos sneller moe en hongerig. Zet beide effecten apart aan of uit met **O → Verzorging**.
+- De vossen en hun buren hebben fijnere ogen en nieuwe vacht-, veren- en vleugeldetails. De game zoekt hindernissen in de directe omgeving en past verre dieren minder vaak aan.
+- Test de beeldkwaliteit met **K**. Je vindt de vijftien metingen in `benchmark.json` naast je dagboek. Gebruik **I** voor het verhaal van Yves, het buildnummer en de link om Ember te forken.
 
-## Downloads
+## Spelen
+
+De [laatste publieke download](https://github.com/KodeFoxx-Projects/Ember/releases/tag/v0.2-beta.20261215-0516) is 0.2. Voor 0.3 kun je [op een Mac](BUILD-macOS.md) of [op Windows](BUILD-Windows.md) zelf bouwen vanaf `main`.
 
 | Platform | Starten |
 | --- | --- |

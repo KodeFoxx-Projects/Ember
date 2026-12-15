@@ -5,7 +5,9 @@ namespace kf.ember.game;
 
 public partial class Valley
 {
-    internal string SkyLabel=>Rain>.48f?(Snow>.4f?"Sneeuwval":"Regenbui"):
+    internal string SkyLabel=>Rain>.72f&&Snow>.5f?"Dichte sneeuw":
+        Rain>.44f?(Snow>.5f?"Sneeuwval":"Regenbui"):
+        Rain>.055f?(Snow>.5f?"Lichte sneeuw":"Motregen"):
         Nightfall>.76f?(world==2?hour:"Maanlicht"):Nightfall>.22f?"Schemering":world==2||forecast==4?"Daglicht":hour;
     private float wetFur;
     private ShaderMaterial rays=null!,streamer=null!,pillar=null!;
@@ -68,7 +70,7 @@ public partial class Valley
             rays.SetShaderParameter("tint",tint);
             rays.SetShaderParameter("clock",tick);
             rays.SetShaderParameter("source",new Vector3(sun.X,Max(.5f,sun.Y),sun.Z).Normalized());
-            rays.SetShaderParameter("intensity",Ease(0,2.1f,zenAge)*(.271f+.085f*Sin(tick*.53f))*(1-.46f*Rain));
+            rays.SetShaderParameter("intensity",Ease(0,2.1f,zenAge)*(.271f+.085f*Sin(tick*.53f))*(1-.46f*Rain)*ShaftWeight);
         }
         guide.Visible=!choosing&&Tracking&&!zen;
         if(guide.Visible)ScentPath();

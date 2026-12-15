@@ -32,7 +32,8 @@ public partial class Valley : Node3D
         capturing=args.Length>=2&&args[0]=="--capture";
         if(capturing){
             captureDir=args[1];
-            reel=args.Length>2&&args[2]=="--reel";
+            restReel=args.Length>2&&args[2]=="--rest-reel";
+            reel=restReel||args.Length>2&&args[2]=="--reel";
         }
         if(!capturing)ReadSave();
         Resolution();
@@ -70,10 +71,13 @@ public partial class Valley : Node3D
         world=Math.Clamp(file.GetValue("fox","world",0).AsInt32(),0,RegionCount-1);
         muted=file.GetValue("fox","muted",false).AsBool();
         int Level(string key,int fallback,int low,int high)=>Math.Clamp(file.GetValue("settings",key,fallback).AsInt32(),low,high);
+        ReadRest(file);
         forecast=Level("weather",0,0,Forecasts.Length-1);
         language=Level("language",0,0,2);
         energy=Level("energy",100,0,100);food=Level("food",92,0,100);
         chosenId=file.GetValue("fox","id","red").AsString();
+        hungerOn=file.GetValue("settings","hungerOn",true).AsBool();
+        staminaOn=file.GetValue("settings","staminaOn",true).AsBool();
         wasd=file.GetValue("settings","wasd",false).AsBool();
         toggleRun=file.GetValue("settings","toggleRun",false).AsBool();
         musicLevel=Level("music",8,0,10);ambientLevel=Level("ambient",8,0,10);
@@ -88,10 +92,13 @@ public partial class Valley : Node3D
         file.SetValue("fox","world",demo?beforeDemo.World:world);file.SetValue("fox","muted",muted);
         file.SetValue("fox","id",foxes[fox].Id);
         file.SetValue("fox","friends",friends);
+        SaveRest(file);
         foreach(var entry in names)file.SetValue("names",entry.Key,entry.Value);
         file.SetValue("settings","language",language);
         file.SetValue("settings","weather",forecast);
         file.SetValue("settings","energy",(int)Round(energy));file.SetValue("settings","food",(int)Round(food));
+        file.SetValue("settings","hungerOn",hungerOn);
+        file.SetValue("settings","staminaOn",staminaOn);
         file.SetValue("settings","wasd",wasd);file.SetValue("settings","toggleRun",toggleRun);
         file.SetValue("settings","music",musicLevel);file.SetValue("settings","ambient",ambientLevel);
         file.SetValue("settings","quality",quality);file.SetValue("settings","sensitivity",sensitivity);
@@ -134,7 +141,7 @@ public partial class Valley : Node3D
     internal void Command(Key key){
         if(choosing&&!settings&&!report&&key==Key.N){EditName();GetViewport().SetInputAsHandled();return;}
         if(doorway>=0)return;
-        if(OverlayKey(key))return;
+        if(AboutKey(key)||OverlayKey(key))return;
         if(!journal&&key==Key.R){ChangeForecast(1);Save();return;}
         if(zen){
             if(key is Key.X or Key.Escape or Key.Space){Sit(false);return;}
@@ -165,7 +172,7 @@ public partial class Valley : Node3D
         if(key==Key.X&&act<=0&&lift==0&&coil==0)Sit(true);
         if(key==Key.Space&&lift==0&&act<=0&&coil<=0&&impact<.19f){
             launch=5.36f*Condition;coil=.13f;
-            energy=Max(0,energy-.7f);
+            if(staminaOn)energy=Max(0,energy-2.85f);
         }
     }
     public override void _Input(InputEvent e){
@@ -243,7 +250,7 @@ public partial class Valley : Node3D
         closing=true;
         SetProcess(false);SetProcessInput(false);
         var tree=GetTree();
-        foreach(var player in new[]{music,air,water,bells,river,den,strings,voice,foley,steps,rainfall,rumble,snore}){
+        foreach(var player in new[]{music,air,water,bells,river,den,strings,restAccent,voice,foley,steps,rainfall,rumble,snore}){
             player.Stop();player.Stream=null;player.QueueFree();
         }
         // Wait until the stopped players have left the tree before draining the audio mix.
@@ -318,14 +325,17 @@ public partial class Valley : Node3D
     private void VerifyDemo(){
         int savedWorld=beforeDemo.World;
         if(!demo||!showDemo)throw new InvalidOperationException("Demo did not start");
-        int visits=0;
+        int visits=0,stops=0;
+        var savedOpening=openings[0];
         for(int i=0;i<12000&&visits<RegionCount;i++){
-            int old=world;
+            int old=world;bool resting=zen;
             AdvanceTimers(.05f);Tour(.05f);
             if(old!=world)visits++;
+            if(!resting&&zen&&LiveRest)stops++;
             if(stop>0&&Score(world)!=stop)throw new InvalidOperationException("Demo missed a stop");
         }
         Command(Key.Escape);
+        if(stops<1||openings[0]!=savedOpening)throw new InvalidOperationException("Demo rest and player history");
         if(!choosing||demo||world!=savedWorld||memories!=beforeDemo.Memories||location!=beforeDemo.Place||visits!=RegionCount)
             throw new InvalidOperationException("Demo did not return to journal");
         GD.Print("Ember test: autoplay returned after 5 worlds and restored personal progress.");
@@ -334,6 +344,14 @@ public partial class Valley : Node3D
     private void Capture(){
         frame++;
         if(frame<0){
+            if(frame==-93)Command(Key.I);
+            if(frame==-85){
+                if(!settings||!about||!Build.EndsWith(BuildNumber))throw new InvalidOperationException("About from settings");
+                if(GetViewport().GetTexture().GetImage().SavePng($"{captureDir}/about.png")!=Error.Ok)
+                    throw new InvalidOperationException("About capture");
+                Command(Key.Escape);
+                if(about||!settings)throw new InvalidOperationException("About return");
+            }
             if(frame==-63){
                 Command(Key.O);
                 if(!settings||!demo)throw new InvalidOperationException("Demo settings unavailable");
@@ -349,7 +367,12 @@ public partial class Valley : Node3D
                 if(frame<-96)Command(Key.Down);
                 else if(frame==-96)Command(Key.O);
                 else if(frame==-80){
-                    Command(Key.Escape);Command(Key.Key2);Command(Key.D);Command(Key.Enter);
+                    Command(Key.Escape);Command(Key.I);
+                    if(!about||!settings)throw new InvalidOperationException("About from menu");
+                    Command(Key.I);
+                    if(about||settings||!choosing)throw new InvalidOperationException("About close");
+                    GD.Print("Ember test: About, version and return to menu/settings OK.");
+                    Command(Key.Key2);Command(Key.D);Command(Key.Enter);
                 }
                 else if(frame==-12){
                     VerifyDemo();
@@ -375,11 +398,11 @@ public partial class Valley : Node3D
             if(frame==192){Verify();Enter(0);photo=true;distance=4.23f;yaw=-.28f;pitch=.03f;}
             if(frame==225)StartFieldTest();
         }
-        if(frame>225&&frame<824)FieldTest();
-        if(frame==824&&System.Array.IndexOf(OS.GetCmdlineUserArgs(),"--short")>=0){Finish();return;}
-        if(frame==824){OpenDen(true);Command(Key.K);return;}
-        if(frame>824&&benchmark)return;
-        if(frame>824&&report){
+        if(frame>225&&frame<964)FieldTest();
+        if(frame==964&&System.Array.IndexOf(OS.GetCmdlineUserArgs(),"--short")>=0){Finish();return;}
+        if(frame==964){OpenDen(true);Command(Key.K);return;}
+        if(frame>964&&benchmark)return;
+        if(frame>964&&report){
             if(fps[0]<=0||fps[1]<=0||fps[2]<=0||!choosing||demo)throw new InvalidOperationException("Benchmark samples");
             if(fullWait++<12)return;
             GetViewport().GetTexture().GetImage().SavePng($"{captureDir}/benchmark.png");
@@ -391,9 +414,9 @@ public partial class Valley : Node3D
             GD.Print("Ember test: benchmark, recommendation and cancellation OK.");
             Command(Key.G);fullWait=0;return;
         }
-        if(frame>824){
+        if(frame>964){
             fullWait+=(float)GetProcessDeltaTime();
-            if(frame<848||fullWait<1.1f)return;
+            if(frame<988||fullWait<1.1f)return;
             if(!Fullscreen)throw new InvalidOperationException("Fullscreen did not activate");
             GD.Print("Ember test: fullscreen "+GetWindow().Size);
             Command(Key.G);

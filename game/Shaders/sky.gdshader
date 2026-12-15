@@ -5,6 +5,7 @@ uniform vec3 light_tint : source_color;
 uniform vec3 sun;
 uniform vec3 moon;
 uniform vec4 weather;
+uniform float humidity;
 uniform bool night;
 
 float hash(vec2 p) {
@@ -53,6 +54,12 @@ void sky(){
   vec3 vapor=mix(light_tint*1.31,vec3(.26,.36,.49)*(.68+cumulus*.57),storm);
   vapor=mix(vapor,vec3(.042,.072,.15)*(.53+cumulus),dusk);
   col=mix(col,vapor,cover*mix(.82,.43,dusk)+storm*.12);
+  // The bow appears opposite the sun while droplets linger in clear air.
+  if(humidity>.01&&dusk<.65){
+   float angle=(dot(d,-sun)-.756)*81.;
+   vec3 bow=vec3(1.)-smoothstep(vec3(.12),vec3(1.14),abs(vec3(angle)-vec3(-.72,.0,.72)));
+   col+=bow*humidity*.31*(1.-dusk)*smoothstep(.015,.14,h)*(1.-.65*cover);
+  }
  }
  COLOR=col;
 }

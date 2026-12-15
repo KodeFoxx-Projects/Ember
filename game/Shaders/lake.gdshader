@@ -60,10 +60,12 @@ void fragment(){
   float cycle=t*(.67+.78*phase)+phase*17.;
   float age=fract(cycle);
   vec2 seed=floor(cell)+19.51*floor(cycle);
-  vec2 q=fract(cell)-.38-vec2(hash(seed),hash(seed+7.3))*.24;
+  vec2 drop=vec2(hash(seed),hash(seed+7.3));
+  vec2 q=fract(cell)-.38-drop*.24;
   float radius=length(q);
   float lap=abs(radius-.37*age);
-  float ring=rain*(1.-smoothstep(.004,.045,lap))*(1.-age);
+  float density=smoothstep(.0,.21,rain-.8*fract(drop.x+drop.y));
+  float ring=density*sqrt(rain)*(1.-smoothstep(.004,.045,lap))*(1.-age);
   slope+=q/max(.025,radius)*ring*.085;
   crest+=.79*ring;
  }

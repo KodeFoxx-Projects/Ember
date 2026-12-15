@@ -48,6 +48,8 @@ public partial class Valley
         public Vector2 Home,Point,From,To;
         public float Bearing,Rest,Time,Duration,Alert,Listen,Clock,Air,Scale;
         public bool Running;
+        public Refuge Cover;
+        public float PoseAge;
     }
     private readonly Hare[] hares=new Hare[5];
     private AnimalModel HareCoat(){
@@ -68,8 +70,10 @@ public partial class Valley
             int s=2*i-1;
             fur.Add(1,belly,new(s*.046f,-.049f,-.157f),new(.047f,.05f,.058f));
             fur.Add(1,belly,new(s*.1f,.036f,-.084f),new(.038f,.051f,.042f));
-            fur.Add(4+i,ink,Vector3.Zero,new(.034f,.041f,.03f));
-            fur.Add(4+i,"fffce7",new(s*.018f,.016f,-.019f),Vector3.One*.009f);
+            fur.Add(4+i,ink,Vector3.Zero,new(.033f,.034f,.037f));
+            fur.Add(4+i,"c28236",new(s*.013f,0,-.007f),new(.024f,.029f,.029f));
+            fur.Add(4+i,"241620",new(s*.023f,0,-.013f),new(.016f,.017f,.022f));
+            fur.Add(4+i,"fffce7",new(s*.034f,.011f,-.021f),Vector3.One*.007f);
             fur.Add(6+i,ink,new(0,.18f,0),new(.058f,.201f,.038f));
             fur.Add(6+i,back,new(0,.148f,-.006f),new(.064f,.19f,.039f));
             fur.Add(6+i,"e19c87",new(0,.153f,-.021f),new(.039f,.142f,.03f));
@@ -102,7 +106,7 @@ public partial class Valley
         h.Running=flee;
         var wander=Vector2.FromAngle(2.4f*h.Clock);
         var to=flee?away*1.81f+wander*.27f:
-            h.Listen>0&&range>4.8f?-away*.63f:h.Home-h.Point+wander*1.31f;
+            h.Cover.Active?h.Cover.Goal-h.Point:h.Listen>0&&range>4.8f?-away*.63f:h.Home-h.Point+wander*1.31f;
         float len=Min(to.Length(),flee?1.57f+.26f*Sin(h.Clock):.82f);
         if(len>.18f){
             for(int i=0;i<9;i++){
@@ -123,17 +127,21 @@ public partial class Valley
             Vector2 away=h.Point-location;
             float range=away.Length();
             bool visible=range<30;
+            bool arrived=visible&&!h.Root.Visible;
             h.Root.Visible=visible;
             if(!visible)continue;
             h.Clock+=dt;
             h.Listen=Max(0,h.Listen-dt);
             if(calling>.72f&&range<8.6f&&speed<.9f)h.Listen=2.79f;
             bool danger=range<(speed>3.6f?6.6f:3.37f);
-            bool curious=h.Listen>0||range<5.5f||danger;
+            FindRefuge(ref h.Cover,h.Point,.22f+.19f*h.Scale,dt,danger);
+            if(h.Cover.Active)h.Listen=0;
+            bool curious=!h.Cover.Active&&(h.Listen>0||range<5.5f||danger);
             h.Alert=Smooth(h.Alert,curious?1:0,Damp(8,dt));
             if(h.Duration<=0){
                 h.Rest=Max(0,h.Rest-dt);
-                if(danger)h.Rest=Min(h.Rest,.085f);
+                if(h.Cover.Arrived(h.Point))h.Rest=.54f;
+                else if(h.Cover.Active||danger)h.Rest=Min(h.Rest,.085f);
                 else if(h.Listen>2.65f)h.Rest=.67f;
                 if(h.Rest<=0)Hop(h,range>.001f?away/range:Forward(angle),range);
             }
@@ -150,7 +158,8 @@ public partial class Valley
                     h.Rest=danger?.025f:1.55f+1.23f*Sin(h.Clock*2.7f);
                 }
             }
-            PoseHare(h);
+            h.PoseAge+=dt;
+            if(arrived||range<11||h.PoseAge>=.062f||dt==0){PoseHare(h);h.PoseAge=0;}
         }
     }
     private void PoseHare(Hare h){
@@ -168,7 +177,8 @@ public partial class Valley
         float graze=(1-alert)*Ease(-.13f,.74f,Sin(t*1.95f))*(h.Duration>0?0:1);
         float yaw=Atan2(h.Point.X-location.X,h.Point.Y-location.Y);
         float turn=Math.Clamp(Mathf.AngleDifference(h.Bearing,yaw),-.91f,.91f);
-        float sink=-.054f*squat;
+        float tucked=h.Cover.Arrived(h.Point)?Shelter:0;
+        float sink=-.054f*squat-.041f*tucked;
         bones[0]=Pivot(new(0,.214f+sink+.006f*Sin(t*4),0),pitch+.125f*alert-.135f*graze);
         bones[1]=bones[0]*Pivot(new(0,.127f+.034f*alert-.092f*graze,-.232f),
             -.93f*graze+.053f*Sin(t*3)-pitch*.45f,Smooth(.21f*Sin(t*1.57f),turn,alert),.114f*Sin(t*2)*alert);
@@ -180,7 +190,7 @@ public partial class Valley
             bones[4+i]=bones[1]*Pivot(new(s*.118f,.032f,-.094f))*new Transform3D(
                 Basis.FromScale(new(1,1-.94f*Blink(t),1)),Vector3.Zero);
             bones[6+i]=bones[1]*Pivot(new(s*.067f,.09f,.016f),
-                .39f-.3f*alert+.76f*leap+.39f*flick,s*.41f,-s*(.22f+.34f*flick+.083f*Sin(t*3)));
+                .39f-.3f*alert+.76f*leap+.39f*flick+.54f*tucked,s*.41f,-s*(.22f+.34f*flick+.083f*Sin(t*3)));
             bones[8+i]=Pivot(new(s*.077f,.201f+sink*.36f,-.155f),leap*(u*1.94f-.38f)+squat*.48f);
             bones[10+i]=bones[0]*Pivot(new(s*.098f,.002f,.151f),-.51f*leap);
             bones[12+i]=Pivot(new(s*.109f,.047f+leap*.041f,.221f+leap*.103f),-leap*(2.27f-1.71f*u));

@@ -52,15 +52,16 @@ public partial class Valley
         plumage.Add(0,belly,new(0,-.024f,-.009f),new(.117f,.116f,.162f),.06f);
         plumage.Add(0,bib,new(0,.022f,-.076f),new(.116f,.123f,.119f),.24f);
         plumage.Add(1,mantle,new(0,.004f,.007f),new(.11f,.109f,.113f));
-        plumage.Add(1,bib,new(0,-.024f,-.036f),new(.103f,.097f,.089f));
+        plumage.Add(1,"888178",new(0,-.018f,-.024f),new(.107f,.101f,.096f));
+        plumage.Add(1,bib,new(0,-.024f,-.04f),new(.102f,.096f,.088f));
         upperBill=RobinBill(true);lowerBill=RobinBill(false);
         for(int i=0;i<2;i++){
             int s=2*i-1;
             // The eye joint's local +Z points out from the cheek.
             plumage.Add(3+i,"723c28",new(0,0,-.005f),new(.036f,.036f,.012f));
-            plumage.Add(3+i,"ffce89",Vector3.Zero,new(.032f,.032f,.011f));
-            plumage.Add(3+i,"170f13",new(0,0,.005f),new(.028f,.029f,.016f));
-            plumage.Add(3+i,"fffdf4",new(s*.008f,.01f,.019f),Vector3.One*.0078f);
+            plumage.Add(3+i,"ddb889",Vector3.Zero,new(.0305f,.0305f,.011f));
+            plumage.Add(3+i,"170f13",new(0,0,.005f),new(.027f,.027f,.016f));
+            plumage.Add(3+i,"fffdf4",new(s*.008f,.01f,.019f),Vector3.One*.0065f);
             plumage.Add(3+i,"e6d6c6",new(-s*.01f,-.009f,.019f),Vector3.One*.0037f);
             plumage.Add(5+i,mantle,new(s*.099f,0,.017f),new(.14f,.042f,.093f));
             plumage.Add(5+i,"a5754e",new(s*.108f,.012f,.035f),new(.112f,.034f,.062f));
@@ -85,6 +86,11 @@ public partial class Valley
     }
     private void CallBird(){
         // A second call elicits another song without resetting a bird that is already in frame.
+        if(Shelter>.47f){
+            // An answer from the canopy, without pulling the bird out into a storm.
+            if(!foley.Playing)Foley("bird");
+            return;
+        }
         reply=.37f;
         flight=10.4f+1.1f*Sin(visits*2.39f);
         if(visit==Visit.Departing)ChangeVisit(Visit.Following);
@@ -102,6 +108,14 @@ public partial class Valley
         if(visit==Visit.Departing)return;
         Vector2 side=new Vector2(Cos(angle),-Sin(angle))*birdSide;
         var path=(Forward(birdYaw)+Forward(angle)*.87f-side*.64f+WindDir*Breeze*.38f).Normalized();
+        if(Shelter>.47f){
+            float best=18*18;
+            var at=new Vector2(bird.Position.X,bird.Position.Z);
+            foreach(var tree in forest){
+                float d=at.DistanceSquaredTo(tree);
+                if(d<best&&d>3*3){path=(tree-at).Normalized();best=d;}
+            }
+        }
         departure=XZ(path*5.7f,2.38f);
         ChangeVisit(Visit.Departing);
     }
@@ -150,7 +164,7 @@ public partial class Valley
             fade=SceneTime<28?1:Ease(0,.14f,Perch);
         }else{
             if(visit==Visit.Crown&&zen&&SceneTime>=32){visit=Visit.Away;bird.Visible=false;return;}
-            if(visit==Visit.Crown||flight<=0)SendOff();
+            if(visit==Visit.Crown||flight<=0||Shelter>.5f)SendOff();
             bool canLand=speed<.24f&&!zen&&act<=0&&lift<=0&&swim<.1f;
             still=canLand?still+dt:0;
             if(!canLand&&visit is Visit.Perched or Visit.Landing)ChangeVisit(Visit.Following);

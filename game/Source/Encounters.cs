@@ -18,6 +18,8 @@ public partial class Valley
         public readonly Transform3D[] Pose=new Transform3D[Legs+4*4];
         public MultiMesh Pelt=null!;
         public Vector2 Home,Point,Goal;
+        public Refuge Cover;
+        public float PoseAge;
         public float Size,Yaw,Offset,Clock,Stride,Pace,Walk,Run,Alert,Lower;
         public float Pause,Escape,Invite,Greet,Companion,Side;
     }
@@ -32,7 +34,7 @@ public partial class Valley
     internal string DeerHint=>CanGreet()&&nearest<0&&nearPlant==null&&
         location.DistanceSquaredTo(Spot(2))>=25&&Height(location.X,location.Y)>=.41f?"Begroet het ree":"";
 
-    private bool CanGreet()=>!demo&&!choosing&&!zen&&act<=0&&rest<=0&&coil<=0&&lift<=0&&speed<.9f&&
+    private bool CanGreet()=>Shelter<.42f&&!demo&&!choosing&&!zen&&act<=0&&rest<=0&&coil<=0&&lift<=0&&speed<.9f&&
         closestRoe is { Escape:<=0, Invite:<=0, Greet:<=0, Companion:<=0 } d&&
         d.Point.DistanceSquaredTo(location)<HearRange*HearRange;
 
@@ -81,11 +83,11 @@ public partial class Valley
                 int s=2*j-1;
                 var eye=d.Eyes[j]=Group(d.EyeLine,new(s*.144f,.035f,-.135f));
                 eye.Rotation=new(0,s*.49f,-s*.081f);
-                Shape(eye,"21151d",Vector3.Zero,new(.031f,.047f,.056f));
-                Shape(eye,"975035",new(s*.014f,-.004f,-.003f),new(.022f,.039f,.046f));
-                Shape(eye,"1d1422",new(s*.022f,.003f,-.007f),new(.018f,.033f,.035f));
-                Shape(eye,"fffbee",new(s*.036f,.016f,-.02f),Vector3.One*.011f);
-                Shape(eye,"ffdfaf",new(s*.036f,-.013f,.009f),Vector3.One*.0048f);
+                Shape(eye,"21151d",Vector3.Zero,new(.030f,.043f,.057f));
+                Shape(eye,"975035",new(s*.014f,-.004f,-.003f),new(.022f,.035f,.047f));
+                Shape(eye,"1d1422",new(s*.022f,.003f,-.007f),new(.018f,.024f,.039f));
+                Shape(eye,"fffbee",new(s*.036f,.013f,-.019f),Vector3.One*.0095f);
+                Shape(eye,"ffdfaf",new(s*.036f,-.011f,.009f),Vector3.One*.0048f);
             }
         }
         UpdateDeer(0);
@@ -114,10 +116,14 @@ public partial class Valley
         foreach(var d in deer){
             float range=d.Point.DistanceSquaredTo(location);
             bool visible=range<30*30;
+            bool arrived=visible&&!d.Root.Visible;
             d.Root.Visible=visible;
             if(visible){
                 if(dt>0)MoveRoe(d,Sqrt(range),dt);
-                PoseRoe(d);
+                d.PoseAge+=dt;
+                if(arrived||range<12*12||d.PoseAge>=.066f||dt==0){
+                    PoseRoe(d);d.PoseAge=0;
+                }
                 range=d.Point.DistanceSquaredTo(location);
             }else d.Invite=d.Greet=d.Escape=d.Companion=0;
             if(d.Invite>0||d.Greet>0)range=-1;
@@ -128,7 +134,7 @@ public partial class Valley
 
     private bool FreeMeadow(Vector2 p,float clearance=.71f){
         if(p.LengthSquared()>Square(Boundary(Atan2(p.Y,p.X))-1.4f)||Height(p.X,p.Y)<.23f)return false;
-        foreach(var t in obstacles){
+        foreach(var t in groundGrid.Near(p.X,p.Y)){
             float dx=p.X-t.X,dz=p.Y-t.Y;
             if(dx*dx+dz*dz<Square(clearance+t.Z))return false;
         }
@@ -182,6 +188,10 @@ public partial class Valley
             d.Escape=1.18f;
             d.Goal=d.Point-toward*4.4f;
         }
+        bool covered=d.Cover.Active;
+        FindRefuge(ref d.Cover,d.Point,.35f+.17f*Abs(Sin(d.Offset)),dt,d.Escape>0||d.Greet>0);
+        if(covered&&!d.Cover.Active&&d.Escape<=0){d.Goal=d.Home;d.Pause=6;}
+        if(d.Cover.Active){d.Goal=d.Cover.Goal;d.Invite=d.Companion=0;d.Pause=1;}
         if(d.Greet>0&&(range>3.53f||speed>1.55f))d.Greet=0;
         bool listening=d.Invite>0||d.Greet>0;
         bool follow=d.Companion>0&&!listening;
@@ -211,7 +221,7 @@ public partial class Valley
         var path=d.Goal-d.Point;
         float gap=path.Length();
         bool flee=d.Escape>0,move=gap>(follow&&speed<.14f?.51f:.055f)&&d.Invite<7.47f&&d.Greet<=0;
-        float rate=flee?4.71f:follow?Min(4.3f,1.44f+speed):listening?1.13f:.59f;
+        float rate=flee?4.71f:follow?Min(4.3f,1.44f+speed):listening?1.13f:d.Cover.Active?1.64f:.59f;
         var heading=move?MeadowStep(d.Point,path/gap,dt*rate):Vector2.Zero;
         var look=listening||follow&&!move?toward:heading;
         if(look!=Vector2.Zero)d.Yaw=Mathf.LerpAngle(d.Yaw,Atan2(-look.X,-look.Y),Damp(flee?13:6,dt));
@@ -224,7 +234,7 @@ public partial class Valley
         d.Walk=Smooth(d.Walk,Min(1,d.Pace/.5f),Damp(10,dt));
         d.Run=Smooth(d.Run,Ease(1.55f,3.8f,d.Pace),Damp(11,dt));
         d.Alert=Smooth(d.Alert,listening||flee?1:follow?.66f:0,Damp(6.7f,dt));
-        float graze=Ease(.02f,.75f,Sin(d.Clock*.78f+d.Offset-.72f));
+        float graze=d.Cover.Active?.21f:Ease(.02f,.75f,Sin(d.Clock*.78f+d.Offset-.72f));
         d.Lower=Smooth(d.Lower,listening||flee||move||follow?0:graze,Damp(listening||flee?7:3,dt));
     }
 
@@ -269,10 +279,11 @@ public partial class Valley
         pose[Brush]=pose[Trunk]*new Transform3D(Basis.FromEuler(new(.83f-d.Run*1.38f,.21f*Sin(t*5),0)),new Vector3(0,.134f,.585f));
         d.EyeLine.Transform=pose[Face];
         float blink=Pow(Max(0,Cos(t*1.57f+.74f)),228);
+        float shelterFold=d.Cover.Active?.21f*Shelter:0;
         for(int i=0;i<2;i++){
             int side=2*i-1;
             float twitch=.31f*Pow(Max(0,Sin(t*3.1f+i*2.1f)),24);
-            var rotation=Basis.FromEuler(new(.18f+d.Run*.78f,side*.37f,-side*(.83f+twitch-.56f*d.Alert)));
+            var rotation=Basis.FromEuler(new(.18f+d.Run*.78f+shelterFold,side*.37f,-side*(.83f+twitch-.56f*d.Alert)));
             pose[Ear+i]=pose[Face]*new Transform3D(rotation,new Vector3(side*.096f,.131f,.01f));
             d.Eyes[i].Scale=new Vector3(1,1-.94f*blink,1);
         }

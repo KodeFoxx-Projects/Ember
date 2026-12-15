@@ -5,6 +5,7 @@ uniform bool night;
 uniform float clock;
 uniform vec2 paws;
 uniform vec4 weather;
+uniform vec4 leaf_flow;
 varying float shimmer;
 
 mat2 turn(float a){
@@ -27,7 +28,7 @@ void vertex(){
     shimmer=0.;
     if(motion==0){
         float h=max(0.,p.y);
-        float gust=wind+.42*sin(clock*2.35+phase);
+        float gust=wind+.42*sin(clock*2.35+phase)+leaf_flow.z*.35;
         p.xz+=h*(weather.xy*(.14+.15*gust)*h+push*.78);
         p.y-=h*(.77*contact*contact+weather.z*.038);
     }else if(motion==1){
@@ -35,18 +36,28 @@ void vertex(){
         p.y+=(.009+.004*weather.z)*wave+p.x*.018*wind;
         p.xz+=.038*vec2(wind,wave)+push*.68+.13*weather.xy;
     }else if(motion==2){
-        // A soft release, a sideways gust and a brief flutter before touching down.
-        float age=fract(INSTANCE_CUSTOM.y+clock*(.083+variety*.063));
-        float a=age*TAU;
-        mat2 roll=turn(.78*sin(a*4.+phase)+.36);
-        mat2 spin=turn(2.*a+phase+.62*sin(a*3.));
-        p.xy=roll*p.xy;
-        p.xz=spin*p.xz;
-        NORMAL.xy=roll*NORMAL.xy;
-        NORMAL.xz=spin*NORMAL.xz;
-        p*=smoothstep(0.,.09,age)*(1.-smoothstep(.87,1.,age));
-        p+=vec3(.88*sin(a+phase)+.61*wind,5.6*(1.-age)+.12*sin(3.*a),.72*cos(2.*a+phase));
-        p.xz+=weather.xy*(age-.5)*3.1;
+        // A gust sheds leaves under the canopy. Quieter air lets them settle.
+        float range_end=19.+7.*leaf_flow.w;
+        float strength=leaf_flow.y*(.55+.225*leaf_flow.w);
+        float show=smoothstep(.0,.13,strength-INSTANCE_CUSTOM.w)
+            *(1.-smoothstep(range_end-6.,range_end,distance(anchor,CAMERA_POSITION_WORLD)));
+        if(show>.001){
+            float age=fract(INSTANCE_CUSTOM.y+leaf_flow.x*(.083+variety*.063));
+            float a=age*TAU;
+            float lift=sin(PI*age);
+            mat2 roll=turn((.72*sin(a*4.+phase)+.38+.37*leaf_flow.z)*lift);
+            mat2 spin=turn(2.*a+phase+.62*sin(a*3.)+leaf_flow.z*.88);
+            p.xy=roll*p.xy;
+            p.xz=spin*p.xz;
+            NORMAL.xy=roll*NORMAL.xy;
+            NORMAL.xz=spin*NORMAL.xz;
+            p*=show*smoothstep(0.,.08,age)*(1.-smoothstep(.91,1.,age));
+            p+=vec3(.85*sin(a+phase),(.88+.34*variety)*5.8*(1.-age),.72*cos(2.*a+phase));
+            p.y+=lift*(.23*sin(3.*a)+.62*leaf_flow.z);
+            p.xz+=weather.xy*((age-.16)*3.6+lift*wind);
+        }else{
+            p=vec3(0.);
+        }
     }else{
         float glint=max(0.,sin(1.37*clock+phase+dot(NORMAL,sun)*3.));
         shimmer=pow(glint,18.)*smoothstep(.24,.83,p.y);

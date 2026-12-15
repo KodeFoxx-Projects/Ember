@@ -31,9 +31,11 @@ public partial class Valley
         fish.Add(0,back,new(0,.111f,.052f),new(.014f,.043f,.074f),-.42f);
         for(int i=0;i<2;i++){
             float s=i*2-1;
-            fish.Add(0,"211e34",new(s*.059f,.018f,-.135f),Vector3.One*.022f);
+            fish.Add(0,"ffda8b",new(s*.059f,.018f,-.135f),Vector3.One*.024f);
+            fish.Add(0,"211e34",new(s*.062f,.018f,-.138f),Vector3.One*.018f);
             fish.Add(0,"fffcde",new(s*.072f,.028f,-.147f),Vector3.One*.007f);
-            fish.Add(1,back,new(0,s*.035f,.09f),new(.017f,.037f,.105f),-.54f*s);
+            fish.Add(0,back,new(s*.073f,.004f,-.059f),new(.008f,.061f,.027f),.18f);
+            fish.Add(1,back,new(0,s*.035f,.09f),new(.013f,.034f,.114f),-.54f*s);
             fish.Add(2+i,side,new(s*.039f,0,.03f),new(.061f,.012f,.044f),0,-s*.59f);
         }
         fish.Add(1,side,new(0,0,.01f),new(.043f,.052f,.085f));

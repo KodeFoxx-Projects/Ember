@@ -248,3 +248,18 @@ Weer|Weather|Météo
 Weer    ·    R|Weather    ·    R|Météo    ·    R
 Sterrennacht|Starry night|Nuit étoilée
 Zonlicht|Sunshine|Soleil
+V E R Z O R G I N G|F O X   C A R E|B E S O I N S
+Vermoeidheid|Fatigue|Fatigue
+Honger|Hunger|Faim
+Conditie|Stamina|Endurance
+Over Ember|About Ember|À propos d’Ember
+Ik ben Yves Schelpe. Vossen hebben een speciaal plekje in mijn hart.|I’m Yves Schelpe. Foxes have a special place in my heart.|Je m’appelle Yves Schelpe. Les renards ont une place particulière dans mon cœur.
+Ik maakte Ember als meditatiespel. Wandel op je eigen tempo, luister naar de wind of ga gewoon even zitten.|I made Ember as a meditation game. Walk at your own pace, listen to the wind or simply sit for a while.|J’ai créé Ember comme un jeu de méditation. Promène-toi à ton rythme, écoute le vent ou assieds-toi un instant.
+Fork Ember gerust en maak er je eigen avontuur van.|Feel free to fork Ember and make it your own adventure.|N’hésite pas à créer un fork d’Ember pour inventer ta propre aventure.
+Open op GitHub|Open on GitHub|Ouvrir sur GitHub
+Versie|Version|Version
+Build|Build|Build
+GitHub openen lukt niet|Could not open GitHub|Impossible d’ouvrir GitHub
+Dichte sneeuw|Heavy snow|Neige forte
+Lichte sneeuw|Light snow|Neige légère
+Motregen|Drizzle|Bruine

@@ -65,6 +65,20 @@ assert(deps.libraries['GodotSharp/'+meta.godot.version]);
 copy(runtime,path.join(out,'dotnet'));copy(engine,path.join(out,'engine'));
 const start=['@echo off','setlocal','cd /d "%~dp0"','set "DOTNET_ROOT=%~dp0dotnet"','set "DOTNET_ROOT_X64=%DOTNET_ROOT%"','set "PATH=%DOTNET_ROOT%;%PATH%"','start "" "%~dp0engine\\'+path.basename(exe)+'" --path "%~dp0Valley"'];
 fs.writeFileSync(path.join(out,'Ember.cmd'),start.join('\r\n')+'\r\n');
+// Portable test entry point, isolated from the player's journal. No SDK or shell addons.
+const test=[...start.slice(0,-1),
+ 'set "REPORT=%TEMP%\\Ember-test-%RANDOM%-%RANDOM%"',
+ 'mkdir "%REPORT%" || exit /b 1',
+ 'echo Ember - GPU test and benchmark. Leave the game in the foreground.',
+ start.at(-1).replace('start ""','start "" /wait')+' --log-file "%REPORT%\\engine.log" --resolution 1920x1152 --audio-driver Dummy -- --capture "%REPORT%"',
+ 'if errorlevel 1 goto failed',
+ 'if not exist "%REPORT%\\benchmark.json" goto failed',
+ 'findstr /c:"Ember test: fullscreen" "%REPORT%\\engine.log" >nul || goto failed',
+ 'echo Completed. See benchmark.json in "%REPORT%"',
+ 'start "" explorer.exe "%REPORT%"',
+ 'exit /b 0',
+ ':failed','echo Test failed. Inspect "%REPORT%\\engine.log"','pause','exit /b 1'];
+fs.writeFileSync(path.join(out,'Ember-Test.cmd'),test.join('\r\n')+'\r\n');
 for(const f of ['dotnet/dotnet.exe','engine/'+path.basename(exe)]){
  const buf=fs.readFileSync(path.join(out,f));
  assert.equal(buf.readUInt16LE(buf.readUInt32LE(60)+4),0x8664,'Expected x64 PE binary');

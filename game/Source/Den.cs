@@ -8,7 +8,12 @@ namespace kf.ember.game;
 
 public partial class Valley
 {
-    internal static readonly string Build=JsonDocument.Parse(FileAccess.GetFileAsString("res://Data/release.json")).RootElement.GetProperty("tag").GetString()!;
+    internal static readonly string Build,BuildNumber;
+    static Valley(){
+        using var release=JsonDocument.Parse(FileAccess.GetFileAsString("res://Data/release.json"));
+        Build=release.RootElement.GetProperty("tag").GetString()!;
+        BuildNumber=release.RootElement.GetProperty("build").GetString()!;
+    }
     internal record Fox(string Id,string Name,string Latin,string Detail,float Size,Color[] Colors);
     internal Fox[] foxes=[];
     internal bool choosing,settings,demo,showDemo,wasd,toggleRun;
@@ -126,7 +131,7 @@ public partial class Valley
         lift=vy=speed=act=rest=sniff=messageTimer=0;
         angle=-.95f;yaw=0;pitch=.12f;distance=5.1f;
         journal=photo=false;nearest=action=target=-1;
-        memories=0;stop=waypoint=0;demoTime=legTime=0;pauseAtStop=1.6f;
+        tourRested=false;memories=0;stop=waypoint=0;demoTime=legTime=0;pauseAtStop=1.6f;
     }
     private void EndDemo(){
         demo=showDemo=false;weatherClock=savedSky;
@@ -136,8 +141,21 @@ public partial class Valley
         vel=Vector2.Zero;speed=vy=lift=sniff=act=rest=messageTimer=0;
         nearest=action=target=-1;
     }
+    private bool tourRested;
     private void Tour(float dt){
         demoTime+=dt;
+        if(zen){
+            zenAge+=dt;
+            // Exit on the end of one shot. Keep the benchmark route and player's save isolated.
+            if(zenAge>=take.Duration-.06f||retreatAt>=0&&cueAge>retreatAt+2.7f)Sit(false);
+            return;
+        }
+        if(!benchmark&&!tourRested&&stop==places.Length&&rest<=0&&act<=0){
+            tourRested=true;
+            Sit(true,true);
+            pauseAtStop=1.6f;
+            return;
+        }
         JumpStep(dt);
         if(pauseAtStop>0){
             pauseAtStop-=dt;
@@ -190,7 +208,7 @@ public partial class Valley
         else if(frames>16&&measured/frames<1f/57&&factor<.99f)view.Scaling3DScale=factor<.72f?.83f:1;
         elapsed=measured=0;frames=0;
     }
-    private static readonly int[] Rows=[8,0,1,2,3,4,9,5,6,7];
+    private static readonly int[] Rows=[8,0,1,2,10,11,3,4,9,5,6,7];
     private void SelectSetting(int delta){
         int i=Array.IndexOf(Rows,setting);
         setting=Rows[(i+Rows.Length+delta)%Rows.Length];
@@ -198,7 +216,8 @@ public partial class Valley
     internal string SettingValue(int row)=>row switch{
         0=>wasd?"WASD":"Pijltjes",1=>toggleRun?"Wisselen":"Ingedrukt houden",2=>sensitivity+" / 10",
         3=>Fullscreen?"Aan":"Uit",4=>new[]{"67%","83%","100%","Automatisch"}[quality],
-        5=>muted?"Uit":"Aan",6=>musicLevel*10+"%",7=>ambientLevel*10+"%",8=>new[]{"Nederlands","English","Français"}[language],9=>Forecasts[forecast],_=>""
+        5=>muted?"Uit":"Aan",6=>musicLevel*10+"%",7=>ambientLevel*10+"%",8=>new[]{"Nederlands","English","Français"}[language],9=>Forecasts[forecast],
+        10=>staminaOn?"Aan":"Uit",11=>hungerOn?"Aan":"Uit",_=>""
     };
     internal void Adjust(int row,int by){
         setting=row;
@@ -211,6 +230,7 @@ public partial class Valley
             case 5:muted=!muted;break;
             case 6:musicLevel=Math.Clamp(musicLevel+by,0,10);break;
             case 9:ChangeForecast(by);break;
+            case 10:case 11:ToggleNeed(row==11);break;
             case 8:language=(language+by+3)%3;break;
             case 7:ambientLevel=Math.Clamp(ambientLevel+by,0,10);break;
         }

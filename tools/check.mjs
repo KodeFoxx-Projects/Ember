@@ -6,6 +6,7 @@ import {REVISION} from '../web/vendor/three.module.js';
 
 // Exercise the real Three.js scene graph and input state without a browser or graphics driver.
 const elements=new Map();
+const release=JSON.parse(fs.readFileSync('game/Data/release.json','utf8'));
 const layer={
  createImageData(w,h){return {data:new Uint8ClampedArray(w*h*4)}},putImageData(image){this.image=image},
  save(){},translate(){},scale(){},beginPath(){},moveTo(){},lineTo(){},closePath(){},fill(){},arc(){},stroke(){},restore(){}
@@ -18,6 +19,7 @@ const element=()=>({
  showModal(){this.open=true},close(){this.open=false},focus(){this.onfocus?.()}
 });
 globalThis.document={body:{appendChild(){}},getElementById(id){if(!elements.has(id))elements.set(id,element());return elements.get(id)},createElement:element};
+document.querySelector=selector=>selector==='meta[name="version"]'?{content:release.tag}:null;
 Object.assign(globalThis,{localStorage:{},innerWidth:1280,innerHeight:768,devicePixelRatio:1,addEventListener(){},requestAnimationFrame(){}});
 const text=fs.readFileSync("game/Data/locale.txt","utf8");
 const translations=new Map();
@@ -42,12 +44,35 @@ for(const fox of foxes){
  }
 }
 assert.equal(samples.size,25);
-for(let i=0;i<lands.length;i++)assert(fs.statSync('game/Data/Sound/zen'+i+'.wav').size>60*96000);
-console.log('Verified 25 distinct voice clips,',lands.length,'zen scores and',translations.size,'trilingual strings');
+for(let i=0;i<lands.length;i++){
+ const zen=fs.readFileSync('game/Data/Sound/zen'+i+'.wav');
+ const harp=fs.readFileSync('game/Data/Sound/harp'+i+'.wav');
+ assert(zen.length>60*96000);
+ assert.equal(harp.readUInt32LE(40),harp.length-44);
+ assert.equal(harp.readUInt16LE(22),1);
+ assert.equal(harp.readUInt32LE(24),12000);
+ assert.equal(8*(harp.length-44),3*(zen.length-44),'Harp and strings must realign after 48 bars');
+ let peak=0;for(let j=44;j<harp.length;j+=2)peak=Math.max(peak,Math.abs(harp.readInt16LE(j)));
+ assert(peak>4000&&peak<32000);
+}
+console.log('Verified 25 distinct voice clips,',lands.length,'zen scores with harp and',translations.size,'trilingual strings');
 const boot=()=>start({shadowMap:{},domElement:{style:{}},setPixelRatio(){},setSize(){},render(scene,camera){camera.updateMatrixWorld();scene.updateMatrixWorld()}},text);
 const game=boot();
 const advance=n=>{for(let i=0;i<n;i++)game.walk(1/60)};
 assert(game.inspect().choosing);
+elements.get('startAbout').onclick();
+assert(elements.get('about').open);
+assert.equal(elements.get('aboutVersion').textContent,release.tag);
+assert.equal(elements.get('aboutBuild').textContent,release.build);
+game.command('Enter');game.command('KeyD');game.command('Escape');
+assert(!elements.get('about').open&&game.inspect().choosing);
+game.command('KeyO');elements.get('settingsAbout').onclick();
+assert(elements.get('settings').open&&elements.get('about').open);
+game.command('Escape');assert(elements.get('settings').open&&!elements.get('about').open);
+game.command('Escape');game.command('KeyI');
+assert(elements.get('about').open);elements.get('aboutBack').onclick();
+assert(!elements.get('settings').open&&!elements.get('about').open);
+console.log('About dialog, build metadata, shortcut and return to settings verified.');
 for(let index=0;index<5;index++){
  game.command('Digit'+(index+1));game.draw();
  assert.equal(game.inspect().preview,index);

@@ -65,12 +65,13 @@ public partial class Valley
             Vector3 spot=new(.078f,.00041f*side,.051f);
             Disk(spot,.022f,ink);
             Disk(spot+Vector3.Up*(.00032f*side),.016f,gold);
-            Disk(spot+Vector3.Up*(.00064f*side),.011f,ink);
+            Disk(spot+Vector3.Up*(.00064f*side),.012f,ink);
+            Disk(spot+new Vector3(.001f,.00081f*side,.003f),.008f,new Color("4771b6"));
             Disk(spot+new Vector3(-.003f,.00096f*side,-.004f),.004f,ivory);
             Vector3 crest=new(.132f,.00138f*side+.001f,-.084f);
-            Disk(crest,.014f,root);
-            Disk(crest+Vector3.Up*(.00026f*side),.009f,ink);
-            Disk(crest+Vector3.Up*(.00051f*side),.004f,gold);
+            Disk(crest,.018f,gold);
+            Disk(crest+Vector3.Up*(.00026f*side),.014f,ink);
+            Disk(crest+Vector3.Up*(.00051f*side),.008f,new Color("6188d6"));
         }
         mesh.SurfaceEnd();
         return mesh;

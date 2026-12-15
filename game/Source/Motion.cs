@@ -57,7 +57,7 @@ public partial class Valley
         Vector3 back=new(Sin(followYaw)*Cos(followPitch),Sin(followPitch),Cos(followYaw)*Cos(followPitch));
         float length=zoom*size;
         var axis=new Vector2(back.X,back.Z);
-        foreach(var t in obstacles){
+        foreach(var t in length<=15?cameraGrid.Near(aim.X,aim.Z):obstacles){
             var v=new Vector2(t.X-aim.X,t.Y-aim.Z);
             var d=axis.Dot(v)/Max(.001f,axis.LengthSquared());
             if(d<1.38f||d>length+.5f)continue;
@@ -133,7 +133,7 @@ public partial class Valley
             var delta=location-p;
             location=p+(delta.LengthSquared()<.0001f?Vector2.Down:delta.Normalized())*r;
         }
-        foreach(var t in obstacles)KeepClear(new(t.X,t.Y),t.Z+.32f*Featured.Size);
+        foreach(var t in groundGrid.Near(location.X,location.Y))KeepClear(new(t.X,t.Y),t.Z+.32f*Featured.Size);
         foreach(var patch in sites)KeepClear(patch.Center,patch.Tree?.76f:.64f+.76f*Featured.Size);
         KeepClear(Spot(4)-Vector2.Down*.92f,2.52f);
         speed=location.DistanceTo(old)/dt;
@@ -184,6 +184,7 @@ public partial class Valley
         }
     }
     private void UpdatePose(float dt){
+        if(LiveRest)DirectRest(dt);
         Greeting(dt);
         float bow=DeerGreeting?Ramp(3.55f-closestRoe!.Greet,.12f,.73f,1.01f,1.77f)*greetingBlend:0;
         var dir=Forward(angle);
@@ -203,7 +204,9 @@ public partial class Valley
         float twist=Sin(shake*33)*drying;
         float sleep=rest>0?Ramp(5-rest,0,.81f,4.32f,5):Doze;
         float sit=zen?Ease(0,1.18f,zenAge):Ease(.71f,1.36f,returnTime)*(1-gait);
-        sit*=1-sleep;
+        float stretch=Stretch;
+        bow=Max(bow,stretch);
+        sit*=(1-sleep)*(1-stretch);
         float airPose=Ease(0,.39f,lift),run=Sin(stride),g=gait*(1-airPose);
         float crouch=coil>0?Sin(coil*PI/(launch>5.8f?.23f:.13f)):impact>0?Sin(impact/.28f*PI):0;
         float rise=TreeRise, push=TreePush,lower=Reach;
@@ -230,8 +233,9 @@ public partial class Valley
         head.Rotation=new(nod+.34f*plea+sit*(ZenNod-.29f),Smooth(lookAt,ZenLook,sit)+.42f*drying*Sin(shake*33-.79f)+bark*.12f+(picking?.Tree==true?-.42f*lower*pickSide:0), .046f*Sin(tick*1.25f)+.128f*bark+.26f*plea+.19f*greetingBlend*Sin(greetingTime*1.72f)+twist*.26f);
         head.Position=new(0,1.085f-.267f*neck-.23f*sleep+.018f*bite,-.656f-.045f*neck);
         if(Wash>0){
-            head.Rotation=head.Rotation.Lerp(new(-1.21f-.13f*Lick,-.24f,.16f),Wash);
-            head.Position+=new Vector3(.084f,-.21f,.086f)*Wash;
+            int side=washPaw==1?1:-1;
+            head.Rotation=head.Rotation.Lerp(new(-1.21f-.13f*Lick,-.24f*side,.16f*side),Wash);
+            head.Position+=new Vector3(.084f*side,-.21f,.086f)*Wash;
         }
         if(tongue!=null){
             tongue.Visible=Lick>.06f;
@@ -252,6 +256,7 @@ public partial class Valley
         tail.Rotation=new((fire?.15f:-.071f)-.15f*g-.28f*swim+.06f*breath+.092f*run*g-.53f*sit-.99f*rise-.25f*bow,
             .19f*(1-g)-(fire?.33f:0)+.12f*Sin(tick*1.91f)+.17f*run*g-.32f*brush+.097f*breeze+curl*(fire?1.64f:1.31f)+.3f*greetingBlend*Sin(tick*9)+.16f*twist,0);
         Bend(tail,new(.15f*Sin(tick*1.46f)+.31f*g*Sin(stride-1)-brush*.39f+curl*1.67f+.48f*greetingBlend*Sin(tick*9-1.25f),.042f+.036f*g,tick*3.8f+stride*.27f,.071f*airPose+.05f*g*Sin(stride-1)));
+        if(LiveRest){RestGestures(sit);FloatSnowflake();}
         PlacePaws(sleep,sit,rise,push,lower,airPose,bow,dt);
     }
 }

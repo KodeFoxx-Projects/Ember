@@ -8,36 +8,97 @@ public partial class Valley
     private static readonly string[] Forecasts=["Automatisch","Regenbui","Sneeuwval","Sterrennacht","Zonlicht"];
     // Benchmarks use the same downpour in every trial, independent of user preferences.
     private int ActiveForecast=>benchmark?1:forecast;
-    private float Snow=>ActiveForecast==2?1:ActiveForecast==0&&world==2?Nightfall:0;
-    private float savedSky;
+    private const float ForecastBlend=5f;
+    private float savedSky,forecastAge,hideUntil;
+    private float Shelter, Snow, Gust, leafTime;
+    private WeatherFront currentFront,previousFront;
+
+    // Keep the solar altitude and azimuth separate. Interpolating a wrapped hour
+    // would send the sun all the way around the sky on a quick change of preset.
+    private readonly record struct WeatherFront(float Amount,float Ice,float Cloud,Vector2 Orbit){
+        public WeatherFront Blend(WeatherFront next,float weight)=>new(
+            Mathf.Lerp(Amount,next.Amount,weight),Mathf.Lerp(Ice,next.Ice,weight),
+            Mathf.Lerp(Cloud,next.Cloud,weight),Orbit.Lerp(next.Orbit,weight));
+    }
+
     private void ChangeForecast(int step){
+        // An interrupted transition starts from the actual displayed sky.
+        previousFront=currentFront;
         forecast=(forecast+step+Forecasts.Length)%Forecasts.Length;
-        lightAt=-1;WeatherStep(0);
+        forecastAge=0;
         if(!settings&&!choosing&&!zen)Say("Weer",Forecasts[forecast],1.7f);
+    }
+
+    private WeatherFront ForecastAt(float t){
+        int mode=ActiveForecast;
+        var orbit=Vector2.FromAngle(Tau*t/326+(world==2?PI:0));
+        if(benchmark)return new(.94f,0,1,orbit);
+        if(mode==3)return new(0,0,0,Vector2.Left);
+        if(mode==4)return new(0,0,0,Vector2.Right);
+        if(mode is 1 or 2){
+            // Even the selected shower breathes, with quiet spells between bands.
+            float lull=.5f+.31f*Sin(forecastAge*.16f)+.19f*Sin(forecastAge*.37f+world);
+            float amount=.94f-(mode==1?.59f:.74f)*Ease(12,23,forecastAge)*lull;
+            return new(amount,mode==2?1:0,.51f+.49f*amount,orbit);
+        }
+
+        // Deterministic fronts can be sampled at any time, including after a
+        // benchmark or a demo. Morning drizzle and the main band have separate peaks.
+        float band=Floor(t/112);
+        float time=t-band*112;
+        float seed=band*2.39f+world*1.72f;
+        float region=world switch{1=>1,2=>.94f,4=>.62f,_=>.8f};
+        float start=band==0?11:15+7*Sin(seed*1.72f);
+        float end=start+31+6*Sin(seed+.82f);
+        float heavy=band==0?.93f:region*(.74f+.24f*Sin(seed+.49f));
+        float pulse=.91f+.058f*Sin(.41f*t+world)+.032f*Sin(.92f*t+seed);
+        float core=Ramp(time,start,start+9,end-10,end);
+        float cloud=Ramp(time,start-7,start+6,end-5,end+7);
+        float late=band%2==0?1:0;
+        float passing=late*Ramp(time,65,75,82,97);
+        float precipitation=core*heavy*pulse+passing*region*(.32f+.12f*Sin(.32f*t));
+        float veil=cloud*(.32f+.68f*heavy)+passing*.54f;
+        if(world==2){
+            // Polar daylight still carries dry powder. Only the rain preset thaws it.
+            float flurry=.15f+.064f*Sin(.22f*t)+.027f*Sin(.71f*t);
+            precipitation+=flurry*(1-core);
+            veil+=flurry*(1-cloud);
+        }
+        return new(precipitation,world==2?1:0,veil,orbit);
     }
     private float Breeze, Rain, Nightfall;
     private Vector2 WindDir=Vector2.Right, windTravel;
     private Vector3 sunDisk,moonDisk;
     private float weatherClock, lightAt, fallDistance;
     private ShaderMaterial shower=null!;
+    private MultiMesh stormDrops=null!;
     private MultiMeshInstance3D rainLayer=null!;
     private static readonly StringName WeatherParam=new("weather"), FlowParam=new("flow"),
         DiskParam=new("sun"), MoonParam=new("moon"), DarknessParam=new("darkness"),
-        LightTintParam=new("light_tint"), DetailParam=new("detail"), RainTravelParam=new("travel");
+        LightTintParam=new("light_tint"), DetailParam=new("detail"), RainTravelParam=new("travel"),
+        SnowParam=new("snowfall"), ActiveDropsParam=new("active_drops"),LeafFlowParam=new("leaf_flow"),
+        HumidityParam=new("humidity");
 
     private void SetupWeather(){
         if(benchmark||capturing&&!demo)weatherClock=0;
-        fallDistance=0;lightAt=-1;
+        fallDistance=leafTime=0;lightAt=-1;
+        forecastAge=ForecastBlend;
+        Shelter=hideUntil=0;
         windTravel=Vector2.Zero;
         SetupShoreline();
-        shower=new ShaderMaterial{Shader=new Shader{Code=FileAccess.GetFileAsString("res://Shaders/shower.gdshader")},
-            RenderPriority=1};
-
-        var drops=new MultiMesh{Mesh=new QuadMesh{Material=shower},
-            TransformFormat=MultiMesh.TransformFormatEnum.Transform3D,InstanceCount=2700,
-            CustomAabb=new Aabb(new(-14,-9,-14),new(28,18,28))};
-        for(int i=0;i<drops.InstanceCount;i++)drops.SetInstanceTransform(i,Transform3D.Identity);
-        rainLayer=new MultiMeshInstance3D{Multimesh=drops,Visible=false,
+        if(stormDrops==null){
+            // The same world-space particle lattice works in every region. Upload
+            // the identity transforms in one pass. The shader handles all motion.
+            shower=new ShaderMaterial{Shader=new Shader{Code=FileAccess.GetFileAsString("res://Shaders/shower.gdshader")},
+                RenderPriority=1};
+            stormDrops=new MultiMesh{Mesh=new QuadMesh{Material=shower},
+                TransformFormat=MultiMesh.TransformFormatEnum.Transform3D,InstanceCount=2700,
+                CustomAabb=new Aabb(new(-14,-9,-14),new(28,18,28))};
+            var transforms=new float[stormDrops.InstanceCount*12];
+            for(int i=0;i<transforms.Length;i+=12)transforms[i]=transforms[i+5]=transforms[i+10]=1;
+            RenderingServer.MultimeshSetBuffer(stormDrops.GetRid(),transforms);
+        }
+        rainLayer=new MultiMeshInstance3D{Multimesh=stormDrops,Visible=false,
             CastShadow=GeometryInstance3D.ShadowCastingSetting.Off};
         land.AddChild(rainLayer);
         WeatherStep(0);
@@ -77,39 +138,60 @@ public partial class Valley
     }
 
     private void WeatherStep(float dt){
+        if(benchmark&&lightAt<0)leafTime=0;
         weatherClock+=dt;
         float t=weatherClock;
-        float storm=t%122;
-        float squall=ActiveForecast switch{1 or 2=>1,0=>Ramp(storm,7,18,34,48),_=>0};
-        Rain=ActiveForecast switch{1 or 2=>.94f,0=>Ramp(storm,12,19,32,42)*(.91f+.08f*Sin(.33f*t+world)),_=>0};
-        float gust=Sin(.72f*t+world)*Sin(.18f*t+world);
-        Breeze=Mathf.Clamp(.3f+.12f*Sin(.21f*t)+.18f*gust+.41f*squall,0,1);
-        WindDir=Vector2.FromAngle(.36f+world*.85f+.31f*Sin(.057f*t)+.13f*Sin(.21f*t));
+        int detail=DetailLevel;
+        forecastAge+=dt;
+        currentFront=ForecastAt(t);
+        if(!benchmark&&forecastAge<ForecastBlend)
+            currentFront=previousFront.Blend(currentFront,Ease(0,ForecastBlend,forecastAge));
+        Rain=currentFront.Amount;
+        Snow=currentFront.Ice;
+        float squall=currentFront.Cloud;
+        float altitude=currentFront.Orbit.X;
+        Nightfall=1-Ease(-.47f,.37f,altitude);
+        // Animals wait for a break to last before venturing out again.
+        float retreat=Ease(.30f,.68f,Rain);
+        if(benchmark||lightAt<0)Shelter=retreat;
+        if(Rain>.48f)hideUntil=t+2.35f;
+        if(t<hideUntil)retreat=Max(retreat,Shelter);
+        Shelter=Smooth(Shelter,retreat,Damp(retreat>Shelter?1.52f:.33f,dt));
+        if(Shelter<.001f&&retreat==0)Shelter=0;
+
+        float sweepTime=.63f*t+1.67f*Sin(.109f*t+world)+world;
+        Gust=Ease(.28f,.99f,Sin(sweepTime))*(.64f+.36f*Cos(.29f*t+world));
+        float baseWind=world switch{1=>.25f,2=>.22f,4=>.34f,_=>.18f};
+        Breeze=Mathf.Clamp(baseWind+.09f*Sin(.21f*t)+(.33f+.13f*squall)*Gust+.38f*squall,0,1);
+        WindDir=Vector2.FromAngle(.36f+world*.85f+.53f*Sin(.041f*t)+.21f*Sin(.17f*t)+.12f*Gust);
         // Integrate speed rather than multiplying a changing wind by elapsed time.
         windTravel+=WindDir*((.17f+Breeze)*dt);
-        float phase=ActiveForecast switch{3=>PI,4=>0,_=>Tau*t/326+(world==2?PI:0)};
-        float altitude=Cos(phase);
-        Nightfall=1-Ease(-.47f,.37f,altitude);
+        leafTime+=dt*(.68f+.61f*Breeze+.28f*Gust);
+        float litter=world switch{1=>.46f,3=>.36f,_=>.09f};
+        float release=litter+Gust*.46f+Breeze*.24f;
+        season.SetShaderParameter(LeafFlowParam,new Vector4(leafTime,release,Gust,detail));
         var weather=new Vector4(WindDir.X*Breeze,WindDir.Y*Breeze,Rain,Nightfall);
         season.SetShaderParameter(WeatherParam,weather);
         lake.SetShaderParameter(WeatherParam,weather);
-        lake.SetShaderParameter("snowfall",Snow);
+        lake.SetShaderParameter(SnowParam,Snow);
         lake.SetShaderParameter(FlowParam,windTravel);
         rainLayer.Visible=Rain>.005f;
         if(rainLayer.Visible){
-            float snow=Snow;
-            fallDistance+=dt*(8.1f-6.86f*snow);
+            fallDistance+=dt*(7.1f+Rain*1.12f);
             rainLayer.Position=cam.GlobalPosition;
-            rainLayer.Multimesh.VisibleInstanceCount=(int)((1290+705*DetailLevel)*(.56f+.44f*Rain));
-            shower.SetShaderParameter("snowfall",snow);
+            float count=(1080+810*detail)*(.15f+.85f*Sqrt(Rain));
+            stormDrops.VisibleInstanceCount=(int)Ceiling(count);
+            shower.SetShaderParameter(ActiveDropsParam,count);
+            shower.SetShaderParameter(SnowParam,Snow);
             shower.SetShaderParameter(WeatherParam,weather);
             shower.SetShaderParameter(RainTravelParam,new Vector3(windTravel.X,fallDistance,windTravel.Y));
         }
         // Quantize only the slow sky and lighting changes. No time passes during photo mode.
-        if(Abs(t-lightAt)<.088f)return;
+        float interval=forecastAge<ForecastBlend&&!benchmark?(detail==0?.04f:.016f):.088f;
+        if(Abs(t-lightAt)<interval)return;
         lightAt=t;
         float heading=Atan2(firstSun.X,-firstSun.Z);
-        float sweep=.68f*Sin(phase);
+        float sweep=.68f*currentFront.Orbit.Y;
         float rise=firstSun.Y/Sqrt(1-firstSun.Y*firstSun.Y);
         Vector3 Orb(float azimuth,float y)=>new Vector3(Sin(azimuth),y,-Cos(azimuth)).Normalized();
         sunDisk=Orb(heading+sweep,(world==2?.235f:rise)*altitude);
@@ -132,13 +214,14 @@ public partial class Valley
         atmosphere.AmbientLightColor=new Color("b2cced").Lerp(new Color("91b5fe"),Nightfall);
         atmosphere.AmbientLightEnergy=.54f-.11f*Nightfall+.08f*squall;
         skyMaterial.SetShaderParameter(WeatherParam,new Vector4(windTravel.X,windTravel.Y,squall,Nightfall));
+        skyMaterial.SetShaderParameter(HumidityParam,Shelter*(1-Snow)*(1-Ease(.05f,.4f,Rain)));
         skyMaterial.SetShaderParameter(DiskParam,sunDisk);
         skyMaterial.SetShaderParameter(MoonParam,moonDisk);
         skyMaterial.SetShaderParameter(LightTintParam,tint);
         lake.SetShaderParameter(DiskParam,sunDisk);
         lake.SetShaderParameter(MoonParam,moonDisk);
         lake.SetShaderParameter(LightTintParam,tint);
-        lake.SetShaderParameter(DetailParam,(float)DetailLevel);
+        lake.SetShaderParameter(DetailParam,(float)detail);
         season.SetShaderParameter(DiskParam,sun);
         foreach(var mat in materials.Values){
             mat.SetShaderParameter(DiskParam,sun);

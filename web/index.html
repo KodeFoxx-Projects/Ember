@@ -125,6 +125,36 @@ dialog{background:#112525f7;color:#fff6df;border:none;border-radius:22px;max-wid
 #preferences span{text-align:center}#preferences button{padding:.12em;border:none;background:none;color:#ffd27b;font-size:1.3em}#preferences button:hover{background:#fff2}
 #settings p{color:#bbccc3;font-size:.89em}
 #back{float:right}#start button:focus-visible{outline:2px solid #fff}
+#startAbout{align-self:flex-start;border:0;background:transparent;padding:.37em 0;color:#d4e5da;font-size:.92em}
+#startAbout kbd,#settingsAbout kbd,#aboutBack kbd{background:#ffffff19;color:#ffdc95}
+#startAbout:hover,#settingsAbout:hover{color:#ffdc95}
+#settingsActions,#aboutActions,#release,#release div{display:flex;align-items:center;gap:.7em;flex-wrap:wrap}
+#settingsActions,#aboutActions{justify-content:space-between}
+#about{width:min(92vw,608px);max-width:92vw;max-height:92vh;max-height:92dvh;background:#102725;color:#fff4db;border:1px solid #bbdbca33;box-shadow:0 20px 90px #00131287;overflow:auto;overscroll-behavior:contain;padding:0;scrollbar-color:#608375 #102725;font-size:clamp(15px,1.36vw,18px)}
+#about::backdrop{background:#051818aa;backdrop-filter:blur(6px)}
+#aboutSky{position:relative;display:flex;align-items:center;min-height:clamp(106px,21vh,144px);padding:1.55em 1.8em;background:linear-gradient(100deg,#12312f,#245450);isolation:isolate;overflow:hidden}
+#aboutSky svg{z-index:-1;position:absolute;right:0;bottom:0;height:100%;width:auto;max-width:62%}
+#aboutTitle{font-size:clamp(28px,5.1vw,39px);max-width:57%;line-height:1.05;outline:0;text-wrap:balance}
+#aboutText{padding:1.35em 1.8em 1.55em}
+#aboutText p{color:#cee1d6;margin:.85em 0}
+#aboutText p:first-child{color:#fff3dc;margin-top:0;font:1.24em/1.38 Georgia,serif}
+#release{gap:.7em 1.7em;color:#accbbd;font-size:.86em;padding:1em 0;margin:1.4em 0;border-block:1px solid #d5f7df26;font-variant-numeric:tabular-nums}
+#release dd{color:#ffe1a8;margin:0}
+#aboutActions>*{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:.56em .95em;border-radius:12px}
+#repository{color:#112522;background:#ffd27b;text-decoration:none;font-weight:650;gap:.7em}
+#repository:hover{background:#ffebb9}
+#aboutActions :focus-visible,#settingsAbout:focus-visible{outline:2px solid #ffd27b;outline-offset:3px}
+@media(max-width:480px){
+ #aboutSky{padding:1em 1.2em}
+ #aboutText{padding:1.1em 1.2em 1.25em}
+ #aboutActions>*{flex:1 0 auto;padding:.47em .76em}
+ #aboutBack kbd{display:none}
+}
+@media(max-height:520px){
+ #start section{overflow-y:auto;justify-content:safe center;padding-block:.62em}
+ #startAbout{min-height:32px}
+ #aboutSky{min-height:80px;padding-block:.9em}
+}
 @media(max-width:850px){footer>span:nth-child(3){display:none}#caption{left:42%;width:54%}#foxes strong{font-size:15px}#foxes em{font-size:11px}#play{font-size:14px}}
 </style></head>
 <body>
@@ -136,6 +166,7 @@ dialog{background:#112525f7;color:#fff6df;border:none;border-radius:22px;max-wid
   <div id="foxes"></div>
   <button id="demoToggle" aria-pressed="false">Demomodus　<kbd>D</kbd> <b id="toggleState">Uit</b></button>
   <button id="play">Spelen</button>
+  <button id="startAbout" aria-haspopup="dialog" aria-controls="about" aria-keyshortcuts="I"><kbd>I</kbd>Over Ember</button>
  </section>
  <div id="caption"><h2 id="foxName"></h2><div id="detail"></div><span>Sleep om te draaien</span></div>
 </div>
@@ -144,7 +175,44 @@ dialog{background:#112525f7;color:#fff6df;border:none;border-radius:22px;max-wid
 <dialog id="settings"><button id="back">Klaar ×</button><h2>Instellingen</h2>
 <div id="preferences"></div>
 <p>↑ ↓　Kiezen　　　 ← →　Wijzigen　　　 Esc　Terug</p>
-<button id="goStart">V　 Startscherm</button>
+<div id="settingsActions">
+ <button id="goStart">V　 Startscherm</button>
+ <button id="settingsAbout" aria-haspopup="dialog" aria-controls="about" aria-keyshortcuts="I"><kbd>I</kbd>Over Ember</button>
+</div>
+</dialog>
+<dialog id="about" aria-labelledby="aboutTitle">
+ <div id="aboutSky">
+  <h2 id="aboutTitle" tabindex="-1" autofocus>Over Ember</h2>
+  <svg viewBox="0 0 360 144" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
+   <circle cx="264" cy="51" r="44" fill="#ffda7720"/><circle cx="264" cy="51" r="33" fill="#ffe5a7"/>
+   <path fill="#488579" d="M56 144 202 47 247 78 312 34 360 76V144Z"/>
+   <path fill="#275951" d="m51 144 105-62 123 31 81-72v103Z"/>
+   <path fill="#173f39" d="m123 144 35-44h-12l21-30h-8l21-38 21 38h-8l21 30h-12l35 44zm140 0 34-48h-13l26-36h-10l26-50 26 50h-10l18 25v59Z"/>
+   <g fill="#ffe6aa"><circle cx="137" cy="42" r="1.8"/><circle cx="201" cy="20" r="1.3"/><circle cx="117" cy="93" r="2"/><circle cx="306" cy="79" r="1.6"/><path d="m217 43 2 6 6 2-6 2-2 6-2-6-6-2 6-2Z"/></g>
+   <path fill="#102725" d="M0 144q108-24 202-18t158-18v36Z"/>
+   <path fill="#d55b2d" d="M205 124q12-43 57-40 42 3 39 40Z"/>
+   <path fill="#ff9243" d="M297 101q24 40-53 34-29-2-47-10 73-3 100-24Z"/>
+   <path fill="#ffedcb" d="m197 125 35-3-7 5 18 2-9 5q-20-2-37-9Z"/>
+   <path fill="#f88538" d="m186 75 29 13 13-1 26-18-6 34-28 24-37-14 9-10Z"/>
+   <path fill="#713933" d="m192 82 15 9-11 7zm53-3-6 17-7-6Z"/>
+   <path fill="#ffedcb" d="m183 113 12-10q14 1 24 16 6-14 29-16l-7 14-21 10Z"/>
+   <path d="M201 102q4 5 9 2m13 0q6 4 11-2" stroke="#1b2b29" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+   <path fill="#192c29" d="M214 116h10l-5 5Z"/>
+  </svg>
+ </div>
+ <div id="aboutText">
+  <p>Ik ben Yves Schelpe. Vossen hebben een speciaal plekje in mijn hart.</p>
+  <p>Ik maakte Ember als meditatiespel. Wandel op je eigen tempo, luister naar de wind of ga gewoon even zitten.</p>
+  <p>Fork Ember gerust en maak er je eigen avontuur van.</p>
+  <dl id="release">
+   <div><dt>Versie</dt><dd id="aboutVersion"></dd></div>
+   <div><dt>Build</dt><dd id="aboutBuild"></dd></div>
+  </dl>
+  <div id="aboutActions">
+   <button id="aboutBack"><kbd>Esc</kbd>Terug</button>
+   <a id="repository" href="https://github.com/KodeFoxx-Projects/Ember" target="_blank" rel="noopener noreferrer">Open op GitHub<span aria-hidden="true">↗</span></a>
+  </div>
+ </div>
 </dialog>
 <div id="hud">
 <div id="veil"></div>
@@ -183,5 +251,5 @@ dialog{background:#112525f7;color:#fff6df;border:none;border-radius:22px;max-wid
 </dialog>
 <script>window.addEventListener('error',e=>{document.querySelector('#boot p').textContent=e.message||'Kies een browser met WebGL 2.'});</script>
 <!-- importmap -->
-<script type="module">import {start} from './play.mjs';start(undefined,await (await fetch('../game/Data/locale.txt')).text())</script>
+<script type="module">import {start} from './play.mjs';const [catalog,release]=await Promise.all([fetch('../game/Data/locale.txt').then(r=>r.text()),fetch('../game/Data/release.json').then(r=>r.json())]);start(undefined,catalog,release.tag)</script>
 </body></html>

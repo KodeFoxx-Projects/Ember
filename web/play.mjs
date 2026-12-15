@@ -1,6 +1,6 @@
 import * as T from './vendor/three.module.js';
 import {generate,lands,height,pathX,boundary,foxes,generateFoxes} from '../tools/valley.mjs';
-export function start(canvas=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true,powerPreference:'high-performance'}),catalog=globalThis.emberCatalog||''){
+export function start(canvas=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true,powerPreference:'high-performance'}),catalog=globalThis.emberCatalog||'',tag=document.querySelector?.('meta[name="version"]')?.content||''){
 const $=id=>document.getElementById(id);
 const {abs,sin,cos,min,max,sqrt,hypot,PI,atan2,round,exp}=Math;
 const clamp=(x,lo,hi)=>min(hi,max(lo,x)),wrap=a=>atan2(sin(a),cos(a));
@@ -382,7 +382,21 @@ function toggleSettings(){
  keys.clear();
  if($('settings').open)$('settings').close();else{settings();$('settings').showModal()}
 }
+const about=$('about');
+const release=tag.replace(/^v/,'').match(/^(.+?)\.(\d{8}-\d{4})$/);
+$('aboutVersion').textContent=tag;
+$('aboutBuild').textContent=release?.[2]||'—';
+function toggleAbout(){
+ keys.clear();
+ if(about.open){about.close();return}
+ // Keep the underlying settings or atlas dialog open so the browser restores focus.
+ about.showModal();about.scrollTop=0
+}
+$('startAbout').onclick=$('settingsAbout').onclick=$('aboutBack').onclick=toggleAbout;
+about.oncancel=e=>{e.preventDefault();toggleAbout()};
 function overlay(key){
+ if(key==='KeyI'||(key==='Escape'&&about.open)){toggleAbout();return true}
+ if(about.open)return true;
  if(key==='KeyO'||key==='F1'){toggleSettings();return true}
  if(key==='KeyG'){full();return true}
  if(key==='KeyB'){adjust(5,1);return true}
@@ -663,6 +677,8 @@ $('pause').onclick=$('book').onclick=menu;$('close').onclick=()=>$('menu').close
 $('menu').oncancel=e=>e.preventDefault();
 addEventListener('keydown',e=>{
  if(e.metaKey||e.ctrlKey)return;
+ if(about.open&&e.code!=='Escape'&&e.code!=='KeyI')return;
+ if((e.target===$('startAbout')||e.target===$('settingsAbout'))&&['Enter','Space'].includes(e.code))return;
  // Keep the dialog's native Tab, Space and Enter behavior on buttons and disclosure controls.
  if($('menu').open&&!$('settings').open&&['Enter','Space'].includes(e.code)&&e.target.matches('button,summary'))return;
  if(['Escape','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','F1'].includes(e.code)||e.code==='Enter'&&(choosing||$('settings').open))e.preventDefault();keys.add(e.code);if(!e.repeat)command(e.key.toLowerCase()==="m"?"KeyM":e.code)});
@@ -802,7 +818,7 @@ function draw(){
 }
 load(saved.id);refreshLanguage();controls();den(false);$('boot').hidden=true;
 let last=clock();
-function animate(){let now=clock(),dt=min(.05,now-last);last=now;if(!$('settings').open&&!$('menu').open){walk(dt);if(!choosing)draw()}requestAnimationFrame(animate)}
+function animate(){let now=clock(),dt=min(.05,now-last);last=now;if(!about.open&&!$('settings').open&&!$('menu').open){walk(dt);if(!choosing)draw()}requestAnimationFrame(animate)}
 animate();
 return {command,travel,walk,draw,keys,inspect:()=>({x,z,world,scene,goal,closest,pin,selectedPin,nearCrop,orchard,fruitClock,score:score(saved.id),lift,choosing,preview,auto,saved,actor,yaw})};
 }

@@ -25,9 +25,34 @@ public partial class Valley
     private Vector2 approach;
     private float pickSide;
     internal float energy=100,food=92;
-    internal bool Hungry=>food<32;
-    internal bool Tired=>energy<29;
-    private float Condition=>.58f+.23f*Ease(3,43,food)+.19f*Ease(2,35,energy);
+    // Keep the 0.1 save fields. Turning a need off freezes it without losing progress.
+    internal bool hungerOn=true,staminaOn=true;
+    internal bool Hungry=>hungerOn&&food<32;
+    internal bool Tired=>staminaOn&&energy<29;
+    internal bool Exercising=>staminaOn&&speed>3.55f;
+    private float Condition=>1-(hungerOn?.15f*(1-Ease(3,43,food)):0)
+        -(staminaOn?.32f*(1-Ease(2,39,energy)):0);
+    private void ToggleNeed(bool hunger){
+        if(hunger)hungerOn=!hungerOn;
+        else staminaOn=!staminaOn;
+        if(message is "Een knorrend buikje" or "Zware pootjes")messageTimer=0;
+        if(whine>0){voice.Stop();whine=0;}
+        hintTimer=5;reminder=6;
+    }
+    private void Metabolism(float dt){
+        if(zen||rest>0){
+            if(staminaOn&&energy<100)energy=Min(100,energy+dt*(zen?restRate*1.35f:12.4f));
+            return;
+        }
+        // Actual movement drives exertion. Holding Shift against a rock costs nothing extra.
+        float effort=Ease(3.41f,5.91f,speed);
+        float swimCost=swim*Ease(.35f,2.4f,speed);
+        if(staminaOn){
+            float rate=speed<.4f?1.15f:-.09f-.035f*speed-3.15f*effort-.61f*swimCost;
+            energy=Math.Clamp(energy+dt*rate,0,100);
+        }
+        if(hungerOn)food=Max(0,food-dt*(.078f+speed*.051f+effort*.25f+.08f*swimCost));
+    }
     internal int language;
     internal string Prompt=>act>0||rest>0?"":nearest>=0?entries[nearest][1]:nearPlant==null?"":Crop(nearPlant);
     private string Crop(Patch p)=>p.Type switch{
@@ -64,7 +89,7 @@ public partial class Valley
         return Ease(when-19,when,worldTime);
     }
     private bool Pick(Patch patch){
-        if(!demo&&food>=99.5f&&!(patch.Id==0&&!Done(0))){
+        if(!demo&&hungerOn&&food>=99.5f&&!(patch.Id==0&&!Done(0))){
             act=0;Talk(false,"full");Say("Buikje vol","De rest is voor straks.",2.2f);return false;
         }
         var dir=(location-patch.Center).Normalized();
@@ -101,19 +126,14 @@ public partial class Valley
                 if(!demo){
                     for(int i=picking.Start;i<picking.Start+picking.Count;i++)
                         harvests[(world,picking.Id,i)]=worldTime+158+24*picking.Type+18*Sin(tick*2);
-                    food=Min(100,food+16+6*picking.Type+4*Sin(tick*3));
+                    if(hungerOn)food=Min(100,food+16+6*picking.Type+4*Sin(tick*3));
                     Save();
                 }
             }
         }
         if(demo)return;
-        if(zen||rest>0){
-            if(energy<100)energy=Min(100,energy+dt*(zen?restRate:10.4f));
-            return;
-        }
-        float effort=Ease(3.41f,5.91f,speed);
-        energy=Math.Clamp(energy+dt*(speed<.4f?.47f:-.071f-speed*.017f-effort*1.12f),0,100);
-        food=Max(0,food-dt*(.045f+speed*.024f+effort*.074f));
+        Metabolism(dt);
+        if(zen||rest>0)return;
         reminder=Max(0,reminder-dt);
         if((Hungry||Tired)&&reminder==0&&act==0&&calling==0&&messageTimer==0){
             whine=2.8f;Voice("whine");reminder=48;

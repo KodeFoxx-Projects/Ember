@@ -31,24 +31,42 @@ public partial class Valley
         void Face(Vector3 a,Vector3 b,Vector3 c,string color){
             geo.SurfaceSetColor(new Color(color));geo.SurfaceAddVertex(a);geo.SurfaceAddVertex(b);geo.SurfaceAddVertex(c);
         }
-        string cap=world==4?"c3d6df":"1e2833",breast=world==4?"fbf7e8":"748599";
+        bool gull=world==4;
+        string cap=gull?"c3d0d9":"35313b",breast=gull?"fffaef":"544b50";
         if(wing){
-            Vector3 shoulder=new(0,0,-.147f),elbow=new(.28f,0,-.167f),edge=new(.4f,0,.061f);
+            // Keep each distant bird to three instances. The swift has swept sickle wings,
+            // the gull a broad wrist with dark primary tips and pale mirrors.
+            Vector3 shoulder=new(0,0,-.126f),elbow=new(.28f,.028f,-.163f);
+            Vector3 edge=new(.31f,0,gull?.103f:.05f),wrist=new(.51f,.005f,gull?-.154f:-.074f);
+            Vector3 tip=new(gull?.86f:.76f,-.052f,gull?.064f:.274f);
             Face(shoulder,elbow,edge,cap);
             Face(shoulder,edge,new(.01f,0,.127f),breast);
-            Face(elbow,edge,new(.74f,0,.039f),"202735");
-            for(int j=0;j<4;j++){
-                float x=.73f-.09f*j;
-                Face(new(x-.19f,0,.045f),new(x,0,.039f),new(x+.039f,0,.105f+.018f*j),j%2==0?cap:"313c48");
+            Face(elbow,edge,wrist,cap);
+            if(gull){
+                Vector3 seam=new(.56f,0,.089f);
+                Face(edge,wrist,seam,cap);
+                for(int j=0;j<5;j++){
+                    float u=j*.2f;
+                    Vector3 a=wrist.Lerp(seam,u),b=wrist.Lerp(seam,u+.217f);
+                    var t=tip+new Vector3(-.052f*j,0,j*.029f);
+                    Face(a,b,t,"2c2d36");
+                    if(j<2)Face(a.Lerp(t,.85f),b.Lerp(t,.86f),t+new Vector3(.02f,0,.003f),"fffafa");
+                }
+            }else{
+                Face(edge,wrist,tip,"272732");
+                Face(edge,tip,new(.5f,0,.128f),cap);
             }
         }else{
             Vector3 beak=new(0,0,-.319f),rear=new(0,0,.293f),belly=new(0,-.082f,-.069f),back=new(0,.086f,-.064f);
             for(int s=-1;s<2;s+=2){
                 Vector3 side=new(s*.091f,0,-.083f);
-                Face(side,back,beak,cap);Face(side,back,rear,cap);
+                Face(side,back,beak,gull?breast:cap);Face(side,back,rear,cap);
                 Face(side,belly,beak,breast);Face(side,belly,rear,breast);
-                Face(new(0,0,.081f),new(s*.047f,0,.117f),new(s*.163f,0,.462f),cap);
-                Face(new(0,0,.081f),rear,new(s*.163f,0,.462f),cap);
+                var edge=new Vector3(s*.105f,0,gull?.34f:.392f);
+                Face(new(0,0,.081f),new(s*.047f,0,.117f),edge,cap);
+                Face(new(0,0,.081f),gull?new(0,0,.36f):rear,edge,gull?breast:cap);
+                if(gull)Face(new(s*.025f,0,-.26f),new(0,.023f,-.271f),new(0,0,-.41f),"edb23a");
+                else Face(new(0,-.04f,-.223f),new(s*.033f,-.037f,-.212f),beak,"cec6b6");
             }
         }
         geo.SurfaceEnd();
@@ -135,40 +153,41 @@ public partial class Valley
             bool near=i<7;
             float sign=near?1:-1;
             float phase=near?tick*.147f+i*.065f:2.41f-tick*.115f+i*.057f;
-            float radius=(near?26:44)+1.4f*Abs((near?3:8)-i)+Sin(tick*.74f+i);
+            float radius=Shelter*(world==4?8:28)+(near?26:44)+1.4f*Abs((near?3:8)-i)+Sin(tick*.74f+i);
             Vector2 point=new Vector2(Sin(phase),-Cos(phase))*radius+WindDir*(Breeze*1.35f);
-            float y=(near?10.3f:13.6f)+1.55f*Sin(phase*3+i*.55f)+.23f*i+.82f*Rain;
+            float y=(near?10.3f:13.6f)+1.55f*Sin(phase*3+i*.55f)+.23f*i+.82f*Rain+Shelter*(world==4?1.7f:5.6f);
             float bank=sign*(.19f+.24f*Sin(phase*2+i*.33f))+.27f*Breeze*Sin(tick*.93f+i);
             var pose=new Transform3D(Basis.FromEuler(new(.16f*Cos(phase*3+i*.55f),
                 sign*(-PI*.5f)-phase,bank)),XZ(point,y));
             float beat=Ease(-.22f,.77f,Sin(tick*1.41f+i*.64f)+Rain*.42f);
             swifts.SetInstanceTransform(i,pose);
-            Flutter(flock,i,pose,.115f+.64f*Sin(tick*9.1f+i)*beat);
+            Flutter(flock,i,pose,.115f+.64f*Sin(tick*(world==4?4.7f:10.1f)+i)*beat);
         }
     }
     private void Pollinate(float dt){
         int n=0;
         for(int i=0;i<Blooms;i++){
             var away=meadow[i]-location;
+            if(away.LengthSquared()>34*34)continue;
             float distance=away.Length();
-            if(distance>34)continue;
             float t=tick*(.89f+.014f*(i%9))+i*3.71f;
             float startle=1-Ease(.5f,calling>0?5.1f:2.45f,distance);
             stir[i]=Smooth(stir[i],startle,Damp(startle>0?4.7f:1.75f,dt));
-            float rest=Max(Rain*.86f,Ramp(Mathf.PosMod(t,10),4.3f,5.9f,7.23f,8.88f))*(1-stir[i]);
+            float hide=Ease(.25f+.031f*(i%7),.91f,Shelter);
+            float rest=Max(hide,Max(Rain*.86f,Ramp(Mathf.PosMod(t,10),4.3f,5.9f,7.23f,8.88f))*(1-stir[i]));
             var sweep=new Vector2(1.17f*Sin(t)+.32f*Sin(t*2.8f),1.27f*Cos(.81f*t));
             var p=meadow[i]+(sweep+WindDir*(Breeze*.67f))*(1-rest)+away.Normalized()*stir[i]*.78f;
             var motion=lastFlight[i]-p;
             if(motion.LengthSquared()>.000001f)bearing[i]=Mathf.LerpAngle(bearing[i],Atan2(motion.X,motion.Y),Damp(8.7f,dt));
             lastFlight[i]=p;
             float hover=.96f+.24f*Sin(t*2.1f)+.08f*Sin(t*6.66f)+.74f*stir[i];
-            float y=Max(0,Height(p.X,p.Y))+Smooth(hover,.36f,rest);
+            float y=Max(0,Height(p.X,p.Y))+Smooth(hover,.36f-.23f*hide,rest);
             float size=(.65f+.14f*Sin(i*3.13f))*(1-Ease(28,34,distance));
             var pose=new Transform3D(Basis.FromEuler(new(.17f*Sin(t*3),bearing[i],.26f*Sin(t*2.4f)))*
                 Basis.FromScale(Vector3.One*Max(.005f,size)),XZ(p,y));
             flutters[i]+=dt*Smooth(21+2.7f*Sin(t)+3*stir[i],4.7f,rest);
             insects.SetInstanceTransform(n,pose*new Transform3D(Basis.FromScale(new(.014f,.014f,.071f)),Vector3.Zero));
-            Flutter(butterflies,n++,pose,.69f+.31f*rest+(.68f-.36f*rest)*Sin(flutters[i]));
+            Flutter(butterflies,n++,pose,.69f+.31f*rest+.43f*hide+(.68f-.36f*rest-.26f*hide)*Sin(flutters[i]));
         }
         butterflies.VisibleInstanceCount=n*2;insects.VisibleInstanceCount=n;
     }

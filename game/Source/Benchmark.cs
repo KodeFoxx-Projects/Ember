@@ -13,6 +13,7 @@ public partial class Valley
     internal readonly float[] fps=new float[3],slow=new float[3];
     private readonly List<float> samples=[];
     private readonly float[] worst=new float[3];
+    private readonly float[] trialFps=new float[Trials],trialLow=new float[Trials];
     private int selection;
     private int DetailLevel=>GetViewport().Scaling3DScale switch{<.74f=>0,<.92f=>1,_=>2};
     private const int Trials=RegionCount*3;
@@ -71,13 +72,34 @@ public partial class Valley
         samples.Sort();
         float total=0;foreach(float d in samples)total+=d;
         float rate=samples.Count/Max(total,.001f);
+        trialFps[stage]=rate;
+        trialLow[stage]=1/samples[(int)((samples.Count-1)*.95f)];
         fps[i]+=rate/RegionCount;
         worst[i]=Min(worst[i],rate);
-        slow[i]=Min(slow[i],1/samples[(int)((samples.Count-1)*.95f)]);
+        slow[i]=Min(slow[i],trialLow[stage]);
         if(++stage<Trials){BeginTrial();return;}
         recommended=Recommend(worst,slow);
         GD.Print($"Ember benchmark {testSize}: 67% {fps[0]:F1}, 83% {fps[1]:F1}, 100% {fps[2]:F1} FPS, recommended {Percent(recommended)}");
+        SaveBenchmark();
         StopBenchmark();report=true;
+    }
+    private void SaveBenchmark(){
+        // Local only. Deliberately omit player names, journal data and machine identifiers.
+        string path=capturing?$"{captureDir}/benchmark.json":"user://benchmark.json";
+        using var output=FileAccess.Open(path,FileAccess.ModeFlags.Write);
+        if(output==null){GD.Print("Cannot write benchmark.json");return;}
+        var results=new List<object>(Trials);
+        for(int trial=0;trial<Trials;trial++){
+            results.Add(new {
+                world=trial/3+1,scale=Percent(2-trial%3),
+                fps=Round(trialFps[trial],2),slowFps=Round(trialLow[trial],2)
+            });
+        }
+        output.StoreString(System.Text.Json.JsonSerializer.Serialize(new {
+            build=Build,system=OS.GetName(),version=OS.GetVersion(),
+            gpu=RenderingServer.GetVideoAdapterName(),width=testSize.X,height=testSize.Y,
+            recommendedScale=Percent(recommended),results
+        },new System.Text.Json.JsonSerializerOptions{WriteIndented=true}));
     }
     private void StopBenchmark(){
         benchmark=false;Resolution();OpenDen(canResume);Select(selection);

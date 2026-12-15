@@ -60,13 +60,20 @@ public partial class Valley
                 weatherClock=185;break;
             case 690:
                 Shot("moon");Check(Nightfall>.9f,"moonlight");
-                Command(Key.R);Check(forecast==1&&Rain>.9f&&Snow==0,"rain preset");
+                Command(Key.R);
+                WeatherStep(.4f);Check(Rain>0&&Rain<.1f,"gradual onset");
+                WeatherStep(5.1f);Check(forecast==1&&Rain>.9f&&Snow==0&&Shelter>.8f,"rain preset");
                 var rainy=JournalConfig();forecast=0;ReadConfig(rainy);
                 Check(forecast==1,"saved weather");
-                Command(Key.R);Check(forecast==2&&Snow>.9f,"snow preset");
-                Command(Key.R);Check(forecast==3&&Nightfall>.9f&&Rain==0,"night preset");
-                Command(Key.R);Check(forecast==4&&Nightfall==0&&Rain==0,"sun preset");
-                Command(Key.R);Check(forecast==0,"automatic weather");messageTimer=0;
+                float beforeSwitch=Rain;
+                Command(Key.R);Check(Rain==beforeSwitch&&Snow==0,"rain to snow continuity");
+                WeatherStep(2.5f);Check(Snow>.2f&&Snow<.8f,"mixed precipitation");
+                WeatherStep(2.6f);
+                Check(forecast==2&&Snow>.9f,"snow preset");
+                Command(Key.R);WeatherStep(5.1f);Check(forecast==3&&Nightfall>.9f&&Rain==0,"night preset");
+                Check(Shelter>.1f,"wait for clear skies");
+                Command(Key.R);WeatherStep(10);Check(Shelter<.1f&&forecast==4&&Nightfall==0&&Rain==0,"sun preset");
+                Command(Key.R);WeatherStep(5.1f);Check(forecast==0,"automatic weather");messageTimer=0;
                 var cave=Gate(passages[1]);location=cave-cave.Normalized()*7;
                 yaw=angle=System.MathF.Atan2(-cave.X,-cave.Y);pitch=.16f;focusReady=false;break;
             case 696:Shot("gate");location=Gate(passages[1]);break;
@@ -95,6 +102,58 @@ public partial class Valley
                 Resolution();WorldDetail(.016f);
                 Check(guardHairs[0]!.Visible&&atmosphere.SsaoEnabled,"restored coat");
                 GD.Print("Ember test: adaptive coat and light quality OK.");break;
+            case 824:
+                CheckConditionAndGrid();
+                Enter(0);Command(Key.X);StageRest(Moment.Neighbour,.47f);break;
+            case 839:
+                Shot("rest-roe");StageRest(Moment.Above,.62f);break;
+            case 854:
+                Shot("rest-above");Check(cam.Position.Y>actor.Position.Y+5,"live aerial");
+                StageRest(Moment.Nap,.46f);break;
+            case 869:
+                Shot("rest-doze");Check(Doze>.9f,"live nap");
+                Command(Key.X);Command(Key.R);WeatherStep(5.2f);
+                for(int i=0;i<165;i++){UpdateDeer(.04f);UpdateHares(.04f);}
+                Check(deer[0].Cover.Active&&!CanGreet(),"deer shelter");
+                Check(System.Array.Exists(hares,h=>h.Cover.Active),"hare shelter");
+                Command(Key.X);StageRest(Moment.Drizzle,.45f);break;
+            case 884:
+                Shot("rest-storm");Command(Key.X);forecast=0;Enter(2);
+                Check(Snow>.95f&&Rain>0&&Rain<.3f,"light snow");
+                WeatherStep(24);Check(Snow>.95f&&Rain>.69f,"heavy snow");break;
+            case 901:
+                Shot("heavy-snow");Command(Key.X);StageRest(Moment.Snowflake,.47f);break;
+            case 916:
+                Shot("rest-flake");
+                Check(iceStar!=null&&iceStar.Visible&&iceStar.Position.DistanceTo(Nose)<.095f,"snow crystal landing");
+                Command(Key.X);Check(!iceStar!.Visible,"snow crystal cleanup");
+                Enter(1);Command(Key.X);StageRest(Moment.Stretch,.38f);break;
+            case 931:
+                Shot("rest-stretch");Check(Stretch>.9f,"stretch");
+                StageRest(Moment.Scent,.38f);break;
+            case 946:
+                Shot("rest-scent");Check(Scenting>.9f,"wind");
+                StartInterlude(Interlude.Gust);elapsedVisit=visitLength*.38f;break;
+            case 961:
+                Shot("rest-gust");Check(petals?.VisibleInstanceCount>0&&notice>.35f,"passing leaves");
+                ResetInterludes();StartInterlude(Interlude.Fireflies);elapsedVisit=visitLength*.39f;
+                RestWorld(.04f);Check(glints?.VisibleInstanceCount>0&&spotlight>0,"fireflies");
+                Command(Key.X);Check(petals?.VisibleInstanceCount==0&&glints?.VisibleInstanceCount==0,"world cleanup");Enter(0);
+                Sit(true,true);
+                var opener=take.Kind;
+                Check(LiveRest&&opener!=Moment.None,"live opening");
+                Check(strings.Playing&&restAccent.Playing&&restAccent.Stream!=null,"harp and strings");
+                Command(Key.O);MixAudio(.04f);
+                Check(settings&&strings.StreamPaused&&restAccent.StreamPaused,"pause both rest layers");
+                Command(Key.Escape);MixAudio(.04f);
+                Check(!settings&&!strings.StreamPaused&&!restAccent.StreamPaused,"resume both rest layers");
+                cueAge=take.Duration;
+                DirectRest(.02f);
+                Check(take.Kind!=opener,"live next scene");
+                Sit(false);Sit(true,true);
+                Check(take.Kind!=opener&&LiveRest,"new opening");
+                Sit(false);
+                GD.Print("Ember test: gradual fronts, wildlife shelter, light and heavy snow, live rest poses OK.");break;
             case 248:
                 Shot("zen");Check(zen&&energy>21&&moth.Visible&&moth.GlobalPosition.DistanceTo(Nose)<.03f,"butterfly");
                 zenAge=23;break;
@@ -144,5 +203,37 @@ public partial class Valley
                 GD.Print("Ember test: zen, butterfly, stamina, fruit, regrowth, mouse, languages, navigation, zoom and call OK.");
                 break;
         }
+    }
+
+    private void CheckConditionAndGrid(){
+        float oldEnergy=energy,oldFood=food,oldSpeed=speed;
+        food=energy=100;speed=6.75f;
+        for(int i=0;i<550;i++)Metabolism(.04f);
+        if(!Tired||food>=90||Hungry)throw new InvalidOperationException("Sprint balance");
+        energy=4;food=6;Adjust(10,1);
+        Metabolism(.5f);
+        if(Tired||!Hungry||energy!=4||food>=6)throw new InvalidOperationException("Independent fatigue");
+        Adjust(11,1);
+        var config=JournalConfig();hungerOn=staminaOn=true;
+        ReadConfig(config);
+        float startFood=food;
+        Metabolism(9);
+        if(hungerOn||staminaOn||Tired||Hungry||Condition!=1||energy!=4||food!=startFood)
+            throw new InvalidOperationException("No-needs settings and save");
+        Adjust(10,1);Metabolism(1);
+        if(!Tired||Hungry||food!=startFood||energy>=4)throw new InvalidOperationException("Independent hunger");
+        Adjust(11,1);speed=oldSpeed;food=oldFood;energy=oldEnergy;
+        int visits=0,all=0;
+        for(int x=-74;x<=74;x+=4)for(int z=-74;z<=74;z+=4){
+            var local=groundGrid.Near(x,z);
+            var view=cameraGrid.Near(x,z);
+            visits+=local.Count;all+=obstacles.Count;
+            foreach(var o in obstacles){
+                float d=Square(x-o.X)+Square(z-o.Y);
+                if(d<Square(o.Z+1.5f)&&!local.Contains(o)||d<Square(o.Z+16.5f)&&!view.Contains(o))
+                    throw new InvalidOperationException("Missing collision candidate");
+            }
+        }
+        GD.Print($"Ember test: independent needs, grid coverage, {visits} nearby vs {all} full obstacle checks OK.");
     }
 }

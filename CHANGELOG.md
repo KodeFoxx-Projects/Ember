@@ -1,5 +1,17 @@
 # Wijzigingen in Ember
 
+## 0.3 in ontwikkeling · 20261215-0600
+
+- **Over Ember** op desktop en web vertelt waarom Yves Schelpe het spel maakte en toont de volledige versie, het buildnummer en een link naar de repository.
+- Veertien rustscènes en vijf camerabewegingen. De vos rekt zich uit, snuffelt in de wind en kan een sneeuwvlok op zijn neus krijgen. Ember onthoudt de laatste drie openingen. Bij een lange pauze slaat het spel de vier recentste scènes over.
+- Een aparte klok stuurt windvlagen, vuurvliegjes, geritsel, lichtpuntjes en bewegingen in de slaap. De demo heeft een eigen reeks rustscènes.
+- Vijf nieuwe harppartijen. De strijkers en harp komen na 48 maten weer bij hetzelfde beginpunt. Het weer en de houding van de vos bepalen hoe duidelijk de harp klinkt.
+- Geleidelijke buien, lichte en hevige sneeuw, windvlagen en vallend blad. Dieren zoeken dekking en wachten even tot het opklaart.
+- Sprinten, zwemmen en springen kosten meer conditie. Honger en vermoeidheid zijn onafhankelijk uit te schakelen onder **Verzorging**.
+- Aangepaste gezichten, oogleden, pupillen en diermodellen op basis van [vossenstudies](docs/FOX-STUDIES.md) en [onderzoek naar acht andere dieren](docs/ANIMAL-STUDIES.md).
+- Obstakels worden per gebied opgezocht. De regendruppels delen één buffer. Verre reeën en hazen hebben minder vaak een nieuwe houding nodig.
+- De desktopbenchmark schrijft de vijftien metingen lokaal naar `benchmark.json`. De Windows-zip bevat een aparte teststarter. Op de Mac zijn de handtekeningen van alle onderdelen apart te controleren. Ondertekening met Developer ID en notarisatie zijn optionele vervolgstappen.
+
 ## 0.2 bèta · 20261215-0516
 
 - De reeën kregen vloeiende contouren, vlekken in de vacht en nieuwe ogen. Het roodborstje vouwt zijn vleugels op en kijkt opzij. Vlinders hebben nu getekende vleugels en gebogen voelsprieten.

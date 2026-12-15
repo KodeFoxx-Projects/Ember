@@ -15,6 +15,11 @@ function note(start,midi,dur,volume,pan=0,mode=0){
    v=(sin(p+.1*sin(t*4.5))+sin(p*1.003)*.54+.19*sin(2*p+.6*sin(3*t)))*sin(Math.PI*j/len)**1.8;
   }else if(mode===2){
    v=(sin(p)+.31*sin(2.012*p)*exp(-t*3)+.21*sin(p*3.955)*exp(-t*5))*(1-exp(-t*57))*exp(-t*1.32);
+  }else if(mode===3){
+   // Fingertip harp. The upper partials die away first, leaving the soundboard ringing.
+   const body=sin(p)+.17*sin(p*1.0016)+.37*sin(2.001*p)*exp(-t*1.9);
+   const tip=.13*sin(p*3.007)*exp(-t*3.2)+.052*sin(p*4.014)*exp(-t*5);
+   v=(body+tip)*(1-exp(-t*112))*exp(-t*(.86+.013*(midi-48)));
   }else{
    v=(sin(p)+.38*sin(2.002*p)*exp(-t*2.7)+.19*sin(3.008*p)*exp(-t*6)+.14*sin(p*.997))*(1-exp(-t*118))*exp(-t*.96);
   }
@@ -22,7 +27,7 @@ function note(start,midi,dur,volume,pan=0,mode=0){
   L[i]+=v*l;R[i]+=v*r;
  }
 }
-function save(name,level=.78,space=true){
+function save(name,level=.78,space=true,compact=false){
  let peak=.001;
  if(space){
   for(const [a,b,g] of [[.147,.204,.155],[.343,.291,.13],[.459,.497,.13],[.733,.698,.12],[1.193,1.255,.093],[2.12,2.01,.058]]){
@@ -30,15 +35,20 @@ function save(name,level=.78,space=true){
    for(let i=0;i<N;i++){L[i]+=R[(i+N-x)%N]*g;R[i]+=L[(i+N-y)%N]*g}
   }
  }
- for(let i=0;i<N;i++)peak=max(peak,abs(L[i]),abs(R[i]));
- const b=Buffer.alloc(N*4+44);
- b.write('RIFF',0);b.writeUInt32LE(N*4+36,4);b.write('WAVEfmt ',8);
- b.writeUInt32LE(16,16);b.writeUInt16LE(1,20);b.writeUInt16LE(2,22);
- b.writeUInt32LE(sr,24);b.writeUInt32LE(4*sr,28);b.writeUInt16LE(4,32);b.writeUInt16LE(16,34);
- b.write('data',36);b.writeUInt32LE(N*4,40);
- for(let i=0;i<N;i++){
-  b.writeInt16LE(round(32760*level*L[i]/peak),44+i*4);
-  b.writeInt16LE(round(32760*level*R[i]/peak),46+i*4);
+ // Only the band-limited harp needs the compact mono format. Retain the exact bar length.
+ const frames=compact?N/2:N,rate=compact?sr/2:sr,channels=compact?1:2,stride=channels*2;
+ for(let i=0;i<frames;i++){
+  if(compact)L[i]=(L[2*i]+R[2*i]+L[2*i+1]+R[2*i+1])*.25;
+  peak=max(peak,abs(L[i]),compact?0:abs(R[i]));
+ }
+ const b=Buffer.alloc(frames*stride+44);
+ b.write('RIFF',0);b.writeUInt32LE(b.length-8,4);b.write('WAVEfmt ',8);
+ b.writeUInt32LE(16,16);b.writeUInt16LE(1,20);b.writeUInt16LE(channels,22);
+ b.writeUInt32LE(rate,24);b.writeUInt32LE(stride*rate,28);b.writeUInt16LE(stride,32);b.writeUInt16LE(16,34);
+ b.write('data',36);b.writeUInt32LE(b.length-44,40);
+ for(let i=0;i<frames;i++){
+  b.writeInt16LE(round(32760*level*L[i]/peak),44+i*stride);
+  if(!compact)b.writeInt16LE(round(32760*level*R[i]/peak),46+i*stride);
  }
  fs.writeFileSync('game/Data/'+name+'.wav',b)
 }
@@ -147,8 +157,9 @@ function bow(start,key,dur,gain,pan,detune=1){
   L[i]+=a*value;R[i]+=b*value;
  }
 }
+const restBeats=[1.11,1.02,1.32,1.18,1.36];
 for(let w=0;w<scores.length;w++){
- const beat=[1.11,1.02,1.32,1.18,1.36][w],bar=beat*4;
+ const beat=restBeats[w],bar=beat*4;
  begin(bar*16);
  for(let m=0;m<16;m++){
   const at=m*bar, c=scores[w][m%8],answer=m>=8;
@@ -269,4 +280,32 @@ for(const doze of [false,true]){
   L[i]=v;R[i]=v*.94;
  }
  save('Sound/'+(doze?'snore':'purr'),.42,false);
+}
+
+// Each pair is a beat and a chord tone. Three eight-bar answers over the two
+// string verses realign every 48 bars without changing the harmony or the tempo.
+const harpFigures=[
+ [[.08,1],[.89,2],[1.75,4],[2.86,3]],           // open, rising
+ [[.13,2],[.74,4],[1.75,3],[2.66,1],[3.22,2]], // a little woodland lilt
+ [[.84,4],[1.86,3],[3.11,2]],                   // spaced descending harmonics
+ [[.09,2],[.27,3],[.81,4],[1.91,2],[2.86,3]],  // a quickly rolled chord
+ [[.15,1],[1.02,3],[2.73,4],[3.34,2]]          // slow double wave
+];
+for(let w=0;w<scores.length;w++){
+ const beat=restBeats[w],figure=harpFigures[w];
+ begin(beat*4*24);
+ for(let m=0;m<24;m++){
+  const c=scores[w][m%8],verse=floor(m/8),at=m*4*beat;
+  if(m%8===7)continue; // room for the string cadence
+  for(let j=0;j<figure.length;j++){
+   const [time,tone]=figure[j];
+   if((m%4===1&&j%2===0)||(verse===1&&j%2===1)||(m%4===3&&j>1))continue;
+   const degree=verse===2?figure[figure.length-1-j][1]:tone;
+   const octave=verse===1&&degree>=3?24:12;
+   const strength=(1-.085*j)*(.81+.16*cos(m*1.8+w));
+   note(at+beat*time+.018*sin(m+j),c[degree]+octave,4.1,strength,0,3);
+  }
+  if(m%4===3||verse===1&&m%2===1)note(at+2.55*beat,c[0]+12,3.8,.61,0,3);
+ }
+ save('Sound/harp'+w,.56,true,true);
 }

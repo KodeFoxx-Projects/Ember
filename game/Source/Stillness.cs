@@ -11,30 +11,45 @@ public partial class Valley
     private float entryFov,returnTime;
     private Vector3 returnAim,returnPos,lastAim;
     private float returnFov;
-    private float SceneTime=>zenAge%68;
+    // Keep the published demo and film timecodes independent of live rest sessions.
+    private bool FixedRest=>!stagedRest&&(capturing||reel||demo||benchmark);
+    private bool LiveRest=>zen&&!FixedRest;
+    private float SceneTime=>LiveRest?visitorClock:zenAge%68;
     private float Approach=>zen?Ramp(SceneTime,4,9.3f,13.4f,17.6f):0;
     private float Perch=>zen?Ramp(SceneTime,19,23.1f,28,32):0;
-    private float Wash=>zen?Ramp(SceneTime,14.61f,15.95f,18.42f,19.77f):0;
-    private float Lick=>Wash*Pow(.5f+.5f*Cos((SceneTime-16.2f)*9.1f),2);
-    private float Doze=>zen?Ramp(SceneTime,31,35.8f,60.9f,65.35f):0;
-    private float Drowsy=>zen?Ramp(SceneTime,19.9f,21.5f,24.3f,26.8f):0;
-    private float ZenNod=>.086f*Sin(zenAge*.65f)+.21f*Approach+.41f*Perch;
-    private float ZenLook=>.38f*Sin(zenAge*.59f)*(1-Approach)+.32f*Approach-.47f*Perch;
+    private float Wash=>LiveRest?Grooming:zen?Ramp(SceneTime,14.61f,15.95f,18.42f,19.77f):exitWash*GettingUp;
+    private float Lick=>!zen?exitLick*GettingUp:Wash*Pow(.5f+.5f*Cos((LiveRest?zenAge:SceneTime-16.2f)*9.1f),2);
+    private float Doze=>LiveRest?SleepingFox:zen?Ramp(SceneTime,31,35.8f,60.9f,65.35f):exitSleep*GettingUp;
+    private float Drowsy=>LiveRest?RestBlink:zen?Ramp(SceneTime,19.9f,21.5f,24.3f,26.8f):exitBlink*GettingUp;
+    private float ZenNod=>LiveRest?restPitch:!zen?exitNod*GettingUp:.086f*Sin(zenAge*.65f)+.21f*Approach+.41f*Perch;
+    private float ZenLook=>LiveRest?restLook:!zen?exitLook*GettingUp:.38f*Sin(zenAge*.59f)*(1-Approach)+.32f*Approach-.47f*Perch;
     private readonly CameraAttributesPractical cinema=new(){
         DofBlurFarEnabled=true,DofBlurNearEnabled=true,DofBlurNearTransition=.84f,DofBlurNearDistance=.4f
     };
-    private void Sit(bool active){
+    private void Sit(bool active,bool liveTest=false){
         if(active&&Height(location.X,location.Y)<-.19f){
             Talk(false);Say("Natte pootjes","Ga op de oever zitten.",2.5f);return;
+        }
+        exitWash=!active&&LiveRest?Wash:0;exitSleep=!active&&LiveRest?Doze:0;
+        exitLick=!active&&LiveRest?Lick:0;exitBlink=!active&&LiveRest?Drowsy:0;
+        exitLook=!active&&LiveRest?restLook:0;exitNod=!active&&LiveRest?restPitch:0;
+        exitStretch=!active&&LiveRest?Stretch:0;
+        stagedRest=liveTest;
+        if(!active){
+            if(iceStar!=null)iceStar.Visible=false;
+            ResetInterludes();
         }
         zen=active;zenAge=0;messageTimer=sniff=0;running=false;vel=Vector2.Zero;speed=0;
         if(active){
             returnTime=0;entryCam=cam.Position;entryAim=entryCam-cam.GlobalBasis.Z*arm;entryFov=cam.Fov;
             restRate=4.65f+.81f*Sin(location.X+location.Y)+.32f*Cos(tick);
-            cam.Attributes=cinema;strings.Play();
+            if(capturing&&!reel&&!restChecked)CheckRestDirection();
+            cam.Attributes=cinema;lastAim=entryAim;
+            if(FixedRest){washPaw=1;strings.Play();}
+            else BeginRest();
         }else{
             returnTime=1.36f;returnPos=cam.Position;returnFov=cam.Fov;returnAim=lastAim;
-            cam.Attributes=null;focusReady=false;hintTimer=4;Save();
+            cam.Attributes=null;focusReady=false;hintTimer=4;if(!demo)Save();
         }
     }
     // Interpolate around the subject instead of passing through it on opposite shots.
@@ -45,6 +60,7 @@ public partial class Valley
         return new Vector3(Sin(pan)*Cos(elevation),Sin(elevation),Cos(pan)*Cos(elevation))*Smooth(a.Length(),b.Length(),t);
     }
     private void ZenCamera(float dt){
+        if(LiveRest){FrameRest(dt);return;}
         float t=SceneTime;
         // A 68 second take, from the nose to the canopy and over the ridge.
         float close=Ramp(t,2,8.6f,13.8f,19),wide=Ramp(t,26,34,36,43);
@@ -96,8 +112,8 @@ public partial class Valley
         for(int s=-1;s<2;s+=2){
             Shape(animal,c,new(.075f*s,.317f,-.16f),new(.06f,.062f,.045f)).Rotation=new(-.31f,0,-.28f*s);
             Shape(animal,"d48f71",new(.076f*s,.317f,-.183f),new(.039f,.048f,.029f)).Rotation=new(-.31f,0,-.28f*s);
-            Shape(animal,"1f1b1b",new(.089f*s,.232f,-.275f),new(.026f,.032f,.026f));
-            Shape(animal,"ffffed",new(.092f*s,.248f,-.296f),Vector3.One*.008f);
+            Shape(animal,"291b1c",new(.089f*s,.232f,-.275f),new(.026f,.028f,.026f));
+            Shape(animal,"ffffed",new(.098f*s,.246f,-.295f),Vector3.One*.0065f);
             Shape(animal,c,new(.1f*s,.06f,.091f),new(.064f,.078f,.143f));
             Shape(animal,"c99976",new(.064f*s,.039f,-.116f),new(.047f,.045f,.084f));
         }
@@ -137,6 +153,12 @@ public partial class Valley
         mouse.Scale=Vector3.One*(1.09f-1.085f*vanish);
         burrow.Position=GroundAt(Spot(2)+escape,.016f);burrow.Visible=bolt>0;
         if(t>4.62f)mouse.Position=GroundAt(Spot(2),.012f);
+        if(bolt<=0&&Shelter>.15f){
+            float hide=Ease(.15f,.84f,Shelter);
+            mouse.Position-=Vector3.Up*(.38f*hide);
+            burrow.Position=GroundAt(Spot(2),.016f);
+            burrow.Visible=true;
+        }
         UpdateHares(dt);
         UpdateSongbird(dt);
         UpdateMoth(dt);

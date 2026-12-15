@@ -93,26 +93,31 @@ public partial class Hud
         Panel(column-172,h-74,344,50,Over(column-172,h-74,344,50)?Moss:Fade(Ink,.7f),19);
         Keycap("N","Naam",column-149,h-42);
         Text("Sleep om te draaien",column+67,h-42,16,Dim,true);
+        AboutButton(w-471,40);
         UtilityButtons();
     }
-    private static readonly string[] Labels=["Bewegen","Shift om te rennen","Cameragevoeligheid","Volledig scherm","Beeldkwaliteit","Geluid","Muziek","Omgevingsgeluid","Taal","Weer    ·    R"];
-    private static float Row(int i)=>i switch{8=>93,9=>494,_=>i*54+(i>=3?39:0)+(i>=5?94:0)+185};
+    private static readonly string[] Labels=["Bewegen","Shift om te rennen","Cameragevoeligheid","Volledig scherm","Beeldkwaliteit","Geluid","Muziek","Omgevingsgeluid","Taal","Weer    ·    R","Vermoeidheid","Honger"];
+    private const float RowHeight=39;
+    private static float Row(int i)=>i switch{
+        8=>90,0 or 1 or 2=>171+44*i,10 or 11=>340+44*(i-10),
+        3 or 4=>465+44*(i-3),9=>553,_=>634+44*(i-5)
+    };
     private void Preferences(){
         DrawRect(new Rect2(0,0,w,h),Fade(new Color("041617"),.68f));
         float x=cx-531,y=cy-438;
         Panel(x,y,1062,876,Fade(Ink,.99f),28);
         Text("Instellingen",x+51,y+73,46,Paper,false,true);
-        Text(Valley.Build,x+800,y+63,18,Dim,true);
+        AboutButton(cx+145,cy-400);
         Text("×",x+1014,y+62,35,Paper,true);
         for(int i=0;i<Labels.Length;i++){
             float a=y+Row(i);
-            if(i==0||i==3||i==5)Text(i==0?"B E S T U R I N G":i==3?"B E E L D":"G E L U I D",x+52,a-16,16,Gold);
+            if(i is 0 or 3 or 5 or 10)Text(i==0?"B E S T U R I N G":i==10?"V E R Z O R G I N G":i==3?"B E E L D":"G E L U I D",x+52,a-12,16,Gold);
             bool active=Game.setting==i;
-            Panel(x+40,a,599,50,active?new Color("315345"):Over(x+40,a,599,50)?Moss:new Color("192f2d"),10);
-            Text(Labels[i],x+62,a+34,22,Paper);
-            Text("‹",x+354,a+36,33,Gold,true);
-            Text(Game.SettingValue(i),x+465,a+34,19,active?Gold:Paper,true);
-            Text("›",x+575,a+36,33,Gold,true);
+            Panel(x+40,a,599,RowHeight,active?new Color("315345"):Over(x+40,a,599,RowHeight)?Moss:new Color("192f2d"),10);
+            Text(Labels[i],x+62,a+27,21,Paper);
+            Text("‹",x+354,a+30,31,Gold,true);
+            Text(Game.SettingValue(i),x+465,a+27,19,active?Gold:Paper,true);
+            Text("›",x+575,a+30,31,Gold,true);
         }
         Line(new(x+671,y+97),new(x+671,y+731),Fade(Paper,.17f));
         Text("T O E T S E N",x+704,y+126,17,Gold);
@@ -132,7 +137,7 @@ public partial class Hud
             float u=p.X-cx+531,v=p.Y-cy+438;
             if((u>956&&v<94)||(v>=803&&(Game.choosing||u>531))||u<0||u>1062||v<0||v>876)Game.Command(Key.Escape);
             else if(v>=803&&!Game.choosing)Game.Command(Key.V);
-            else if(u>40&&u<639)for(int i=0;i<Labels.Length;i++)if(v>=Row(i)&&v<Row(i)+52)Game.Adjust(i,u>=321&&u<465?-1:1);
+            else if(u>40&&u<639)for(int i=0;i<Labels.Length;i++)if(v>=Row(i)&&v<Row(i)+RowHeight)Game.Adjust(i,u>=321&&u<465?-1:1);
             return true;
         }
         if(p.DistanceTo(new(w-68,64))<31){Game.Command(Key.O);return true;}

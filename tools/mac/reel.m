@@ -23,7 +23,8 @@ static void sound(AVMutableComposition *film,NSString *clip,double start,double 
     [mix addObject:level];
 }
 int main(int argc,char **argv){@autoreleasepool {
-    if(argc!=3)return 1;
+    if(argc<3||argc>4)return 1;
+    BOOL rest=argc==4&&strcmp(argv[3],"--rest")==0;
     NSError *err=nil;
     NSURL *tmp=url(@(argv[1]));
     AVAssetWriter *writer=[[AVAssetWriter alloc]initWithURL:tmp fileType:AVFileTypeQuickTimeMovie error:&err];
@@ -43,13 +44,14 @@ int main(int argc,char **argv){@autoreleasepool {
         check(CVPixelBufferPoolCreatePixelBuffer(NULL,feed.pixelBufferPool,&buf)==kCVReturnSuccess,nil);
         CVPixelBufferLockBaseAddress(buf,0);
         CGContextRef ctx=CGBitmapContextCreate(CVPixelBufferGetBaseAddress(buf),w,h,8,CVPixelBufferGetBytesPerRow(buf),colors,kCGBitmapByteOrder32Little|kCGImageAlphaPremultipliedFirst);
-        NSData *bytes=[NSData dataWithContentsOfFile:[NSString stringWithFormat:@".tools/reel/%04d.jpg",i]];
+        NSData *bytes=[NSData dataWithContentsOfFile:[NSString stringWithFormat:@".tools/%@/%04d.jpg",rest?@"rest-reel":@"reel",i]];
         NSBitmapImageRep *image=[NSBitmapImageRep imageRepWithData:bytes];
         check(image!=nil,nil);
         double iw=CGImageGetWidth(image.CGImage),ih=CGImageGetHeight(image.CGImage);
         double scale=fmax(w/iw,h/ih);
         CGContextDrawImage(ctx,CGRectMake((w-iw*scale)/2,(h-ih*scale)/2,iw*scale,ih*scale),image.CGImage);
         float fade=fminf(1,fminf(i/10.f,(599-i)/24.f));
+        if(rest)fade=fminf(fade,fminf((i%150)/8.f,(149-i%150)/8.f));
         if(fade<1){CGContextSetRGBFillColor(ctx,.01,.04,.05,1-fade);CGContextFillRect(ctx,CGRectMake(0,0,w,h));}
         CGContextRelease(ctx);CVPixelBufferUnlockBaseAddress(buf,0);
         check([feed appendPixelBuffer:buf withPresentationTime:CMTimeMake(i,25)],writer.error);CVPixelBufferRelease(buf);
@@ -64,11 +66,18 @@ int main(int argc,char **argv){@autoreleasepool {
     AVAsset *video=[AVAsset assetWithURL:tmp];
     check([film insertTimeRange:CMTimeRangeMake(kCMTimeZero,video.duration) ofAsset:video atTime:kCMTimeZero error:&err],err);
     NSMutableArray *mix=[NSMutableArray array];
-    sound(film,@"Sound/zen3",0,.89,mix);sound(film,@"breeze",0,.15,mix);
-    sound(film,@"Sound/red-call",2.72,.24,mix);sound(film,@"bell5",6.46,.17,mix);
-    sound(film,@"Sound/leaves",7.36,.18,mix);sound(film,@"Sound/splash",10.01,.22,mix);
-    sound(film,@"Sound/rain",9.52,.045,mix);sound(film,@"Sound/bird",18.46,.21,mix);
-    for(int i=0;i<8;i++)sound(film,@"Sound/step2",12.12+i*.22,.074,mix);
+    if(rest){
+        sound(film,@"Sound/zen2",0,.79,mix);
+        sound(film,@"Sound/harp2",0,.32,mix);
+        sound(film,@"breeze",0,.14,mix);
+        sound(film,@"Sound/purr",.52,.083,mix);
+    }else{
+        sound(film,@"Sound/zen3",0,.89,mix);sound(film,@"breeze",0,.15,mix);
+        sound(film,@"Sound/red-call",2.72,.24,mix);sound(film,@"bell5",6.46,.17,mix);
+        sound(film,@"Sound/leaves",7.36,.18,mix);sound(film,@"Sound/splash",10.01,.22,mix);
+        sound(film,@"Sound/rain",9.52,.045,mix);sound(film,@"Sound/bird",18.46,.21,mix);
+        for(int i=0;i<8;i++)sound(film,@"Sound/step2",12.12+i*.22,.074,mix);
+    }
     AVMutableAudioMix *audio=[AVMutableAudioMix audioMix];audio.inputParameters=mix;
     AVAssetExportSession *export=[[AVAssetExportSession alloc]initWithAsset:film presetName:AVAssetExportPresetHighestQuality];
     export.audioMix=audio;export.outputURL=url(@(argv[2]));export.outputFileType=AVFileTypeMPEG4;

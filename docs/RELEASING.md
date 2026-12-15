@@ -1,26 +1,29 @@
 # Een bèta uitbrengen
 
-[Startpagina](../README.md) · [Mac-build](BUILD-macOS.md) · [Windows-build](BUILD-Windows.md) · [Bord](BOARD.md)
+[Startpagina](../README.md) · [Mac-build](BUILD-macOS.md) · [Windows-build](BUILD-Windows.md) · [Ondertekening](SIGNING.md) · [Bord](BOARD.md)
 
-Gebruik `main` voor de geïntegreerde versie en `codex/release/0.2-beta` voor de 0.2-reeks. Laat de 0.1-branch staan voor eerdere builds. Een correctie binnen dezelfde reeks krijgt een nieuw buildnummer. Maak geen tweede build met hetzelfde nummer. De tijdzone is Europe/Brussels.
+**0.3 · `20261215-0600` is een ontwikkelbuild.** De [publieke bèta 0.2](https://github.com/KodeFoxx-Projects/Ember/releases/tag/v0.2-beta.20261215-0516) blijft de huidige download. Het [bord van 0.2](https://github.com/KodeFoxx-Projects/Ember/issues/5) is gearchiveerd. Houd verdere controles bij op het [ontwikkelbord](BOARD.md).
+
+Gebruik `main` voor de geïntegreerde ontwikkeling van 0.3. De gepubliceerde branches voor 0.1 en 0.2 blijven bestaan. Maak `codex/release/0.3-beta` pas bij de publicatie van 0.3. Elke push naar die branch start een publieke release. Een correctie binnen dezelfde reeks krijgt een nieuw buildnummer. Maak geen tweede build met hetzelfde nummer. De tijdzone is Europe/Brussels.
 
 ## Voor een push
 
 1. Werk `CHANGELOG.md` en `docs/RELEASE-NOTES.md` bij. Controleer de stabiele versies met `node tools/versions.mjs check`. Verwerk beschikbare updates en test opnieuw.
-2. Geef `node tools/release.mjs stamp 0.2` het gewenste reeksnummer. De opdracht schrijft `yyyymmdd-hhmm` naar `game/Data/release.json`, de .NET-versie en het Mac-plist. `node tools/release.mjs check` vergelijkt die gegevens.
-3. Bouw en test op het doelplatform volgens de bouwgids. Controleer de bestandslijst met `git status --short` en `git diff --cached --check`. Commit de gewijzigde bronbestanden en versiegegevens samen. Stuur dezelfde geteste commit naar main en de bijbehorende releasebranch. Gebruik een gewone fast-forward en behoud de bestaande geschiedenis.
+2. Gebruik voor een nieuwe 0.3-build `node tools/release.mjs stamp 0.3`. De opdracht verwerkt het buildnummer `yyyymmdd-hhmm` in `game/Data/release.json`, de .NET-versie en de Mac-plist. `node tools/release.mjs check` vergelijkt die gegevens.
+3. Bouw en test op het doelplatform volgens de bouwgids. Controleer de bestandslijst met `git status --short` en `git diff --cached --check`. Commit de gewijzigde bronbestanden en versiegegevens samen. Stuur een ontwikkelbuild alleen naar main. Stuur voor een gevraagde release dezelfde geteste commit ook naar de bijbehorende releasebranch. Gebruik een gewone fast-forward en behoud de bestaande geschiedenis.
 4. Controleer in [Actions](https://github.com/KodeFoxx-Projects/Ember/actions) of de workflow **Ember beta** is geslaagd. Controleer op [Releases](https://github.com/KodeFoxx-Projects/Ember/releases) de tag, de doelcommit en de vier bijlagen. Een push naar main alleen publiceert geen release.
 
-Vanuit de geteste commit kun je met Git beide branches bijwerken. Controleer de branchnaam eerst met `node tools/release.mjs branch`. Voor 0.2 is de opdracht als volgt.
+Vanuit de geteste commit kun je met Git beide branches bijwerken. Controleer de branchnaam eerst met `node tools/release.mjs branch`. Voor 0.3 is de opdracht als volgt.
 
 ```sh
-git push origin HEAD:refs/heads/main HEAD:refs/heads/codex/release/0.2-beta
+git push origin HEAD:refs/heads/main HEAD:refs/heads/codex/release/0.3-beta
 ```
 
 ## Pakketten controleren op Apple Silicon
 
 ```sh
 bash tools/build.sh --locked
+node tools/mac/sign.mjs audit build/Ember.app
 bash tools/preview.sh
 node tools/windows.mjs --locked
 node tools/release.mjs pack
@@ -28,7 +31,11 @@ cd "build/releases/$(node tools/release.mjs tag)"
 shasum -a 256 -c SHA256SUMS.txt
 ```
 
-Het pakket bevat een Mac-zip, Windows-zip, zelfstandige webversie en `SHA256SUMS.txt`. Test de Mac-zip na uitpakken. Test op Windows ook een pc zonder ontwikkeltools. Sla de resultaten en bekende beperkingen op in het releaselogboek. Builds uit verschillende omgevingen kunnen door timestamps en handtekeningen verschillende hashes hebben.
+Het pakket bevat een Mac-zip, Windows-zip, zelfstandige webversie en `SHA256SUMS.txt`. Controleer in **Over Ember** met **I** dat versie en buildnummer op alle platforms overeenkomen. Builds uit verschillende omgevingen kunnen door timestamps en handtekeningen verschillende hashes hebben.
+
+- Test de Mac-zip na uitpakken. De lokale audit is uitgevoerd voor de ontwikkelbuild. De optionele [Developer ID- en notarisatiestappen](SIGNING.md) werken op afzonderlijke kopieën. `pack` verpakt standaard `build/Ember.app`. Gebruik bij distributie van een genotariseerde kopie het definitieve, gecontroleerde archief en bereken de SHA-256 opnieuw.
+- Pak de Windows-zip uit op een fysieke pc zonder ontwikkeltools. Voer `Ember-Test.cmd` uit en controleer daarna met `Ember.cmd` of de game met geluid speelt en de voortgang bewaart.
+- De automatische tests gebruiken de stille audiodriver `Dummy`. Het lokale `benchmark.json` staat op de Mac in `artifacts/` en op Windows in de tijdelijke testmap. De gewone benchmark met **K** schrijft het rapport naast `journal.cfg`. Controleer de build en alle vijftien metingen. Vermeld het geteste platform, de meetroute en bekende beperkingen in de releaseopmerkingen.
 
 ## Handmatig publiceren
 
@@ -40,8 +47,8 @@ gh release create "$tag" "build/releases/$tag/"* --target "$(git rev-parse HEAD)
 gh release view "$tag" --json url,assets
 ```
 
-Een optionele gameplayvideo maak je op macOS met `bash tools/reel.sh`. Dit neemt 600 frames uit het spel op en monteert ze met de eigen muziek tot `build/Ember-Preview.mp4`. De video wordt lokaal bewaard.
+Een optionele gameplayvideo maak je op macOS met `bash tools/reel.sh`. Dit neemt 600 frames uit het spel op en monteert ze met de eigen muziek tot `build/Ember-Preview.mp4`. Voor een tweede film met vier rustscènes, strijkers en harp gebruik je `bash tools/reel.sh --rest`. De uitvoer heet `build/Ember-Rust.mp4`. Beide films blijven lokaal. De opnamen gebruiken gekozen fragmenten uit de game zodat je de montage kunt herhalen.
 
 ## Beelden voor de README
 
-Voer na de speeltest en de opname van dezelfde build op de Mac `bash tools/showcase.sh` uit. Het script maakt zeven schermafbeeldingen en zeven korte GIF’s in `docs/media`, waaronder drie fragmenten uit de rustmodus. Bekijk de resultaten voor je ze commit. Bij montagewijzigingen in `Reel.cs` moeten de eerste en laatste frames van elk fragment opnieuw worden gecontroleerd.
+Voer na de speeltest en beide opnamen van dezelfde build op de Mac `bash tools/showcase.sh` uit. Het script maakt tien schermafbeeldingen en negen korte GIF’s in `docs/media`, waaronder vijf fragmenten uit de rustmodus. De drie extra beelden voor 0.3 komen uit `artifacts/about.png`, `artifacts/rest-roe.png` en `artifacts/rest-storm.png`. Bekijk de resultaten voor je ze commit. Controleer bij montagewijzigingen in `Reel.cs` het eerste en laatste frame van elk fragment opnieuw.

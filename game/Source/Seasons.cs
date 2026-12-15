@@ -129,14 +129,14 @@ public partial class Valley
             }
             return m;
         }
-        public static Motif Maple(Drift drift){
+        public static Motif Maple(Drift drift,bool gold=false){
             var m=new Motif(drift);
             // Smaller lobes at the stalk and a folded central vein.
             Vector3 root=new(0,0,.033f);
             for(int i=-2;i<=2;i++){
                 float a=-PI*.5f+i*.91f;
                 var tip=root+Radial(a,.186f-.037f*Abs(i))+Up*.022f;
-                Color tint=new(i%2==0?"ff9230":"e6571d");
+                Color tint=gold?new(i%2==0?"ebc236":"bea53a"):new(i%2==0?"ff9230":"e6571d");
                 m.Face(root,root+Radial(a+.56f,.071f),tip,tint);
                 m.Face(root,tip,root+Radial(a-.56f,.071f),tint.Lightened(.16f));
             }
@@ -179,7 +179,8 @@ public partial class Valley
         }
         public void Place(Vector3 point,float size,Random rng){
             var basis=new Basis(Up,rng.NextSingle()*Tau).Scaled(Vector3.One*size);
-            copies.Add((new Transform3D(basis,point),new Color((int)motion/3f,rng.NextSingle(),rng.NextSingle())));
+            float phase=rng.NextSingle(),rate=rng.NextSingle();
+            copies.Add((new Transform3D(basis,point),new Color((int)motion/3f,phase,rate,(13*phase+41*rate)%1)));
         }
         public void Draw(Node3D land,ShaderMaterial material){
             if(copies.Count==0)return;
@@ -197,7 +198,7 @@ public partial class Valley
                 batch.SetInstanceTransform(i,copies[i].transform);
                 batch.SetInstanceCustomData(i,copies[i].data);
             }
-            land.AddChild(new MultiMeshInstance3D{Multimesh=batch,ExtraCullMargin=motion==Drift.Falling?6f:1f,
+            land.AddChild(new MultiMeshInstance3D{Multimesh=batch,ExtraCullMargin=motion==Drift.Falling?8f:1f,
                 CastShadow=GeometryInstance3D.ShadowCastingSetting.Off});
         }
     }
@@ -280,12 +281,24 @@ public partial class Valley
             }
         }
         for(int i=0;i<42;i++)Grove(Vector2.FromAngle(i*2.4f)*Range(43,67));
+        if(world==0)leaves=Motif.Maple(Drift.Falling,true);
+        if(leaves!=null){
+            // Sample all tree groups without baking another canopy or running a
+            // particle emitter per tree. A stronger breeze releases more of them.
+            int count=Math.Min(forest.Count,world switch{1=>480,3=>320,_=>184});
+            for(int i=0;i<count;i++){
+                int index=(int)((i+rng.NextSingle())*forest.Count/count);
+                var p=forest[Math.Min(index,forest.Count-1)]+Vector2.FromAngle(i*2.4f)*Range(.6f,1.9f);
+                leaves.Place(XZ(p,Max(.04f,Ground(p))),Range(.61f,1.06f),rng);
+            }
+        }
         verge.Draw(land,season);bank.Draw(land,season);raft.Draw(land,season);
         bloom?.Draw(land,season);leaves?.Draw(land,season);
         SetupWeather();
     }
     private void SeasonStep(float dt){
         WeatherStep(dt);
+        drift.SetShaderParameter(WeatherParam,new Vector4(WindDir.X*Breeze,WindDir.Y*Breeze,Rain,Snow));
         season.SetShaderParameter(SeasonClock,tick);
         season.SetShaderParameter(SeasonPaws,location);
     }

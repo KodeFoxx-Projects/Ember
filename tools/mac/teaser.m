@@ -28,8 +28,9 @@ static int number(char *arg,int minimum,int maximum){
 }
 
 // Downsample in sRGB, retaining one 15-bit histogram cell per output pixel.
+static BOOL useRestReel;
 static NSData *frame(int id,int width,int *height){
-    NSString *path=[NSString stringWithFormat:@".tools/reel/%04d.jpg",id];
+    NSString *path=[NSString stringWithFormat:@".tools/%@/%04d.jpg",useRestReel?@"rest-reel":@"reel",id];
     CGImageSourceRef src=CGImageSourceCreateWithURL((__bridge CFURLRef)[NSURL fileURLWithPath:path],NULL);
     CGImageRef image=src?CGImageSourceCreateImageAtIndex(src,0,NULL):NULL;
     if(src)CFRelease(src);
@@ -144,7 +145,8 @@ static NSData *encode(NSArray<NSData *> *frames,int width,int height,int stride,
 }
 
 int main(int argc,char **argv){@autoreleasepool{
-    check(argc==6,@"Usage: .tools/teaser <output.gif> <width> <stride> <startFrame> <count>");
+    useRestReel=argc==7&&strcmp(argv[6],"--rest")==0;
+    check(argc==6||useRestReel,@"Usage: .tools/teaser <output.gif> <width> <stride> <startFrame> <count> [--rest]");
     int width=number(argv[2],1,65535),stride=number(argv[3],1,16383);
     int start=number(argv[4],0,INT_MAX),count=number(argv[5],1,INT_MAX);
     check(count-1<=(INT_MAX-start)/stride,@"Frame range too large");
@@ -155,7 +157,7 @@ int main(int argc,char **argv){@autoreleasepool{
     }
     prepare();
     // Keep the richest palette that fits the teaser budget at the chosen dimensions.
-    size_t target=MAX(638000,(size_t)width*height*count*28/100);
+    size_t target=MAX(useRestReel?765000:638000,(size_t)width*height*count*28/100);
     NSData *gif=nil;
     int used=0;
     for(int n=MaxColors;n>=16;n/=2)@autoreleasepool{

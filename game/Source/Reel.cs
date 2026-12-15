@@ -5,7 +5,7 @@ namespace kf.ember.game;
 // A fixed timestep capture of the real game. Never load or update a player's journal.
 public partial class Valley
 {
-    private bool reel;
+    private bool reel,restReel;
     private void StartReel(){
         Command(Key.Key1);Command(Key.Enter);frame=-3;
         energy=100;food=42;angle=0;
@@ -27,6 +27,23 @@ public partial class Valley
         frame++;
         void Scene(int region,int selected){
             fox=selected;Enter(region);angle=0;
+        }
+        if(restReel){
+            // Display authentic excerpts of live camera paths. Make each cut reproducible.
+            void Chapter(int region,int selected,Moment shot,float offset){
+                if(zen)Sit(false);
+                Scene(region,selected);
+                Command(Key.X);StageRest(shot,offset);
+                for(int i=0;i<18;i++){UpdatePose(.02f);Camera(.02f);}
+            }
+            switch(frame){
+                case 0:Chapter(1,0,Moment.Stretch,.115f);StartInterlude(Interlude.Gust);break;
+                case 150:Chapter(0,0,Moment.Neighbour,.23f);break;
+                case 300:Chapter(2,2,Moment.Snowflake,.325f);break;
+                case 450:Chapter(3,0,Moment.Above,.215f);break;
+                case 600:GD.Print("Ember rest reel: 600 frames");Finish();break;
+            }
+            return;
         }
         switch(frame){
             case 29:Command(Key.Space);break;

@@ -161,6 +161,7 @@ public partial class Valley
         places=data.GetProperty("points").EnumerateArray().Select(V).ToArray();
         entries=info.GetProperty("points").EnumerateArray().Select(a=>new[]{a[2].GetString()!,a[3].GetString()!,a[4].GetString()!}).ToArray();
         obstacles.AddRange(data.GetProperty("obstacles").EnumerateArray().Select(V));
+        IndexTrunks();
         route=data.GetProperty("route").EnumerateArray().Select(path=>path.EnumerateArray()
             .Select(p=>new Vector2(p[0].GetSingle(),p[1].GetSingle())).ToArray()).ToArray();
         sites=data.GetProperty("sites").EnumerateArray().Select((p,i)=>new Patch(

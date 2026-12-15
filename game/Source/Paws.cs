@@ -108,13 +108,13 @@ public partial class Valley
                 float h=1.02f+.061f*side+.046f*push;
                 local=local.Lerp(new(hip.X,h,-1.12f+.169f/size+h*TreeSway),rise);
             }
-            if(i==1&&Wash>0){
+            if(i==washPaw&&Wash>0){
                 Vector3 muzzle=actor.ToLocal(Nose);
                 local=local.Lerp(new(muzzle.X,muzzle.Y-.109f+.034f*Lick,muzzle.Z+.028f),Wash);
             }
             Vector3 goal=toBody*local-hip;
             float roll=-coat.Rotation.X+.63f*liftPhase*move*(1-2*swing)+tuck*.59f+(fore?rise*1.38f:0);
-            SolveLeg(i,goal,roll+(i==1?Wash*.86f:0),up);
+            SolveLeg(i,goal,roll+(i==washPaw?Wash*.86f:0),up);
         }
     }
     // Solve the thigh and shin as a triangle in the sagittal plane, then

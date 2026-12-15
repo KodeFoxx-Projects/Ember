@@ -6,6 +6,24 @@
 
 ![Een vlinder landt op de neus van de rode vos onder de bloesems](docs/media/blossom.jpg)
 
+## In ontwikkeling voor 0.3
+
+> Ik ben Yves Schelpe. Vossen hebben een speciaal plekje in mijn hart. Ik maakte Ember als meditatiespel. Wandel op je eigen tempo, luister naar de wind of ga gewoon even zitten.
+
+De [downloadbare bèta](https://github.com/KodeFoxx-Projects/Ember/releases/tag/v0.2-beta.20261215-0516) blijft **0.2**. De broncode op `main` bevat de volgende versie. Met **I** lees je in [Over Ember](docs/media/about.jpg) het verhaal van Yves en vind je het volledige buildnummer. Fork de [repo](https://github.com/KodeFoxx-Projects/Ember) gerust en maak er je eigen avontuur van.
+
+| De camera volgt een bezoeker | Even schuilen voor de regen |
+| --- | --- |
+| ![De vos kijkt naar het ree, dat in het zonlicht staat](docs/media/rest-roe.jpg) | ![Een vos sluit de ogen in een regenbui](docs/media/rest-storm.jpg) |
+
+**Ga zitten met X.** Je vos kan zich uitrekken in de ochtendzon of met zijn snuit een sneeuwvlok opvangen. Ember kiest op desktop uit veertien rustscènes. De plek, de dieren in de buurt, het weer en de vermoeidheid van de vos bepalen wat er kan gebeuren. De buien komen geleidelijk op. In het Koperwoud dwarrelen meer bladeren uit de bomen. Aan het Maanmeer gaat lichte sneeuw over in een dichte sneeuwbui.
+
+Voor een wandeling zonder zorgen kun je bij **O → Verzorging** honger en vermoeidheid elk apart uitzetten. Bekijk de [studies van de vijf vossen](docs/FOX-STUDIES.md) en de [acht andere diermodellen](docs/ANIMAL-STUDIES.md) om te zien hoe de ogen, veren en vacht zijn opgebouwd.
+
+| Een briesje door het Koperwoud | Een sneeuwvlok op je neus |
+| --- | --- |
+| ![De vos rekt zich uit terwijl bladeren voorbijdwarrelen](docs/media/stretch.gif) | ![De poolvos volgt een sneeuwvlok die op zijn neus landt](docs/media/crystal.gif) |
+
 ## Ga even zitten
 
 Druk op **X**. Je vos gaat zitten en de strijkers zetten in. Even later kijkt hij op, poetst zijn poot en dommelt in. De camera beweegt van de snuit tot boven de boomkruinen. Deze opnamen komen rechtstreeks uit de Mac-game.
@@ -17,7 +35,7 @@ Druk op **X**. Je vos gaat zitten en de strijkers zetten in. Even later kijkt hi
 
 ![De rustcamera stijgt boven de duinen en laat de lagune zien](docs/media/rest.gif)
 
-Een volledige rustscène duurt 68 seconden en loopt vanzelf door. Laat de tijd verstrijken of druk op **X** om weer verder te gaan.
+In 0.2 duurt de vaste rustscène 68 seconden. In 0.3 onthoudt Ember ook na een herstart je laatste drie openingen. De camera kan dichtbij blijven, rustig meedraaien of langzaam boven de vallei uitkomen. Tussendoor hoor je soms geritsel of volgt de vos een dwarrelend blad. Na zonsondergang kunnen vuurvliegjes oplichten. Laat de tijd verstrijken of druk op **X** om weer verder te gaan.
 
 [Bekijk het roodborstje van dichtbij](docs/media/visitor.jpg) · [Terug naar de Zonvallei](docs/media/valley.jpg)
 
@@ -64,6 +82,7 @@ De eerste vijftien herinneringen uit [0.1](https://github.com/KodeFoxx-Projects/
 | --- | --- |
 | macOS-app, Three.js en gameplaytest | [Bouwen op macOS](docs/BUILD-macOS.md) |
 | Windows-pakket en Three.js | [Bouwen op Windows](docs/BUILD-Windows.md) |
+| Mac-handtekeningen en notarisatie | [Distributie op macOS](docs/SIGNING.md) |
 | Bètaversies, downloadbestanden en checksums | [Releaseprocedure](docs/RELEASING.md) |
 
 `game/` bevat de Godot-scène, C#-code, shaders en vertalingen. `tools/` genereert de modellen, landschappen en originele muziek en bouwt de programma’s. `web/` bevat de aparte Three.js-spelloop. [versions.json](versions.json) legt de toolchains en hashes vast. De desktoprenderer gebruikt HDR-belichting en ACES-tonemapping voor SDR-uitvoer.

@@ -137,14 +137,16 @@ public partial class Hud : Control
         Needs();
     }
     private void Needs(){
-        if(Game.hintTimer<=0&&!Game.Hungry&&!Game.Tired&&Game.Prompt=="")return;
-        Panel(47,136,260,81,Fade(Ink,.64f),17);
+        int count=(Game.hungerOn?1:0)+(Game.staminaOn?1:0);
+        if(count==0||Game.hintTimer<=0&&!Game.Exercising&&!Game.Hungry&&!Game.Tired&&Game.Prompt=="")return;
+        Panel(47,136,270,19+31*count,Fade(Ink,.64f),17);
         for(int i=0;i<2;i++){
-            float y=162+31*i;
+            if(i==0?!Game.hungerOn:!Game.staminaOn)continue;
+            float y=162+(Game.hungerOn?31*i:0);
             float amount=i==0?Game.food:Game.energy;
-            Text(i==0?"Buikje":"Energie",64,y+5,17,Paper);
-            Panel(156,y-5,131,10,Fade(Paper,.21f),5);
-            Panel(156,y-5,1+1.3f*amount,10,amount<32?new Color("ff9968"):i==0?Gold:new Color("a6e2bf"),5);
+            Text(i==0?"Buikje":"Conditie",64,y+5,17,Paper);
+            Panel(166,y-5,131,10,Fade(Paper,.21f),5);
+            Panel(166,y-5,1+1.3f*amount,10,(i==0?Game.Hungry:Game.Tired)?new Color("ff9968"):i==0?Gold:new Color("a6e2bf"),5);
         }
     }
     private void Cinema(){
@@ -154,15 +156,17 @@ public partial class Hud : Control
         if(t<4.2f||GetLocalMousePosition().Y<98){
             Text(Game.worldName,55,48,30,Paper,false,true);
             Text("X    Verder",w-159,h-27,20,Paper,true);
-            Text("Energie",56,h-27,19,Dim);
-            Panel(157,h-40,188,10,Fade(Paper,.2f),5);
-            Panel(157,h-40,1.88f*Game.energy,10,Gold,5);
+            if(Game.staminaOn){
+                Text("Conditie",56,h-27,19,Dim);
+                Panel(174,h-40,188,10,Fade(Paper,.2f),5);
+                Panel(174,h-40,1.88f*Game.energy,10,Gold,5);
+            }
             UtilityButtons();
         }
     }
     public bool Click(Vector2 p){
         if(Game.photo&&!Game.settings)return false;
-        if(MenuClick(p))return true;
+        if(AboutClick(p)||MenuClick(p))return true;
         if(Game.zen){if(p.Y>h-110&&p.X>w-299)Game.Command(Key.X);return true;}
         if(!Game.journal){
             if(p.Y>h-94&&p.X>w-751&&p.X<w-563){Game.Command(Key.T);return true;}
@@ -175,7 +179,8 @@ public partial class Hud : Control
     }
     public override void _Draw(){
         w=Size.X;h=Size.Y;cx=w/2;cy=h/2;
-        if(Game.settings)Preferences();
+        if(Game.about)AboutScreen();
+        else if(Game.settings)Preferences();
         else if(Game.benchmark||Game.report)Performance();
         else if(Game.choosing)StartScreen();
         else if(Game.demo)Demonstration();

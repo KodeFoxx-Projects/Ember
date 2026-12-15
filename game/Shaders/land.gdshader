@@ -14,8 +14,10 @@ instance uniform vec4 bend = vec4(0.);
 instance uniform vec4 paw_pose = vec4(0.);
 varying vec3 world;
 varying flat float cover;
+varying flat float eye_closure;
 void vertex(){
  cover=0.;
+ eye_closure=0.;
  if((rig==1||rig==5)&&bend.x<-.001){
   // Segment endpoints follow the solved knee and hock. Rotate the normal with
   // the bone, keeping the width of the limb and the shape of the toes intact.
@@ -51,11 +53,12 @@ void vertex(){
   VERTEX.y-=.245*bend.x*smoothstep(.71,1.21,VERTEX.y)*smoothstep(.15,.43,-VERTEX.z);
  }else if(rig==3){
   if(COLOR.a>.5){
-   float closing=VERTEX.x>0.?bend.w:bend.y;
-   float x=abs(VERTEX.x);
-   float lid=bend.z-.009*closing-.032*pow(clamp((x-.193)*17.,-1.,1.),2.);
-   VERTEX.y=mix(VERTEX.y,lid,closing*.942);
-   if(COLOR.a>.94){VERTEX.z+=closing*.038;VERTEX.x*=1.-.12*closing;}
+   eye_closure=VERTEX.x>0.?bend.w:bend.y;
+   // Follow each eye's inner and outer corners even on a shortened muzzle.
+   float corner=COLOR.a>.94?-.18:clamp((COLOR.a*255.-186.)/49.,-1.,1.);
+   float lid=bend.z-.006+.01*corner-.014*corner*corner;
+   VERTEX.y=mix(VERTEX.y,lid,eye_closure*.925);
+   if(COLOR.a>.94){VERTEX.z+=eye_closure*.038;VERTEX.x*=1.-.12*eye_closure;}
   }
   VERTEX.y-=bend.x*smoothstep(.15,.43,-VERTEX.z)*(1.-smoothstep(-.095,-.038,VERTEX.y));
  }
@@ -117,9 +120,10 @@ void fragment(){
   EMISSION=c*(.18-wet*.074)+vec3(1.,.56,.23)*rim*mix(.57,.16,darkness)*(.35+glow);
   EMISSION+=wet*(.21*sheen+.09*rim)*vec3(.75,.91,1.);
   if(rig==3&&COLOR.a>.5){
-   float closing=max(bend.w,bend.y);
-   ALBEDO=c*(1.-closing*.95);
-   EMISSION=COLOR.a>.94?vec3(1.9,1.81,1.7)*(1.-closing):c*(.39-.35*closing)+vec3(.029,.039,.061)*sheen;
+   float open_eye=1.-eye_closure;
+   ALBEDO=c*(.05+.95*open_eye);
+   EMISSION=COLOR.a>.94?vec3(1.8,1.75,1.67)*open_eye:
+    (c*.42+vec3(.044,.056,.079)*sheen+vec3(.02,.031,.05)*rim)*open_eye;
   }
  } else if(kind==4){
   ALBEDO*=1.-weather.w*.13;

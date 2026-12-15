@@ -1,8 +1,10 @@
 # Ember bouwen op macOS
 
-[Startpagina](../README.md) · [Windows x64](BUILD-Windows.md) · [Spelhandleiding](MANUAL.md) · [Releases](RELEASING.md)
+[Startpagina](../README.md) · [Windows x64](BUILD-Windows.md) · [Spelhandleiding](MANUAL.md) · [Ondertekening](SIGNING.md) · [Releases](RELEASING.md)
 
 Deze gids is voor een **Mac met Apple Silicon**. Het app-pakket richt zich op macOS 14 of hoger en gebruikt Metal. Wil je alleen spelen, pak dan de [Mac-download](https://github.com/KodeFoxx-Projects/Ember/releases) uit. De engine en de .NET-runtime zitten in de app.
+
+Deze gids volgt de ontwikkeling van **0.3 · `20261215-0600`**. De openbare download is nog 0.2. Controleer bij een lokale build in **Over Ember** met **I** of je de verwachte versie en het juiste buildnummer ziet.
 
 ## Eerste build
 
@@ -40,6 +42,7 @@ Voer de opdrachten uit vanuit de hoofdmap. Sluit de vorige spelversie voordat je
 | Na een C#-wijziging alleen compileren en de app opnieuw bundelen | `bash tools/compile.sh && bash tools/package.sh` |
 | Na een wijziging in shaders of vertalingen de app opnieuw bundelen | `bash tools/package.sh` |
 | Browserpakket vernieuwen en testen met bestaande assets | `node tools/web.mjs && node tools/check.mjs` |
+| Alle lokale handtekeningen in de app controleren | `node tools/mac/sign.mjs audit build/Ember.app` |
 | Na een volledige Mac-build ook het Windows-pakket maken | `node tools/windows.mjs` |
 
 Gebruik na wijzigingen in `tools/valley.mjs` of `tools/score.mjs` een volledige build. De app bevat een eigen kopie van de spelbestanden. Losse bewerkingen in `game/` worden pas na opnieuw bundelen zichtbaar in de app.
@@ -47,11 +50,25 @@ Gebruik na wijzigingen in `tools/valley.mjs` of `tools/score.mjs` een volledige 
 ## Controleren
 
 1. Draai `bash tools/preview.sh` in een grafische sessie. De verpakte app opent op 1920 × 1152, test onder meer alle werelden, de bediening, de demo, de zenmodus en de benchmark en schakelt kort naar volledig scherm. Laat het venster met rust tot het vanzelf sluit. Je eigen dagboek blijft onaangeroerd.
-2. Controleer `artifacts/engine.log` en de PNG’s in `artifacts/`. De automatisering gebruikt een stille audiodriver. Luister bij een gewone start ook naar de stemmen, het water en de overgang naar de muziek bij **X**.
-3. Open `build/Ember.html` in een desktopbrowser met WebGL 2. Het Node-script test de spelregels en de ingesloten bronnen. De visuele browsercontrole doe je in de browser.
-4. Optioneel maakt `bash tools/reel.sh` een gameplayvideo met muziek in `build/Ember-Preview.mp4`. Voor een tweede codering van bestaande beelden gebruik je `bash tools/reel.sh --encode`.
+2. Controleer `artifacts/engine.log`, `artifacts/benchmark.json` en de PNG’s in `artifacts/`. Bekijk onder meer `about.png`, `rest-roe.png` en `rest-storm.png`. De automatisering gebruikt de stille audiodriver `Dummy`. Start de app ook normaal en luister naar de stemmen, het water en de overgang naar de muziek bij **X**.
+3. Open `build/Ember.html` in een desktopbrowser met WebGL 2. Test **Over Ember** met **I** vanaf het startscherm en de instellingen. Sluit met **Esc** en controleer of je naar het juiste scherm terugkeert.
+4. Optioneel maakt `bash tools/reel.sh` een gameplayvideo met muziek in `build/Ember-Preview.mp4`. Voor de aparte film over de rustmodus gebruik je `bash tools/reel.sh --rest`. Voor een tweede codering van bestaande gameplaybeelden gebruik je `bash tools/reel.sh --encode`.
 
-Met `bash tools/preview.sh --short` sla je uitsluitend de benchmark en het omschakelen naar volledig scherm over. Controleer ook `artifacts/gate.png`, `rain.png`, `sky.png`, `zen.png` en `friends.png`. Voor een korte lus uit de videoframes gebruik je na de opname de volgende opdrachten.
+Met `bash tools/preview.sh --short` sla je de benchmark en het omschakelen naar volledig scherm over. Een eerder rapport kan dan nog in `artifacts/` staan. Controleer bij elke vergelijking de build in het rapport.
+
+## Benchmark op de Mac
+
+De gewone benchmark start je met **K** op het startscherm, bij de resolutie waarop je wilt spelen. Een volledige meting schrijft `~/Library/Application Support/Godot/app_userdata/Ember/benchmark.json` naast het dagboek. De volledige automatische test schrijft apart naar `artifacts/benchmark.json`. Beide rapporten blijven lokaal en bevatten de build, het platform, de GPU, de resolutie, vijftien metingen en het advies. Een volgende volledige meting via dezelfde route overschrijft het eerdere rapport.
+
+Pas het advies toe en speel vijf minuten met de gewone audiodriver. Controleer ogen, vacht, regen, water en de camera bij **X**. Voor [ticket #3](https://github.com/KodeFoxx-Projects/Ember/issues/3) blijft deze vergelijking op een M1-Mac open.
+
+## Ondertekening
+
+De lokale audit is uitgevoerd voor deze ontwikkelbuild. De [ondertekeningsgids](SIGNING.md) beschrijft ook de optionele stappen voor distributie. Voor [ticket #2](https://github.com/KodeFoxx-Projects/Ember/issues/2) blijven ondertekening met Developer ID, notarisatie door Apple en de downloadtest op een tweede Mac met Gatekeeper open.
+
+## Videofragment
+
+Voor een korte lus uit de videoframes gebruik je na de opname de volgende opdrachten.
 
 ```bash
 clang -O2 -fobjc-arc -framework Foundation -framework CoreGraphics -framework ImageIO tools/mac/teaser.m -o .tools/teaser
@@ -59,6 +76,10 @@ clang -O2 -fobjc-arc -framework Foundation -framework CoreGraphics -framework Im
 ```
 
 De vier getallen bepalen de breedte, de afstand tussen bronframes, het eerste frame en het aantal beelden.
+
+## Als de opname stilvalt
+
+De scripts controleren of de rustscènes verschillende beelden opleveren. Houd het venster tijdens een benchmark zichtbaar op de voorgrond. Zie je dezelfde opname in verschillende scènes, gebruik die fps-meting dan niet als referentie. Controleer of je scherm wakker is. Met `caffeinate -d bash tools/preview.sh` houd je het tijdens deze test actief, zonder de systeeminstellingen te wijzigen. Voor de films kun je op dezelfde manier `caffeinate -d bash tools/reel.sh` en `caffeinate -d bash tools/reel.sh --rest` gebruiken.
 
 ## Als de build stopt
 

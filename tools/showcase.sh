@@ -5,12 +5,17 @@ cd "$(dirname "$0")/.."
 grep -q 'Ember test: adaptive coat' artifacts/engine.log
 grep -q 'Ember reel: 600 frames' artifacts/reel.log
 cmp game/Data/release.json build/Ember.app/Contents/Resources/Valley/Data/release.json
-for file in artifacts/{spring,friends,trail,wide,map}.png .tools/reel/{0000,0599}.jpg; do
-    if [[ ! "$file" -nt game/Data/release.json ]]; then
+grep -q 'Ember rest reel: 600 frames' artifacts/rest-reel.log
+for file in .tools/rest-reel/{0000,0599}.jpg artifacts/{spring,friends,trail,wide,map,about,rest-roe,rest-storm}.png .tools/reel/{0000,0041,0484,0599}.jpg; do
+    if [[ ! -s "$file" || ! "$file" -nt game/Data/release.json ]]; then
         echo "Capture missing or predates the current build: $file" >&2
         exit 1
     fi
 done
+if cmp -s artifacts/rest-roe.png artifacts/rest-storm.png; then
+    echo "The stills are identical. Repeat the visible capture." >&2
+    exit 1
+fi
 mkdir -p docs/media
 clang -O2 -Werror -fobjc-arc -framework Foundation -framework CoreGraphics -framework ImageIO tools/mac/teaser.m -o .tools/teaser
 save_still() {
@@ -21,6 +26,9 @@ save_still friends artifacts/friends.png 1100
 save_still guide artifacts/trail.png 1024
 save_still dunes artifacts/wide.png 1100
 save_still map artifacts/map.png 1060
+save_still about artifacts/about.png 1140
+save_still rest-roe artifacts/rest-roe.png 1100
+save_still rest-storm artifacts/rest-storm.png 1100
 save_still visitor .tools/reel/0484.jpg 1080
 save_still valley .tools/reel/0041.jpg 1180
 .tools/teaser docs/media/visitor.gif 410 4 388 15
@@ -30,3 +38,5 @@ save_still valley .tools/reel/0041.jpg 1180
 .tools/teaser docs/media/valley.gif 367 4 9 14
 .tools/teaser docs/media/winter.gif 346 4 304 14
 .tools/teaser docs/media/rain.gif 346 4 238 15
+.tools/teaser docs/media/stretch.gif 398 5 13 20 --rest
+.tools/teaser docs/media/crystal.gif 398 5 312 25 --rest
