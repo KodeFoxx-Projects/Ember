@@ -118,7 +118,7 @@ public partial class Valley
     private void RestWorld(float dt){
         if(interlude==Interlude.Quiet){
             if(arranged)return;
-            due-=dt;
+            due-=dt*(1+.87f*ForestSound);
             if(due>0)return;
             // Keep close-ups quiet while a visitor is landing or a paw is being licked.
             if(Approach>.12f||Perch>.12f||Wash>.16f||FlakeContact>0){
@@ -127,6 +127,7 @@ public partial class Valley
             float chance=restRandom.NextSingle();
             var next=Doze>.6f?Interlude.Dream:
                 Rain>.35f||Snow>.46f?chance<.63f?Interlude.Glimmer:Interlude.Rustle:
+                chance<.63f*ForestSound?Interlude.Rustle:
                 Nightfall>.42f&&chance<.77f?Interlude.Fireflies:
                 Breeze>.17f&&chance<(world is 1 or 3?.74f:.4f)?Interlude.Gust:
                 chance>.72f?Interlude.Glimmer:Interlude.Rustle;
@@ -177,7 +178,7 @@ public partial class Valley
             }
         }else if(interlude==Interlude.Rustle){
             attention=VisitorPosition(driftSide*1.93f,1.73f,-1.03f);
-            if(!heard&&t>.095f&&!foley.Playing){heard=true;Foley(Rain>.48f?"leaves":"bird");}
+            if(!heard&&t>.095f&&!foley.Playing){heard=true;Foley(Rain>.28f||Shelter>.25f||Nightfall>.62f?"leaves":"bird");}
         }else if(interlude==Interlude.Dream){
             listenAt=Sin(elapsedVisit*17)*Ramp(t,.21f,.33f,.54f,.64f);
         }

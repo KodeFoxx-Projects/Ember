@@ -119,10 +119,11 @@ public partial class Valley
         SparksAtTail(menuTime);
     }
     private void LeaveDen(bool confirm){
-        if(confirm){fox=preview;Save();}
+        if(confirm)fox=preview;
         choosing=false;
         cam.Attributes=null;cam.HOffset=0;cam.Fov=54;ApplyFox(fox);
         journal=!confirm&&fromJournal;
+        if(confirm){guideOpen=false;if(!showDemo)DiscoverNote(Featured.Id,false);Save();}
         hintTimer=12;
         if(confirm&&showDemo){
             beforeDemo=(world,memories,location,angle,yaw,pitch,distance);

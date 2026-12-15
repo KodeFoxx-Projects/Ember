@@ -29,7 +29,19 @@ lands.push(
 );
 const sq=a=>a*a;
 // The map, player boundary and outer ridgeline share one irregular contour.
-export function boundary(a,k){return 66+5.4*sin(3*a+k*1.72)+3.6*cos(5*a+.6*k)+2.1*sin(9*a-.84*k)}
+export function boundary(a,k){
+ return 113+17*sin(2*a+k*1.1)+13*sin(3*a+k*1.72)+8*cos(5*a+.6*k)+5*sin(9*a-.84*k)+2.4*cos(13*a+k)
+}
+// Stable field-guide order. Coordinates lie in clearings, beside a path or on
+// the shore of the outlying pool. The third value is added from height().
+const clearings=[
+ [[85,-12],[-82,18],[pathX(-95,0)+2.5,-95],[57,82],[-58,54]],
+ [[95,27],[-86,41],[-90,-49],[43,-65],[8,81]],
+ [[58,-86],[-45,81],[-85,11],[86,14],[-77,-48]],
+ [[49,76],[-76,-24],[-76,45],[57,-81],[-17,78]],
+ [[64,57],[12,-104],[-73,-11],[-59,94],[-31,94]]
+];
+const pools=[null,null,[-99,11],[-90,45],[-45,94]];
 function entrances(k){
  return [-2.24+.17*k,.47-.29*k].map((a,i)=>{
   const r=boundary(a,k)-5.2;
@@ -38,13 +50,22 @@ function entrances(k){
 }
 export function pathX(z,k){if(k>=3)return -pathX(z,k-3);return 3.2*sin((z-13)*.24)-.21*(13-z)+k*.65*sin(z*.37)}
 export function height(x,z,k){
- const r=hypot(x,z),edge=max(0,r-boundary(atan2(z,x),k)+1);
+ const r=hypot(x,z),edge=r<73?0:max(0,r-boundary(atan2(z,x),k)+1);
+ const pool=pools[k],u=x;
  if(k>=3){x=-x;k-=3}
  const lake=hypot((x-9+5*k)/(14-1.6*k),(z+11)/(12+1.4*k));
  const island=3.6*exp(-sq((x-9+5*k)/4)-sq((z+13)/3.2));
  const rolling=.66*sin(x*.145+k)*cos(z*.147)+.5*sin(z*.224+k)+.29*sin(x*.29+z*.12)+.12*sin(z*.55-x*.43);
- return 1.65+rolling+1.2*exp(-sq((z-14)/8)) - 4.1/(1+exp((lake-1)*7))+island
- +min(13,edge*edge*.265)+max(0,r-28)*(.078+.065*sin(atan2(z,x)*8+k))+max(0,r-50)*.035;
+ // Let the first foothills level out into meadows instead of extending
+ // the old slope into a high, bare wall across the new terrain.
+ let y=1.65+rolling+1.2*exp(-sq((z-14)/8)) - 4.1/(1+exp((lake-1)*7))+island
+ +min(30,max(0,r-28))*(.078+.065*sin(atan2(z,x)*8+k))+.66*clamp((r-50)/19);
+ if(pool&&abs(u-pool[0])<24&&abs(z-pool[1])<20){
+  const q=sq((u-pool[0]+1.6*sin((z-pool[1])*.32))/13)+sq((z-pool[1])/9);
+  const wet=clamp(2.4-q);
+  y+=wet*wet*(3-2*wet)*(-1.45+1.92*q+.22*rolling-y);
+ }
+ return y+min(13,edge*edge*.265);
 }
 // A stream of coloured vertices. The fourth colour channel encodes wind weight.
 let data,n,groups;
@@ -447,7 +468,10 @@ function maple(color,winter,far=false){
 }
 function flora(k,l){
  let inst=Array.from({length:6},()=>[]),trees=[],rocks=[];
- const plant=(m,x,z,s)=>{inst[m].push([x,height(x,z,k),z,s,rand()*TAU]);if(hypot(x,z)<70)trees.push([x,z,s*(m<3?.25:.41)])};
+ const plant=(m,x,z,s)=>{
+  inst[m].push([x,height(x,z,k),z,s,rand()*TAU]);
+  if(hypot(x,z)<boundary(atan2(z,x),k)+1)trees.push([x,z,s*(m<3?.25:.41)]);
+ };
  if(!k){
   plant(0,-6,9,1.43);plant(3,6.4,8.35,1.35);plant(1,-8.7,4.2,1.15);plant(4,-11,-1,1.06);
   plant(1,9,4,.94);plant(0,12,4,1.3);
@@ -464,9 +488,13 @@ function flora(k,l){
  }
  // Farther ridges and remote clearings retain the same seed in the central valley.
  const centreSeed=seed;
- for(let i=0;i<225;i++){
-  const a=range(0,TAU),r=range(73,87);
-  plant(i%3,r*cos(a),r*sin(a),range(.73,1.9));
+ const free=(x,z)=>abs(x-pathX(z,k))>2.1&&!clearings[k].some(([a,b])=>sq(x-a)+sq(z-b)<27);
+ for(let i=0;i<2200;i++){
+  const a=range(0,TAU),r=sqrt(range(72**2,(boundary(a,k)+8)**2));
+  const x=r*cos(a),z=r*sin(a),canopy=sin(x*.29)+sin(z*.24+.44*k)+cos((x+z)*.12);
+  if(!free(x,z)||canopy<(k===1?-1.4:k===4?.7:-.6)||height(x,z,k)<.5)continue;
+  const maple=rand()<[.23,.58,.04,.62,.14][k];
+  plant((maple?3:0)+Math.floor(rand()*3),x,z,range(.68,1.66));
  }
  seed=centreSeed;
  for(let i=0;i<6;i++){
@@ -486,6 +514,14 @@ function flora(k,l){
   if(y<-.3||abs(x-pathX(z,k))<1.38||hypot(x,z-13)<3||l.points.some(([u,v])=>hypot(u-x,v-z)<1.9))continue;
   rocks.push([x,y-.16*s,z,s,TAU*rand()]);if(s>.55)trees.push([x,z,s*.75]);
  }
+ const rockSeed=seed;
+ for(let i=0;i<550;i++){
+  const a=range(0,TAU),r=sqrt(range(70**2,(boundary(a,k)-1)**2));
+  const x=r*cos(a),z=r*sin(a),y=height(x,z,k),s=range(.22,.96);
+  if(!free(x,z)||y<-.18)continue;
+  rocks.push([x,y-.16*s,z,s,TAU*rand()]);if(s>.55)trees.push([x,z,s*.75]);
+ }
+ seed=rockSeed;
  ball([0,0,0],[1,.93,.8],l.stone,8,5,.07,.29);
  ball([.7,0,.37],[.44,.45,.57],mul(tint(l.stone),.77),7,4,.17,.22);
  end('boulders','solid',rocks);
@@ -505,6 +541,16 @@ function flora(k,l){
   if(abs(x-pathX(z,k))<1.6)continue;
   const patch=sin(x*.38)+sin(z*.42);
   plants[patch>.2?Math.floor(rand()*4):4].push([x,height(x,z,k)-.041,z,range(.67,1.42),TAU*rand()]);
+ }
+ for(let i=0;i<14200;i++){
+  const a=rand()*TAU,r=sqrt(range(70**2,boundary(a,k)**2)),x=cos(a)*r,z=sin(a)*r;
+  if(abs(x-pathX(z,k))<1.6)continue;
+  const patch=sin(x*.38)+sin(z*.42),y=height(x,z,k);
+  if(y>.08&&patch>-.6)plants[y<.39?5:patch>.52?Math.floor(rand()*4):4].push([x,y-.041,z,range(.67,1.42),TAU*rand()]);
+ }
+ for(const [x,z] of clearings[k])for(let i=0;i<36;i++){
+  const a=i*2.4,r=range(1.7,3.8),u=x+r*cos(a),v=z+r*sin(a),y=height(u,v,k);
+  if(y>.1&&abs(u-pathX(v,k))>1.3)plants[i%4].push([u,y-.05,v,range(.74,1.3),TAU*rand()]);
  }
  seed=plantSeed;
  for(let i=0;i<6;i++){
@@ -533,9 +579,10 @@ function flora(k,l){
  return trees
 }
 function soil(k,l){
- const L=168, step=.43, side=2*L+1;
+ const L=240,side=2*L+1;
  // Coarser skirt beyond the playable area hides the map edge in aerial shots.
- const axis=i=>step*i+Math.sign(i)*max(0,abs(i)-160)**1.9*.58;
+ const axis=i=>.43*i+Math.sign(i)*(.35*max(0,abs(i)-72)+max(0,abs(i)-232)**1.9*.58);
+ const paletteSeed=seed;
  function sample(x,z){
   const y=height(x,z,k),d=abs(x-pathX(z,k))+.19*sin(z*2.86)+range(-.115,.115);
   const variation=clamp(.42+.24*cos(z*.8+x*.365)+.28*sin(x*.344-z*.51)+range(-.11,.11));
@@ -543,12 +590,24 @@ function soil(k,l){
   c=mix(c,tint(l.meadow[2]),clamp(.27+.25*sin(x*.9+z)+.17*cos(z*.57)));
   c=mix(c,tint(l.path),max(clamp((1.28-d)*3.2),clamp((.36-y)*4)));
   if(y>4)c=mix(c,tint(l.stone),clamp((y-4)/8));
-  let normal=unit([height(x-.18,z,k)-height(x+.18,z,k),.36,height(x,z-.18,k)-height(x,z+.18,k)]);
-  return [[x,y,z],mul(c,range(.94,1.05)),normal]
+  return [[x,y,z],mul(c,range(.94,1.05)),[0,1,0]]
  }
  for(let j=-L;j<=L;j++)for(let i=-L;i<=L;i++)vertex(...sample(axis(i),axis(j)));
+ // Compute centred normals directly from the shared height samples, so a
+ // browser never has to evaluate another four heights per grid point.
+ const xyz=new Float32Array(data),grid=new Uint8Array(data);
+ for(let j=1;j<side-1;j++)for(let i=1;i<side-1;i++){
+  const v=(j*side+i)*5,dz=side*5;
+  const a=(xyz[v-4]-xyz[v+6])/(xyz[v+5]-xyz[v-5]);
+  const b=(xyz[v-dz+1]-xyz[v+dz+1])/(xyz[v+dz+2]-xyz[v-dz+2]);
+  const scale=127/sqrt(1+a*a+b*b);
+  grid[4*v+12]=128+a*scale;grid[4*v+13]=128+scale;grid[4*v+14]=128+b*scale;
+ }
+ // Keep the 0.4 orchard, demo and tree seeds independent of grid resolution.
+ seed=paletteSeed;
+ for(let i=0;i<337*337*3;i++)rand();
  // Tile the grid for frustum culling. Border vertices are copied bit-for-bit.
- const grid=new Uint8Array(data),span=84,stride=span+1;
+ const span=80,stride=span+1;
  const indices=new Uint16Array(span*span*6);
  for(let z=0,o=0;z<span;z++)for(let x=0;x<span;x++){
   const a=z*stride+x,c=a+stride;
@@ -571,7 +630,8 @@ function soil(k,l){
    const h=peak+7*sin(9*a+2)+5*sin(17*a)+4*cos(32*a)+range(-1.9,1.9)-15*exp(-sq((a-.28)/.32));
    const row=[];
    for(let j=0;j<=layers;j++){
-    const t=j/layers,r=72+29*t+21*(1-ring)+range(-2,2)+3*cos(40*a),u=a+t*.017;
+    const t=j/layers,u=a+t*.017;
+    const r=boundary(u-PI/2,k)+8+29*t+21*(1-ring)+range(-2,2)+3*cos(40*a);
     row.push([r*sin(u),-7+h*t+range(-1.1,1.1),-r*cos(u)])
    }
    cells.push(row)
@@ -596,6 +656,12 @@ function soil(k,l){
   const a=rand()*TAU,r=sqrt(range(45**2,70**2)),x=cos(a)*r,z=sin(a)*r;
   if(abs(x-pathX(z,k))<1.1)continue;
   blades.push([x,height(x,z,k)-.041,z,range(.61,1.51),rand()*TAU]);
+ }
+ for(let i=0;i<52000;i++){
+  const a=rand()*TAU,r=sqrt(range(70**2,(boundary(a,k)+1)**2)),x=cos(a)*r,z=sin(a)*r;
+  if(abs(x-pathX(z,k))<1.1||sin(x*.36)+cos(z*.44)<-.94)continue;
+  const y=height(x,z,k);
+  if(y>.08)blades.push([x,y-.041,z,range(.61,1.51),rand()*TAU]);
  }
  seed=grassSeed;
  for(let j=0;j<9;j++){
@@ -660,12 +726,24 @@ function orchard(k,points,obstacles){
  const sites=[[points[0][0],points[0][2],0]];
  const anchors=[[3,10],[-4,12],[10,15],[-12,8],[18,4],[-14,-3],[7,24],[-20,18],[25,-11],[-8,-24],[13,-24],[-5,26],
   [-48,7],[-34,-39],[8,-56],[45,-26],[54,11],[33,47],[-4,53],[-41,42],[-21,-51]];
+ // These crops were displaced by the old cave approaches or the old rim.
+ // Keep their original locations even though the obstacles have moved.
+ if(k===0){anchors[13]=[-33.1712,-25.82];anchors[19]=[-39.4789,47.9465]}
+ if(k===1)anchors[20]=[-20.6942,-50.0238];
+ if(k===2){anchors[14]=[12.861,-58.7399];anchors[19]=[-34.0009,39.2146];anchors[20]=[-13.5828,-37.2488]}
+ // Append one crop per outer sector. Original IDs still refer to the same fruit.
+ for(let i=0;i<9;i++){
+  const a=TAU*(i+.22)/9+k*.16,r=boundary(a,k)-16;
+  anchors.push(k===3&&i===1?[-14,80]:[cos(a)*r,sin(a)*r]);
+ }
+ const gates=entrances(k);
  for(const [x0,z0] of anchors){
   const type=1+(sites.length-1)%3,tree=type===2;
   for(let i=0;i<190;i++){
    const x=x0+cos(2.4*i)*i*.093,z=z0+sin(2.4*i)*i*.093,y=height(x,z,k);
-   if(y<.55||hypot(x,z)>boundary(atan2(z,x),k)-3||entrances(k).some(([a,b])=>hypot(a-x,b-z)<9)||hypot(x,z-13)<(tree?6.6:3.3)||abs(x-pathX(z,k))<2.1||
-     obstacles.some(([u,v,r])=>hypot(x-u,z-v)<r+2.6)||
+   if(y<.55||hypot(x,z)>boundary(atan2(z,x),k)-3||gates.some(([a,b])=>hypot(a-x,b-z)<9)||hypot(x,z-13)<(tree?6.6:3.3)||abs(x-pathX(z,k))<2.1||
+     clearings[k].some(([u,v])=>sq(x-u)+sq(z-v)<12)||
+     obstacles.some(([u,v,r])=>sq(x-u)+sq(z-v)<sq(r+2.6))||
      points.some(([u,,v])=>hypot(x-u,z-v)<4.4))continue;
    const id=sites.length;sites.push([x,z,type]);obstacles.push([x,z,tree?.32:.61]);
    const fruit=[];
@@ -707,6 +785,45 @@ function orchard(k,points,obstacles){
  }
  return sites
 }
+function cairns(k,l,obstacles){
+ return clearings[k].map(([x,z],i)=>{
+  const y=height(x,z,k);
+  // The target stays walkable. Put the marker beside it on the driest side.
+  let best=-Infinity,base;
+  for(let n=0;n<12;n++){
+   const a=atan2(z,x)+TAU*n/12,u=x+1.85*cos(a),v=z+1.85*sin(a),h=height(u,v,k);
+   const score=cos(TAU*n/12)-abs(y-h)-max(0,.5-h)*4;
+   if(score>best&&obstacles.every(([a,b,r])=>sq(a-u)+sq(b-v)>sq(r+1.1))){
+    best=score;base=[u,h,v];
+   }
+  }
+  if(!base)throw Error('Blocked field site '+k+' / '+i);
+  const [u,h,v]=base,stone=tint(l.stone),gold=0xffc64a;
+  obstacles.push([u,v,.56]);
+  for(let j=0;j<4;j++){
+   const r=.68-.099*j;
+   ball([u+.08*sin(j*4),h+.12+.32*j,v+.06*cos(j*4)],[r,.28-j*.022,r*.83],
+    mix(stone,tint(l.bloom[1]),.13*j),10,6,.47,.13);
+  }
+  const stem=[u,h+1.19,v],tip=[u+.08,h+1.77,v];
+  stick(stem,tip,.047,.021,gold,6);
+  for(let j=0;j<3;j++){
+   const a=2.4*j+i,root=mix(stem,tip,.26*j),end=add(root,[.28*cos(a),.38,.28*sin(a)]);
+   const mid=add(mix(root,end,.5),[0,.045,0]);
+   for(const side of [-1,1]){
+    const rim=add(mid,[-side*.115*sin(a),-.055,side*.115*cos(a)]);
+    tri(root,rim,mid,gold,[0,1,0]);tri(mid,rim,end,0xffed94,[0,1,0]);
+   }
+  }
+  if(k===0&&i===4){
+   const out=unit([x-u,0,z-v]);
+   for(const side of [-1,1])ball(add(base,[.57*out[2]*side,.13,-.57*out[0]*side]),[.42,.51,.43],stone,8,5,.31,.12);
+   ball(add(base,mul(out,.37)),[.395,.35,.395],0x281f26,9,5);
+  }
+  end('cairn'+i,'solid');
+  return [x,y,z]
+ })
+}
 function caves(k,l,passages,obstacles){
  for(const [x,z,next] of passages){
   const y=height(x,z,k),r=hypot(x,z),u=x/r,v=z/r;
@@ -745,7 +862,8 @@ export function generate(k){
  soil(k,l);const obstacles=flora(k,l),points=dens(k,l);
  const sites=orchard(k,points,obstacles);
  const passages=entrances(k);caves(k,l,passages,obstacles);
- return {land:l,passages,obstacles,points,sites,groups,route:tour(k,obstacles,points)}
+ const secrets=cairns(k,l,obstacles);
+ return {land:l,passages,obstacles,points,sites,secrets,pool:pools[k],groups,route:tour(k,obstacles,points)}
 }
 
 // Route the demo once during world generation. Half-metre cells leave clearance for

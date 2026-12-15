@@ -154,8 +154,18 @@ public partial class Valley
             else if(btn==JoyButton.Start)Command(Key.O);
             return;
         }
+        if(Reading){
+            Command(btn switch{
+                JoyButton.DpadLeft or JoyButton.LeftShoulder=>Key.Left,
+                JoyButton.DpadRight or JoyButton.RightShoulder=>Key.Right,
+                JoyButton.DpadUp=>Key.Up,JoyButton.DpadDown=>Key.Down,
+                JoyButton.A=>Key.Enter,JoyButton.X=>Key.U,JoyButton.Start=>Key.O,
+                JoyButton.Back=>Key.M,JoyButton.B or JoyButton.Y=>Key.Escape,_=>Key.None});
+            return;
+        }
         if(journal){
             switch(btn){
+                case JoyButton.Y:Command(Key.H);break;
                 case JoyButton.DpadUp:Command(Key.Up);break;
                 case JoyButton.DpadDown:Command(Key.Down);break;
                 case JoyButton.A:Command(Key.Enter);break;
@@ -169,6 +179,7 @@ public partial class Valley
         }
         if(zen){
             switch(btn){
+                case JoyButton.DpadUp:case JoyButton.DpadDown:Command(Key.Z);break;
                 case JoyButton.DpadRight:Command(Key.R);break;
                 case JoyButton.Y:case JoyButton.B:case JoyButton.A:Command(Key.X);break;
                 case JoyButton.X:Command(Key.T);break;
@@ -239,7 +250,7 @@ public partial class Valley
             }else navRepeatY=0;
             lastNavY=dirY;
 
-            if((settings||choosing&&!report&&!about)&&dirX!=0&&dirY==0){
+            if((settings||Reading||choosing&&!report&&!about)&&dirX!=0&&dirY==0){
                 if(dirX!=lastNavX){
                     Command(dirX<0?Key.Left:Key.Right);
                     navRepeatX=.36f;

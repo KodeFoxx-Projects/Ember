@@ -23,7 +23,7 @@ dialog{background:#112525f7;color:#fff6df;border:none;border-radius:22px;max-wid
 #terrain{width:100%;height:100%;pointer-events:none;position:absolute;inset:0}
 #mapDisc b{position:absolute;color:var(--gold);font-size:.77em;transform:translate(-50%,-50%);z-index:1}
 #mapPins button,#you,#routeLine{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center}
-#mapPins button{border-radius:50%;border:1.5px solid #fff6df;font-weight:700;width:clamp(23px,6.1%,33px);aspect-ratio:1;padding:0;background:#112722;box-shadow:0 1px 5px #0f241f77;z-index:2;font-size:.88em}
+#mapPins button{border-radius:50%;border:1.5px solid #fff6df;font-weight:700;width:clamp(16px,4.7%,24px);aspect-ratio:1;padding:0;background:#112722;box-shadow:0 1px 5px #0f241f77;z-index:2;font-size:.88em}
 #mapPins .fruit{width:clamp(17px,4.7%,28px);background:transparent;border:0;box-shadow:none;z-index:1}
 .berry,#mapPins .fruit:before{display:inline-block;content:'';position:relative;background:#ff9761;border-radius:50%;border:2px solid #112722;width:.87em;height:.87em;box-sizing:border-box}
 #mapPins .fruit:before{width:63%;height:63%}
@@ -33,9 +33,10 @@ dialog{background:#112525f7;color:#fff6df;border:none;border-radius:22px;max-wid
 .arch,#mapPins button.gate:before{display:inline-block;content:'';width:1em;height:.87em;border:.23em solid currentColor;border-bottom:0;border-radius:55% 55% 0 0;box-sizing:border-box;vertical-align:-.05em}
 #mapPins button.gate:before{width:63%;height:54%}
 #mapPins button.found{background:#ffd27b;color:#112722;border-color:#102722}
+#mapPins button.cairn{width:clamp(20px,5%,30px);color:var(--gold);background:#143e38;border-color:#264c40}
 #mapPins button.pinned{outline:2px solid var(--gold);outline-offset:3px}
 #mapPins button.highlight,#mapPins button:enabled:hover{box-shadow:0 0 0 4px #fff4bc8a,0 0 15px #ede9a8b3;z-index:3}
-#you{color:var(--gold);background:#112722;border:1px solid #efcc7e;border-radius:50%;width:5.7%;aspect-ratio:1;z-index:4;pointer-events:none;box-shadow:0 1px 8px #132d29aa}
+#you{color:var(--gold);background:#112722;border:1px solid #efcc7e;border-radius:50%;width:3.7%;aspect-ratio:1;z-index:4;pointer-events:none;box-shadow:0 1px 8px #132d29aa}
 #you:before{content:'';position:absolute;inset:-15% 13% 14%;background:var(--gold);clip-path:polygon(50% 0%,97% 100%,50% 75%,3% 100%)}
 #routeLine{transform-origin:0 0;border-top:3px dotted #fff5cd;filter:drop-shadow(0 1px 1px #123c37);pointer-events:none}
 .legend{justify-content:center;flex-wrap:wrap;font-size:.85em;gap:1em;color:var(--sage);margin-top:.45em}
@@ -156,6 +157,17 @@ dialog{background:#112525f7;color:#fff6df;border:none;border-radius:22px;max-wid
  #aboutSky{min-height:80px;padding-block:.9em}
 }
 @media(max-width:850px){footer>span:nth-child(3){display:none}#caption{left:42%;width:54%}#foxes strong{font-size:15px}#foxes em{font-size:11px}#play{font-size:14px}}
+#field{border:0;border-radius:22px;background:#142e2b;color:#fff6df;max-width:min(90vw,39em);padding:clamp(16px,4vw,48px)}
+#field h2{color:#ffd27b;font:2em Georgia,serif;margin:1.2em 0 .45em}
+#field p{font-size:1.08em;line-height:1.65;margin:.75em 0}
+#field nav,#field section{display:flex;align-items:center;gap:.8em;flex-wrap:wrap}
+#field nav{justify-content:space-between}
+#field section{border-top:1px solid #5b8074;padding-top:1.5em;margin-top:1em}
+#field a{color:#ffd27b;font-size:.88em}
+#field #fromField{margin-left:auto}
+#field #progress{color:#cee1d6}
+#mapTabs button{font-size:.92em}
+#fieldToast{position:absolute;top:17%;left:3%;background:#10241fdf;color:#ffe4ad;max-width:31ch;text-align:left}
 </style></head>
 <body>
 <div id="boot"><h1>Ember</h1><p>De vallei ontwaakt…</p></div>
@@ -219,11 +231,12 @@ dialog{background:#112525f7;color:#fff6df;border:none;border-radius:22px;max-wid
 <header><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" stroke="#fff6df" fill="#11252580" stroke-width="2"/><path fill="#ffc16b" d="M22 22 41 36 50 34 59 36 78 22 73 53 50 73 27 53Z"/><path fill="#fff6df" d="M27 48 50 66 73 48 83 57 50 78 17 57Z"/><path fill="#122322" d="M35 48 43 51 41 54ZM65 48 57 51 59 54ZM45 69H55L50 76Z"/></svg>
 <div><h1 id="name"></h1><small id="hour"></small></div>
 <div id="count"></div><button id="pause" aria-label="Pauze">Ⅱ</button></header>
-<div id="bearing"></div><div id="spark" hidden>◈</div><div id="prompt" hidden></div>
+<button id="fieldToast" hidden></button><div id="bearing"></div><div id="spark" hidden>◈</div><div id="prompt" hidden></div>
 <footer><span><kbd id="moveKeys">←↑↓→</kbd>Stappen</span><span><kbd>Shift</kbd>Rennen</span><span><kbd>Spatie</kbd>Springen</span><span><kbd>F</kbd>Ruiken</span><button id="changeFox"><kbd>V</kbd>Vos</button><button id="book"><kbd>M</kbd>Kaart</button></footer>
 </div>
+<dialog id="field" aria-labelledby="fieldTitle"><nav><button id="prevField">←</button><span id="progress"></span><button id="nextField">→</button><button id="closeField">×</button></nav><h2 id="fieldTitle"></h2><p id="fieldBody" aria-live="polite"></p><section><a id="fieldSource" rel="noopener noreferrer" target="_blank"></a><button id="fromField"><kbd>M</kbd>Kaart</button></section></dialog>
 <dialog id="menu" aria-labelledby="mapTitle">
- <div id="mapTop"><h2 id="mapTitle">Kaart</h2><span id="mapName"></span><small id="total"></small><button id="close">Verder ×</button></div>
+ <div id="mapTop"><h2 id="mapTitle">Kaart</h2><span id="mapName"></span><small id="total"></small><button id="readField"><kbd>H</kbd>Veldgids</button><button id="close">Verder ×</button></div>
  <div id="mapGrid">
   <div>
    <div id="mapDisc">
@@ -235,7 +248,7 @@ dialog{background:#112525f7;color:#fff6df;border:none;border-radius:22px;max-wid
    <div class="legend"><span><i>▲</i>Vos</span><span><i class="berry"></i>Fruit</span><span><i class="arch"></i>Grot</span><span><i>◆</i>Gevonden</span></div>
   </div>
   <div>
-   <div id="mapTabs"><button id="journalTab">Dagboek</button><button id="fruitTab">Fruit</button><button id="caveTab">Grotten</button></div>
+   <div id="mapTabs"><button id="journalTab">Dagboek</button><button id="fruitTab">Fruit</button><button id="caveTab">Grotten</button><button id="cairnTab">Stenen</button></div>
    <div id="instructions">Kies een plek om te volgen</div>
    <div id="entries"></div>
    <div id="note" aria-live="polite"><strong id="noteTitle"></strong><span id="noteBody"></span></div>
@@ -251,5 +264,5 @@ dialog{background:#112525f7;color:#fff6df;border:none;border-radius:22px;max-wid
 </dialog>
 <script>window.addEventListener('error',e=>{document.querySelector('#boot p').textContent=e.message||'Kies een browser met WebGL 2.'});</script>
 <!-- importmap -->
-<script type="module">import {start} from './play.mjs';const [catalog,release]=await Promise.all([fetch('../game/Data/locale.txt').then(r=>r.text()),fetch('../game/Data/release.json').then(r=>r.json())]);start(undefined,catalog,release.tag)</script>
+<script type="module">import {start} from './play.mjs';const [field,catalog,release]=await Promise.all([fetch('../game/Data/fieldnotes.txt').then(r=>r.text()),fetch('../game/Data/locale.txt').then(r=>r.text()),fetch('../game/Data/release.json').then(r=>r.json())]);start(undefined,catalog,release.tag,field)</script>
 </body></html>

@@ -10,11 +10,14 @@ public partial class Valley
     internal const int RegionCount=5;
     private const int AllMemories=(1<<(RegionCount*5))-1;
     internal Vector3[] passages=[];
+    internal Vector3[] secrets=[];
+    private Vector2? outerPool;
     internal static Vector2 Gate(Vector3 entry)=>new(entry.X,entry.Y);
     internal float crossing;
     private int doorway=-1;
     private float arrival;
-    internal float Boundary(float a)=>66+5.4f*Sin(3*a+world*1.72f)+3.6f*Cos(5*a+.6f*world)+2.1f*Sin(9*a-.84f*world);
+    internal float Boundary(float a)=>113+17*Sin(2*a+world*1.1f)+13*Sin(3*a+world*1.72f)+
+        8*Cos(5*a+.6f*world)+5*Sin(9*a-.84f*world)+2.4f*Cos(13*a+world);
     private void Travel(float dt){
         if(choosing||demo||photo||zen||act>0)return;
         if(arrival>0){arrival=Max(0,arrival-dt);crossing=Ease(0,1.3f,arrival);return;}

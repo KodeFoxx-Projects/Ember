@@ -226,12 +226,16 @@ public partial class Valley
         // Same centre line as tools/valley.mjs and Atlas.
         float Trail(float z)=>(world<3?1:-1)*(3.2f*Sin((z-13)*.24f)-.21f*(13-z)+Basin*.65f*Sin(z*.37f));
         bool Clear(Vector2 p){
-            if(Abs(p.X-Trail(p.Y))<1.78f||p.LengthSquared()>68*68)return false;
+            if(Abs(p.X-Trail(p.Y))<1.78f||p.LengthSquared()>Square(Boundary(Atan2(p.Y,p.X))-1))return false;
             foreach(var spot in places)
                 if(Square(p.X-spot.X)+Square(p.Y-spot.Z)<4f)return false;
+            foreach(var spot in secrets)
+                if(Square(p.X-spot.X)+Square(p.Y-spot.Z)<1.44f)return false;
+            foreach(var passage in passages)
+                if(p.DistanceSquaredTo(Gate(passage))<36)return false;
             foreach(var site in sites)
                 if(site.Center.DistanceSquaredTo(p)<2.56f)return false;
-            foreach(var o in obstacles)
+            foreach(var o in groundGrid.Near(p.X,p.Y))
                 if(Square(p.X-o.X)+Square(p.Y-o.Y)<Square(o.Z+.28f))return false;
             return true;
         }
@@ -261,10 +265,10 @@ public partial class Valley
         for(int i=0;i<76;i++)Grove(Vector2.FromAngle(i*2.4f)*Range(6,39));
 
         // Find the actual waterline of the rolled terrain. Leave open bays between groups.
-        var lakeCenter=LakeCenter;
-        var radii=new Vector2(14-1.6f*Basin,12+1.4f*Basin);
         var floating=new List<Vector2>();
-        for(int i=0;i<22;i++){
+        for(int i=0;i<(outerPool.HasValue?44:22);i++){
+            var lakeCenter=i<22?LakeCenter:outerPool.GetValueOrDefault();
+            var radii=i<22?new Vector2(14-1.6f*Basin,12+1.4f*Basin):new Vector2(13,9);
             float a=(i+Range(-.32f,.32f))*Tau/22;
             var ray=Vector2.FromAngle(a)*radii;
             var tangent=ray.Normalized().Orthogonal();
@@ -291,6 +295,13 @@ public partial class Valley
             }
         }
         for(int i=0;i<42;i++)Grove(Vector2.FromAngle(i*2.4f)*Range(43,67));
+        for(int i=0;i<152;i++){
+            float a=i*2.4f;
+            Grove(Vector2.FromAngle(a)*Range(68,Boundary(a)-3));
+        }
+        foreach(var spot in secrets)
+            for(int i=0;i<5;i++)
+                Grove(new Vector2(spot.X,spot.Z)+Vector2.FromAngle(i*2.4f)*Range(2.4f,4.7f));
         if(world==0)leaves=Motif.Maple(Drift.Falling,true);
         if(leaves!=null){
             // Sample all tree groups without baking another canopy or running a
@@ -302,8 +313,9 @@ public partial class Valley
                 leaves.Place(XZ(p,Max(.04f,Ground(p))),Range(.61f,1.06f),rng);
             }
         }
-        verge.Draw(land,season,39);bank.Draw(land,season);raft.Draw(land,season);
-        bloom?.Draw(land,season);leaves?.Draw(land,season,46);
+        float waterRange=outerPool.HasValue?48:0;
+        verge.Draw(land,season,39);bank.Draw(land,season,waterRange);raft.Draw(land,season,waterRange);
+        bloom?.Draw(land,season,waterRange);leaves?.Draw(land,season,46);
         SetupWeather();
     }
     private void SeasonStep(float dt){

@@ -1,5 +1,11 @@
 # Ember
 
+## Veldgids en eilanden in 0.4
+
+- Bewaar ontdekkingen als stabiele sleutels in de sectie `field`, los van de herinneringen. De vindplaats `w2c` verwijst bijvoorbeeld naar het derde punt bij het Maanmeer. Wijzig de volgorde van de vijf punten per eiland alleen met een migratie. Elk eiland ontgrendelt één meditatie bij de eerste vondst. Houd de vrije rust als beginstand.
+- De 50 natuurkaarten staan met bronlink en NL/EN/FR-titel en tekst in `game/Data/fieldnotes.txt`. Controleer feiten bij de bron, gebruik eigen woorden en houd [de veldgids](docs/VELDGIDS.md) gelijk met het spel. De overige interface gebruikt `game/Data/locale.txt`.
+- Volg na geometriewijzigingen de controles in `tools/check.mjs`, inclusief de droogtest van alle paden. Test daarna op de Mac met `bash tools/preview.sh --guide-test`. Op Windows zit deze proef ook in `Ember-Test.cmd`. Controleer de beelden van de veldgids in alle drie de talen en de wissel tussen rust en beweging op AZERTY.
+
 ## Prioriteiten van Yves voor 0.3
 
 1. **Geef de rustmodus de hoogste prioriteit.** Houd de volgorde onvoorspelbaar. Vermijd bij **X** de drie laatste openingen, ook na herstart. Sla binnen één rustpauze de vier recentste scènes over. Houd kleine gebeurtenissen los van het cameraritme. Varieer ook binnen elke scène de animaties, bezoekers, muziek en cameravoering volgens plek, tijd, weer en conditie. Behoud het wassen van de voorpoot, slapen, de vlinder op de neus en het roodborstje op de kop. Controleer in de gewone rustmodus het contact van de tong met de poot en beide landingen. Test meerdere keren zitten op dezelfde plek. Houd de vaste tijdlijn voor reproduceerbare testopnamen en de trailer apart van de gewone spelervaring.

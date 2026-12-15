@@ -2,15 +2,31 @@
 
 **Een rustig 3D-avontuur door de ogen van een vos.** Volg een geurspoor naar rijpe bramen, begroet een ree of ga even zitten. Misschien landt er een vlinder op je snuit.
 
-[Download bèta 0.2](https://github.com/KodeFoxx-Projects/Ember/releases/tag/v0.2-beta.20261215-0516) · [Spelhandleiding](docs/MANUAL.md) · [Wijzigingen](CHANGELOG.md) · [Ontwikkelbord](docs/BOARD.md)
+[Download bèta 0.2](https://github.com/KodeFoxx-Projects/Ember/releases/tag/v0.2-beta.20261215-0516) · [Spelhandleiding](docs/MANUAL.md) · [Veldgids](docs/VELDGIDS.md) · [Wijzigingen](CHANGELOG.md) · [Ontwikkelbord](docs/BOARD.md)
 
 ![Een vlinder landt op de neus van de rode vos onder de bloesems](docs/media/blossom.jpg)
 
-## Ember 0.4 · ontwikkelbuild · 20261215-1112
+## Ember 0.4 · op ontdekking · 20261215-1126
+
+**Waarom heeft een poolvos haar onder zijn poten?** Kies de poolvos en open met **H** de eerste bladzijde van je veldgids. Proef een braam, kijk naar een haas of blijf zo stil zitten dat er een vlinder op je snuit landt. Op Mac en Windows kun je **50 natuurkaarten** vinden. Lees ze offline in het Nederlands, Engels of Frans. Met **U** open je de bron bij een vondst.
+
+| Volg het gouden blad | Lees wat je hebt gevonden |
+| --- | --- |
+| [![De rode vos vindt een stapel stenen tussen de bloemen](docs/media/cairn.jpg)](docs/media/island-map.jpg) | [![De veldgids vertelt hoe een haas zich in het gras verschuilt](docs/media/field-guide.jpg)](docs/VELDGIDS.md) |
+
+Op de vijf eilanden vind je baaitjes, uitlopers en verscholen plassen. Met **4,10 hectare per eiland** kun je bijna drie keer zoveel terrein verkennen. Kies met **M** een open ruit of gebruik **H** om een aanwijzing te lezen. Volg het geurspoor naar een van de **25 stapeltjes stenen**.
+
+De eerste vondst op elk eiland geeft je een nieuwe manier om te rusten. Ga zitten met **X**. Met **Z** ga je van vrije rust naar de meditaties die je al kent. Volg het licht in de Zonvallei of luister in het Koperwoud met gespitste oren. Probeer daarna eens **Duinvlucht** tussen de bloesems.
+
+![Tijdens Duinvlucht kijkt de camera tussen de bloesems uit over de vos en een ree](docs/media/drift.jpg)
+
+[Blader door de veldgids en bekijk alle bronnen](docs/VELDGIDS.md) · [Ontdek de vijf meditaties](docs/MANUAL.md#vijf-meditaties)
+
+## Beeld, muziek en bediening
 
 Je kunt de desktopgame met een Xbox-controller spelen. Kies je vos met het richtingspad en druk op **A**. Met **Y** ga je zitten. Gebruik **X** op het startscherm om je vos met de controller een naam te geven. [Bekijk de bediening](docs/MANUAL.md#xbox-controller).
 
-In het ondiepe water bewegen lichtpatronen mee met de golven. Onderweg mengen vijf muzieklagen zich met de stand van de zon en het weer. Ga je zitten, dan hoor je een van twee arrangementen per wereld. Op afstand krijgen esdoorns een eenvoudiger kroon. De terreinbestanden zijn per wereld ongeveer 5,3 MB. [Ontwikkelnotities en meetresultaten](docs/COMMS-DEV.md).
+In het ondiepe water bewegen lichtpatronen mee met de golven. Onderweg mengen vijf muzieklagen zich met de stand van de zon en het weer. Ga je zitten, dan hoor je een van twee arrangementen per wereld. Op afstand krijgen esdoorns een eenvoudiger kroon. De terreinbestanden zijn per wereld ongeveer 8,1 MB. [Ontwikkelnotities en meetresultaten](docs/COMMS-DEV.md).
 
 Op de Mac begint **Automatisch** op 100% en kiest daarna de beeldkwaliteit op basis van de gemeten snelheid en schermresolutie. In **O → Beeld → Beeldkwaliteit** zie je de actuele schaal. Voor een vaste stand kun je op de desktop **150% · SSAA** kiezen. Met **K** vergelijk je die stand op het startscherm met 100% en 83%. [Zo werkt de benchmark](docs/MANUAL.md#benchmark).
 
@@ -71,12 +87,14 @@ Met **R** wissel je onderweg en in de rustmodus tussen regen, sneeuw, sterrennac
 
 | Een grot volgen | Een ree ontmoeten |
 | --- | --- |
-| [![De kaart met twee grotten en fruitplekken](docs/media/map.jpg)](docs/media/guide.jpg) | ![Een begroeting van neus tot neus](docs/media/friends.jpg) |
-| **E** laat je eten, drinken of graven. Zoek 25 herinneringen en 110 fruitplekken. | Ga bij het begin van het pad even stilstaan en druk op **T**. Het ree kan een stukje meelopen. |
+| [![De kaart met twee grotten en fruitplekken](docs/media/island-map.jpg)](docs/media/guide.jpg) | ![Een begroeting van neus tot neus](docs/media/friends.jpg) |
+| **E** laat je eten, drinken of graven. Zoek 25 herinneringen en 155 fruitplekken. | Ga bij het begin van het pad even stilstaan en druk op **T**. Het ree kan een stukje meelopen. |
 
 ![Een rustende vos boven de lagune van Duinbaai](docs/media/dunes.jpg)
 
 ## Spelen
+
+De downloadlinks hieronder horen bij **0.2**. De veldgids en de grotere eilanden zitten in de [ontwikkelversie van 0.4](docs/BUILD-macOS.md). De lichte webversie van 0.4 heeft 43 vindbare kaarten. De rustmodus en de extra ontmoetingen met dieren speel je op Mac en Windows.
 
 Kies een rode vos, grijze vos, poolvos, fennek of vuurvos. Druk op **Enter**. Met **O** wissel je tussen Nederlands, Engels en Frans. **G** schakelt volledig scherm in. Op desktop kun je met **D** de automatische rondleiding inschakelen en met **K** de benchmark starten. Vijftien proeven vergelijken drie kwaliteitsstanden voor de resolutie, de vacht, de schaduwen en het water. Je bepaalt zelf of je het advies toepast.
 

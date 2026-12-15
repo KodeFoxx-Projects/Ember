@@ -2,9 +2,17 @@
 
 [Spelen](../README.md) · [Open tickets](https://github.com/KodeFoxx-Projects/Ember/issues?q=is%3Aissue%20is%3Aopen) · [Releaseprocedure](RELEASING.md)
 
-**0.4 · ontwikkelbuild `20261215-1112` op `main`**. Het aparte GitHub-concept blijft op 0836. De [downloadbare bèta 0.2](https://github.com/KodeFoxx-Projects/Ember/releases/tag/v0.2-beta.20261215-0516) blijft apart beschikbaar. Controleer in **Over Ember** met **I** welke versie je test.
+**0.4 · kandidaat `20261215-1126` op `main` en de conceptbranch**. Kies de nieuwste versie voor de [veldgids](VELDGIDS.md). De [downloadbare bèta 0.2](https://github.com/KodeFoxx-Projects/Ember/releases/tag/v0.2-beta.20261215-0516) blijft apart beschikbaar. Controleer in **Over Ember** met **I** welke versie je test.
 
 ## Stand van 0.4
+
+- [x] 50 veldnotities, 44 verschillende bronnen, 3 talen. De kaarten hebben eigen sleutels en laten bestaande dagboeken intact. Voor de browser zijn 43 kaarten bereikbaar.
+- [x] De vijf nieuwe eilanden hebben samen 20,49 hectare inclusief water. De droogtest vindt paden naar alle 25 geheimplekken, 155 fruitplekken en 10 grotingangen.
+- [x] Op de Mac zijn alle 32 combinaties van vrijgespeelde meditaties en de vijf overgangen van beeld en geluid getest. De tests controleren de landingen, het wassen van de poot en het indommelen in gewone rust.
+- [ ] Herhaal met het Windows-pakket van 1126 de proef via `Ember-Test.cmd` en luister naar de overgangen tijdens een gewone wandeling. Controleer het openen van een bron met **U**.
+
+
+Met de grotere eilanden haalde **1126** in de standaardproef op Apple M5 bij 1920 × 1152 gemiddeld **57,92 fps op 100%**. Bloesemdal was met 55,64 fps het zwaarst. Op 83% haalden de vijf werelden samen gemiddeld **60,00 fps**. De proef adviseerde 100%. Zie de [twee metingen op 1126](COMMS-DEV.md#metal-en-de-grotere-eilanden).
 
 Op de MacBook Air met M5 (netvoeding, Metal 4, 60 Hz) koos de standaardbenchmark van **1112** bij 1920 × 1152 voor **100%**. De vijf werelden haalden op die stand gemiddeld 57,86 fps. Op 83% was dat 60,00 fps. De extra benchmark met 150% adviseerde **83%** doordat Bloesemdal op 100% onder 55 fps uitkwam. Bij een aanvullende proef in Bloesemdal op volledig scherm (3420 × 2146) bleef de automatische stand na het terugschakelen op 83%. De [Mac-metingen](COMMS-DEV.md#mac-metingen) vergelijken beide builds en beschrijven de testopstelling.
 

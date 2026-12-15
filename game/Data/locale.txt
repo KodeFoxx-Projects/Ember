@@ -273,3 +273,51 @@ Demo stoppen|Stop demo|Quitter
 Stoppen|Stop|Arrêter
 Letter|Letter|Lettre
 Wissen|Erase|Effacer
+Vrije rust|Free rest|Repos libre
+Ademlicht|Breath of light|Souffle de lumière
+Bosklanken|Forest sounds|Voix des bois
+Winterdroom|Winter dream|Rêve d’hiver
+Bloesemblik|Petal gaze|Regard en fleurs
+Duinvlucht|Flight over the dunes|Vol sur les dunes
+Laat je vos het ritme kiezen.|Let your fox set the pace.|Laisse ton renard choisir le rythme.
+Adem mee met het licht als je wilt.|Breathe with the light if you like.|Si tu veux, respire au rythme de la lumière.
+Luister naar wat je vos hoort.|Listen to what your fox hears.|Écoute ce que ton renard entend.
+Kijk hoe je vos zich oprolt en indommelt.|Watch your fox curl up and doze off.|Regarde ton renard se rouler en boule et s’assoupir.
+Volg je vos tot aan het puntje van de neus.|Follow your fox to the tip of its nose.|Suis ton renard jusqu’au bout du museau.
+Zweef mee tot boven de boomtoppen.|Drift above the treetops.|Laisse-toi porter au-dessus des cimes.
+Veldgids|Field guide|Guide nature
+Vossen|Foxes|Renards
+Eilandfruit|Island fruits|Fruits des îles
+In de boomgaard|In the orchard|Au verger
+Langs het pad|Along the path|Sur le sentier
+Van dichtbij|Up close|De près
+Stenen|Cairn|Cairn
+Meditatie|Meditation|Méditation
+Meditaties|Meditations|Méditations
+Ga zitten en wissel van meditatie.|Sit down to switch meditations.|Assieds-toi pour changer de méditation.
+Zoek een stapel stenen.|Find a cairn.|Trouve un cairn.
+Nog te ontdekken|Undiscovered|À découvrir
+Kies deze vos op het startscherm.|Choose this fox on the start screen.|Choisis ce renard sur l’écran d’accueil.
+Volg de geur naar de stapel stenen met het gouden blad. Bij de eerste vondst op dit eiland leer je een nieuwe manier om te rusten.|Follow the scent to the cairn with a golden leaf. Your first find on this island teaches you a new way to rest.|Suis la piste jusqu’au cairn à la feuille dorée. La première découverte sur cette île te fera découvrir une nouvelle façon de te reposer.
+Proef de eerste vrucht op de kaart.|Taste the first fruit on the map.|Goûte le premier fruit de la carte.
+Zoek de blauwe bessen aan een struik.|Look for blue berries on a bush.|Cherche des baies bleues sur un buisson.
+Zoek paarse pruimen in het Koperwoud.|Look for purple plums in Copperwood.|Cherche des prunes violettes dans le Bois cuivré.
+Schud een appel uit een boom.|Shake an apple from a tree.|Secoue un arbre pour faire tomber une pomme.
+Schud een peer los in het Koperwoud.|Shake down a pear in Copperwood.|Fais tomber une poire dans le Bois cuivré.
+Zoek frambozen in de Zonvallei.|Look for raspberries in Sun Valley.|Cherche des framboises au Val doré.
+Proef een kornoelje in het Koperwoud.|Taste a cornelian cherry in Copperwood.|Goûte une cornouille dans le Bois cuivré.
+Zoek kruipbramen aan het Maanmeer.|Look for cloudberries by Moon Lake.|Cherche des plaquebières au Lac lunaire.
+Kijk rustig naar een haas.|Quietly watch a hare.|Observe un lièvre en silence.
+Volg het derde spoor in de Zonvallei.|Follow the third trail in Sun Valley.|Suis la troisième piste au Val doré.
+Kijk bij het water uit naar een vis.|Look for a fish by the water.|Cherche un poisson au bord de l’eau.
+Wacht tot je vos een pootje wast.|Wait for your fox to wash a paw.|Attends que ton renard se lave la patte.
+Laat je vos in slaap vallen.|Let your fox drift off to sleep.|Laisse ton renard s’endormir.
+Laat een vlinder op je neus landen.|Let a butterfly land on your nose.|Laisse un papillon se poser sur ton museau.
+Wacht in rust op een roodborstje.|Rest and wait for a robin.|Repose-toi en attendant un rouge-gorge.
+Begroet een ree en blijf rustig staan.|Greet a roe deer and stand still.|Salue un chevreuil puis reste immobile.
+Bron|Source|Source
+Volg het spoor|Follow trail|Suivre la piste
+Reis en volg|Travel and track|Voyager et suivre
+Ga rustig op ontdekking|Take your time|Prends ton temps
+Volg op de kaart een ruit naar een stapel stenen. Elk eiland heeft een eigen meditatie.|Follow a diamond on the map to a cairn. Each island has its own meditation.|Suis un losange sur la carte jusqu’à un cairn. Chaque île a sa propre méditation.
+Hoofdstuk|Chapter|Chapitre

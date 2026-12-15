@@ -28,7 +28,7 @@ public partial class Valley
         // Godot retains the letterbox drawing. Redraw it once as the overlay
         // fades, and immediately on hover, resizing, settings or movement.
         bool padChanged=lastHudPad!=usingGamepad;lastHudPad=usingGamepad;
-        bool still=!padChanged&&visible&&zen&&!demo&&!settings&&!journal&&crossing<=0&&zenAge>=4.2f&&hud.GetLocalMousePosition().Y>=98;
+        bool still=!padChanged&&visible&&zen&&!demo&&!settings&&!journal&&crossing<=0&&zenAge>=4.2f&&MeditationLabel<=0&&hud.GetLocalMousePosition().Y>=98;
         if(visible&&!(still&&quietFrame))hud.QueueRedraw();
         quietFrame=still;
     }
@@ -151,6 +151,13 @@ public partial class Hud : Control
         ControlBadge("V",PadGlyph.DPadLR,"Vos",w-358,bottom);
         ControlBadge("M",PadGlyph.View,"Kaart",w-192,bottom);
         Needs();
+        if(Game.ShowNotice){
+            Panel(48,232,354,86,Fade(Ink,.87f),18);
+            Text(Game.Tr("Veldgids")+"    ·    "+(Game.usingGamepad?"View  ›  Y":"H"),71,263,18,Gold);
+            string title=Game.NewTitle;
+            int titleSize=roman.GetStringSize(title,HorizontalAlignment.Left,-1,21).X>307?18:21;
+            Text(title,71,297,titleSize,Paper,false,true);
+        }
     }
     private void Needs(){
         int count=(Game.hungerOn?1:0)+(Game.staminaOn?1:0);
@@ -169,6 +176,11 @@ public partial class Hud : Control
         float t=Game.zenAge,k=Min(1,t/1.6f);
         DrawRect(new Rect2(0,0,w,h*.068f*k),new Color("071214"));
         DrawRect(new Rect2(0,h*(1-.068f*k),w,h*.068f*k),new Color("071214"));
+        if(Game.MeditationLabel>0||GetLocalMousePosition().Y<98){
+            int index=Game.MeditationIndex;
+            ControlBadge("Z",PadGlyph.DPadUD,Game.MeditationTitle(index),cx-288,h-27);
+            Text(Game.Unlocked>0?Game.MeditationHint(index):"Zoek een stapel stenen.",cx-56,h-27,17,Dim);
+        }
         if(t<4.2f||GetLocalMousePosition().Y<98){
             Text(Game.worldName,55,48,30,Paper,false,true);
             if(Game.usingGamepad)ControlBadge("X",PadGlyph.Y,"Verder",w-205,h-27);
@@ -184,15 +196,16 @@ public partial class Hud : Control
     public bool Click(Vector2 p){
         if(Game.photo&&!Game.settings)return false;
         if(AboutClick(p)||MenuClick(p))return true;
-        if(Game.zen){if(p.Y>h-110&&p.X>w-299)Game.Command(Key.X);return true;}
+        if(Game.zen){if(p.Y>h-90&&p.X>w-299)Game.Command(Key.X);else if(p.Y>h-80&&Abs(p.X-cx)<310)Game.Command(Key.Z);return true;}
         if(!Game.journal){
+            if(Game.ShowNotice&&p.X>=48&&p.X<=402&&p.Y>=232&&p.Y<=318){Game.Command(Key.H);return true;}
             if(p.Y>h-94&&p.X>w-751&&p.X<w-563){Game.Command(Key.T);return true;}
             if(p.Y>h-94&&p.X>w-549&&p.X<w-391){Game.Command(Key.X);return true;}
             if(p.Y>h-181&&p.Y<h-111&&Abs(p.X-cx)<206&&(Game.Prompt!=""||Game.DeerHint!="")){Game.Command(Game.Prompt!=""?Key.E:Key.T);return true;}
             if(p.DistanceTo(new(w-222,64))<31||(p.Y>h-94&&p.X>w-200)){Game.Command(Key.M);return true;}
             return false;
         }
-        AtlasClick(p);return true;
+        if(Game.Reading)GuideClick(p);else AtlasClick(p);return true;
     }
     public override void _Draw(){
         w=Size.X;h=Size.Y;cx=w/2;cy=h/2;
@@ -201,7 +214,7 @@ public partial class Hud : Control
         else if(Game.benchmark||Game.report)Performance();
         else if(Game.choosing)StartScreen();
         else if(Game.demo)Demonstration();
-        else if(Game.journal){Menu();UtilityButtons();}
+        else if(Game.journal){if(Game.Reading)GuideScreen();else Menu();UtilityButtons();}
         else if(Game.zen)Cinema();else InGame();
         if(Game.Naming)Personalize();
         if(Game.crossing>0)DrawRect(new Rect2(0,0,w,h),Fade(new Color("0d0e18"),Game.crossing));

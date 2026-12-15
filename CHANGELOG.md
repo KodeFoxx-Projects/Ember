@@ -1,5 +1,13 @@
 # Wijzigingen in Ember
 
+## 0.4 · veldgids en eilanden · 20261215-1126
+
+- De [veldgids](docs/VELDGIDS.md) heeft 50 drietalige natuurkaarten met bronverwijzingen. Je ontdekt ze door je vos te kiezen, fruit te proeven, een plek te vinden of een dier te observeren. Tijdens een rustpauze blijven meldingen uit beeld.
+- Elk eiland is bijna drie keer zo groot. De vijf landschappen hebben 25 nieuwe vindplaatsen, drie extra plassen en 155 fruitplekken waarvan 110 op hun vertrouwde plek. De kaart toont de nieuwe kustlijnen, grotten en stapeltjes stenen.
+- De eerste steenstapel van elk eiland ontgrendelt een meditatie. Wissel tijdens het zitten met **Z** of het richtingspad tussen vrije rust, Ademlicht, Bosklanken, Winterdroom, Bloesemblik en Duinvlucht. De camera, bewegingen en muziek gaan geleidelijk in elkaar over.
+- Het dagboek bewaart veldnotities apart van de 25 herinneringen. De demo en benchmark tellen niet mee. De Three.js-versie deelt de eilanden, geurroutes en 43 vindbare kaarten.
+- De tests controleren droge paden naar alle 190 bestemmingen, oude dagboeken, toetsenbordindeling, de twaalf fruitsoorten en alle 32 combinaties van vrijgespeelde meditaties.
+
 ## 0.4 · ontwikkelbuild 20261215-1112
 
 - De automatische beeldkwaliteit wisselde in het Koperwoud en op een volledig Retina-scherm soms om de 2,8 seconden tussen 83% en 100%. Na een terugval wacht Ember op aanhoudend hoge prestaties voordat het opnieuw opschaalt. De wachttijd geldt apart voor 67% en 83%.

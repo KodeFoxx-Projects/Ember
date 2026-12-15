@@ -32,15 +32,21 @@ public partial class Valley
     private static Color Hex(JsonElement p) => new(p.GetString()!);
     private static float Square(float x)=>x*x;
     internal float Height(float x,float z){
-        float border=Max(0,Sqrt(x*x+z*z)-Boundary(Atan2(z,x))+1);
+        float u=x,r=Sqrt(x*x+z*z);
+        float border=r<73?0:Max(0,r-Boundary(Atan2(z,x))+1);
         int k=world;
         if(k>=3){x=-x;k-=3;}
-        float r=Sqrt(x*x+z*z);
         float lake=Sqrt(Square((x-9+5*k)/(14-1.6f*k))+Square((z+11)/(12+1.4f*k)));
         float island=3.6f*Exp(-Square((x-9+5*k)/4)-Square((z+13)/3.2f));
         float roll=.66f*Sin(x*.145f+k)*Cos(z*.147f)+.5f*Sin(z*.224f+k)+.29f*Sin(x*.29f+z*.12f)+.12f*Sin(z*.55f-x*.43f);
-        return 1.65f+roll+1.2f*Exp(-Square((z-14)/8)) - 4.1f/(1+Exp((lake-1)*7))+island
-            +Min(13,border*border*.265f)+Max(0,r-28)*(.078f+.065f*Sin(Atan2(z,x)*8+k))+Max(0,r-50)*.035f;
+        float y=1.65f+roll+1.2f*Exp(-Square((z-14)/8)) - 4.1f/(1+Exp((lake-1)*7))+island
+            +Math.Clamp(r-28,0,30)*(.078f+.065f*Sin(Atan2(z,x)*8+k))+.66f*Math.Clamp((r-50)/19,0,1);
+        if(outerPool is Vector2 pool&&Abs(u-pool.X)<24&&Abs(z-pool.Y)<20){
+            float q=Square((u-pool.X+1.6f*Sin((z-pool.Y)*.32f))/13)+Square((z-pool.Y)/9);
+            float wet=Math.Clamp(2.4f-q,0,1);
+            y+=wet*wet*(3-2*wet)*(-1.45f+1.92f*q+.22f*roll-y);
+        }
+        return y+Min(13,border*border*.265f);
     }
     private Shader CachedShader(string name){
         if(!shaderCache.TryGetValue(name,out var shader)){
@@ -103,7 +109,10 @@ public partial class Valley
         lake=ShaderFor("lake");
         lake.SetShaderParameter("water",Color.FromHtml("#"+info.GetProperty("water").GetInt32().ToString("x6")));
         lake.SetShaderParameter(LightTintParam,firstLight);
-        land.AddChild(new MeshInstance3D{Mesh=new PlaneMesh{Size=new Vector2(48,44)},Position=XZ(LakeCenter),MaterialOverride=lake,CastShadow=GeometryInstance3D.ShadowCastingSetting.Off});
+        var waterPlane=new PlaneMesh{Size=new Vector2(48,44)};
+        void WaterAt(Vector2 p)=>land.AddChild(new MeshInstance3D{Mesh=waterPlane,Position=XZ(p),MaterialOverride=lake,CastShadow=GeometryInstance3D.ShadowCastingSetting.Off});
+        WaterAt(LakeCenter);
+        if(outerPool is Vector2 pool)WaterAt(pool);
         // Separate opaque (Early-Z/HSR) from cutout (grass/plant/tree) and instanced fox shaders.
         // Reuse the seven materials across worlds so cached fox meshes and GPU pipelines stay hot.
         if(materials.Count==0){
@@ -194,10 +203,10 @@ public partial class Valley
         }
         // Split vegetation into cells so distant grass and off-camera trees can be culled.
         bool small=kind is "grass" or "plant";
+        int width=small?15:far!=null?18:24;
         var cells=new Dictionary<Vector2I,List<Transform3D>>();
         void Place(Vector3 p,float scale,float angle){
             if(kind=="tree"&&p.X*p.X+p.Z*p.Z<Square(Boundary(Atan2(p.Z,p.X))))forest.Add(new(p.X,p.Z));
-            int width=small?11:far!=null?16:24;
             var cell=new Vector2I((int)Floor(p.X/width),(int)Floor(p.Z/width));
             if(!cells.TryGetValue(cell,out var transforms))cells[cell]=transforms=[];
             transforms.Add(new Transform3D(new Basis(Vector3.Up,angle).Scaled(Vector3.One*scale),p));
@@ -211,7 +220,7 @@ public partial class Valley
         foreach(var batch in cells.Values){
             var geo=new MultiMesh{TransformFormat=MultiMesh.TransformFormatEnum.Transform3D,Mesh=mesh,InstanceCount=batch.Count};
             for(int i=0;i<batch.Count;i++)geo.SetInstanceTransform(i,batch[i]);
-            var near=new MultiMeshInstance3D{Multimesh=geo,VisibilityRangeEnd=small?27:kind=="tree"?94:0,CastShadow=small?GeometryInstance3D.ShadowCastingSetting.Off:GeometryInstance3D.ShadowCastingSetting.On};
+            var near=new MultiMeshInstance3D{Multimesh=geo,VisibilityRangeEnd=small?30:kind=="tree"?94:68,CastShadow=small?GeometryInstance3D.ShadowCastingSetting.Off:GeometryInstance3D.ShadowCastingSetting.On};
             land.AddChild(near);
             if(far!=null){
                 var distant=new MultiMesh{TransformFormat=MultiMesh.TransformFormatEnum.Transform3D,Mesh=far,InstanceCount=batch.Count};
@@ -240,6 +249,9 @@ public partial class Valley
         hour=info.GetProperty("time").GetString()!;
         track=info.GetProperty("track").GetString()!;
         passages=data.GetProperty("passages").EnumerateArray().Select(V).ToArray();
+        secrets=data.GetProperty("secrets").EnumerateArray().Select(V).ToArray();
+        var pool=data.GetProperty("pool");
+        outerPool=pool.ValueKind==JsonValueKind.Array?new Vector2(pool[0].GetSingle(),pool[1].GetSingle()):null;
         places=data.GetProperty("points").EnumerateArray().Select(V).ToArray();
         entries=info.GetProperty("points").EnumerateArray().Select(a=>new[]{a[2].GetString()!,a[3].GetString()!,a[4].GetString()!}).ToArray();
         obstacles.AddRange(data.GetProperty("obstacles").EnumerateArray().Select(V));

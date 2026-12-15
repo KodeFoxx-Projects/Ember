@@ -17,6 +17,7 @@ public partial class Valley
         if(profileFrame++<5)return;
         if(profileTest=="--write-profile"){
             Select(2);LeaveDen(true);
+            DiscoverNote("w3b");DiscoverNote("w3b");RequireProfile(learned.Count==2&&HasMeditation(3),"field observations");
             names[Featured.Id]="Étoile";language=2;friends=13;memories=0x1007fff;
             hungerOn=false;staminaOn=true;energy=28.75f;food=31.75f;
             for(int i=0;i<3;i++){
@@ -41,6 +42,7 @@ public partial class Valley
             RequireProfile(quality==SuperQuality&&GetViewport().Scaling3DScale==1.5f,"restore 150%");
             Adjust(4,1);
             RequireProfile(quality==AutoQuality&&GetViewport().Scaling3DScale==1,"restore automatic");
+            RequireProfile(learned.Count==2&&learned.Contains("arctic")&&HasMeditation(3)&&Unlocked==1&&NewTitle==NoteName(4,1),"restore guide and meditation");
             RequireProfile(fox==2&&names[Featured.Id]=="Étoile"&&language==2&&friends==13&&memories==0x1007fff,"identity");
             RequireProfile(!hungerOn&&!Hungry&&Tired&&energy==28.75f&&food==31.75f,"condition");
             GD.Print($"Ember profile: {Build} {string.Join(",",openings)} {musicPhrase}");
@@ -111,6 +113,7 @@ public partial class Valley
         RequireProfile(seen==15&&shots==10&&licks>=2,"groom, sleep and both landings");
         Command(Key.X);UpdateMoth(dt);
         RequireProfile(!zen&&cam.Attributes==null,"return from encounters");
+        foreach(var note in new[]{"wash","nap","moth","robin"})RequireProfile(learned.Contains(note),"rest field guide "+note);
         GD.Print("Ember test: live paw washing, sleep, butterfly on nose and robin on head OK.");
     }
     private void ValidateLongRest(){

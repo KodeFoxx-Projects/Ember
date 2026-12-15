@@ -29,7 +29,7 @@ public partial class Valley
     private string Crop(Patch p)=>p.Type switch{
         0=>entries[0][1],1=>world==1?"Pluk een pruim":"Eet bosbessen",
         2=>world==1?"Schud een peer los":"Schud een appel los",
-        _=>world switch{0=>"Proef een framboos",1=>"Eet een kornoelje",_=>"Proef een kruipbraam"}
+        _=>world switch{1=>"Eet een kornoelje",2=>"Proef een kruipbraam",_=>"Proef een framboos"}
     };
     private Vector2 Spot(int id)=>new(places[id].X,places[id].Z);
     private float PickTime=>picking==null?0:pickDuration-act;
@@ -97,7 +97,7 @@ public partial class Valley
                 if(!demo){
                     for(int i=picking.Start;i<picking.Start+picking.Count;i++)
                         harvests[(world,picking.Id,i)]=worldTime+158+24*picking.Type+18*Sin(tick*2);
-                    EatFruit(picking.Type);
+                    EatFruit(picking.Type);NoteBite(picking.Type);
                     Save();
                 }
             }

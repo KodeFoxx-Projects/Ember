@@ -99,7 +99,8 @@ public partial class Valley
         if(restAccent.StreamPaused!=paused)restAccent.StreamPaused=paused;
         if(song<=-80)strings.VolumeDb=restAccent.VolumeDb=-80;
         if(paused)return;
-        strings.VolumeDb=Smooth(strings.VolumeDb,song+(zen?-8+RestDynamics:-69),dt*(zen?1.26f:2.5f));
+        float stringsMix=BreathLight*(4.4f*breathWave-2.3f)-ForestSound*27-Dreaming*10-Soaring*3;
+        strings.VolumeDb=Smooth(strings.VolumeDb,song+(zen?-8+RestDynamics+stringsMix:-69),dt*(zen?1.26f:2.5f));
         if(!zen&&strings.Playing&&strings.VolumeDb< -58)strings.Stop();
         if(!restAccent.Playing)return;
         if(!LiveRest){
@@ -116,6 +117,7 @@ public partial class Valley
         float swell=Ramp(Progress,0,.27f,.7f,1);
         float weather=Rain*(4*Snow-3)-1.5f*Breeze;
         float target=song-20+rise*swell+weather+.5f*RestDynamics+2*Sin(.12f*zenAge);
+        target+=6*Soaring+3*Macro-11*BreathLight-18*Dreaming-27*ForestSound;
         restAccent.VolumeDb=Smooth(restAccent.VolumeDb,target,Damp(.79f,dt));
     }
     private void MixAudio(float dt){
@@ -133,8 +135,9 @@ public partial class Valley
         float brightDay=(1-Nightfall)*(1-.5f*Rain);
         float lightMix=Math.Clamp(dawnWeight*1.1f+brightDay*.62f,0,1);
         float nightMix=Math.Clamp(Nightfall*.55f+deepNight*.55f,0,1);
-        river.VolumeDb=Smooth(river.VolumeDb,song+(-52+stream*38-(zen?5:hushed)),dt*1.35f);
-        den.VolumeDb=Smooth(den.VolumeDb,song+(rest>0?-11:-52+home*40),dt*1.7f);
+        float hushScore=22*ForestSound+11*Dreaming;
+        river.VolumeDb=Smooth(river.VolumeDb,song+(-52+stream*38-(zen?5:hushed))-hushScore,dt*1.35f);
+        den.VolumeDb=Smooth(den.VolumeDb,song+(rest>0?-11:-52+home*40)-hushScore,dt*1.7f);
         music.VolumeDb=Smooth(music.VolumeDb,song-10-stream*4-hushed,dt*2);
         void Layer(int i,float db)=>layers.SetSyncStreamVolume(i,Smooth(layers.GetSyncStreamVolume(i),db,Damp(1.4f,dt)));
         Layer(0,-deepNight*6.5f-Rain*3);
@@ -142,14 +145,15 @@ public partial class Valley
         Layer(2,-44+duskWeight*38);
         Layer(3,-44+nightMix*39);
         Layer(4,-44+Rain*37);
-        tone.CutoffHz=Smooth(tone.CutoffHz,settings||journal?4200:19000-8400*deepNight-4700*Rain,Damp(2,dt));
-        hall.Wet=Smooth(hall.Wet,.025f+(zen?.086f:0)+Snow*Rain*.047f,Damp(1.5f,dt));
-        water.VolumeDb=Smooth(water.VolumeDb,ambient+(-52+stream*34-hushed),dt*3);
-        air.VolumeDb=Smooth(air.VolumeDb,ambient+(world==2?-36:-29)+13*Breeze-.22f*hushed,dt*2);
+        float colour=Smooth(19000-8400*deepNight-4700*Rain,2900,Dreaming);
+        tone.CutoffHz=Smooth(tone.CutoffHz,settings||journal?4200:colour,Damp(2,dt));
+        hall.Wet=Smooth(hall.Wet,.025f+(zen?.086f:0)+Snow*Rain*.047f+.13f*Soaring,Damp(1.5f,dt));
+        water.VolumeDb=Smooth(water.VolumeDb,ambient+(-52+stream*34-hushed+38*ForestSound),dt*3);
+        air.VolumeDb=Smooth(air.VolumeDb,ambient+(world==2?-36:-29)+13*Breeze-.22f*hushed+12*ForestSound+6*Soaring,dt*2);
         rainfall.VolumeDb=Smooth(rainfall.VolumeDb,ambient-66+Rain*(53-16*Snow),dt*2);
         steps.VolumeDb=ambient-22+5*sprint;
         bells.VolumeDb=ambient-11;voice.VolumeDb=ambient-9;foley.VolumeDb=ambient-11;
-        rumble.VolumeDb=Smooth(rumble.VolumeDb,ambient+(zen||Meeting?-22+Wash*6-Doze*48:-72),Min(1,dt*3));
+        rumble.VolumeDb=Smooth(rumble.VolumeDb,ambient+(zen||Meeting?-22+Wash*6-Doze*48+5*Macro-9*ForestSound:-72),Min(1,dt*3));
         snore.VolumeDb=Smooth(snore.VolumeDb,ambient-72+Doze*54,Min(1,dt*4));
         MixRest(dt,song);
     }
@@ -179,7 +183,8 @@ public partial class Valley
         for(int i=0;i<dots.InstanceCount;i++)dots.SetInstanceTransform(i,Transform3D.Identity);
         lights=new MultiMeshInstance3D{Multimesh=dots,CastShadow=GeometryInstance3D.ShadowCastingSetting.Off};
         land.AddChild(lights);
-        petals=glints=null;
+        petals=glints=breathLights=null;
+        ResetMeditation();
         scent=Sparks(68,new Color("ffce63"));
     }
     private void Effects(float dt){

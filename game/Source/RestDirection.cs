@@ -17,7 +17,7 @@ public partial class Valley
     // The movie, the tour and the player never advance each other's history.
     private static readonly Moment[] favourites=[Moment.Wash,Moment.Nap,Moment.Moth,Moment.Robin];
     private readonly int[] restWait=new int[favourites.Length],tourWait=new int[favourites.Length];
-    private bool encounterSeen;
+    private bool encounterSeen,noticedDream;
     private void ObserveRest(){
         if(!LiveRest||arranged||encounterSeen)return;
         // Count the action itself, not just its selection. A passing shower can
@@ -29,8 +29,17 @@ public partial class Valley
             Moment.Robin=>BirdLanded&&Perch>.998f&&bird.Visible,
             _=>false
         };
-        if(!encounterSeen)return;
-        (demo?tourWait:restWait)[Array.IndexOf(favourites,take.Kind)]=-restRandom.Next(1,5);
+        // Winter dream can also put the fox to sleep between the planned
+        // encounters. Grant its page without postponing the next real nap.
+        bool winterNap=!noticedDream&&dreamFold>.97f&&Doze>.97f;
+        if(!encounterSeen&&!winterNap)return;
+        if(encounterSeen)(demo?tourWait:restWait)[Array.IndexOf(favourites,take.Kind)]=-restRandom.Next(1,5);
+        var observed=encounterSeen?take.Kind:Moment.Nap;
+        if(observed==Moment.Nap)noticedDream=true;
+        if(!demo)DiscoverNote(observed switch{
+            Moment.Wash=>"wash",Moment.Nap=>"nap",Moment.Moth=>"moth",Moment.Robin=>"robin",
+            _=>throw new InvalidOperationException("Unknown rest encounter.")
+        });
     }
     private readonly List<Vector3> seatObstacles=[];
     private Take take;
@@ -61,7 +70,7 @@ public partial class Valley
     private float rhythm,gestureTime,exitStretch,exitChin,earSide,stirAt,curiosity,lickPace,lickOffset;
     // The chin rests on extended forepaws. A sound can wake a single ear and eye
     // without forcing the whole body back up or interrupting the shot.
-    private float Chin=>LiveRest?take.Kind==Moment.Chin?Doze:0:exitChin*GettingUp;
+    private float Chin=>LiveRest?take.Kind==Moment.Chin?NaturalSleep:0:exitChin*GettingUp;
     private float Stir=>LiveRest&&take.Kind==Moment.Chin?Chin*Ramp(Progress-stirAt,0,.032f,.093f,.158f)*curiosity:0;
     private int washPaw=1;
     private float Stretch=>LiveRest?take.Kind==Moment.Stretch?Ramp(Progress,.076f,.32f,.64f,.9f):0:exitStretch*GettingUp;
@@ -84,7 +93,8 @@ public partial class Valley
     }
     private float Grooming=>take.Kind==Moment.Wash?
         Max(Ramp(Progress,.17f,.31f,.49f,.57f),Ramp(Progress,.61f,.69f,.78f,.9f)):0;
-    private float SleepingFox=>(take.Kind switch{
+    private float SleepingFox=>Max(NaturalSleep,dreamFold*(1-alertTime));
+    private float NaturalSleep=>(take.Kind switch{
         Moment.Nap=>Ramp(Progress,.11f,.29f,.77f,.96f),
         Moment.Chin=>Ramp(Progress,.09f,.32f,.78f,.98f),
         _=>0
@@ -103,6 +113,7 @@ public partial class Valley
         Moment.Nap or Moment.Chin=>-4.8f,Moment.Snowflake=>-3.1f,Moment.Above or Moment.ValleyView=>1.3f,
         Moment.Water or Moment.Drizzle=>-2.7f,_=>-1.1f}):0;
     private float ShaftWeight=>LiveRest?(1+spotlight)*(1-.47f*Rain)*(1-.35f*treeCover)*
+        (1+BreathLight*(1.18f*breathWave-.29f)-.54f*Dreaming+.23f*Soaring)*
         (1-.45f*Max(Approach,Perch)+.31f*(take.Kind==Moment.Above?Ramp(Progress,.15f,.44f,.67f,1):0)):1;
 
     // Seven choices work in all weather. Reserve the previous three openings and
@@ -295,6 +306,7 @@ public partial class Valley
             Droplets(head.GlobalPosition,true);
             if(!foley.Playing)Foley("splash");
         }
+        StepMeditation(dt);
         RestWorld(dt);
         alertTime=Smooth(alertTime,calling>0?1:0,Damp(calling>0?6:1.28f,dt));
         float drift=take.Sweep;
@@ -395,6 +407,7 @@ public partial class Valley
     }
 
     private void RestGestures(float seated){
+        MeditationGestures(seated);
         float listen=take.Kind==Moment.Listen?Ramp(Progress,.14f,.22f,.47f,.61f):0;
         float shift=seated*restLook;
         float twitch=seated*Sin(cueAge*18)*Ramp(Progress-gestureTime,0,.025f,.051f,.086f);
@@ -482,6 +495,10 @@ public partial class Valley
             case Moment.Twilight:desired=Atan2(-sun.X,-sun.Z)+.14f*side;reach=6;break;
             case Moment.ValleyView:desired=Atan2(-horizon.X,-horizon.Y);reach=12;break;
             case Moment.Above:desired=fromYaw+.7f*side;break;
+        }
+        if(!arranged&&take.Kind is not (Moment.Moth or Moment.Robin or Moment.Wash or Moment.Snowflake)){
+            if(meditation==Meditation.Petal){desired=angle+side*2.52f;reach=3;}
+            if(meditation==Meditation.Dream){desired=angle-2.09f;reach=4;}
         }
         float clearance=LensClearance(desired,reach);
         float best=desired;
@@ -604,8 +621,10 @@ public partial class Valley
         }
         Glide(f,size,ref aim,ref focus,ref span,ref rise,ref fov,ref swing,ref blur);
         span*=size*take.Reach;rise*=size;
+        MeditationLens(size,shoulder,face,ref aim,ref focus,ref span,ref rise,ref fov,ref swing,ref blur,ref near,ref far);
         float pan=(deltaYaw+swing)*mix;
-        entryPan=arranged?pan:Mathf.MoveToward(entryPan,pan,dt*.47f);
+        float panSpeed=.47f-.36f*Soaring-.18f*Dreaming-.12f*Macro;
+        entryPan=arranged?pan:Mathf.MoveToward(entryPan,pan,dt*panSpeed);
         float azimuth=fromYaw+entryPan;
         float elevation=Smooth(fromElevation,Atan2(rise,span),mix);
         float radius=Smooth(fromRadius,Sqrt(span*span+rise*rise),mix);

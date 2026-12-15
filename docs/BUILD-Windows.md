@@ -4,7 +4,7 @@
 
 Mac en Windows gebruiken dezelfde C#-game, shaders, modellen, muziek en vertalingen. Het Windows-pakket bevat de x64-versies van Godot .NET en de .NET-runtime. De pakketstructuur en de uitvoerbare bestanden worden tijdens de build gecontroleerd. Zie het [ontwikkelbord](BOARD.md) voor de automatische Windows-test en de resterende speelproeven.
 
-Deze gids volgt **0.4 · ontwikkelbuild · `20261215-1112`**. De openbare download is nog 0.2.
+Deze gids volgt **0.4 · ontwikkelbuild · `20261215-1126`**. De openbare download is nog 0.2.
 
 Start de uitgepakte 0.4-game met **`Ember.exe`**. Deze gebruikt de meegeleverde .NET-runtime en geeft extra argumenten zoals `--gpu-index 1` door aan Godot. Controleer het GPU-nummer op je eigen pc. De voorkeurssymbolen voor NVIDIA en AMD in de starter garanderen geen adapterkeuze in het aparte Godot-proces. Bij problemen met Vulkan kun je `Ember-D3D12.cmd` proberen. `Ember.cmd` blijft de directe Godot-route.
 
@@ -65,7 +65,7 @@ Start-Process -FilePath (Join-Path $testMap "Ember\Ember-Test.cmd") -Wait
 
 ## Automatische test op een fysieke Windows-pc
 
-Dubbelklik op `Ember\Ember-Test.cmd` als je de test nog niet met PowerShell hebt gestart. Voor deze stap zijn Godot en .NET al in de zip aanwezig. Laat het spel op de voorgrond staan tot het zelf sluit. De test start op 1920 × 1152, controleert onder meer volledig scherm en doorloopt de vijf werelden in drie kwaliteitsstanden. Daarna start het spel twee keer met een apart dagboek voor naam, taal, de vier verzorgingsstanden en de variatie van de rustscènes. Het simuleert per kwaliteitsstand vijf minuten rust en maakt dertig portretten van vossen. Je eigen dagboek blijft ongemoeid.
+Dubbelklik op `Ember\Ember-Test.cmd` als je de test nog niet met PowerShell hebt gestart. Voor deze stap zijn Godot en .NET al in de zip aanwezig. Laat het spel op de voorgrond staan tot het zelf sluit. De test start op 1920 × 1152, controleert onder meer volledig scherm en doorloopt de vijf werelden in drie kwaliteitsstanden. Daarna start het spel twee keer met een apart dagboek voor naam, taal, de vier verzorgingsstanden en de variatie van de rustscènes. Het simuleert per kwaliteitsstand vijf minuten rust en maakt dertig portretten van vossen. De laatste stap voert `--guide-test` uit voor de veldgids, fruitsoorten en meditaties. Bekijk `field.log`, `island-map.png`, `field-guide.png`, `guide-en.png`, `guide-fr.png` en `drift.png` in dezelfde tijdelijke map. Je eigen dagboek blijft ongemoeid.
 
 Na een geslaagde test opent Verkenner een nieuwe map onder `%TEMP%` met een naam als `Ember-test-1234-5678`. Bekijk de schermafbeeldingen en controleer `engine.log`, `benchmark.json`, `write.log` en `read.log`. Bij een fout toont het opdrachtvenster het pad naar het logbestand. De automatische test gebruikt de stille audiodriver `Dummy`. Voor een geluidscontrole gebruik je de gewone starter.
 

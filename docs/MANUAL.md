@@ -30,7 +30,8 @@ Sluit je controller aan voor of tijdens het spelen. Op desktop volgen de knoppen
 | Naam | Kies een teken met het richtingspad. **A** voegt het toe, **X** wist, **Y** wisselt hoofdletters, **Menu** bewaart en **B** annuleert. |
 | Wandelen | Linkerstick beweegt, rechterstick draait de camera. **LB** of **RT** laat je rennen. **A** springt, **X** onderzoekt, **B** roept en **RB** volgt een geurspoor. |
 | Kijken | Omhoog en omlaag zoomen. Rechts wisselt het weer. Links opent de voskeuze. Druk de rechterstick in voor een foto, druk op **A** om vast te leggen en op **B** om terug te gaan. |
-| Rust | **Y** gaat zitten. **B**, **Y** of bewegen met de linkerstick laat je opstaan. |
+| Veldgids | **View** opent de kaart. **Y** opent hier de gids. Kies een hoofdstuk met **LB/RB** en een kaart met omhoog of omlaag. **A** volgt een stapel stenen, **X** opent een bron en **B** gaat terug. |
+| Rust | **Y** gaat zitten. Omhoog of omlaag op het richtingspad wisselt van meditatie. **B**, **Y** of bewegen met de linkerstick laat je opstaan. |
 | Kaart en opties | **View** opent de kaart. Met **LB/RB** reis je naar de vorige of volgende wereld. **Menu** opent de instellingen. Keuzes bevestig je met **A**, teruggaan doe je met **B**. |
 
 De browser ondersteunt standaardcontrollers voor bewegen, de camera, springen, rennen, onderzoeken, ruiken, de kaart en menu’s. Klik eerst in het spel voor geluid. De rustmodus, naamkeuze en trillingen horen bij de desktopgame.
@@ -48,6 +49,8 @@ De browser ondersteunt standaardcontrollers voor bewegen, de camera, springen, r
 | **T** | Roepen. Probeer het bij de oever, in het bos en waar het gras ritselt. |
 | **R** | Wissel van weer, ook tijdens het zitten. Met de kaart open keer je terug naar het begin van de wereld. |
 | **X** | Op het droge gaan zitten en uitrusten. Druk opnieuw op **X** of beweeg om op te staan. |
+| **Z** | Wissel tijdens het zitten tussen vrije rust en de ontdekte meditaties. Op AZERTY blijft **Z** tijdens het lopen de toets om vooruit te gaan. |
+| **H** · **U** | Lees je laatste ontdekking in de veldgids. Blader met de pijltjes. **U** opent de bron van een gevonden kaart in je browser. |
 | **M** · **Tab** · **Esc** | Kaart en dagboek openen en de wandeling pauzeren. Sluit een open scherm met **Esc**. |
 | **P** | Fotomodus. Verplaats de camera met de muis of de pijltjes. **Enter** bewaart een PNG. **P** of **Esc** annuleert. |
 | **V** | Terug naar de voskeuze, de demo en de benchmark. |
@@ -73,9 +76,31 @@ In elke wereld liggen **vijf herinneringen**. Zoek een fruitstruik, een drinkple
 | 4 | Bloesemdal | Maanmeer en Duinbaai |
 | 5 | Duinbaai | Bloesemdal en Zonvallei |
 
+## Veldgids
+
+Tijdens je wandeling opent **H** de meest recente kaart. Via **M** en daarna **H** kom je meteen in het hoofdstuk van je eiland. Gebruik **← →** om van hoofdstuk te wisselen. Kies met **↑ ↓** een van de vijf kaarten. Op een gesloten kaart lees je een aanwijzing. In de veldgids werkt de taalkeuze onder **O** meteen door.
+
+De vijf eilanden beslaan elk ongeveer **4,10 hectare** inclusief het water. Kies op de kaart een open ruit of druk in een eilandhoofdstuk op **Enter** bij een stapel stenen. Als je een andere wereld kiest, reis je daar meteen naartoe. Het kompas wijst de weg. Gebruik onderweg **F** om het geurspoor te vernieuwen. Loop tot bij het gouden blad. Een gevulde ruit betekent dat je die plek kent.
+
+Je kunt ook vijf vossen kiezen, twaalf soorten fruit proeven en acht ontdekkingen doen door dieren te bekijken of te rusten. Een vrucht telt zodra je vos een hap neemt. Een slapende vos laat je ongestoord kijken. Als je opstaat, zie je je nieuwste vondst. Alle vijftig notities staan los van de 25 dagboekherinneringen en blijven bewaard als je van vos wisselt. De demo en benchmark hebben geen invloed op je verzameling.
+
+De webversie bewaart 43 kaarten in je browser. Open **M → Stenen** om een steenstapel te volgen. Met **H** lees je gevonden kaarten. Gebruik **← →** om te bladeren. De [volledige veldgids met bronnen](VELDGIDS.md) bevat ook de ontmoetingen en rustscènes van de desktopgame.
+
+## Vijf meditaties
+
+Je eerste stapel stenen op elk eiland ontgrendelt een meditatie. Alle ontdekte meditaties zijn daarna op elk eiland beschikbaar op Mac en Windows. Ga op een droge plek zitten met **X**. Je begint altijd in **Vrije rust**. Druk op **Z** en geef het beeld en de muziek een paar seconden om over te gaan. Blijf zitten zolang je wilt. De vos kiest intussen zelf wat hij doet.
+
+| Eiland | Meditatie | Wat kun je doen? |
+| --- | --- | --- |
+| Zonvallei | Ademlicht | Kijk hoe het licht aanzwelt en weer wegebt. Adem mee als dat prettig voelt. |
+| Koperwoud | Bosklanken | Volg de oren van de vos. Welke geluiden komen naar voren als de strijkers zachter worden? |
+| Maanmeer | Winterdroom | Kijk hoe je vos zich oprolt, zijn ogen sluit en indommelt. |
+| Bloesemdal | Bloesemblik | Let van dichtbij op de snuit, de oogleden en de kleine bezoekers. |
+| Duinbaai | Duinvlucht | Bekijk het landschap van bovenaf terwijl de camera langzaam om je vos draait. |
+
 ## Een dag als vos
 
-**Honger.** Kijk naar de balk *Buikje*. Bij honger piept de vos. Klik op een oranje vrucht op de kaart en loop naar de struik of boom. Druk op **E**. Voor een hooghangende appel of peer zet de vos zijn voorpoten tegen de stam en schudt de vrucht los. Per wereld zijn er 22 fruitplekken. Reken voor nieuwe vruchten op ongeveer 2½ tot 4 minuten actief spelen. De laatste seconden zie je ze groter worden. Na het afsluiten van de game begint de oogst opnieuw.
+**Honger.** Kijk naar de balk *Buikje*. Bij honger piept de vos. Klik op een oranje vrucht op de kaart en loop naar de struik of boom. Druk op **E**. Voor een hooghangende appel of peer zet de vos zijn voorpoten tegen de stam en schudt de vrucht los. Per wereld zijn er 31 fruitplekken. Reken voor nieuwe vruchten op ongeveer 2½ tot 4 minuten actief spelen. De laatste seconden zie je ze groter worden. Na het afsluiten van de game begint de oogst opnieuw.
 
 **Conditie.** Sprinten, springen en zwemmen kosten conditie. Een uitgeruste vos raakt bij onafgebroken sprinten op vlak terrein na ongeveer 16 seconden vermoeid. Met honger of vermoeide poten ren je trager en spring je minder hoog. Tijdens rustig wandelen kom je weer op adem. Je kunt altijd verder wandelen. Sta even stil, rust uit bij een hol met **E** of ga op een mooie plek zitten met **X**.
 

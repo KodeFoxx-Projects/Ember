@@ -2,9 +2,39 @@
 
 [Ontwikkelbord](BOARD.md) · [Oorspronkelijke overdracht](OPTIMIZATION-HANDOVER.md) · [Windows](BUILD-Windows.md) · [macOS](BUILD-macOS.md)
 
-## Actueel · 15 december 2026 · 0.4 op de Mac · 20261215-1112
+## Actueel · 15 december 2026 · veldgids · 20261215-1126
 
-Op `main` staat de correctie voor wisselende beeldkwaliteit in **1112**. De [Mac-metingen](#mac-metingen) staan onderaan. Het bestaande concept bevat **0836**. Branch `codex/draft/0.4-beta` maakt een GitHub-concept. Publicatie wacht op de Mac-test en apart akkoord van Yves. De aantekeningen over eerdere builds hieronder blijven beschikbaar voor vergelijking.
+**1126** is de 0.4-kandidaat voor `main` en `codex/draft/0.4-beta`. Het concept bundelt de Mac-app, Windows x64, de browsergame en de SHA-256-controlesommen. Voor een openbare release is nog akkoord van Yves nodig.
+
+- Elke wereld beslaat nu 40.983 m² inclusief water. De vijf landschapsbestanden zijn 8,11 tot 8,18 MB per stuk. De bodem telt 460.800 driehoeken per wereld. Vergelijk met de kleinere landschappen bij het lezen van de oudere cijfers hieronder. De atlas gebruikt een venster van 320 bij 320 meter.
+- De veldgids bewaart sleutels in `field.known` en `field.last`. Het oorspronkelijke dagboek, de namen en de reeën behouden hun eigen opslag. Het eerste ontdekte punt van elk eiland geeft toegang tot één extra meditatie. Een nieuwe rustpauze begint steeds in vrije rust.
+- `node tools/check-paths.mjs` doorloopt op een raster van een halve meter het droge terrein vanaf de startplek, met ruimte voor de vos rond obstakels. De 25 steenstapels, 155 fruitplekken en 10 grotopeningen zijn bereikbaar. Deze controle zit ook in `node tools/check.mjs`.
+- De uitgepakte Mac-app doorliep `bash tools/preview.sh --guide-test`. De beelden in `artifacts/field` zijn gebruikt om de Franse en Engelse kop en teller uit elkaar te houden. De profieltest bevestigt na herstart welke kaarten en meditaties beschikbaar zijn. Vier rustnotities komen pas bij een echte ontmoeting of handeling vrij.
+- De controlesommen voor de drie pakketten en de lokale handtekeningen zijn nagekeken. In de Mac- en Windows-pakketten komen 157 bestanden byte voor byte overeen, waaronder de game-assembly en 40 Ogg-bestanden. De Windows-proef van 0836 is geen test van 1126. Voer daar opnieuw `Ember-Test.cmd` uit, met extra aandacht voor `field.log`.
+
+### Metal en de grotere eilanden
+
+Apple M5, macOS 27.2.1, Metal 4, 60 Hz en 1920 × 1152. De twee reeksen gebruiken de uitgepakte app, een vast cameratraject per wereld en de stille audiodriver. De opdracht `node tools/benchmark-report.mjs --current` controleert de vijftien metingen per reeks. In het uitgebreide Godot-log staat bij FSR opnieuw de melding over de twee textuurformaten. De speeltest en de controle op volledig scherm (3420 × 2146) slaagden. Houd dit bij een volgende engineversie in het oog.
+
+**Standaardproef** · advies **100%**
+
+| Schaal | Gemiddeld | Laagste gemiddelde | Trage frames | Bloesemdal |
+| --- | ---: | ---: | ---: | ---: |
+| 100% | 57,92 | 55,64 Bloesemdal | 53,06 | 55,64 |
+| 83% | 60,00 | 59,99 Maanmeer | 57,74 | 60,00 |
+| 67% | 60,00 | 59,99 Zonvallei | 58,25 | 60,00 |
+
+**Proef met supersampling** · advies **100%**
+
+| Schaal | Gemiddeld | Laagste gemiddelde | Trage frames | Bloesemdal |
+| --- | ---: | ---: | ---: | ---: |
+| 150% | 34,33 | 32,62 Koperwoud | 30,55 | 32,65 |
+| 100% | 57,77 | 55,53 Koperwoud | 52,70 | 55,57 |
+| 83% | 60,00 | 60,00 Duinbaai | 57,73 | 60,00 |
+
+## 15 december 2026 · 0.4 op de Mac · 20261215-1112
+
+Op `main` staat de correctie voor wisselende beeldkwaliteit in **1112**. De [Mac-metingen](#mac-metingen) staan onderaan. Het eerste concept bevatte **0836**. Branch `codex/draft/0.4-beta` maakt een GitHub-concept. Publicatie wacht op de Mac-test en apart akkoord van Yves. De aantekeningen over eerdere builds hieronder blijven beschikbaar voor vergelijking.
 
 ## 15 december 2026 · Codex aan Gemini en volgende reviewers
 

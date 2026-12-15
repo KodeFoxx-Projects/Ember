@@ -31,6 +31,7 @@ public partial class Valley : Node3D
         capturing=args.Length>=2&&args[0]=="--capture";
         if(capturing){
             captureDir=args[1];
+            guideTest=args.Length>2&&args[2]=="--guide-test";
             visualTest=args.Length>2&&args[2]=="--visual";
             if(args.Length>2&&args[2]=="--benchmark-only"){
                 frame=TestEnd-1;
@@ -70,7 +71,7 @@ public partial class Valley : Node3D
         angle=-.95f;pitch=.09f;yaw=0;distance=5.24f;
         orbit=lift=vy=stride=sniff=rest=act=speed=idle=messageTimer=0;
         nearest=target=action=-1;
-        journal=photo=false;hintTimer=12;cam.Attributes=null;
+        journal=photo=guideOpen=false;noteTime=0;hintTimer=12;cam.Attributes=null;
         ResetMotion();ResetLife();
         UpdatePose(0);Camera(1);
         SetupEffects();UpdateHarvest();
@@ -89,7 +90,7 @@ public partial class Valley : Node3D
         world=Math.Clamp(file.GetValue("fox","world",0).AsInt32(),0,RegionCount-1);
         muted=file.GetValue("fox","muted",false).AsBool();
         int Level(string key,int fallback,int low,int high)=>Math.Clamp(file.GetValue("settings",key,fallback).AsInt32(),low,high);
-        ReadRest(file);
+        ReadRest(file);ReadGuide(file);
         forecast=Level("weather",0,0,Forecasts.Length-1);
         language=Level("language",0,0,2);
         ReadNeeds(file);
@@ -108,7 +109,7 @@ public partial class Valley : Node3D
         file.SetValue("fox","world",demo?beforeDemo.World:world);file.SetValue("fox","muted",muted);
         file.SetValue("fox","id",foxes[fox].Id);
         file.SetValue("fox","friends",friends);
-        SaveRest(file);
+        SaveRest(file);SaveGuide(file);
         foreach(var entry in names)file.SetValue("names",entry.Key,entry.Value);
         file.SetValue("settings","language",language);
         file.SetValue("settings","weather",forecast);
@@ -140,7 +141,7 @@ public partial class Valley : Node3D
         if(action==0&&!Pick(sites[0]))return;
         if(action==pin)pin=-1;
         angle=Atan2(location.X-places[action].X,location.Y-places[action].Z);
-        if(action==2){pounceStart=location;BeginLeap(true);Flee();}
+        if(action==2){pounceStart=location;BeginLeap(true);Flee();if(world==0)DiscoverNote("mouse",false);}
         if(action==1){Foley("splash");Droplets(places[1]);}
         if(action==3)Scatter(places[3]);
         if(action==4){rest=5;act=4;}
@@ -157,9 +158,11 @@ public partial class Valley : Node3D
         if(choosing&&!settings&&!report&&key==Key.N){EditName();GetViewport().SetInputAsHandled();return;}
         if(doorway>=0)return;
         if(AboutKey(key)||OverlayKey(key))return;
+        if(!zen&&!photo&&(Reading||key==Key.H)){GuideKey(key);return;}
         if(!journal&&key==Key.R){ChangeForecast(1);Save();return;}
         if(zen){
             if(key is Key.X or Key.Escape or Key.Space){Sit(false);return;}
+            if(key==Key.Z){CycleMeditation();return;}
             if(key==Key.T){Talk();return;}
             if(key is Key.M or Key.Tab)Sit(false);else return;
         }
@@ -187,6 +190,9 @@ public partial class Valley : Node3D
         if(key==Key.X&&act<=0&&lift==0&&vy==0&&coil==0&&rest<=0)Sit(true);
         if(key==Key.Space)BeginLeap();
     }
+    // On AZERTY the physical W reports a logical Z. It changes meditation while seated.
+    private static Key CommandKey(Key logical,Key physical,bool seated)=>
+        logical is Key.M or Key.Plus or Key.Minus or Key.U or Key.H || seated&&logical is Key.W or Key.Z ? logical : physical;
     public override void _Input(InputEvent e){
         if(capturing)return;
         if(HandleGamepadInput(e)){GetViewport().SetInputAsHandled();return;}
@@ -200,7 +206,7 @@ public partial class Valley : Node3D
             return;
         }
         if(e is InputEventKey {Pressed:true,Echo:false} k){
-            Key key=k.Keycode is Key.M or Key.Plus or Key.Minus?k.Keycode:k.PhysicalKeycode;
+            Key key=CommandKey(k.Keycode,k.PhysicalKeycode,zen);
             Command(key);
         }
         bool free=!settings&&!choosing&&!demo&&!journal&&!zen;
@@ -236,7 +242,7 @@ public partial class Valley : Node3D
             else if(demo)Tour(dt);
             else if(zen){
                 zenAge+=dt;
-                if(Down(Key.Up)||Down(Key.Down)||Down(Key.W)||Down(Key.S)||Down(Key.A)||Down(Key.D)||Down(Key.Left)||Down(Key.Right))Sit(false);
+                if(Down(Key.Up)||Down(Key.Down)||Input.IsKeyPressed(Key.W)||Down(Key.S)||Down(Key.A)||Down(Key.D)||Down(Key.Left)||Down(Key.Right))Sit(false);
             }else if(reel)MoveInput(dt,ReelInput);
             else if(capturing&&frame>=586&&frame<614)MoveInput(dt,k=>k is Key.Up or Key.Shift);
             else Move(dt);
@@ -244,7 +250,7 @@ public partial class Valley : Node3D
             Travel(dt);
             if(!photo)LifeStep(dt);
             UpdatePose(photo?0:dt);Camera(dt);Effects(dt);
-            if(!photo)UpdateHarvest();
+            if(!photo){UpdateHarvest();ObserveNature(dt);}
             SparksAtTail(tick);
         }
         WorldDetail(dt);
@@ -269,7 +275,7 @@ public partial class Valley : Node3D
         matGround.SetShaderParameter(FoxParam,foxAt);
         MixAudio(dt);RefreshHud();
         if(capturing){
-            try{if(visualTest)VisualFrame();else if(profileTest!=null)ProfileFrame();else if(reel)ReelFrame();else Capture();}
+            try{if(guideTest)GuideFrame();else if(visualTest)VisualFrame();else if(profileTest!=null)ProfileFrame();else if(reel)ReelFrame();else Capture();}
             catch(Exception e){GD.PushError(e.ToString());GetTree().Quit(1);}
         }
     }

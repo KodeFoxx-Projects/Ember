@@ -182,7 +182,7 @@ public partial class Valley
             if(DeerGreeting){
                 greetingBlend*=Ease(0,1.04f,closestRoe.Greet);
                 if(!met&&closestRoe.Greet<2.1f){
-                    met=true;
+                    met=true;DiscoverNote("deer",FriendHere);
                     if(!FriendHere){
                         friends|=1<<world;Save();Chime(5);PulsePad(.16f,.1f,.15f);
                         Say("Neus aan neus","Een nieuwe ontmoeting in je dagboek.",5);
