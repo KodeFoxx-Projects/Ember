@@ -1,0 +1,18 @@
+[
+  {
+    "title": "Windows x64 · speeltest en benchmark op echte hardware",
+    "body": "Test de 0.1-bèta op een Windows-pc zonder vooraf geïnstalleerde Godot of .NET.\n\n- [ ] Pak het pakket uit en start Ember.cmd.\n- [ ] Test volledig scherm, audio, taalwissel en bewaren na herstart.\n- [ ] Doorloop alle negen benchmarkproeven en controleer de aanbevolen 3D-resolutie in de drie werelden.\n- [ ] Noteer Windows-versie, GPU, speelresolutie en gemeten fps zonder persoonlijke gegevens."
+  },
+  {
+    "title": "macOS · distributie met Developer ID en notarisatie",
+    "body": "De huidige app is ad hoc ondertekend. Maak distributie via GitHub Releases geschikt voor een verse Mac.\n\n- [ ] Controleer de handtekeningen van de gebundelde onderdelen.\n- [ ] Voeg optionele ondertekening en notarisatie toe met afgeschermde releasegegevens.\n- [ ] Test een uit de browser gedownloade zip op een tweede Mac met Gatekeeper ingeschakeld."
+  },
+  {
+    "title": "Benchmark · valideren op oudere Apple Silicon en geïntegreerde grafische chips",
+    "body": "Vergelijk de voorgestelde instelling met een echte sessie van vijf minuten.\n\n- [ ] Meet op een M1-Mac en een pc met geïntegreerde GPU.\n- [ ] Vergelijk het water, de muizensprong en de zenmodus op 67%, 83% en 100%.\n- [ ] Controleer ook vensterwissels en schommelingen in de automatische stand."
+  },
+  {
+    "title": "Three.js · kaart en fruitnavigatie naar de browser brengen",
+    "body": "Gebruik dezelfde locaties en terreinhoogtes als op desktop.\n\n- [ ] Maak de kaart bereikbaar met M en een muisklik.\n- [ ] Toon water, speler, herinneringen en rijpe vruchten.\n- [ ] Test de kompasrichting en taalwissel in een echte WebGL-browser."
+  }
+]

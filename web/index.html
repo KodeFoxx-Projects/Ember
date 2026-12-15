@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Ember · Het leven van een vos</title>
+<style>
+*{box-sizing:border-box}body{margin:0;overflow:hidden;font:500 clamp(13px,1.3vw,20px) 'Avenir Next','Helvetica Neue',sans-serif;color:#fff6df;background:#122322}canvas{display:block;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+h1,h2,h3{font:normal clamp(25px,2.7vw,46px) Georgia,serif;margin:0}button{font:inherit;color:inherit;cursor:pointer;background:#102527a8;border:1px solid #fff3;border-radius:20px;padding:8px 15px}button:hover,button:focus{background:#4b6556}
+#hud{position:absolute;inset:0;pointer-events:none;background:linear-gradient(#04151a80,transparent 19%,transparent 77%,#04151a9c);text-shadow:0 2px 6px #0007}#hud button{pointer-events:all}
+header,footer{position:absolute;display:flex;align-items:center;left:3.3vw;right:3.3vw;gap:1.2vw}header{top:4.6vh}footer{bottom:5vh}svg{width:clamp(44px,5vw,81px)}small{color:#ffd27b;text-transform:uppercase;letter-spacing:2px;font-size:.81em}kbd{display:inline-block;font:inherit;font-weight:bold;font-size:.87em;padding:3px 9px;border-radius:6px;background:#102527a8;margin-right:6px}#count{margin-left:auto;background:#10252794;border-radius:50px;padding:8px 19px}#book{margin-left:auto}#pause{border-radius:50%;width:2.5em;height:2.5em;padding:0}
+#prompt,#bearing,#spark{position:absolute;left:50%;transform:translateX(-50%);text-align:center;white-space:pre-line}#prompt{bottom:15%;background:#102527cf;border-radius:26px;padding:14px 26px;line-height:1.6}#spark{font:32px Georgia;color:#ffde88}#bearing{top:6.3%;letter-spacing:2px;color:#fff7da}
+dialog{background:#112525f7;color:#fff6df;border:none;border-radius:22px;max-width:min(91vw,810px);padding:clamp(17px,3vw,49px)}dialog::backdrop{background:#06171891}#worlds{display:flex;gap:10px;margin:1.5em auto}#worlds button{flex:1;background:#203533;border-radius:14px;border:1px solid transparent}#worlds button:hover,#worlds .active{background:#36534a;border-color:#ffc77a}#close{float:right}#entries{line-height:1.85}#entries span{float:right}hr{border:none;border-bottom:1px solid #eee3;margin:1.4em auto}p{line-height:1.8}
+#boot{position:absolute;inset:0;display:grid;place-content:center;background:#122322;text-align:center;z-index:5}
+[hidden]{display:none!important}@media(max-width:700px){footer>span:first-child,#bearing{display:none}header{gap:9px}#worlds button{padding:10px 4px}small{font-size:.68em}}
+#start,#demoHud,#utilities{position:absolute;inset:0;pointer-events:none;z-index:2}
+#start{background:linear-gradient(90deg,#051719ee 15%,transparent 51%),linear-gradient(0deg,#04181ad9,transparent 30%)}
+#start section{margin:0 5vw;width:28vw;min-width:268px;display:flex;flex-direction:column;justify-content:center;height:100%;gap:1.55vh;pointer-events:auto}
+#start h1{font-size:min(8.35vh,5.6vw);margin-bottom:2vh}
+#foxes{display:grid;gap:.45vh}
+#foxes button,#demoToggle,#play{display:flex;align-items:center;gap:1em;width:100%;height:8.85vh;padding:0 1.15vw;border:1px solid transparent;text-align:left;background:transparent;border-radius:14px}
+#foxes button.active,#foxes button:hover{border-color:#ffd27b;background:#284a40}
+#foxes strong{font:normal min(3.1vh,2vw) Georgia,serif;display:block;margin-bottom:.3vh}
+#foxes em{color:#bbccc3;font-size:min(2vh,1.3vw);font-style:normal}
+#foxes svg{width:min(6vh,4.2vw)}
+#demoToggle{border-top:1px solid #fff3;border-radius:0;padding:0}
+#demoToggle b{margin-left:auto;background:#405b52;border-radius:30px;padding:5px 16px}
+#demoToggle[aria-pressed=true] b,#play{background:#ffd27b;color:#112525}
+#play{font-size:min(2.85vh,2vw);font-weight:bold;justify-content:space-between}
+#play:hover{background:#fff1b7}
+#caption{position:absolute;left:36%;width:61%;text-align:center;bottom:4.7vh;line-height:1.9;text-shadow:0 1px 5px #000b}
+#caption span{color:#d2e8de;font-size:.81em}
+#utilities{inset:4vh 3vw auto auto;display:flex;gap:.6em;z-index:3}
+#utilities button,#demoHud button{pointer-events:all}
+#utilities button{padding:0;width:2em;height:2em;font-size:1.32em;border-radius:50%}
+#count{margin-right:0}#pause{margin-right:6.5em}
+#demoLabel,#stopDemo,#demoStory{position:absolute;padding:10px 24px;border-radius:28px;background:#102527a8}
+#demoLabel{left:3vw;top:4vh;color:#ffd27b}#stopDemo{right:3vw;bottom:5vh}#demoStory{bottom:8vh;left:50%;transform:translateX(-50%);white-space:pre-line;text-align:center;line-height:1.5}
+#settings{width:min(90vw,670px);padding:min(4vh,42px);max-height:92vh}
+#settings small{display:block;margin:2.1vh 0 .85vh}
+#preferences>div{display:grid;grid-template-columns:1fr 10% 35% 10%;align-items:center;margin:.4vh auto;background:#192f2d;border-radius:8px;padding:.13em .65em}
+#preferences .chosen{background:#315345}
+#preferences span{text-align:center}#preferences button{padding:.12em;border:none;background:none;color:#ffd27b;font-size:1.3em}#preferences button:hover{background:#fff2}
+#settings p{color:#bbccc3;font-size:.89em}
+#back{float:right}#start button:focus-visible{outline:2px solid #fff}
+@media(max-width:850px){footer>span:nth-child(3){display:none}#caption{left:42%;width:54%}#foxes strong{font-size:15px}#foxes em{font-size:11px}#play{font-size:14px}}
+</style></head>
+<body>
+<div id="boot"><h1>Ember</h1><p>De vallei ontwaakt…</p></div>
+<div id="start" hidden>
+ <section>
+  <h1>Ember</h1>
+  <small>Kies je vos　 ↑ ↓</small>
+  <div id="foxes"></div>
+  <button id="demoToggle" aria-pressed="false">Demomodus　<kbd>D</kbd> <b id="toggleState">Uit</b></button>
+  <button id="play">Spelen</button>
+ </section>
+ <div id="caption"><h2 id="foxName"></h2><div id="detail"></div><span>Sleep om te draaien</span></div>
+</div>
+<div id="demoHud" hidden><span id="demoLabel"></span><button id="stopDemo">Esc　 Demo stoppen</button><div id="demoStory"></div></div>
+<div id="utilities"><button id="full" aria-label="Volledig scherm" title="Volledig scherm · G">⛶</button><button id="gear" aria-label="Instellingen" title="Instellingen · O">⚙</button></div>
+<dialog id="settings"><button id="back">Klaar ×</button><h2>Instellingen</h2>
+<div id="preferences"></div>
+<p>↑ ↓　Kiezen　　　 ← →　Wijzigen　　　 Esc　Terug</p>
+<button id="goStart">V　 Startscherm</button>
+</dialog>
+<div id="hud">
+<header><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" stroke="#fff6df" fill="#11252580" stroke-width="2"/><path fill="#ffc16b" d="M22 22 41 36 50 34 59 36 78 22 73 53 50 73 27 53Z"/><path fill="#fff6df" d="M27 48 50 66 73 48 83 57 50 78 17 57Z"/><path fill="#122322" d="M35 48 43 51 41 54ZM65 48 57 51 59 54ZM45 69H55L50 76Z"/></svg>
+<div><h1 id="name"></h1><small id="hour"></small></div>
+<div id="count"></div><button id="pause" aria-label="Pauze">Ⅱ</button></header>
+<div id="bearing"></div><div id="spark" hidden>◈</div><div id="prompt" hidden></div>
+<footer><span><kbd id="moveKeys">←↑↓→</kbd>Stappen</span><span><kbd>Shift</kbd>Rennen</span><span><kbd>Spatie</kbd>Springen</span><span><kbd>F</kbd>Ruiken</span><button id="changeFox"><kbd>V</kbd>Vos</button><button id="book"><kbd>M</kbd>Dagboek</button></footer>
+</div>
+<dialog id="menu"><button id="close">Verder ×</button><small id="total"></small><h2>Dagboek</h2><div id="worlds"></div><div id="entries"></div>
+<hr><small id="song"></small> <button id="volume"></button>
+<button id="menuGear">O　 Instellingen</button>
+<p id="howTo"></p>
+<small>V · Kies vos of demo　 M · Dagboek　 P · Fotomodus　 Enter · Foto bewaren</small></dialog>
+<script>window.addEventListener('error',e=>{document.querySelector('#boot p').textContent=e.message||'Kies een browser met WebGL 2.'});</script>
+<!-- importmap -->
+<script type="module">import {start} from './play.mjs';start(undefined,await (await fetch('../game/Data/locale.txt')).text())</script>
+</body></html>

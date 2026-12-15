@@ -1,0 +1,70 @@
+name: Ember beta
+on:
+  push:
+    branches: ['main', 'codex/release/*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ember-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node tools/release.mjs check
+      - name: Require a new build identifier on every push
+        if: github.event_name == 'push'
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if git cat-file -e "$BEFORE:game/Data/release.json" 2>/dev/null; then
+            git show "$BEFORE:game/Data/release.json" > "$RUNNER_TEMP/previous.json"
+            node -e "const last=require(process.env.RUNNER_TEMP+'/previous.json'),now=require('./game/Data/release.json'); if (now.build<=last.build) throw Error('Run node tools/release.mjs stamp before pushing')"
+          fi
+      - name: Check generated assets
+        run: |
+          node tools/geometry.mjs
+          node tools/score.mjs
+          git diff --exit-code
+
+  beta:
+    needs: verify
+    if: github.event_name != 'pull_request' && startsWith(github.ref, 'refs/heads/codex/release/')
+    permissions:
+      contents: write
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Build locked desktop and web packages
+        run: |
+          test "$(uname -m)" = arm64
+          test "$GITHUB_REF_NAME" = "$(node tools/release.mjs branch)"
+          bash tools/build.sh --locked
+          node tools/windows.mjs --locked
+          node tools/release.mjs pack
+          git diff --exit-code
+      - name: Publish GitHub prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="$(node tools/release.mjs tag)"
+          gh release create "$tag" "build/releases/$tag/"* --target "$GITHUB_SHA" --prerelease --title "Ember $tag" --notes-file docs/RELEASE-NOTES.md
+          gh release view "$tag" --json url,assets

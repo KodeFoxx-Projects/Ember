@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleExecutable</key><string>Ember</string>
+<key>CFBundleName</key><string>Ember</string>
+<key>CFBundleDisplayName</key><string>Ember</string>
+<key>CFBundleIdentifier</key><string>be.ember.foxvalley</string>
+<key>EmberBuild</key><string>20261215-0414</string>
+<key>CFBundleVersion</key><string>2540.4.14</string>
+<key>CFBundleShortVersionString</key><string>0.1.0</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleIconFile</key><string>Ember.icns</string>
+<key>NSHighResolutionCapable</key><true/>
+<key>LSApplicationCategoryType</key><string>public.app-category.adventure-games</string>
+<key>LSMinimumSystemVersion</key><string>14.0</string>
+</dict></plist>

@@ -1,0 +1,77 @@
+// Bundle the portable C# assembly with the official Windows .NET host and Godot.
+// Run after the Mac build, or run this script directly on an x64 Windows machine.
+import fs from 'node:fs';
+import path from 'node:path';
+import os from 'node:os';
+import {fileURLToPath} from 'node:url';
+import {execFileSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
+import assert from 'node:assert/strict';
+process.chdir(fileURLToPath(new URL('../',import.meta.url)));
+const win=process.platform==='win32';
+const run=(exe,...args)=>execFileSync(exe,args,{stdio:'inherit'});
+const node=(...args)=>run(process.execPath,...args);
+const dir=p=>fs.mkdirSync(p,{recursive:true});
+const copy=(from,to)=>fs.cpSync(from,to,{recursive:true});
+const locked=process.argv.includes('--locked');
+if(win)node('tools/versions.mjs',locked?'install':'update');
+const lock=JSON.parse(fs.readFileSync('versions.json','utf8')),meta=lock.windows;
+assert.equal(lock.godot.version,meta.godot.version);
+assert.equal(lock.dotnet.version,meta.dotnet.version);
+assert.equal(meta.runtime.version.split('.')[0],meta.dotnet.version.split('.')[0]);
+const cache='.tools/windows';
+dir(cache);
+function fetchArchive(name){
+ const data=meta[name],dest=cache+'/'+name+'-'+data.version,archive=dest+'.zip';
+ if(!fs.existsSync(archive)){
+  run('curl','-fsSL','--retry','2','--output',archive+'.part',data.url);
+  fs.renameSync(archive+'.part',archive);
+ }
+ const hash=createHash(data.algorithm).update(fs.readFileSync(archive)).digest('hex');
+ assert.equal(hash,data.hash,'Unexpected archive hash for '+name);
+ dir(dest);
+ if(win)run('tar.exe','-xf',archive,'-C',dest);
+ else run('unzip','-qo',archive,'-d',dest);
+ console.log('Verified',name,data.version);
+ return path.resolve(dest)
+}
+const runtime=fetchArchive('runtime'),godot=fetchArchive('godot');
+const exe=fs.readdirSync(godot,{recursive:true}).find(file=>/_mono_win64\.exe$/i.test(file));
+assert(exe,'Godot Windows executable missing');
+const engine=path.dirname(path.join(godot,exe));
+const sdkPath='GodotSharp/Tools/nupkgs';
+const stage=fs.mkdtempSync(path.join(os.tmpdir(),'ember-windows-'));
+const out=path.join(stage,'Ember'),project=path.join(out,'Valley');
+dir(project);
+const assembly='.godot/mono/temp/bin/Debug';
+if(win){
+ const sdk=fetchArchive('dotnet');
+ dir('game/Data');dir('build');
+ for(const step of ['geometry','score','web','check'])node('tools/'+step+'.mjs');
+ process.env.DOTNET_ROOT=sdk;process.env.DOTNET_CLI_HOME=path.resolve(cache,'cli');
+ process.env.NUGET_PACKAGES=path.resolve(cache,'nuget');
+ process.env.DOTNET_CLI_TELEMETRY_OPTOUT='1';
+ const local=path.join(engine,sdkPath).replaceAll('&','&amp;');
+ const config=path.resolve(cache,'NuGet.Config');
+ fs.writeFileSync(config,'<configuration><packageSources><clear/><add key="GodotLocal" value="'+local+'"/></packageSources></configuration>');
+ run(path.join(sdk,'dotnet.exe'),'build','game/Ember.csproj','--configfile',config,'--disable-build-servers');
+}
+for(const file of ['Data','Shaders','Source','Valley.tscn','Ember.csproj','project.godot'])copy('game/'+file,path.join(project,file));
+dir(path.join(project,assembly));
+for(const file of fs.readdirSync('game/'+assembly).filter(f=>/\.(dll|json)$/.test(f)))copy('game/'+assembly+'/'+file,path.join(project,assembly,file));
+const deps=JSON.parse(fs.readFileSync(path.join(project,assembly,'Ember.deps.json')));
+assert(!deps.runtimeTarget.name.includes('/'),'Ember must be platform-neutral');
+assert(deps.libraries['GodotSharp/'+meta.godot.version]);
+copy(runtime,path.join(out,'dotnet'));copy(engine,path.join(out,'engine'));
+const start=['@echo off','setlocal','cd /d "%~dp0"','set "DOTNET_ROOT=%~dp0dotnet"','set "DOTNET_ROOT_X64=%DOTNET_ROOT%"','set "PATH=%DOTNET_ROOT%;%PATH%"','start "" "%~dp0engine\\'+path.basename(exe)+'" --path "%~dp0Valley"'];
+fs.writeFileSync(path.join(out,'Ember.cmd'),start.join('\r\n')+'\r\n');
+for(const f of ['dotnet/dotnet.exe','engine/'+path.basename(exe)]){
+ const buf=fs.readFileSync(path.join(out,f));
+ assert.equal(buf.readUInt16LE(buf.readUInt32LE(60)+4),0x8664,'Expected x64 PE binary');
+}
+const dest=path.resolve('build/Ember-Windows-x64.zip');
+const tempZip=path.join(stage,'Ember.zip');
+if(win)run('tar.exe','-a','-cf',tempZip,'-C',stage,'Ember');
+else execFileSync('zip',['-qr',tempZip,'Ember'],{cwd:stage});
+fs.copyFileSync(tempZip,dest);
+console.log('Portable x64 build:',dest);

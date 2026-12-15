@@ -1,0 +1,40 @@
+{
+  "dotnet": {
+    "version": "11.0.101",
+    "url": "https://builds.dotnet.microsoft.com/dotnet/Sdk/11.0.101/dotnet-sdk-11.0.101-osx-arm64.tar.gz",
+    "hash": "17157f56307df0688f6c9fc0d1ef7904288b7c61b61a05c7cd046056aa22ba6421ab4b2f8dd9ad5baba7a4292e80f4a92e0f028c6c57b62d6853d285b5fdfbd1",
+    "algorithm": "sha512"
+  },
+  "godot": {
+    "version": "4.8.0",
+    "url": "https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_mono_macos.arm64.zip",
+    "hash": "71418f020fb7e90fdf87c8ff5c2dc9c260b650bde52fada4ba55d191cb9e6f22",
+    "algorithm": "sha256"
+  },
+  "three": {
+    "version": "0.187.0",
+    "url": "https://registry.npmjs.org/three/-/three-0.187.0.tgz",
+    "algorithm": "sha512",
+    "hash": "422bbb47e0a687c0acb59b18d6e24e4969d595fa3b66d34b57b985f0996d9372c1dc0b43bbd71166572744a90093c638cfa28ac37e73ed8ed4addee3598f1eb4"
+  },
+  "windows": {
+    "runtime": {
+      "version": "11.0.1",
+      "url": "https://builds.dotnet.microsoft.com/dotnet/Runtime/11.0.1/dotnet-runtime-11.0.1-win-x64.zip",
+      "hash": "4c7d4abf3ed22e536e88bdabe2e928eb1fce7ab42166eff8dae0e35634a13d6247a41493bb62cf85173c8ee0f380c28ee73545e976ab2e8373c70c82d362859d",
+      "algorithm": "sha512"
+    },
+    "dotnet": {
+      "version": "11.0.101",
+      "url": "https://builds.dotnet.microsoft.com/dotnet/Sdk/11.0.101/dotnet-sdk-11.0.101-win-x64.zip",
+      "hash": "990af75124d50732a6a9455cef83ed6bdccb47e46a0aec558cddebcc7767efb7e2d84e1464dbf14f9343d00fbbee24ab43d3a82be0752e0736103a6be73d788f",
+      "algorithm": "sha512"
+    },
+    "godot": {
+      "version": "4.8.0",
+      "url": "https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_mono_win64.zip",
+      "hash": "b541d52f0da14d4e568d1bea2a60f3d3d35fd3598d9ccf18c831ba5b276dadf6",
+      "algorithm": "sha256"
+    }
+  }
+}

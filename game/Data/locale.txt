@@ -1,0 +1,187 @@
+K I E S   J E   V O S|P I C K   A   F O X|T O N   R E N A R D
+Rode vos|Red fox|Renard roux
+Vuurvos|Fire fox|Renard de feu
+Fantasievos|Fantasy fox|Renard imaginaire
+Poolvos|Arctic fox|Renard polaire
+Fennek|Fennec|Fennec
+Grijze vos|Gray fox|Renard gris
+Een roestkleurige vacht, donkere poten en een witte staartpunt.|A russet coat, dark paws and a white-tipped tail.|Un pelage roux, des pattes sombres et le bout de la queue blanc.
+Uit de gloeiende staart dwarrelen kleine vonken omhoog.|Tiny sparks drift up from its glowing tail.|De fines étincelles s’envolent de sa queue lumineuse.
+Kleine ronde oren verdwijnen bijna in de dikke wintervacht.|Little round ears hide in a thick winter coat.|Ses petites oreilles rondes se cachent dans sa fourrure d’hiver.
+De grote oren helpen deze kleine woestijnvos om warmte kwijt te raken.|Large ears keep this little desert fox cool.|Ses grandes oreilles aident ce petit renard du désert à se rafraîchir.
+Een donkere streep loopt over de staart van deze behendige klimmer.|A dark stripe runs along this nimble climber’s tail.|Une bande sombre orne la queue de cet agile grimpeur.
+Demomodus|Demo mode|Mode démo
+Zet aan om de vos zelf op pad te laten gaan.|Watch your fox explore on its own.|Laisse ton renard explorer tout seul.
+De vos verkent zelf de drie werelden.|Your fox will explore all three worlds.|Ton renard va explorer les trois mondes.
+Demo starten|Start demo|Lancer la démo
+Verder spelen|Resume|Reprendre
+Spelen|Play|Jouer
+Sleep om te draaien|Drag to rotate|Fais glisser pour tourner
+Enter  ↵|Enter  ↵|Entrée  ↵
+Enter|Enter|Entrée
+DEMO|DEMO|DÉMO
+Esc    Demo stoppen|Esc    Stop demo|Échap    Quitter
+Instellingen   ·   O|Settings   ·   O|Réglages   ·   O
+Volledig scherm   ·   G|Fullscreen   ·   G|Plein écran   ·   G
+Instellingen|Settings|Réglages
+Taal|Language|Langue
+B E S T U R I N G|C O N T R O L S|C O M M A N D E S
+B E E L D|D I S P L A Y|A F F I C H A G E
+G E L U I D|A U D I O|S O N
+T O E T S E N|K E Y S|T O U C H E S
+Bewegen|Move|Déplacement
+Shift om te rennen|Shift to run|Maj pour courir
+Cameragevoeligheid|Camera sensitivity|Sensibilité caméra
+Volledig scherm|Fullscreen|Plein écran
+Automatisch|Automatic|Automatique
+3D-resolutie|3D resolution|Résolution 3D
+Geluid|Sound|Son
+Muziek|Music|Musique
+Omgevingsgeluid|Ambience|Sons ambiants
+Pijltjes|Arrow keys|Flèches
+Aan|On|Oui
+Uit|Off|Non
+Wisselen|Toggle|Basculer
+Ingedrukt houden|Hold|Maintenir
+↑ ↓   Kiezen        ← →   Wijzigen        Esc   Terug|↑ ↓   Select        ← →   Change        Esc   Back|↑ ↓   Choisir        ← →   Modifier        Échap   Retour
+V    Startscherm|V    Start screen|V    Accueil
+Klaar|Done|Terminé
+Onderzoeken|Interact|Interagir
+Roepen|Call|Appeler
+Zitten|Sit|S’asseoir
+Ruiken|Sniff|Flairer
+Stappen|Walk|Marcher
+Springen|Jump|Sauter
+Rennen|Run|Courir
+Rondkijken|Look around|Regarder
+Zoomen|Zoom|Zoom
+Fotomodus|Photo mode|Mode photo
+Spatie|Space|Espace
+Shift|Shift|Maj
+Vos|Fox|Renard
+X    Verder|X    Resume|X    Reprendre
+Kaart|Map|Carte
+Dagboek|Journal|Journal
+Kies een plek om te volgen|Pick a place to track|Choisis une destination
+Stop met volgen|Stop tracking|Arrêter le suivi
+Je schrijft hier iets na je eerste bezoek.|Your first visit will leave a memory here.|Un souvenir apparaîtra ici après ta première visite.
+Reizen|Travel|Voyager
+Fruit|Fruit|Fruits
+Gevonden|Found|Trouvé
+Startplek|Start point|Départ
+Kiezen|Select|Choisir
+Volgen|Track|Suivre
+Terug|Back|Retour
+Buikje|Belly|Ventre
+Energie|Energy|Énergie
+Zonvallei|Sun Valley|Val doré
+Koperwoud|Copperwood|Bois cuivré
+Maanmeer|Moon Lake|Lac lunaire
+GOUDEN UUR|GOLDEN HOUR|HEURE DORÉE
+OCHTENDMIST|MORNING MIST|BRUME DU MATIN
+POOLNACHT|POLAR NIGHT|NUIT POLAIRE
+Alle sporen gevonden|All trails found|Toutes les pistes découvertes
+Open je dagboek met M om verder te reizen.|Open the map with M to travel on.|Ouvre la carte avec M pour voyager.
+Thuis in drie werelden|At home in three worlds|Chez toi dans trois mondes
+Je hebt alle vijftien herinneringen verzameld.|You collected all fifteen memories.|Tu as trouvé les quinze souvenirs.
+Zonvallei verkend|Sun Valley explored|Val doré exploré
+Koperwoud verkend|Copperwood explored|Bois cuivré exploré
+Maanmeer verkend|Moon Lake explored|Lac lunaire exploré
+Alle vijf sporen gevonden. Reis verder met M.|All five trails found. Travel on with M.|Cinq pistes découvertes. Voyage avec M.
+Foto bewaard|Photo saved|Photo enregistrée
+Opslaan mislukt|Could not save|Échec de l’enregistrement
+Pluk een pruim|Pick a plum|Cueille une prune
+Eet bosbessen|Eat blueberries|Mange des myrtilles
+Schud een peer los|Shake down a pear|Fais tomber une poire
+Schud een appel los|Shake down an apple|Fais tomber une pomme
+Proef een framboos|Taste a raspberry|Goûte une framboise
+Eet een kornoelje|Eat a cornelian cherry|Goûte une cornouille
+Proef een kruipbraam|Taste a cloudberry|Goûte une plaquebière
+Buikje vol|Full tummy|Ventre plein
+De rest is voor straks.|Save the rest for later.|Garde le reste pour plus tard.
+Nog niet rijp|Not ripe yet|Pas encore mûr
+Laat de vruchten nog even groeien.|Give the fruit a bit more time.|Laisse les fruits mûrir encore un peu.
+Een knorrend buikje|A rumbling tummy|Un ventre qui gargouille
+Zware pootjes|Tired paws|Pattes fatiguées
+Zoek fruit op de kaart en eet met E.|Find fruit on the map and press E to eat.|Repère les fruits sur la carte et mange avec E.
+Ga zitten met X om uit te rusten.|Press X to sit and rest.|Assieds-toi avec X pour te reposer.
+Natte pootjes|Wet paws|Pattes mouillées
+Ga op de oever zitten.|Sit on the shore.|Assieds-toi sur la rive.
+Zoete bramen|Sweet blackberries|Mûres sucrées
+Snoep van de bramen|Eat blackberries|Goûte les mûres
+Onder de stekels hangen de rijpste vruchten.|The ripest fruit hides beneath the thorns.|Les fruits les plus mûrs se cachent sous les épines.
+Aan de oever|By the lake|Sur la rive
+Drink uit het meer|Drink from the lake|Bois au bord du lac
+Een kring in het water. Even zie je je eigen snuit.|A ripple reveals a glimpse of your snout.|Une onde se forme. Tu aperçois ton museau.
+Geritsel|A rustle|Un bruissement
+Spring in het gras|Pounce in the grass|Bondis dans l’herbe
+Onder je poten schiet een veldmuis haar hol in.|A field mouse darts into its burrow.|Un mulot file dans son terrier sous tes pattes.
+Wintervoorraad|Winter stores|Réserves d’hiver
+Begraaf een bes|Bury a berry|Enterre une baie
+Je onthoudt de geur van deze plek voor later.|You remember the scent of this spot.|Tu gardes en mémoire l’odeur de cet endroit.
+Veilig thuis|Safe at home|Bien au chaud
+Kruip in je hol|Crawl into your den|Entre dans ton terrier
+Je staart past precies over je neus.|Your tail fits snugly over your nose.|Ta queue recouvre tout juste ton museau.
+Rozenbottels|Rose hips|Cynorhodons
+Proef een rozenbottel|Taste a rose hip|Goûte un cynorhodon
+Langs de bosrand hangen de vruchten vol dauw.|Dew coats the fruit at the forest edge.|La rosée couvre les fruits à la lisière du bois.
+Bronwater|Spring water|Eau de source
+Drink bij de bron|Drink from the spring|Bois à la source
+De mist trekt op. Je oren draaien naar de overkant.|The mist lifts. Your ears turn to the far bank.|La brume se lève. Tes oreilles se tournent vers l’autre rive.
+Bladerritsel|Rustling leaves|Feuilles froissées
+Duik in de bladeren|Dive into the leaves|Plonge dans les feuilles
+Een wolk koperkleurige bladeren stuift omhoog.|Copper leaves fly into the air.|Un nuage de feuilles cuivrées s’envole.
+Eikenwortels|Oak roots|Racines de chêne
+Verstop je buit|Hide your find|Cache ton butin
+Je duwt met je neus het laatste blad op zijn plek.|You nudge the last leaf into place.|Tu pousses la dernière feuille du museau.
+De oude burcht|The old den|Le vieux terrier
+Rust onder de wortels|Rest under the roots|Repose-toi sous les racines
+Onder de eik ruikt het naar droge aarde.|The oak smells of dry earth.|Sous le chêne, la terre sent bon.
+Rode vossenbes|Lingonberry|Airelle rouge
+Zoek onder de sneeuw|Search under the snow|Fouille sous la neige
+Onder het ijs is de schil nog rood.|The berry is still red beneath the ice.|Sous la glace, la peau du fruit est encore rouge.
+Smeltwater|Meltwater|Eau de fonte
+Drink tussen de schotsen|Drink among the ice floes|Bois entre les glaçons
+Een dun stroompje zoekt zijn weg over het ijs.|A trickle finds a path across the ice.|Un filet d’eau serpente sur la glace.
+Onder de sneeuw|Under the snow|Sous la neige
+Maak een muizensprong|Pounce like a fox|Bondis sur la piste
+Je oren hoorden precies waar het bewoog.|Your ears pinpointed the faintest movement.|Tes oreilles ont repéré le moindre mouvement.
+Geheim plekje|Secret spot|Cachette secrète
+Graaf een kuiltje|Dig a little hole|Creuse un petit trou
+De eerste vlokken wissen je sporen alweer uit.|The first flakes already cover your tracks.|Les premiers flocons effacent déjà tes traces.
+Winternest|Winter nest|Nid d’hiver
+Rol je op|Curl up|Roule-toi en boule
+Het noorderlicht danst boven je hol.|The northern lights dance above your den.|Une aurore boréale danse au-dessus de ton terrier.
+Pauze|Pause|Pause
+Besturing|Controls|Commandes
+Beeld|Display|Affichage
+Geluid aan|Sound on|Activer le son
+Geluid uit|Sound off|Couper le son
+Kies je vos　 ↑ ↓|Pick a fox　 ↑ ↓|Ton renard　 ↑ ↓
+Klaar ×|Done ×|Terminé ×
+Verder ×|Resume ×|Reprendre ×
+Esc　 Demo stoppen|Esc　 Stop demo|Échap　 Quitter
+↑ ↓　Kiezen　　　 ← →　Wijzigen　　　 Esc　Terug|↑ ↓　Select　　　 ← →　Change　　　 Esc　Back|↑ ↓　Choisir　　　 ← →　Modifier　　　 Échap　Retour
+V　 Startscherm|V　 Start screen|V　 Accueil
+O　 Instellingen|O　 Settings|O　 Réglages
+V · Kies vos of demo　 M · Dagboek　 P · Fotomodus　 Enter · Foto bewaren|V · Fox or demo　 M · Journal　 P · Photo mode　 Enter · Save photo|V · Renard ou démo　 M · Journal　 P · Mode photo　 Entrée · Enregistrer
+Beweeg met WASD en draai met ← →.|Move with WASD and turn with ← →.|Utilise WASD pour marcher et ← → pour tourner.
+Beweeg met de pijltjes of WASD.|Move with the arrow keys or WASD.|Utilise les flèches ou WASD pour marcher.
+Kijk rond met de muis of J en L. Zoom met het scrollwiel.|Look around with the mouse or J and L. Scroll to zoom.|Regarde autour avec la souris ou J et L. Zoome avec la molette.
+Druk op Shift om te wisselen tussen stappen en rennen.|Press Shift to switch between walking and running.|Appuie sur Maj pour marcher ou courir.
+Houd Shift ingedrukt om te rennen.|Hold Shift to run.|Maintiens Maj pour courir.
+Spring met spatie. Ruik met F en onderzoek met E.|Jump with Space. Sniff with F and interact with E.|Saute avec Espace. Flaire avec F et interagis avec E.
+Alle sporen gevonden. Reis verder met M.|All trails found. Travel on with M.|Toutes les pistes découvertes. Voyage avec M.
+Geel gras|Yellow grass|Herbes dorées
+Onder het bladerdak|Under the canopy|Sous la canopée
+Licht op het ijs|Light on ice|Lumière sur la glace
+volgende|next|suivant
+vorige|previous|précédent
+Benchmark starten|Start benchmark|Lancer le test
+Benchmark|Benchmark|Performances
+Esc    Stoppen|Esc    Stop|Échap    Arrêter
+Gemiddeld|Average|Moyenne
+Trage frames|Slow frames|Images lentes
+Aanbevolen|Recommended|Recommandé
+Het advies houdt rekening met de zwaarste wereld. Trage frames toont de laagste snelheid op de grens van de traagste 5%.|The recommendation includes the most demanding world. Slow frames shows the lowest rate at the slowest 5% threshold.|Le conseil tient compte du monde le plus exigeant. Images lentes indique la cadence minimale au seuil des 5 % les plus lentes.
+Advies toepassen|Apply recommendation|Appliquer le conseil

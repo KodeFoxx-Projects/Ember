@@ -1,0 +1,380 @@
+using Godot;
+using System;
+using static System.MathF;
+namespace kf.ember.game;
+
+public partial class Valley : Node3D
+{
+    internal Camera3D cam = null!;
+    private float yaw, pitch=.09f, distance=5.24f, angle=-.95f, stride, lift, vy, sniff, act, rest, speed, idle, orbit;
+    private Vector2 location=new(0,13),vel;
+    internal float tick, messageTimer, hintTimer=12;
+    internal int memories, nearest=-1, target=-1, action=-1;
+    internal bool journal, photo, muted, capturing;
+    internal string message="", line="";
+    private static readonly string[] Foliage=["plant","grass"];
+    private int frame=-180;
+    private string? captureDir;
+    private static float Smooth(float a,float b,float f)=>a+(b-a)*Mathf.Clamp(f,0,1);
+    private static bool Down(Key key)=>Input.IsPhysicalKeyPressed(key)||key==Key.Shift&&Input.IsKeyPressed(key);
+    internal int Score(int id)=>System.Numerics.BitOperations.PopCount((uint)(memories>>(id*5))&31);
+    internal bool Done(int i)=>(memories&(1<<(5*world+i)))!=0;
+    internal Vector2 Pos=>location;
+    internal float Facing=>yaw;
+    internal bool Tracking=>sniff>0 && target!=-1;
+    internal bool Sleeping=>rest>0;
+    internal float DistanceTo(int i)=>location.DistanceTo(new Vector2(places[i].X,places[i].Z));
+    public override void _Ready(){
+        GetTree().AutoAcceptQuit=false;
+        if(FileAccess.FileExists("res://Ember.icns"))
+            DisplayServer.SetNativeIcon(ProjectSettings.GlobalizePath("res://Ember.icns"));
+        var args=OS.GetCmdlineUserArgs();
+        capturing=args.Length>=2&&args[0]=="--capture";
+        if(capturing){
+            captureDir=args[1];
+            reel=args.Length>2&&args[2]=="--reel";
+        }
+        if(!capturing)ReadSave();
+        Resolution();
+        cam=new Camera3D{Fov=54,Near=.045f,Far=230,Current=true};
+        AddChild(cam);
+        Enter(world);
+        fox=Math.Max(0,Array.FindIndex(foxes,p=>p.Id==chosenId));
+        SetupUi();
+        OpenDen(false);
+        if(reel)StartReel();
+    }
+    private void Enter(int id){
+        LoadLand(id);
+        location=new(0,13);vel=Vector2.Zero;
+        angle=-.95f;pitch=.09f;yaw=0;distance=5.24f;
+        orbit=lift=vy=stride=sniff=rest=act=speed=idle=messageTimer=0;
+        nearest=target=action=-1;
+        journal=photo=false;hintTimer=12;cam.Attributes=null;
+        ResetMotion();ResetLife();
+        UpdatePose(0);Camera(1);
+        SetupEffects();UpdateHarvest();
+        Music();
+    }
+    private string? chosenId;
+    private void ReadSave(){
+        var file=new ConfigFile();
+        if(file.Load("user://journal.cfg")!=Error.Ok)return;
+        ReadConfig(file);
+    }
+    private void ReadConfig(ConfigFile file){
+        memories=file.GetValue("fox","memories",0).AsInt32()&32767;
+        world=Math.Clamp(file.GetValue("fox","world",0).AsInt32(),0,2);
+        muted=file.GetValue("fox","muted",false).AsBool();
+        int Level(string key,int fallback,int low,int high)=>Math.Clamp(file.GetValue("settings",key,fallback).AsInt32(),low,high);
+        language=Level("language",0,0,2);
+        energy=Level("energy",100,0,100);food=Level("food",92,0,100);
+        chosenId=file.GetValue("fox","id","red").AsString();
+        wasd=file.GetValue("settings","wasd",false).AsBool();
+        toggleRun=file.GetValue("settings","toggleRun",false).AsBool();
+        musicLevel=Level("music",8,0,10);ambientLevel=Level("ambient",8,0,10);
+        sensitivity=Level("sensitivity",5,1,10);quality=Level("quality",3,0,3);
+        if(file.GetValue("settings","fullscreen",false).AsBool())FullscreenMode(true);
+    }
+    private void Save(){
+        if(!capturing)JournalConfig().Save("user://journal.cfg");
+    }
+    private ConfigFile JournalConfig(){
+        var file=new ConfigFile();file.SetValue("fox","memories",demo?beforeDemo.Memories:memories);
+        file.SetValue("fox","world",demo?beforeDemo.World:world);file.SetValue("fox","muted",muted);
+        file.SetValue("fox","id",foxes[fox].Id);
+        file.SetValue("settings","language",language);
+        file.SetValue("settings","energy",(int)Round(energy));file.SetValue("settings","food",(int)Round(food));
+        file.SetValue("settings","wasd",wasd);file.SetValue("settings","toggleRun",toggleRun);
+        file.SetValue("settings","music",musicLevel);file.SetValue("settings","ambient",ambientLevel);
+        file.SetValue("settings","quality",quality);file.SetValue("settings","sensitivity",sensitivity);
+        file.SetValue("settings","fullscreen",Fullscreen);
+        return file;
+    }
+    private void Say(string title,string subtitle,float secs=4){
+        message=title;line=subtitle;messageTimer=secs;
+    }
+    private void Sniff(){
+        if(rest>0||act>0)return;pin=-1;
+        target=-1;
+        for(int i=0;i<5;i++)
+            if(!Done(i)&&(target<0||DistanceTo(i)<DistanceTo(target)))target=i;
+        sniff=8;
+        if(target<0)Say("Alle sporen gevonden","Open je dagboek met M om verder te reizen.");
+        else {messageTimer=0;Chime(0);}
+    }
+    private void Interact(){
+        if(act>0||lift>0||coil>0||rest>0)return;
+        if(!demo&&nearPlant!=null&&nearest<0){Pick(nearPlant);return;}
+        if(nearest<0){Talk(false);return;}
+        action=nearest;sniff=0;act=1.6f;
+        if(action==0&&!Pick(sites[0]))return;
+        if(action==pin)pin=-1;
+        angle=Atan2(location.X-places[action].X,location.Y-places[action].Z);
+        if(action==2){pounceStart=location;launch=6.1f;coil=.23f;Flee();}
+        if(action==1){Foley("splash");Droplets(places[1]);}
+        if(action==3)Scatter(places[3]);
+        if(action==4){rest=5;act=4;}
+        bool fresh=!Done(action);memories|=1<<(world*5+action);
+        if(!demo)Save();
+        Chime(action+1);
+        if(demo)Say(entries[action][0],entries[action][2],action==4?5:3.38f);
+        else if(fresh&&memories==32767)Say("Thuis in drie werelden","Je hebt alle vijftien herinneringen verzameld.",7);
+        else if(fresh&&Score(world)==5)Say(worldName+" verkend","Alle vijf sporen gevonden. Reis verder met M.",6);
+        else Say(entries[action][0],entries[action][2],4.6f);
+    }
+    internal void Command(Key key){
+        if(OverlayKey(key))return;
+        if(zen){
+            if(key is Key.X or Key.Escape or Key.Space){Sit(false);return;}
+            if(key==Key.T){Talk();return;}
+            if(key is Key.M or Key.Tab)Sit(false);else return;
+        }
+        if(key is Key.Equal or Key.Plus or Key.KpAdd or Key.Minus or Key.KpSubtract && !journal){
+            ZoomBy(key is Key.Minus or Key.KpSubtract?.65f:-.65f);return;
+        }
+        if(key is Key.M or Key.Escape or Key.Tab){
+            if(photo)photo=false;
+            else {journal=!journal;if(journal)OpenAtlas();}
+            return;
+        }
+        if(journal){
+            if(key is Key.Key1 or Key.Key2 or Key.Key3){Enter((int)key-(int)Key.Key1);Save();}
+            if(key==Key.R){Enter(world);Save();}
+            if(key==Key.Up)row=(row+4)%5;
+            if(key==Key.Down)row=(row+1)%5;
+            if(key==Key.Enter)Mark(row);
+            return;
+        }
+        if(key==Key.P){photo=!photo;return;}
+        if(photo){if(key==Key.Enter)TakePhoto();return;}
+        if(key==Key.F)Sniff();
+        if(key==Key.E)Interact();
+        if(key==Key.T)Talk();
+        if(key==Key.X&&act<=0&&lift==0&&coil==0)Sit(true);
+        if(key==Key.Space&&lift==0&&act<=0&&coil<=0&&impact<.19f){
+            launch=5.36f*Condition;coil=.13f;
+            energy=Max(0,energy-.7f);
+        }
+    }
+    public override void _Input(InputEvent e){
+        if(e is InputEventKey {Pressed:true,Echo:false} k){
+            Key key=k.Keycode is Key.M or Key.Plus or Key.Minus?k.Keycode:k.PhysicalKeycode;
+            Command(key);
+        }
+        bool free=!settings&&!choosing&&!demo&&!journal&&!zen;
+        if(free&&e is InputEventMagnifyGesture pinch)ZoomBy((1-pinch.Factor)*distance);
+        if(free&&e is InputEventPanGesture pan)ZoomBy(pan.Delta.Y*.19f);
+        if(e is InputEventMouseButton {Pressed:true} b){
+            if(b.ButtonIndex==MouseButton.Left&&ClickHud(b.Position))return;
+            if(free&&b.ButtonIndex is MouseButton.WheelDown or MouseButton.WheelUp)
+                ZoomBy((b.ButtonIndex==MouseButton.WheelUp?-.4f:.4f)*Math.Clamp(b.Factor,.15f,3));
+        }
+        if(!settings&&!demo&&!journal&&!zen&&e is InputEventMouseMotion m&&(m.ButtonMask&(MouseButtonMask.Left|MouseButtonMask.Right))!=0){
+            if(choosing){spin+=m.Relative.X*.008f;return;}
+            yaw-=m.Relative.X*.001f*sensitivity;pitch=Math.Clamp(pitch+m.Relative.Y*.0008f*sensitivity,-.21f,1.15f);orbit=1.65f;
+        }
+    }
+    public override void _Process(double delta){
+        Adapt(delta);
+        float dt=Min((float)delta,.05f);
+        if(capturing&&demo&&!benchmark)dt=.05f;
+        if(capturing&&frame>=225&&!benchmark)dt=.04f;
+        if(reel)dt=1f/25;
+        if(!settings&&choosing)ShowFox(dt);
+        else if(!settings&&!journal){
+            if(!photo){
+                tick+=dt;
+                AdvanceTimers(dt);
+            }
+            if(benchmark)BenchmarkFrame(dt);
+            else if(demo)Tour(dt);
+            else if(zen){
+                zenAge+=dt;
+                if(Down(Key.Up)||Down(Key.Down)||Down(Key.W)||Down(Key.S)||Down(Key.A)||Down(Key.D)||Down(Key.Left)||Down(Key.Right))Sit(false);
+            }else if(reel)MoveInput(dt,ReelInput);else Move(dt);
+            if(choosing){ShowFox(0);RefreshHud();return;}
+            if(!photo)LifeStep(dt);
+            UpdatePose(photo?0:dt);Camera(dt);Effects(dt);
+            if(!photo)UpdateHarvest();
+            SparksAtTail(tick);
+        }
+        foreach(string kind in Foliage){
+            materials[kind].SetShaderParameter("fox_pos",actor.Position);
+            materials[kind].SetShaderParameter("mouse_pos",mouse.Position);
+        }
+        materials["tree"].SetShaderParameter("fox_pos",actor.Position);
+        materials["ground"].SetShaderParameter("fox_pos",actor.Position);
+        MixAudio(dt);RefreshHud();
+        if(capturing){
+            try{if(reel)ReelFrame();else Capture();}
+            catch(Exception e){GD.PushError(e.ToString());GetTree().Quit(1);}
+        }
+    }
+    public override void _Notification(int what){
+        if(what==NotificationWMCloseRequest){Save();Finish();}
+    }
+    private bool closing;
+    private async void Finish(){
+        if(closing)return;
+        closing=true;
+        SetProcess(false);SetProcessInput(false);
+        var tree=GetTree();
+        foreach(var player in new[]{music,air,water,bells,river,den,strings,voice,foley}){
+            player.Stop();player.Stream=null;player.QueueFree();
+        }
+        // Wait until the stopped players have left the tree before draining the audio mix.
+        await ToSignal(tree,SceneTree.SignalName.ProcessFrame);
+        await ToSignal(tree.CreateTimer(.36),SceneTreeTimer.SignalName.Timeout);
+        tree.Quit();
+    }
+    private void AdvanceTimers(float dt){
+        if(!demo&&!zen)worldTime+=dt;
+        calling=Max(0,calling-dt);whine=Max(0,whine-dt);
+        if(picking!=null&&act<=dt){picking=null;}
+        sniff=Max(0,sniff-dt);act=Max(0,act-dt);rest=Max(0,rest-dt);
+        messageTimer=Max(0,messageTimer-dt);hintTimer=Max(0,hintTimer-dt);orbit-=dt;
+    }
+    private void TakePhoto(){
+        string path=ProjectSettings.GlobalizePath("user://Ember-"+DateTime.Now.ToString("yyyyMMdd-HHmmss")+".png");
+        var result=GetViewport().GetTexture().GetImage().SavePng(path);
+        photo=false;Say(result==Error.Ok?"Foto bewaard":"Opslaan mislukt",path,5);
+    }
+    private void Verify(){
+        // Use the real action handlers, with saving disabled in capture mode.
+        void Require(bool ok,string part){
+            if(!ok){GD.PushError("Ember test failed: "+part);GetTree().Quit(1);}
+        }
+        Require(Done(0),"first encounter");
+        memories=0;
+        for(int id=0;id<3;id++){
+            Command(Key.M);
+            Command((Key)((int)Key.Key1+id));
+            Require(world==id&&!journal,"travel");
+            Command(Key.Space);for(int j=0;j<5;j++)Move(.04f);
+            Require(lift>0,"jump");
+            for(int t=0;t<45;t++)Move(.04f);
+            Require(lift==0,"landing");
+            for(int i=0;i<5;i++){
+                Command(Key.F);
+                Require(Tracking&&!Done(target),"scent");
+                int goal=target;
+                var point=places[goal];
+                Require(Abs(Height(point.X,point.Z)-point.Y)<.008f,"ground");
+                location=new(point.X,point.Z+.8f);
+                Move(.016f);
+                Require(nearest==goal,"proximity");
+                Command(Key.E);
+                Require(Done(goal)&&Score(id)==i+1,"memory");
+                for(int t=0;t<127;t++){AdvanceTimers(.04f);Move(.04f);}
+            }
+            Command(Key.F);Require(!Tracking,"completed world");
+        }
+        Require(memories==32767,"all worlds");
+        GD.Print("Ember test: 3 worlds, 15 memories, scent, jump, landing and terrain OK.");
+    }
+    private void VerifyControls(){
+        if(!choosing||wasd||toggleRun)throw new InvalidOperationException("Incorrect defaults");
+        Command(Key.Key1);Command(Key.Enter);
+        var original=location;
+        for(int i=0;i<32;i++)MoveInput(.016f,k=>k==Key.Right);
+        float walk=speed;
+        if(location.X<=original.X||yaw>-.85f||walk<3)throw new InvalidOperationException("Right arrow did not move fox");
+        for(int i=0;i<32;i++)MoveInput(.016f,k=>k is Key.Right or Key.Shift);
+        if(speed<walk*1.9f)throw new InvalidOperationException("Hold Shift failed");
+        Command(Key.O);Adjust(0,1);Adjust(1,1);Adjust(4,1);
+        if(!settings||!wasd||!toggleRun||quality!=0)throw new InvalidOperationException("Options failed");
+        var pausedAt=location;
+        Command(Key.Escape);Command(Key.Shift);
+        MoveInput(.016f,k=>k is Key.Left or Key.D);
+        if(!running||location==pausedAt)throw new InvalidOperationException("Alternate keys failed");
+        Command(Key.O);Adjust(0,-1);Adjust(1,-1);Adjust(4,-1);Command(Key.Escape);
+        location=original;vel=Vector2.Zero;speed=0;yaw=0;angle=-.95f;stride=0;ResetMotion();
+        GD.Print("Ember test: arrows, Shift, WASD, toggle run and resolution settings OK.");
+    }
+    private void VerifyDemo(){
+        int savedWorld=beforeDemo.World;
+        if(!demo||!showDemo)throw new InvalidOperationException("Demo did not start");
+        int visits=0;
+        for(int i=0;i<5600&&visits<3;i++){
+            int old=world;
+            AdvanceTimers(.05f);Tour(.05f);
+            if(old!=world)visits++;
+            if(stop>0&&Score(world)!=stop)throw new InvalidOperationException("Demo missed a stop");
+        }
+        Command(Key.Escape);
+        if(!choosing||demo||world!=savedWorld||memories!=beforeDemo.Memories||location!=beforeDemo.Place||visits!=3)
+            throw new InvalidOperationException("Demo did not return to journal");
+        GD.Print("Ember test: autoplay returned after 3 worlds and restored personal progress.");
+    }
+    private float fullWait;
+    private void Capture(){
+        frame++;
+        if(frame<0){
+            if(frame==-63){
+                Command(Key.O);
+                if(!settings||!demo)throw new InvalidOperationException("Demo settings unavailable");
+                Command(Key.Escape);
+            }
+            if(frame==-45){
+                for(int i=0;i<19;i++){AdvanceTimers(.05f);Tour(.05f);}
+            }
+            if(frame is -160 or -144 or -128 or -112 or -96 or -80 or -42 or -12){
+                var name=frame<=-96?Featured.Id:frame==-80?"settings":frame==-42?"demo":"demo-action";
+                var result=GetViewport().GetTexture().GetImage().SavePng($"{captureDir}/{name}.png");
+                GD.Print($"Ember test: {name} {result}");
+                if(frame<-96)Command(Key.Down);
+                else if(frame==-96)Command(Key.O);
+                else if(frame==-80){
+                    Command(Key.Escape);Command(Key.Key2);Command(Key.D);Command(Key.Enter);
+                }
+                else if(frame==-12){
+                    VerifyDemo();
+                    VerifyControls();
+                }
+            }
+            return;
+        }
+
+        if(frame is 35 or 61 or 87 or 113 or 139 or 170 or 192 or 225){
+            string file=$"{captureDir}/view{frame}.png";
+            var result=GetViewport().GetTexture().GetImage().SavePng(file);
+            GD.Print($"{file}: {result}, FPS {Engine.GetFramesPerSecond()}");
+            if(frame==35){photo=true;yaw=angle+2.56f;distance=2.49f;pitch=.12f;}
+            if(frame==61)Enter(1);
+            if(frame==87)Enter(2);
+            if(frame==113)Command(Key.M);
+            if(frame==139){journal=false;Sniff();}
+            if(frame==170){
+                location=new(places[0].X,places[0].Z+1.46f);Move(.016f);
+                Interact();
+            }
+            if(frame==192){Verify();Enter(0);photo=true;distance=4.23f;yaw=-.28f;pitch=.03f;}
+            if(frame==225)StartFieldTest();
+        }
+        if(frame>225&&frame<=458)FieldTest();
+        if(frame==459){OpenDen(true);Command(Key.K);return;}
+        if(frame>459&&benchmark)return;
+        if(frame>459&&report){
+            if(fps[0]<=0||fps[1]<=0||fps[2]<=0||!choosing||demo)throw new InvalidOperationException("Benchmark samples");
+            if(fullWait++<12)return;
+            GetViewport().GetTexture().GetImage().SavePng($"{captureDir}/benchmark.png");
+            Command(Key.Enter);
+            if(quality!=recommended||report)throw new InvalidOperationException("Recommendation");
+            if(Recommend([70,62,43],[46,42,21])!=1||Recommend([61,60,59],[52,51,50])!=2)throw new InvalidOperationException("Benchmark selection");
+            Command(Key.K);Command(Key.Escape);
+            if(benchmark||!choosing)throw new InvalidOperationException("Cancel benchmark");
+            GD.Print("Ember test: benchmark, recommendation and cancellation OK.");
+            Command(Key.G);fullWait=0;return;
+        }
+        if(frame>459){
+            fullWait+=(float)GetProcessDeltaTime();
+            if(frame<483||fullWait<1.1f)return;
+            if(!Fullscreen)throw new InvalidOperationException("Fullscreen did not activate");
+            GD.Print("Ember test: fullscreen "+GetWindow().Size);
+            Command(Key.G);
+            capturing=false;
+            Finish();
+        }
+    }
+}

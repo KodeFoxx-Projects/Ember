@@ -1,0 +1,140 @@
+using Godot;
+using System;
+using System.Collections.Generic;
+using static System.MathF;
+namespace kf.ember.game;
+
+public partial class Valley
+{
+    internal bool benchmark,report;
+    internal int stage,recommended;
+    internal float progress;
+    internal Vector2I testSize;
+    internal readonly float[] fps=new float[3],slow=new float[3];
+    private readonly List<float> samples=[];
+    private readonly float[] worst=new float[3];
+    private int selection;
+    private const float Warmup=1.4f,Measure=4.2f;
+    private double stageTime;
+    private ulong stamp;
+    internal static readonly float[] Scales=[.67f,.83f,1];
+    internal static string Percent(int i)=>Round(Scales[i]*100)+"%";
+    private void StartBenchmark(){
+        // Borrow the demo controller. The profile and save file are never changed by a trial.
+        beforeDemo=(world,memories,location,angle,yaw,pitch,distance);
+        selection=preview;choosing=report=false;demo=benchmark=true;
+        ApplyFox(selection);cam.Attributes=null;cam.HOffset=0;cam.Fov=54;
+        ResetTrials();
+    }
+    private void ResetTrials(){
+        testSize=GetWindow().Size;
+        Array.Clear(fps);Array.Fill(worst,float.MaxValue);Array.Fill(slow,float.MaxValue);
+        stage=0;progress=0;
+        BeginTrial();
+    }
+    private void BeginTrial(){
+        int id=stage/3;
+        BeginTour(id,stage%3==0);
+        ApplyFox(selection);samples.Clear();
+        pauseAtStop=.35f;stageTime=0;stamp=0;
+        GetViewport().Scaling3DScale=Scales[2-stage%3];
+        ResetMotion();UpdatePose(0);Camera(1);
+    }
+    private static int Recommend(float[] mean,float[] low){
+        for(int i=2;i>=0;i--)if(mean[i]>=55&&low[i]>=40)return i;
+        // A CPU-bound scene can make all three trials similar. Prefer detail within 5% of the fastest.
+        float best=0;int choice=0;
+        for(int i=0;i<3;i++){
+            float score=Min(mean[i],low[i]*1.3f);
+            if(score>=best*.95f){best=Max(best,score);choice=i;}
+        }
+        return choice;
+    }
+    private void BenchmarkFrame(float dt){
+        if(!capturing&&!GetWindow().HasFocus()){stamp=0;return;}
+        if(testSize!=GetWindow().Size){ResetTrials();return;}
+        ulong now=Time.GetTicksUsec();
+        if(stamp==0){stamp=now;return;}
+        float interval=(now-stamp)*.000001f;stamp=now;
+        if(interval<=0)return;
+        stageTime+=interval;
+        if(stageTime>Warmup)samples.Add(interval);
+        progress=(stage+Min(1,(float)stageTime/(Warmup+Measure)))/9;
+        // A slow frame must cover the same distance as several fast ones.
+        float remaining=Min(interval,1);
+        while(remaining>0){float step=Min(.05f,remaining);Tour(step);remaining-=step;}
+        if(stageTime<Warmup+Measure)return;
+        int i=2-stage%3;
+        samples.Sort();
+        float total=0;foreach(float d in samples)total+=d;
+        float rate=samples.Count/Max(total,.001f);
+        fps[i]+=rate/3;
+        worst[i]=Min(worst[i],rate);
+        slow[i]=Min(slow[i],1/samples[(int)((samples.Count-1)*.95f)]);
+        if(++stage<9){BeginTrial();return;}
+        recommended=Recommend(worst,slow);
+        GD.Print($"Ember benchmark {testSize}: 67% {fps[0]:F1}, 83% {fps[1]:F1}, 100% {fps[2]:F1} FPS, recommended {Percent(recommended)}");
+        StopBenchmark();report=true;
+    }
+    private void StopBenchmark(){
+        benchmark=false;Resolution();OpenDen(canResume);Select(selection);
+    }
+    private bool BenchmarkKey(Key key){
+        if(report){
+            if(key is Key.Enter or Key.KpEnter or Key.Space){
+                quality=recommended;Resolution();Save();report=false;
+            }
+            if(key==Key.Escape)report=false;
+            if(key==Key.K)StartBenchmark();
+            return true;
+        }
+        if(benchmark){
+            if(key==Key.Escape)StopBenchmark();
+            return true;
+        }
+        if(choosing&&key==Key.K){StartBenchmark();return true;}
+        return false;
+    }
+}
+public partial class Hud
+{
+    private void Performance(){
+        if(!Game.report){
+            Panel(48,39,563,117,Fade(Ink,.89f),21);
+            Text("Benchmark",75,81,27,Paper,false,true);
+            Text((Game.stage+1)+" / 9",272,79,20,Gold);
+            Text(Valley.Percent(2-Game.stage%3),535,79,20,Gold,true);
+            Text(Game.worldName,75,111,19,Dim);
+            Panel(75,130,505,6,Fade(Paper,.18f),3);
+            Panel(75,130,Max(1,505*Game.progress),6,Gold,3);
+            Panel(w-275,h-93,226,52,Fade(Ink,.73f),24);
+            Text("Esc    Stoppen",w-162,h-60,20,Paper,true);
+            UtilityButtons();return;
+        }
+        DrawRect(new Rect2(0,0,w,h),Fade(new Color("031416"),.67f));
+        float x=cx-404,y=cy-318;
+        Panel(x,y,808,636,Fade(Ink,.99f),26);
+        Text("Benchmark",x+50,y+79,48,Paper,false,true);
+        Text(Game.testSize.X+" × "+Game.testSize.Y,x+649,y+72,20,Dim,true);
+        Text("3D-resolutie",x+69,y+143,19,Dim);
+        Text("Gemiddeld",x+340,y+143,19,Dim,true);
+        Text("Trage frames",x+533,y+143,19,Dim,true);
+        for(int i=0;i<3;i++){
+            float a=y+161+(2-i)*64;
+            bool pick=Game.recommended==i;
+            Panel(x+47,a,714,56,pick?new Color("36594b"):new Color("1c3431"),10);
+            Text(Valley.Percent(i),x+70,a+36,22,pick?Gold:Paper);
+            Text(Game.fps[i].ToString("F1")+" fps",x+340,a+36,21,Paper,true);
+            Text(Game.slow[i].ToString("F1")+" fps",x+533,a+36,21,Paper,true);
+            if(pick)Gem(x+722,a+28,11,Gold,true);
+        }
+        Text("Aanbevolen",x+50,y+402,30,Gold,false,true);
+        Text(Valley.Percent(Game.recommended),x+342,y+402,30,Gold,false,true);
+        DrawMultilineString(sans,new(x+50,y+449),Game.Tr("Het advies houdt rekening met de zwaarste wereld. Trage frames toont de laagste snelheid op de grens van de traagste 5%."),HorizontalAlignment.Left,704,19,3,Dim);
+        Panel(x+47,y+527,249,67,Over(x+47,y+527,249,67)?Moss:new Color("1e3733"),16);
+        Text("Terug",x+171,y+569,22,Paper,true);
+        Panel(x+320,y+527,441,67,Over(x+320,y+527,441,67)?Paper:Gold,16);
+        Text("Advies toepassen",x+540,y+569,23,Ink,true,false,false);
+        UtilityButtons();
+    }
+}
