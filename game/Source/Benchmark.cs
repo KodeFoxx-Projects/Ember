@@ -14,6 +14,8 @@ public partial class Valley
     private readonly List<float> samples=[];
     private readonly float[] worst=new float[3];
     private int selection;
+    private int DetailLevel=>GetViewport().Scaling3DScale switch{<.74f=>0,<.92f=>1,_=>2};
+    private const int Trials=RegionCount*3;
     private const float Warmup=1.4f,Measure=4.2f;
     private double stageTime;
     private ulong stamp;
@@ -22,7 +24,7 @@ public partial class Valley
     private void StartBenchmark(){
         // Borrow the demo controller. The profile and save file are never changed by a trial.
         beforeDemo=(world,memories,location,angle,yaw,pitch,distance);
-        selection=preview;choosing=report=false;demo=benchmark=true;
+        savedSky=weatherClock;selection=preview;choosing=report=false;demo=benchmark=true;
         ApplyFox(selection);cam.Attributes=null;cam.HOffset=0;cam.Fov=54;
         ResetTrials();
     }
@@ -34,6 +36,7 @@ public partial class Valley
     }
     private void BeginTrial(){
         int id=stage/3;
+        weatherClock=fallDistance=0;lightAt=-1;windTravel=Vector2.Zero;
         BeginTour(id,stage%3==0);
         ApplyFox(selection);samples.Clear();
         pauseAtStop=.35f;stageTime=0;stamp=0;
@@ -59,7 +62,7 @@ public partial class Valley
         if(interval<=0)return;
         stageTime+=interval;
         if(stageTime>Warmup)samples.Add(interval);
-        progress=(stage+Min(1,(float)stageTime/(Warmup+Measure)))/9;
+        progress=(stage+Min(1,(float)stageTime/(Warmup+Measure)))/Trials;
         // A slow frame must cover the same distance as several fast ones.
         float remaining=Min(interval,1);
         while(remaining>0){float step=Min(.05f,remaining);Tour(step);remaining-=step;}
@@ -68,10 +71,10 @@ public partial class Valley
         samples.Sort();
         float total=0;foreach(float d in samples)total+=d;
         float rate=samples.Count/Max(total,.001f);
-        fps[i]+=rate/3;
+        fps[i]+=rate/RegionCount;
         worst[i]=Min(worst[i],rate);
         slow[i]=Min(slow[i],1/samples[(int)((samples.Count-1)*.95f)]);
-        if(++stage<9){BeginTrial();return;}
+        if(++stage<Trials){BeginTrial();return;}
         recommended=Recommend(worst,slow);
         GD.Print($"Ember benchmark {testSize}: 67% {fps[0]:F1}, 83% {fps[1]:F1}, 100% {fps[2]:F1} FPS, recommended {Percent(recommended)}");
         StopBenchmark();report=true;
@@ -102,7 +105,7 @@ public partial class Hud
         if(!Game.report){
             Panel(48,39,563,117,Fade(Ink,.89f),21);
             Text("Benchmark",75,81,27,Paper,false,true);
-            Text((Game.stage+1)+" / 9",272,79,20,Gold);
+            Text((Game.stage+1)+" / "+(Valley.RegionCount*3),272,79,20,Gold);
             Text(Valley.Percent(2-Game.stage%3),535,79,20,Gold,true);
             Text(Game.worldName,75,111,19,Dim);
             Panel(75,130,505,6,Fade(Paper,.18f),3);
@@ -116,7 +119,7 @@ public partial class Hud
         Panel(x,y,808,636,Fade(Ink,.99f),26);
         Text("Benchmark",x+50,y+79,48,Paper,false,true);
         Text(Game.testSize.X+" × "+Game.testSize.Y,x+649,y+72,20,Dim,true);
-        Text("3D-resolutie",x+69,y+143,19,Dim);
+        Text("Beeldkwaliteit",x+69,y+143,19,Dim);
         Text("Gemiddeld",x+340,y+143,19,Dim,true);
         Text("Trage frames",x+533,y+143,19,Dim,true);
         for(int i=0;i<3;i++){

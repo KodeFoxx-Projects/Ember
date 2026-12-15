@@ -1,7 +1,7 @@
 [
   {
     "title": "Windows x64 · speeltest en benchmark op echte hardware",
-    "body": "Test de 0.1-bèta op een Windows-pc zonder vooraf geïnstalleerde Godot of .NET.\n\n- [ ] Pak het pakket uit en start Ember.cmd.\n- [ ] Test volledig scherm, audio, taalwissel en bewaren na herstart.\n- [ ] Doorloop alle negen benchmarkproeven en controleer de aanbevolen 3D-resolutie in de drie werelden.\n- [ ] Noteer Windows-versie, GPU, speelresolutie en gemeten fps zonder persoonlijke gegevens."
+    "body": "Test de 0.2-bèta op een Windows-pc zonder vooraf geïnstalleerde Godot of .NET.\n\n- [ ] Pak het pakket uit en start Ember.cmd.\n- [ ] Test volledig scherm, audio, taalwissel en bewaren na herstart.\n- [ ] Doorloop alle vijftien benchmarkproeven en controleer de aanbevolen beeldkwaliteit in de vijf werelden.\n- [ ] Noteer Windows-versie, GPU, speelresolutie en gemeten fps zonder persoonlijke gegevens."
   },
   {
     "title": "macOS · distributie met Developer ID en notarisatie",
@@ -9,10 +9,10 @@
   },
   {
     "title": "Benchmark · valideren op oudere Apple Silicon en geïntegreerde grafische chips",
-    "body": "Vergelijk de voorgestelde instelling met een echte sessie van vijf minuten.\n\n- [ ] Meet op een M1-Mac en een pc met geïntegreerde GPU.\n- [ ] Vergelijk het water, de muizensprong en de zenmodus op 67%, 83% en 100%.\n- [ ] Controleer ook vensterwissels en schommelingen in de automatische stand."
+    "body": "Vergelijk de voorgestelde instelling met een echte sessie van vijf minuten.\n\n- [ ] Meet op een M1-Mac en een pc met geïntegreerde GPU.\n- [ ] Vergelijk de vacht, het water bij regen, de muizensprong en het vogelperspectief op 67%, 83% en 100%.\n- [ ] Controleer ook vensterwissels en schommelingen in de automatische stand."
   },
   {
     "title": "Three.js · kaart en fruitnavigatie naar de browser brengen",
-    "body": "Gebruik dezelfde locaties en terreinhoogtes als op desktop.\n\n- [ ] Maak de kaart bereikbaar met M en een muisklik.\n- [ ] Toon water, speler, herinneringen en rijpe vruchten.\n- [ ] Test de kompasrichting en taalwissel in een echte WebGL-browser."
+    "body": "Gebruik dezelfde locaties en terreinhoogtes als op desktop.\n\n- [x] Maak de kaart bereikbaar met M en een muisklik.\n- [x] Toon water, speler, herinneringen en rijpe vruchten.\n- [x] Test de kompasrichting en taalwissel in een echte WebGL-browser.\n\nDe controles voor 0.2 omvatten ook alle tien doorgangen, de vijf kaartgrenzen en het behoud van een volledig 0.1-dagboek.\n\nGecontroleerd in een WebGL-browser op macOS met de lokale 0.2-build. M opende de kaart. Na een klik op Fruit en Volgen wees het kompas naar de bosbessen op vijf meter. De interface schakelde naar Engels en Frans en de Franse kaart toonde dezelfde bestemming. De automatische test controleert de hoek na cameradraaiing en de hergroei."
   }
 ]

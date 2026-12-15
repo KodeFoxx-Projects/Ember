@@ -78,7 +78,7 @@ public partial class Hud
         Text("D",x+309,d+21,17,Dim,true);
         Panel(x+367,d-5,74,37,Game.showDemo?Gold:new Color("50655e"),19);
         DrawCircle(new(x+(Game.showDemo?423:386),d+13.5f),13,Game.showDemo?Ink:Paper,true,-1,true);
-        Text(Game.showDemo?"De vos verkent zelf de drie werelden.":"Zet aan om de vos zelf op pad te laten gaan.",x+2,d+59,18,Dim);
+        Text(Game.showDemo?"De vos verkent zelf de vijf werelden.":"Zet aan om de vos zelf op pad te laten gaan.",x+2,d+59,18,Dim);
         Panel(x,y+765,443,44,Over(x,y+765,443,44)?Moss:Fade(Ink,.71f),14);
         Text("Benchmark starten",x+19,y+794,19,Paper);
         Text("K",x+409,y+794,18,Gold,true);
@@ -88,13 +88,15 @@ public partial class Hud
         Text(Game.showDemo?"Demo starten":Game.Resuming?"Verder spelen":"Spelen",x+67,b+43,27,Ink,false,false,false);
         Text("Enter  ↵",x+373,b+42,18,Ink,true,false,false);
         float column=w*.674f;
-        Text(Game.Featured.Name,column,h-135,55,Paper,true,true);
+        Text(Game.PersonalName.Length>0?Game.PersonalName:Game.Featured.Name,column,h-135,55,Paper,true,true);
         Text(Game.Featured.Detail,column,h-90,22,Paper,true);
-        Text("Sleep om te draaien",column,h-45,17,Dim,true);
+        Panel(column-172,h-74,344,50,Over(column-172,h-74,344,50)?Moss:Fade(Ink,.7f),19);
+        Keycap("N","Naam",column-149,h-42);
+        Text("Sleep om te draaien",column+67,h-42,16,Dim,true);
         UtilityButtons();
     }
-    private static readonly string[] Labels=["Bewegen","Shift om te rennen","Cameragevoeligheid","Volledig scherm","3D-resolutie","Geluid","Muziek","Omgevingsgeluid","Taal"];
-    private static float Row(int i)=>i==8?93:i*56+(i>=3?52:0)+(i>=5?52:0)+192;
+    private static readonly string[] Labels=["Bewegen","Shift om te rennen","Cameragevoeligheid","Volledig scherm","Beeldkwaliteit","Geluid","Muziek","Omgevingsgeluid","Taal","Weer    ·    R"];
+    private static float Row(int i)=>i switch{8=>93,9=>494,_=>i*54+(i>=3?39:0)+(i>=5?94:0)+185};
     private void Preferences(){
         DrawRect(new Rect2(0,0,w,h),Fade(new Color("041617"),.68f));
         float x=cx-531,y=cy-438;
@@ -114,9 +116,9 @@ public partial class Hud
         }
         Line(new(x+671,y+97),new(x+671,y+731),Fade(Paper,.17f));
         Text("T O E T S E N",x+704,y+126,17,Gold);
-        string[] keys=["E","T","X","F","M","Spatie","Shift","J  L","+  −","P","G","O"];
-        string[] labels=["Onderzoeken","Roepen","Zitten","Ruiken","Kaart","Springen","Rennen","Rondkijken","Zoomen","Fotomodus","Volledig scherm","Instellingen"];
-        for(int i=0;i<keys.Length;i++)Keycap(keys[i],labels[i],x+702,y+179+i*49,88);
+        string[] keys=["E","T","X","F","M","Spatie","Shift","J  L","+  −","P","R","G","O"];
+        string[] labels=["Onderzoeken","Roepen","Zitten","Ruiken","Kaart","Springen","Rennen","Rondkijken","Zoomen","Fotomodus","Weer","Volledig scherm","Instellingen"];
+        for(int i=0;i<keys.Length;i++)Keycap(keys[i],labels[i],x+702,y+179+i*46,88);
         Text("↑ ↓   Kiezen        ← →   Wijzigen        Esc   Terug",cx,y+782,19,Dim,true);
         if(!Game.choosing){
             Panel(x+156,y+803,362,49,Moss,13);
@@ -140,6 +142,7 @@ public partial class Hud
             return true;
         }
         if(Game.choosing){
+            if(Abs(p.X-w*.674f)<172&&p.Y>h-74&&p.Y<h-24){Game.Command(Key.N);return true;}
             float u=p.X-Left,v=p.Y-Top;
             if(u>=0&&u<=443){
                 if(v>=204&&v<659)Game.Command((Key)((int)Key.Key1+(int)((v-204)/91)));

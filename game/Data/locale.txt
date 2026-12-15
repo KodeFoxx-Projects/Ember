@@ -185,3 +185,66 @@ Trage frames|Slow frames|Images lentes
 Aanbevolen|Recommended|Recommandé
 Het advies houdt rekening met de zwaarste wereld. Trage frames toont de laagste snelheid op de grens van de traagste 5%.|The recommendation includes the most demanding world. Slow frames shows the lowest rate at the slowest 5% threshold.|Le conseil tient compte du monde le plus exigeant. Images lentes indique la cadence minimale au seuil des 5 % les plus lentes.
 Advies toepassen|Apply recommendation|Appliquer le conseil
+Begroet het ree|Greet the roe deer|Saluer le chevreuil
+Ree begroet|Roe deer greeted|Chevreuil salué
+Neus aan neus|Nose to nose|Museau contre museau
+Een nieuwe ontmoeting in je dagboek.|A new encounter in your journal.|Une nouvelle rencontre dans ton journal.
+Bloesemdal|Blossom Vale|Val fleuri
+Duinbaai|Dune Bay|Baie des dunes
+Lentelicht|Spring light|Lumière de printemps
+Avondgloed|Afterglow|Crépuscule doré
+LENTELICHT|SPRING LIGHT|LUMIÈRE DE PRINTEMPS
+AVONDGLOED|AFTERGLOW|CRÉPUSCULE DORÉ
+Een bloem op het water|A flower on the water|Une fleur sur l’eau
+Zout op de wind|Salt on the wind|Le vent salé
+Voorjaarsfruit|Spring fruit|Fruits de printemps
+Proef een kers|Taste a cherry|Goûte une cerise
+Een bloemblaadje blijft aan je snuit kleven.|A petal sticks to your nose.|Un pétale reste sur ton museau.
+Lotusvijver|Lotus pond|Étang aux lotus
+Drink bij de lotus|Drink by the lotus|Bois près du lotus
+De bladeren deinen op de rimpels.|Leaves bob on the ripples.|Les feuilles dansent sur les rides de l’eau.
+Tussen de bloemen|Among the flowers|Parmi les fleurs
+Duik in de bloesem|Dive into the petals|Plonge dans les fleurs
+Een staartje verdwijnt in het roze gras.|A tiny tail vanishes into the pink grass.|Une petite queue disparaît dans l’herbe rose.
+De kersenboom|Cherry tree|Le cerisier
+Begraaf een kers|Bury a cherry|Enterre une cerise
+De boom wijst je straks de weg terug.|The tree will show you the way back.|L’arbre te montrera le chemin du retour.
+Onder de takken|Under the branches|Sous les branches
+Slaap onder de bloesem|Sleep beneath the blossoms|Dors sous les fleurs
+Er valt een deken van blaadjes over het hol.|A blanket of petals covers the den.|Un tapis de pétales recouvre le terrier.
+Duindoorn|Sea buckthorn|Argousier
+Proef een duindoornbes|Taste a buckthorn berry|Goûte une baie d’argousier
+Zuur vanbinnen en warm van de zon.|Tart inside and warm from the sun.|Acide au cœur et chaude de soleil.
+De lagune|The lagoon|La lagune
+Drink bij de duinbron|Drink at the dune spring|Bois à la source des dunes
+De wind blaast belletjes over de lagune.|Bubbles drift across the lagoon.|Le vent emporte des bulles sur la lagune.
+Sporen in het zand|Tracks in the sand|Traces dans le sable
+Spring in het duingras|Leap into the dune grass|Bondis dans les oyats
+De muis laat een spoor van stipjes achter.|The mouse leaves a dotted trail.|La souris laisse une piste en pointillés.
+Schelpenpad|Shell trail|Sentier des coquillages
+Verstop je voorraad|Hide your stash|Cache tes provisions
+Een schelp markeert de plek.|A shell marks the spot.|Un coquillage marque l’endroit.
+Het duinhol|Dune den|Terrier des dunes
+Rust in het zand|Rest in the sand|Repose-toi sur le sable
+De wind ruist door het helmgras.|Wind rustles the marram grass.|Le vent bruisse dans les oyats.
+Bloesemdal verkend|Blossom Vale explored|Val fleuri exploré
+Duinbaai verkend|Dune Bay explored|Baie des dunes explorée
+Grot|Cave|Grotte
+Grotten|Caves|Grottes
+Loop de grot in om verder te reizen.|Walk into the cave to travel onwards.|Entre dans la grotte pour continuer ton voyage.
+Thuis in vijf werelden|At home in five worlds|Chez toi dans cinq mondes
+Je hebt alle vijfentwintig herinneringen verzameld.|You collected all twenty-five memories.|Tu as trouvé les vingt-cinq souvenirs.
+De vos verkent zelf de vijf werelden.|Your fox will explore all five worlds.|Ton renard va explorer les cinq mondes.
+Geef je vos een naam|Name your fox|Nomme ton renard
+Naam|Name|Nom
+Bewaren|Save|Enregistrer
+Beeldkwaliteit|Graphics quality|Qualité graphique
+Regenbui|Rain shower|Averse
+Sneeuwval|Snowfall|Neige
+Maanlicht|Moonlight|Clair de lune
+Schemering|Twilight|Crépuscule
+Daglicht|Daylight|Lumière du jour
+Weer|Weather|Météo
+Weer    ·    R|Weather    ·    R|Météo    ·    R
+Sterrennacht|Starry night|Nuit étoilée
+Zonlicht|Sunshine|Soleil

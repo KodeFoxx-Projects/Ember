@@ -19,7 +19,19 @@ public partial class Valley
     private static Vector3 XZ(Vector2 p,float y=0)=>new(p.X,y,p.Y);
     private static void Rig(Node3D node,int kind)=>((MeshInstance3D)node).SetInstanceShaderParameter("rig",kind);
     private static void Bend(Node3D node,Vector4 value)=>((MeshInstance3D)node).SetInstanceShaderParameter("bend",value);
+    private float brush,drenched,shake,greetingTime,greetingBlend;
+    private bool met;
+    private int friends;
+    internal bool Meeting=>greetingBlend>.15f&&!demo;
+    internal bool FriendHere=>(friends&(1<<world))!=0;
+    private float EyeHeight=>.051f*(Featured.Id=="red"?.845f:Featured.Id=="gray"?.88f:1f);
+    private static float Blink(float t){
+        float at=Mathf.PosMod(t,11.31f);
+        return Max(Ramp(at,2.52f,2.61f,2.65f,2.79f),
+            Max(Ramp(at,6.11f,6.19f,6.23f,6.36f),Ramp(at,6.49f,6.55f,6.57f,6.69f)));
+    }
     private void ResetMotion(){
+        returnTime=0;Array.Clear(planted);brush=drenched=shake=greetingBlend=greetingTime=0;met=false;
         launch=coil=impact=swim=gait=sprint=lean=0;
         lastKeys=lead=Vector2.Zero;focusReady=false;zoom=distance;
     }
@@ -38,7 +50,11 @@ public partial class Valley
         aim.Y=focusHeight;
         lead=lead.Lerp(photo?Vector2.Zero:vel*.105f,snap?1:Damp(4.2f,dt));
         aim+=XZ(lead)*close;
-        Vector3 back=new(Sin(yaw)*Cos(pitch),Sin(pitch),Cos(yaw)*Cos(pitch));
+        // The tall plume otherwise masks the ears and the route directly ahead.
+        // Shift the chase camera only, preserving the player's movement basis.
+        float plume=Featured.Id=="fire"&&!photo?Ease(.47f,.93f,Cos(angle-yaw)):0;
+        float followYaw=yaw+.295f*plume,followPitch=pitch+.121f*plume;
+        Vector3 back=new(Sin(followYaw)*Cos(followPitch),Sin(followPitch),Cos(followYaw)*Cos(followPitch));
         float length=zoom*size;
         var axis=new Vector2(back.X,back.Z);
         foreach(var t in obstacles){
@@ -62,9 +78,26 @@ public partial class Valley
             var profile=center+new Vector3(Sin(side)*radius,action==2?1.46f:.72f,Cos(side)*radius);
             goal=goal.Lerp(profile,w);aim=aim.Lerp(center,w);
         }
+        if(greetingBlend>0&&!photo&&closestRoe!=null){
+            Vector3 deerCenter=NearestDeer,foxCenter=actor.Position+Vector3.Up*Featured.Size*.89f;
+            Vector3 center=foxCenter.Lerp(deerCenter,.47f);
+            var toward=(deerCenter-foxCenter);toward.Y=0;
+            var side=toward.Normalized().Cross(Vector3.Up);
+            float pushIn=Ease(.25f,3.8f,greetingTime);
+            var profile=center+side*(4.08f-1.42f*pushIn)+Vector3.Up*(.75f-.54f*pushIn);
+            aim=aim.Lerp(center,greetingBlend);goal=goal.Lerp(profile,greetingBlend);
+        }
+        float fov=photo?48:53+speed*.97f;
+        if(returnTime>0){
+            returnTime=Max(0,returnTime-dt);
+            float blend=1-Ease(0,1.36f,returnTime);
+            var offset=OrbitBlend(returnPos-returnAim,goal-aim,blend);
+            aim=returnAim.Lerp(aim,blend);goal=aim+offset;
+            fov=Smooth(returnFov,fov,blend);
+        }
         goal.Y=Max(goal.Y,Max(.04f,Height(goal.X,goal.Z))+.26f);
         cam.Position=goal;cam.LookAt(aim);
-        cam.Fov=Smooth(cam.Fov,photo?48:53+speed*.97f,Damp(4,dt));
+        cam.Fov=Smooth(cam.Fov,fov,returnTime>0?1:Damp(4,dt));
     }
     private void Move(float dt)=>MoveInput(dt,Down);
     private void MoveInput(float dt,Func<Key,bool> held){
@@ -91,7 +124,9 @@ public partial class Valley
             angle=Mathf.LerpAngle(angle,desired,Damp(12,dt));idle=0;
             if(orbit<=0&&direction!=Vector2.Zero)yaw=Mathf.LerpAngle(yaw,angle,Damp(4.2f,dt));
         }else idle+=dt;
-        location=(location+vel*dt).LimitLength(43);
+        location+=vel*dt;
+        location=location.LimitLength(Boundary(Atan2(location.Y,location.X)));
+        if(doorway>=0)location=location.MoveToward(Gate(passages[doorway]),dt*2);
         if(action==2&&act>0)location=pounceStart.Lerp(Spot(2),Ease(.24f,1.12f,1.6f-act)*.78f);
         void KeepClear(Vector2 p,float r){
             if(location.DistanceSquaredTo(p)>=r*r)return;
@@ -122,15 +157,53 @@ public partial class Valley
             else if(action==2&&act>0)Scatter(places[2]);
         }
     }
+    private void Greeting(float dt){
+        if(dt<=0)return;
+        if(greetingTime>0&&closestRoe!=null&&!demo&&(closestRoe.Invite>0||DeerGreeting)&&
+            speed<.9f&&coil<=0&&lift<=0&&!zen&&act<=0&&orbit<=0){
+            greetingTime+=dt;
+            angle=Mathf.LerpAngle(angle,Atan2(location.X-NearestDeer.X,location.Y-NearestDeer.Z),Damp(5,dt));
+            greetingBlend=Ease(0,1.22f,greetingTime);
+            if(DeerGreeting){
+                greetingBlend*=Ease(0,1.04f,closestRoe.Greet);
+                if(!met&&closestRoe.Greet<2.1f){
+                    met=true;
+                    if(!FriendHere){
+                        friends|=1<<world;Save();Chime(5);
+                        Say("Neus aan neus","Een nieuwe ontmoeting in je dagboek.",5);
+                    }
+                }
+            }
+        }else{
+            if(greetingTime>0&&closestRoe!=null){
+                closestRoe.Invite=closestRoe.Greet=0;
+                greetingTime=0;
+            }
+            greetingBlend=Max(0,greetingBlend-dt*2.18f);
+            if(greetingBlend==0)met=false;
+        }
+    }
     private void UpdatePose(float dt){
+        Greeting(dt);
+        float bow=DeerGreeting?Ramp(3.55f-closestRoe!.Greet,.12f,.73f,1.01f,1.77f)*greetingBlend:0;
         var dir=Forward(angle);
         float ground=Height(location.X,location.Y),breath=Sin(tick*2.7f);
         swim=Smooth(swim,Ease(-.15f,-.79f,ground),Damp(8,dt));
         sprint=Smooth(sprint,Ease(3.41f,5.91f,speed),Damp(7,dt));
         gait=Smooth(gait,Min(speed/2.5f,1),Damp(13,dt));
         lean=Smooth(lean,Math.Clamp(Mathf.AngleDifference(yaw,angle),-1,1)*gait,Damp(6,dt));
-        float sleep=rest>0?Ramp(5-rest,0,.81f,4.32f,5):0;
-        float sit=Ease(0,1.18f,zenAge);
+        brush=Smooth(brush,lean,Damp(3.8f,dt));
+        float breeze=Breeze*Sin(tick*3.47f+location.Y)*WindDir.Dot(dir.Orthogonal());
+        if(swim>.59f)drenched=1;
+        if(dt>0&&drenched>0&&ground>.12f&&lift<=0&&act==0&&!zen){
+            drenched=0;shake=.89f;Droplets(actor.Position+Vector3.Up*.72f*Featured.Size,true);Foley("splash");
+        }
+        shake=Max(0,shake-dt);
+        float drying=Ramp(.89f-shake,0,.1f,.58f,.89f);
+        float twist=Sin(shake*33)*drying;
+        float sleep=rest>0?Ramp(5-rest,0,.81f,4.32f,5):Doze;
+        float sit=zen?Ease(0,1.18f,zenAge):Ease(.71f,1.36f,returnTime)*(1-gait);
+        sit*=1-sleep;
         float airPose=Ease(0,.39f,lift),run=Sin(stride),g=gait*(1-airPose);
         float crouch=coil>0?Sin(coil*PI/(launch>5.8f?.23f:.13f)):impact>0?Sin(impact/.28f*PI):0;
         float rise=TreeRise, push=TreePush,lower=Reach;
@@ -140,11 +213,11 @@ public partial class Valley
         var off=dir*.53f*Featured.Size;
         float slope=(Max(-.535f,Height(location.X+off.X,location.Y+off.Y))-Max(-.535f,Height(location.X-off.X,location.Y-off.Y)))/Featured.Size;
         float bodyPitch=Math.Clamp(slope*.83f,-.46f,.46f)*(1-airPose)*(1-.84f*sit)+vy*.054f*airPose
-            +.14f*swim+.54f*sit+rise*.78f-.17f*push-.21f*lower+g*sprint*.109f*Cos(stride);
+            -.235f*bow+.14f*swim+.54f*sit+rise*.78f-.17f*push-.21f*lower+g*sprint*.109f*Cos(stride);
         float bob=.029f*g*(1-Cos(stride*2))*(1-sprint)+g*sprint*(.025f+.09f*run);
-        coat.Position=new(0,-.015f+.011f*breath+bob-.369f*sleep-.114f*crouch-.097f*lower-.078f*sit+.35f*rise,
+        coat.Position=new(0,-.015f+.011f*breath+bob-.369f*sleep-.114f*crouch-.097f*lower-.078f*sit+.35f*rise-.091f*bow,
             .086f*sit-.079f*lower-.478f*rise-.082f*push);
-        coat.Rotation=new(bodyPitch,0,.04f*g*run+.093f*lean);
+        coat.Rotation=new(bodyPitch,twist*.09f,.04f*g*run+.093f*lean+twist*.132f);
         Bend(coat,new(lower,0,0,0));
         float sniffing=sniff>6.36f?.64f*Ramp(8-sniff,0,.29f,1.21f,1.64f):0;
         float bite=Chew, bark=calling>0?Sin(PI*calling/.87f):0;
@@ -152,55 +225,33 @@ public partial class Valley
         float plea=Ramp(2.8f-whine,0,.45f,2,2.8f);
         float nod=.039f*breath-.77f*neck-.47f*sleep-.34f*bodyPitch+.055f*run*g+.11f*bite+.27f*bark-.33f*rise;
         float lookAt=(-.13f+.27f*Sin(tick*1.51f))*(1-gait)*(1-sleep)*(1-neck)*(1-rise)+1.2f*sleep;
-        head.Rotation=new(nod+.34f*plea+sit*(ZenNod-.29f),Smooth(lookAt,ZenLook,sit)+bark*.12f+(picking?.Tree==true?-.42f*lower*pickSide:0), .046f*Sin(tick*1.25f)+.128f*bark+.26f*plea);
+        lookAt*=1-greetingBlend;
+        nod+=.122f*greetingBlend+.058f*bow;
+        head.Rotation=new(nod+.34f*plea+sit*(ZenNod-.29f),Smooth(lookAt,ZenLook,sit)+.42f*drying*Sin(shake*33-.79f)+bark*.12f+(picking?.Tree==true?-.42f*lower*pickSide:0), .046f*Sin(tick*1.25f)+.128f*bark+.26f*plea+.19f*greetingBlend*Sin(greetingTime*1.72f)+twist*.26f);
         head.Position=new(0,1.085f-.267f*neck-.23f*sleep+.018f*bite,-.656f-.045f*neck);
-        Bend(head,new(.063f*bite+.066f*bark,0,0,0));
-        ears[0].Rotation=new(-.41f*sprint-.62f*plea,0,.06f+.24f*Pow(Max(0,Sin(tick*3.51f)),16)+.14f*bark);
-        ears[1].Rotation=new(-.41f*sprint-.62f*plea,0,-.04f-.2f*Pow(Max(0,Sin(tick*2.33f)),12));
+        if(Wash>0){
+            head.Rotation=head.Rotation.Lerp(new(-1.21f-.13f*Lick,-.24f,.16f),Wash);
+            head.Position+=new Vector3(.084f,-.21f,.086f)*Wash;
+        }
+        if(tongue!=null){
+            tongue.Visible=Lick>.06f;
+            if(tongue.Visible){
+                tongue.Position=new(0,-.106f-.031f*Lick,head.ToLocal(Nose).Z+.068f-.073f*Lick);
+                tongue.Scale=new(.036f,.026f,.082f*Lick);
+            }
+        }
+        float blink=Max(Max(sleep,Max(drying,Rain*.46f)),Max(Blink(tick),.85f*bow));
+        blink=Max(blink,Max(Drowsy,.83f*Wash));
+        float peek=zen&&BirdLanded?Ramp(SceneTime,23.12f,23.54f,24.16f,24.82f):0;
+        Bend(head,new(.063f*bite+.066f*bark+.058f*Lick,blink*(1-.89f*peek),EyeHeight,blink));
+        ears[0].Rotation=new(-.41f*sprint-.62f*plea-.25f*drying-.19f*Rain+.087f*breeze,.36f*lookAt+.2f*greetingBlend,.06f+.24f*Pow(Max(0,Sin(tick*3.51f)),16)+.14f*bark);
+        ears[1].Rotation=new(-.41f*sprint-.62f*plea-.19f*drying-.23f*Rain+.073f*breeze,.34f*lookAt-.15f*greetingBlend,-.04f-.2f*Pow(Max(0,Sin(tick*2.33f)),12));
         bool fire=Featured.Id=="fire";
         tail.Scale=Vector3.One*(fire?.85f:1);
         float curl=Max(sleep,sit);
-        tail.Rotation=new((fire?.15f:-.071f)-.15f*g-.28f*swim+.06f*breath+.092f*run*g-.53f*sit-.99f*rise,
-            .19f*(1-g)+.12f*Sin(tick*1.91f)+.17f*run*g-.32f*lean+curl*1.31f,0);
-        Bend(tail,new(.15f*Sin(tick*1.46f)+.31f*g*Sin(stride-1)-lean*.39f+curl*1.67f,.042f+.036f*g,tick*3.8f+stride*.27f,.071f*airPose+.05f*g*Sin(stride-1)));
-        for(int i=0;i<4;i++){
-            bool fore=i<2;
-            float side=i%2==0?-1:1;
-            float walk=stride+(i is 0 or 3?0:PI),bound=stride+(fore?0:PI)+side*.37f;
-            float swing=Smooth(Sin(walk),Sin(bound),sprint);
-            float swingUp=Smooth(Max(0,Cos(walk)),Max(0,Cos(bound)),sprint);
-            float step=-(.266f+.163f*sprint)*g*swing;
-            float tuck=Max(0,1-Abs(vy)/5.8f)*airPose;
-            float up=g*swingUp*(.172f+.099f*sprint)+.127f*tuck+.052f*airPose;
-            step+=airPose*(fore?-.32f:.34f)+tuck*(fore?.49f:-.47f);
-            if(fore){
-                step+=sleep*.47f+.12f*sit-.28f*rise-.139f*push;
-                up+=rise*.24f+.064f*push;
-                if(action==3&&act>0)up+=Max(0,Sin(act*19+side*1.57f))*.25f*lower;
-            }else step-=.31f*sleep+.32f*sit;
-            var hip=new Vector3(.148f*side,.674f,fore?-.386f:.332f);
-            feet[i].Position=hip;feet[i].Rotation=Vector3.Zero;
-            var paw=coat.ToGlobal(hip+new Vector3(0,-.674f,step));
-            float floor=(Height(paw.X,paw.Z)-paw.Y+lift)/actor.Scale.Y;
-            float adjustment=Math.Clamp(floor,-.18f,.39f)*(1-swim)*(1-airPose);
-            if(fore)adjustment*=1-rise;
-            if(!fore&&rise>0){
-                float floorHeight=(Height(location.X-dir.X*.29f*Featured.Size,location.Y-dir.Y*.29f*Featured.Size)-actor.Position.Y)/actor.Scale.Y;
-                var floorContact=coat.Transform.AffineInverse()*new Vector3(hip.X,.076f+floorHeight,.29f);
-                step=Smooth(step,floorContact.Z-hip.Z-.04f,rise);
-                up=Smooth(up,floorContact.Y-hip.Y+.621f,rise);
-                adjustment*=1-rise;
-            }
-            if(fore&&rise>0){
-                // Plant each front paw on the moving bark in body-local space.
-                float h=1.02f+.061f*side+.046f*push;
-                float z=-1.12f+.169f/Featured.Size+h*TreeSway;
-                var contact=coat.Transform.AffineInverse()*new Vector3(hip.X,h,z);
-                step=Smooth(step,contact.Z-hip.Z+.036f,rise);
-                up=Smooth(up,contact.Y-hip.Y+.621f,rise);
-            }
-            float bend=up*.52f+Max(0,adjustment)*.57f+.06f*swingUp*g+.126f*crouch;
-            Bend(feet[i],new(up+adjustment,step,.054f*Abs(step),(fore?1:-1)*bend));
-        }
+        tail.Rotation=new((fire?.15f:-.071f)-.15f*g-.28f*swim+.06f*breath+.092f*run*g-.53f*sit-.99f*rise-.25f*bow,
+            .19f*(1-g)-(fire?.33f:0)+.12f*Sin(tick*1.91f)+.17f*run*g-.32f*brush+.097f*breeze+curl*(fire?1.64f:1.31f)+.3f*greetingBlend*Sin(tick*9)+.16f*twist,0);
+        Bend(tail,new(.15f*Sin(tick*1.46f)+.31f*g*Sin(stride-1)-brush*.39f+curl*1.67f+.48f*greetingBlend*Sin(tick*9-1.25f),.042f+.036f*g,tick*3.8f+stride*.27f,.071f*airPose+.05f*g*Sin(stride-1)));
+        PlacePaws(sleep,sit,rise,push,lower,airPose,bow,dt);
     }
 }

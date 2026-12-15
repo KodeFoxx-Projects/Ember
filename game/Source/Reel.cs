@@ -2,7 +2,7 @@ using Godot;
 using System;
 namespace kf.ember.game;
 
-// Opt-in, fixed timestep footage from the actual game, independent of the player's save.
+// A fixed timestep capture of the real game. Never load or update a player's journal.
 public partial class Valley
 {
     private bool reel;
@@ -13,7 +13,9 @@ public partial class Valley
     }
     private bool ReelInput(Key key)=>frame switch{
         >=0 and <61=>key==Key.Up||key==Key.Shift&&frame>21,
-        >=225 and <288=>key==Key.Up,
+        >=172 and <231=>key==Key.Up,
+        >=238 and <292=>key==Key.Up,
+        >=302 and <360=>key is Key.Up or Key.Shift,
         _=>false
     };
     private void ReelFrame(){
@@ -23,24 +25,28 @@ public partial class Valley
             if(image.SaveJpg($"{captureDir}/{frame:D4}.jpg",.96f)!=Error.Ok)throw new Exception("Reel frame failed");
         }
         frame++;
+        void Scene(int region,int selected){
+            fox=selected;Enter(region);angle=0;
+        }
         switch(frame){
             case 29:Command(Key.Space);break;
-            case 72:
-                ResetMotion();location=sites[2].Center+Vector2.Down*1.35f;
-                angle=0;yaw=1.29f;pitch=.12f;distance=zoom=4.28f;focusReady=false;
-                break;
-            case 78:Command(Key.E);break;
-            case 168:
-                location=Spot(2)+Vector2.Down*1.57f;distance=zoom=4.28f;pitch=.11f;
-                yaw=1.23f;focusReady=false;break;
-            case 179:Command(Key.E);break;
-            case 225:
-                location=new Vector2(6,-1.7f);angle=yaw=0;distance=zoom=4.82f;pitch=.08f;focusReady=false;break;
-            case 292:
-                Enter(0);angle=0;Command(Key.X);break;
-            case 347:zenAge=6.9f;break;
-            case 453:zenAge=22.3f;break;
-            case 522:zenAge=31.6f;break;
+            case 68:
+                Scene(0,0);Command(Key.T);break;
+            case 172:
+                Scene(1,1);yaw=0;
+                distance=zoom=5.28f;pitch=.082f;break;
+            case 236:
+                Scene(3,4);weatherClock=24;
+                location=new Vector2(-6,-1.7f);distance=zoom=4.82f;pitch=.08f;break;
+            case 300:
+                Scene(2,2);distance=zoom=4.05f;pitch=.09f;break;
+            case 318:Command(Key.Space);break;
+            case 366:
+                Scene(3,0);Command(Key.X);zenAge=7.51f;break;
+            case 450:
+                Scene(4,3);Command(Key.X);zenAge=22.51f;break;
+            case 510:
+                Scene(4,0);Command(Key.X);zenAge=50.55f;break;
             case 600:GD.Print("Ember reel: 600 frames");Finish();break;
         }
     }

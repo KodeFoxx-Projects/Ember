@@ -2,7 +2,7 @@
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
     <EnableDynamicLoading>true</EnableDynamicLoading>
-    <Version>0.1.0-beta.20261215-0424</Version>
+    <Version>0.2.0-beta.20261215-0516</Version>
     <RootNamespace>kf.ember.game</RootNamespace>
     <NuGetAudit>false</NuGetAudit>
     <Nullable>enable</Nullable>

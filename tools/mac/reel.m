@@ -46,7 +46,9 @@ int main(int argc,char **argv){@autoreleasepool {
         NSData *bytes=[NSData dataWithContentsOfFile:[NSString stringWithFormat:@".tools/reel/%04d.jpg",i]];
         NSBitmapImageRep *image=[NSBitmapImageRep imageRepWithData:bytes];
         check(image!=nil,nil);
-        CGContextDrawImage(ctx,CGRectMake(0,0,w,h),image.CGImage);
+        double iw=CGImageGetWidth(image.CGImage),ih=CGImageGetHeight(image.CGImage);
+        double scale=fmax(w/iw,h/ih);
+        CGContextDrawImage(ctx,CGRectMake((w-iw*scale)/2,(h-ih*scale)/2,iw*scale,ih*scale),image.CGImage);
         float fade=fminf(1,fminf(i/10.f,(599-i)/24.f));
         if(fade<1){CGContextSetRGBFillColor(ctx,.01,.04,.05,1-fade);CGContextFillRect(ctx,CGRectMake(0,0,w,h));}
         CGContextRelease(ctx);CVPixelBufferUnlockBaseAddress(buf,0);
@@ -62,10 +64,11 @@ int main(int argc,char **argv){@autoreleasepool {
     AVAsset *video=[AVAsset assetWithURL:tmp];
     check([film insertTimeRange:CMTimeRangeMake(kCMTimeZero,video.duration) ofAsset:video atTime:kCMTimeZero error:&err],err);
     NSMutableArray *mix=[NSMutableArray array];
-    sound(film,@"Sound/zen0",0,.89,mix);sound(film,@"breeze",0,.15,mix);
-    sound(film,@"Sound/leaves",3.95,.36,mix);sound(film,@"Sound/red-bite",5.78,.31,mix);
-    sound(film,@"Sound/mouse",7.31,.19,mix);sound(film,@"Sound/leaves",8.22,.21,mix);
-    sound(film,@"Sound/splash",9.12,.33,mix);sound(film,@"Sound/bird",18.88,.18,mix);
+    sound(film,@"Sound/zen3",0,.89,mix);sound(film,@"breeze",0,.15,mix);
+    sound(film,@"Sound/red-call",2.72,.24,mix);sound(film,@"bell5",6.46,.17,mix);
+    sound(film,@"Sound/leaves",7.36,.18,mix);sound(film,@"Sound/splash",10.01,.22,mix);
+    sound(film,@"Sound/rain",9.52,.045,mix);sound(film,@"Sound/bird",18.46,.21,mix);
+    for(int i=0;i<8;i++)sound(film,@"Sound/step2",12.12+i*.22,.074,mix);
     AVMutableAudioMix *audio=[AVMutableAudioMix audioMix];audio.inputParameters=mix;
     AVAssetExportSession *export=[[AVAssetExportSession alloc]initWithAsset:film presetName:AVAssetExportPresetHighestQuality];
     export.audioMix=audio;export.outputURL=url(@(argv[2]));export.outputFileType=AVFileTypeMPEG4;

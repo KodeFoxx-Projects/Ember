@@ -1,5 +1,39 @@
 # Wijzigingen in Ember
 
+## 0.2 bèta · 20261215-0516
+
+- De reeën kregen vloeiende contouren, vlekken in de vacht en nieuwe ogen. Het roodborstje vouwt zijn vleugels op en kijkt opzij. Vlinders hebben nu getekende vleugels en gebogen voelsprieten.
+- Vijf visjes per gebied zwemmen langs de oever. Als er eentje opspringt, zie je belletjes en rimpels rond de landing.
+- De eerste regenbui begint eerder. De weerklok loopt door tussen werelden. **R** wisselt tijdens het spelen en rusten tussen regen, sneeuw, nacht, zon en automatisch weer. De keuze blijft bewaard.
+- De benchmark vergelijkt de drie kwaliteitsstanden bij dezelfde regenbui. De speeltest controleert nu ook de vorm van het ree, de weerkeuze en het opspringen van de visjes.
+
+## 0.2 lokale testbuild · 20261215-0508
+
+- De volgcamera van de vuurvos staat iets hoger en opzij. De vlammen zijn doorzichtiger zodat je het pad en de oren van de vos blijft zien.
+- De grafische test schakelt tussen de drie profielen en controleert de vacht en omgevingsschaduwen.
+- De README toont de rustmodus en de vijf werelden met beelden uit de Mac-game.
+
+## 0.2 lokale testbuild · 20261215-0439
+
+### Verkennen
+
+- Bloesemdal en Duinbaai krijgen een eigen landschap, flora, licht en muziek. De vijf grotere werelden hebben onregelmatige randen, elk twee grotingangen en samen 25 herinneringen. De voortgang uit 0.1 blijft geldig.
+- De desktopkaart toont de grotten. **F** legt een lichtspoor naar je markering of de dichtstbijzijnde nieuwe herinnering. De 110 fruitplekken hebben een langere groeitijd.
+- De Three.js-versie heeft nu ook een interactieve kaart met kompas, fruit, hergroei, grotten en Nederlandse, Engelse en Franse bediening. [Ticket #4](https://github.com/KodeFoxx-Projects/Ember/issues/4) is getest in een WebGL-browser.
+
+### Dieren en rust op desktop
+
+- Elke vos kan een eigen naam krijgen. De ogen, oren, knieën, spronggewrichten en staart bewegen afzonderlijk. Afdrukken en geluiden volgen de voetstappen. De vuurvos draagt een bewegende vlammenstaart met vonken.
+- Begroet een ree, kijk hoe een vogel landt of volg de vlucht van een haas. De dieren hebben vacht of veren en reageren op de omgeving. Een ontmoeting met een ree krijgt een apart teken per wereld.
+- De rustcamera gaat van een close-up tot boven de bomen. De vos poetst zich, kijkt op, valt in slaap en krijgt soms bezoek op zijn neus of tussen zijn oren. De opnamen hebben nieuwe strijkerspartijen, zachte ademhaling en gesnurk.
+- Lucht, wind, neerslag, licht, schaduw en het water veranderen tijdens je wandeling. Na het zwemmen schudt de vos zijn natte vacht uit.
+
+### Techniek
+
+- Vijftien benchmarkproeven vergelijken drie profielen. Ook de vacht, veren, schaduwen, omgevingslicht en waterreflecties schalen mee. Sneeuwvlokken en lichtdeeltjes bewegen op de GPU.
+- De Mac-test controleert onder meer naamopslag, de dierenontmoeting, grotten, weer, zenposes en het advies. De browsertest controleert de tien richtingen tussen de vijf kaarten, rijp fruit, het kompas en oude dagboeken.
+- Op Windows is het pakket samengesteld en gecontroleerd. De [speeltest op hardware](https://github.com/KodeFoxx-Projects/Ember/issues/1), [Apple-notarisatie](https://github.com/KodeFoxx-Projects/Ember/issues/2) en [controle op oudere GPU’s](https://github.com/KodeFoxx-Projects/Ember/issues/3) blijven open.
+
 ## 0.1 bèta · 20261215-0424
 
 - GitHub Actions neemt het SHA-256-formaat van de repository over bij het klonen.

@@ -3,19 +3,41 @@ render_mode cull_disabled, diffuse_lambert_wrap, specular_disabled;
 uniform int kind;
 uniform vec3 sun;
 uniform bool night;
+uniform float darkness;
+uniform float clock;
+uniform vec4 weather;
 uniform bool flame=false;
 uniform vec3 fox_pos;
 uniform vec3 mouse_pos;
 instance uniform int rig = 0;
 instance uniform vec4 bend = vec4(0.);
+instance uniform vec4 paw_pose = vec4(0.);
 varying vec3 world;
 varying flat float cover;
 void vertex(){
  cover=0.;
- if(rig==1){
-  // Calf and paw follow the support point. Keep toes level as the knee bends.
-  float t=clamp(-VERTEX.y/.60,0.,1.);
-  VERTEX.yz+=bend.xy*t+bend.zw*sin(t*3.141593);
+ if((rig==1||rig==5)&&bend.x<-.001){
+  // Segment endpoints follow the solved knee and hock. Rotate the normal with
+  // the bone, keeping the width of the limb and the shape of the toes intact.
+  float k=rig==1?.046:-.093, h=rig==1?.012:.091;
+  vec2 a=vec2(0.),b=vec2(-.288,k),c=vec2(0.),d=bend.xy;
+  if(COLOR.a>.83){
+   a=vec2(-.621,h-.052);b=a+vec2(-1.,0.);c=paw_pose.xy;
+   d=c-vec2(cos(paw_pose.z),sin(paw_pose.z));
+  }else if(COLOR.a>.5){
+   a=vec2(-.436,h);b=vec2(-.617,h-.036);
+   c=bend.zw;d=paw_pose.xy+vec2(.004,.016);
+  }else if(COLOR.a>.16){
+   a=b;b=vec2(-.436,h);c=bend.xy;d=bend.zw;
+  }
+  vec2 origin=normalize(b-a),axis=normalize(d-c);
+  mat2 from=mat2(origin,vec2(-origin.y,origin.x));
+  mat2 dest=mat2(axis,vec2(-axis.y,axis.x));
+  vec2 point=transpose(from)*(VERTEX.yz-a);
+  point.x*=length(d-c)/length(b-a);
+  VERTEX.x+=paw_pose.w*smoothstep(0.,.56,-VERTEX.y);
+  VERTEX.yz=c+dest*point;
+  NORMAL.yz=dest*(transpose(from)*NORMAL.yz);
  } else if(rig==2){
   // Curve the brush around the haunches, with ripples travelling toward the tip.
   float z=VERTEX.z, a=bend.x*z;
@@ -28,6 +50,13 @@ void vertex(){
  }else if(rig==4){
   VERTEX.y-=.245*bend.x*smoothstep(.71,1.21,VERTEX.y)*smoothstep(.15,.43,-VERTEX.z);
  }else if(rig==3){
+  if(COLOR.a>.5){
+   float closing=VERTEX.x>0.?bend.w:bend.y;
+   float x=abs(VERTEX.x);
+   float lid=bend.z-.009*closing-.032*pow(clamp((x-.193)*17.,-1.,1.),2.);
+   VERTEX.y=mix(VERTEX.y,lid,closing*.942);
+   if(COLOR.a>.94){VERTEX.z+=closing*.038;VERTEX.x*=1.-.12*closing;}
+  }
   VERTEX.y-=bend.x*smoothstep(.15,.43,-VERTEX.z)*(1.-smoothstep(-.095,-.038,VERTEX.y));
  }
  if(kind==3){
@@ -46,9 +75,10 @@ void vertex(){
   float part=min(smoothstep(.43,1.22,distance(world.xz,mouse_pos.xz)),smoothstep(.72,1.77,distance(world.xz,fox_pos.xz)));
   VERTEX.y*=mix(.12,1.,part);
  }
- if(kind==1){VERTEX.x+=gust*.064*COLOR.a;}
- else if(kind==2){VERTEX.x+=gust*VERTEX.y*.09;}
- else if(kind==3){VERTEX.x+=gust*max(0.,VERTEX.y-2.)*.006;}
+ vec2 breeze=weather.xy*(.27+weather.z*1.7)*(.48+gust);
+ if(kind==1){VERTEX.xz+=breeze*.084*COLOR.a;}
+ else if(kind==2){VERTEX.xz+=breeze*VERTEX.y*.12;}
+ else if(kind==3){VERTEX.xz+=breeze*max(0.,VERTEX.y-2.)*.017;}
 }
 void fragment(){
  if(kind==1||kind==2){
@@ -79,9 +109,21 @@ void fragment(){
  ALBEDO=c;
  ROUGHNESS=1.;
  if(flame){
-  EMISSION=c*(.48+1.6*COLOR.g+.22*sin(TIME*4.+world.y*6.))+vec3(.39,.036,.01)*rim;
+  EMISSION=c*(.22+.66*COLOR.g+.15*sin(TIME*4.+world.y*6.))+vec3(.35,.023,.01)*rim;
  } else if(kind==5){
-  EMISSION=c*.28+vec3(1.,.51,.19)*rim*(night?.16:.58)*(.35+glow);
+  float wet=weather.w;
+  float sheen=pow(max(0.,dot(NORMAL,normalize(VIEW+(VIEW_MATRIX*vec4(sun,0.)).xyz))),18.);
+  ALBEDO=c*(1.-wet*.35);
+  EMISSION=c*(.18-wet*.074)+vec3(1.,.56,.23)*rim*mix(.57,.16,darkness)*(.35+glow);
+  EMISSION+=wet*(.21*sheen+.09*rim)*vec3(.75,.91,1.);
+  if(rig==3&&COLOR.a>.5){
+   float closing=max(bend.w,bend.y);
+   ALBEDO=c*(1.-closing*.95);
+   EMISSION=COLOR.a>.94?vec3(1.9,1.81,1.7)*(1.-closing):c*(.39-.35*closing)+vec3(.029,.039,.061)*sheen;
+  }
+ } else if(kind==4){
+  ALBEDO*=1.-weather.w*.13;
+  EMISSION=c*.047;
  } else if(kind==1 || kind==2) {
   EMISSION=c*(.13+glow*.21);
  } else if(kind==6){

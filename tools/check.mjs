@@ -1,12 +1,22 @@
 import {start} from '../web/play.mjs';
-import {height,lands,foxes} from './valley.mjs';
+import {height,lands,foxes,boundary} from './valley.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {REVISION} from '../web/vendor/three.module.js';
 
 // Exercise the real Three.js scene graph and input state without a browser or graphics driver.
 const elements=new Map();
-const element=()=>({setAttribute(){},append(){},replaceChildren(){},showModal(){this.open=true},close(){this.open=false},style:{}});
+const layer={
+ createImageData(w,h){return {data:new Uint8ClampedArray(w*h*4)}},putImageData(image){this.image=image},
+ save(){},translate(){},scale(){},beginPath(){},moveTo(){},lineTo(){},closePath(){},fill(){},arc(){},stroke(){},restore(){}
+};
+const element=()=>({
+ children:[],attributes:{},width:640,getContext(){return layer},style:{},
+ setAttribute(key,value){this.attributes[key]=value},
+ append(...children){this.children.push(...children)},
+ replaceChildren(...children){this.children=children;this.firstChild=children[0];this.lastChild=children.at(-1)},
+ showModal(){this.open=true},close(){this.open=false},focus(){this.onfocus?.()}
+});
 globalThis.document={body:{appendChild(){}},getElementById(id){if(!elements.has(id))elements.set(id,element());return elements.get(id)},createElement:element};
 Object.assign(globalThis,{localStorage:{},innerWidth:1280,innerHeight:768,devicePixelRatio:1,addEventListener(){},requestAnimationFrame(){}});
 const text=fs.readFileSync("game/Data/locale.txt","utf8");
@@ -15,8 +25,10 @@ for(const line of text.trim().split(/\r?\n/)){
  const words=line.split('|');assert.equal(words.length,3);assert(words.every(t=>t.trim().length));
  assert(!translations.has(words[0]),words[0]);translations.set(words[0],words)
 }
-for(const {name,time,points} of lands){
- for(const label of [name,time.toUpperCase(),...points.flatMap(p=>p.slice(2))])assert(translations.has(label),label)
+assert.equal(lands.length,5);
+for(const label of ['Grot','Grotten','Loop de grot in om verder te reizen.'])assert(translations.has(label),label);
+for(const {name,time,points,track} of lands){
+ for(const label of [name,time.toUpperCase(),track,...points.flatMap(p=>p.slice(2))])assert(translations.has(label),label)
 }
 const samples=new Set();
 for(const fox of foxes){
@@ -30,9 +42,10 @@ for(const fox of foxes){
  }
 }
 assert.equal(samples.size,25);
-for(let i=0;i<3;i++)assert(fs.statSync('game/Data/Sound/zen'+i+'.wav').size>60*96000);
-console.log('Verified 25 distinct voice clips, 3 zen scores and',translations.size,'trilingual strings');
-const game=start({shadowMap:{},domElement:{style:{}},setPixelRatio(){},setSize(){},render(scene,camera){camera.updateMatrixWorld();scene.updateMatrixWorld()}},text);
+for(let i=0;i<lands.length;i++)assert(fs.statSync('game/Data/Sound/zen'+i+'.wav').size>60*96000);
+console.log('Verified 25 distinct voice clips,',lands.length,'zen scores and',translations.size,'trilingual strings');
+const boot=()=>start({shadowMap:{},domElement:{style:{}},setPixelRatio(){},setSize(){},render(scene,camera){camera.updateMatrixWorld();scene.updateMatrixWorld()}},text);
+const game=boot();
 const advance=n=>{for(let i=0;i<n;i++)game.walk(1/60)};
 assert(game.inspect().choosing);
 for(let index=0;index<5;index++){
@@ -57,22 +70,130 @@ assert(game.inspect().x<-.32);
 game.keys.clear();advance(30);
 const home=game.inspect();
 game.command('KeyV');game.command('KeyD');game.command('Enter');
-for(let j=0;j<6200&&game.inspect().auto.visits<3;j++){
+for(let j=0;j<2100*lands.length&&game.inspect().auto.visits<lands.length;j++){
  game.walk(.05);
  if(j%150===0)game.draw();
 }
-assert.equal(game.inspect().auto.visits,3);
+assert.equal(game.inspect().auto.visits,lands.length);
 game.command('Escape');assert(game.inspect().choosing);
 game.command('Enter');assert.equal(game.inspect().saved.id,0);
 assert.equal(game.inspect().x,home.x);assert.equal(game.inspect().score,0);
 assert.equal(JSON.parse(localStorage.emberFox).bits,0);
 console.log("Fox selection, default arrows, Shift, demo and save isolation verified.");
-for(let k=0;k<3;k++){
+const el=id=>elements.get(id);
+const press=(...commands)=>commands.forEach(game.command);
+el('book').onclick();
+assert(el('menu').open);
+assert.equal(el('mapPins').children.length,28);
+assert.equal(el('worlds').children.length,lands.length);
+assert.equal(el('total').textContent,'0 / 25');
+assert.equal(el('entries').children.length,5);
+press('ArrowLeft');
+assert.equal(el('entries').children.length,2);
+assert.equal(el('caveTab').attributes['aria-pressed'],'true');
+assert.equal(el('noteTitle').textContent,'Grot · Duinbaai');
+press('ArrowDown','Enter');game.draw();
+assert(el('bearing').lastChild.textContent.startsWith('Grot · Koperwoud'));
+press('KeyM','Enter','KeyM');
+press('ArrowDown','Enter');assert.equal(game.inspect().pin,1);
+game.draw();
+assert(el('bearing').lastChild.textContent.startsWith('Aan de oever'));
+press('KeyM','Enter');assert.equal(game.inspect().pin,-1);
+press('KeyM','ArrowRight');
+assert.equal(el('entries').children.length,21);
+press('KeyO','ArrowRight');assert.equal(el('mapName').textContent,'Sun Valley');
+press('ArrowRight');assert.equal(el('mapName').textContent,'Val doré');
+assert.equal(el('east').textContent,'E');assert.equal(el('west').textContent,'O');
+press('ArrowRight','Escape');
+const patch=game.inspect().orchard[1];
+el('mapPins').children.find(b=>b.title.startsWith(patch.name)&&Math.abs(parseFloat(b.style.left)-50-patch.x*100/170)<.01).onclick();
+assert.equal(game.inspect().pin,5);
+game.draw();
+assert(el('bearing').lastChild.textContent.startsWith('Eet bosbessen'));
+const expected=Math.atan2(patch.x-game.inspect().x,game.inspect().z-patch.z);
+assert(Math.abs(parseFloat(el('bearing').firstChild.style.transform.slice(7))-expected)<.001);
+game.keys.add('KeyJ');advance(20);game.keys.clear();game.draw();
+assert(Math.abs(parseFloat(el('bearing').firstChild.style.transform.slice(7))-expected-game.inspect().yaw)<.001,'camera-relative heading');
+game.keys.add('KeyL');advance(20);game.keys.clear();
+game.keys.add('ArrowUp');game.keys.add('ArrowRight');advance(72);game.keys.clear();advance(18);
+assert.equal(game.inspect().nearCrop,1);assert.equal(game.inspect().pin,-1);
+const homeMatrices=patch.mesh.instanceMatrix.array.slice();
+press('KeyE');advance(120);game.draw();
+assert.equal(game.inspect().score,0);
+assert.notDeepEqual(homeMatrices,patch.mesh.instanceMatrix.array);
+for(let i=1;i<patch.ripe.length/2;i++){press('KeyE');advance(100)}
+assert(patch.ripe.every(t=>t>game.inspect().fruitClock));
+press('KeyM','ArrowRight');assert(el('entries').children[0].disabled,'depleted fruit disabled');
+press('Escape');advance(60*80);assert.notDeepEqual(homeMatrices,patch.mesh.instanceMatrix.array);
+advance(60*135);assert.deepEqual(homeMatrices,patch.mesh.instanceMatrix.array);
+press('KeyM','ArrowRight');assert(!el('entries').children[0].disabled,'regrown fruit selectable');
+press('Escape');
+press('KeyM','KeyR');
+const tree=game.inspect().orchard[2];
+game.keys.add('ArrowLeft');advance(100);game.keys.clear();advance(18);
+assert.equal(game.inspect().nearCrop,2);
+const trunk=tree.plant.instanceMatrix.array.slice();
+press('KeyE');advance(56);
+assert.notDeepEqual(trunk,tree.plant.instanceMatrix.array,'tree sways');
+advance(145);
+assert.deepEqual(trunk,tree.plant.instanceMatrix.array,'tree settles');
+assert.equal(tree.ripe.filter(t=>t>game.inspect().fruitClock).length,1,'apple picked');
+assert.equal(game.inspect().score,0,'fruit cannot award extra memories');
+press('KeyM','KeyR');
+console.log('Interactive atlas, localized compass, fruit navigation, harvest and regrowth verified.');
+function walkTo(u,v,tolerance){
+ const current=game.inspect().world;
+ let last=Infinity,best=Infinity,detours=0;
+ for(let n=0;n<2400;n++){
+  const {x,z,world}=game.inspect();game.keys.clear();
+  const distance=Math.hypot(u-x,v-z);
+  if(current!==world||distance<tolerance)break;
+  if(n%45===0){
+   if(best-distance>.8){best=distance;detours=0}
+   if(last-distance<.22){
+    // Widen the detour if a cluster of rocks blocks the direct approach.
+    const eastWest=Math.abs(x-u)>Math.abs(z-v);
+    game.keys.add(eastWest?(detours%2?'KeyW':'KeyS'):(detours%2?'KeyA':'KeyD'));
+    advance(Math.min(135,34+23*detours++));game.keys.clear();
+    if(current!==game.inspect().world)break;
+    game.keys.add(eastWest?(x<u?'KeyD':'KeyA'):(z<v?'KeyS':'KeyW'));
+    advance(52);last=Infinity;continue;
+   }
+   last=distance;
+  }
+  if(Math.abs(x-u)>.15)game.keys.add(x<u?'KeyD':'KeyA');
+  if(Math.abs(z-v)>.15)game.keys.add(z<v?'KeyS':'KeyW');
+  advance(1);
+ }
+ game.keys.clear();advance(18);
+}
+for(let k=0;k<lands.length;k++){
  if(k){game.command('KeyM');game.command('Digit'+(k+1))}
  game.draw();
  const {world,scene}=game.inspect();
- assert.equal(world.sites.length,13);
- assert.equal(world.sites.filter(p=>p[2]===2).length,4);
+ press('KeyM');
+ assert.equal(el('mapName').textContent,world.land.name);
+ assert.equal(el('mapPins').children.length,world.sites.length+4+world.passages.length);
+ assert.equal(el('mapPins').children.filter(b=>b.base==='gate').length,2);
+ const pixel=(x,z)=>(Math.round(320+z*640/170)*640+Math.round(320+x*640/170))*4;
+ const water=pixel([9,4,-1,-9,-4][k],-7);
+ assert(layer.image.data[water+2]>layer.image.data[water],'lake drawn');
+ assert.equal(layer.image.data[3],0,'outside atlas is transparent');
+ const edges=Array.from({length:36},(_,i)=>{
+  const a=i*Math.PI/18,r=boundary(a,k);
+  const alpha=d=>layer.image.data[pixel(d*Math.cos(a),d*Math.sin(a))+3];
+  assert.equal(alpha(r-1),255);assert.equal(alpha(r+1),0);
+  return r;
+ });
+ assert(Math.max(...edges)-Math.min(...edges)>10,'non-circular map');
+ press('Escape');
+ assert.equal(world.sites.length,22);
+ assert.equal(world.sites.filter(p=>p[2]===2).length,7);
+ for(const site of game.inspect().orchard){
+  assert(translations.has(site.name),site.name);
+  assert(site.mesh&&site.homes.length>0&&site.ripe.length===site.homes.length);
+  assert(Math.hypot(site.x,site.z)<=boundary(Math.atan2(site.z,site.x),k),'fruit reachable on map');
+ }
  assert.equal(world.points.length,5);assert(scene.children.length>15);
  let meshes=0;
  scene.traverse(o=>{
@@ -82,40 +203,60 @@ for(let k=0;k<3;k++){
  });
  const file=fs.readFileSync('game/Data/land'+k+'.bin');
  const len=file.readUInt32LE(0);const data=JSON.parse(file.subarray(4,len+4));
+ for(const group of data.groups.filter(g=>g.name.startsWith('orchard')))assert.equal(group.instances.length,1,group.name);
  assert.equal(file.length,4+len+data.groups.reduce((n,g)=>n+g.count*20,0));
+ assert(data.groups.some(g=>g.name==='gate'&&g.count>0));
+ assert.equal(world.passages.length,2);
+ world.passages.forEach(([a,b,destination],i)=>{
+  assert.equal(destination,(k+lands.length+(i?1:-1))%lands.length);
+  const [u,v,j]=data.passages[i];
+  assert(j===destination&&Math.hypot(a-u,b-v)<.001,'native and Web cave locations agree');
+ });
  for(const [x,y,z] of data.points)assert(Math.abs(height(x,z,k)-y)<.003);
  game.command('Space');advance(15);assert(game.inspect().lift>.2);advance(90);assert.equal(game.inspect().lift,0);
  for(let i=0;i<5;i++){
   game.command('KeyF');game.draw();
   const goal=game.inspect().goal;assert(goal>=0);
   const [u,,v]=world.points[goal];
-  let last=Infinity;
-  for(let n=0;n<2400;n++){
-   const {x,z}=game.inspect();game.keys.clear();
-   const distance=Math.hypot(u-x,v-z);
-   if(distance<1.9)break;
-   if(n%45===0){
-    if(last-distance<.22){
-     // Step around a boulder or a tree in the direct line to the destination.
-     game.keys.add(Math.abs(x-u)>Math.abs(z-v)?(n%2?'KeyS':'KeyW'):(n%2?'KeyD':'KeyA'));
-     advance(34);last=Infinity;continue;
-    }
-    last=distance;
-   }
-   if(Math.abs(x-u)>.15)game.keys.add(x<u?'KeyD':'KeyA');
-   if(Math.abs(z-v)>.15)game.keys.add(z<v?'KeyS':'KeyW');
-   advance(1);
-  }
-  game.keys.clear();advance(18);
+  walkTo(u,v,1.9);
   assert.equal(game.inspect().closest,goal,'walk to '+world.land.name+' '+goal);
   game.command('KeyE');advance(256);game.draw();
   assert.equal(game.inspect().score,i+1)
  }
- console.log('Three.js r'+REVISION,world.land.name,meshes,'meshes, 5/5 encounters');
+ press('KeyM','KeyR','KeyM','ArrowLeft','ArrowDown','Enter');
+ const [u,v,destination]=world.passages[1];
+ walkTo(u,v,1);
+ const arrival=game.inspect();
+ assert.equal(arrival.saved.id,destination,'through cave from '+world.land.name);
+ assert.equal(arrival.pin,-1);
+ const [a,b]=arrival.world.passages[0];
+ assert(Math.abs(Math.hypot(arrival.x-a,arrival.z-b)-5.5)<.001);
+ assert(Math.abs(arrival.yaw-Math.atan2(a,b))<.001);
+ game.draw();
+ assert.notEqual(el('bearing').className,'tracking','no automatic U-turn after arrival');
+ game.keys.add('ArrowDown');advance(90);game.keys.clear();
+ assert.equal(game.inspect().saved.id,k,'return through paired gate');
+ assert.equal(game.inspect().score,5);
+ console.log('Three.js r'+REVISION,world.land.name,meshes,'meshes, 5/5 encounters, cave round-trip');
 }
-assert.equal(JSON.parse(localStorage.emberFox).bits,32767);
+assert.equal(JSON.parse(localStorage.emberFox).bits,2**25-1);
+press('KeyM');assert.equal(el('total').textContent,'25 / 25');press('Escape');
+// A 0.1 journal keeps all 15 memories, with the two new pages untouched.
+localStorage.emberFox=JSON.stringify({id:2,bits:32767,fox:'fire',language:2,quality:1,wasd:true});
+const legacy=boot();
+assert.equal(legacy.inspect().score,5);
+legacy.command('Enter');legacy.command('KeyM');legacy.command('Digit4');
+assert.equal(legacy.inspect().score,0);
+assert.equal(legacy.inspect().saved.id,3);
+legacy.command('KeyM');legacy.command('ArrowLeft');
+assert.equal(el('noteTitle').textContent,'Grotte · Lac lunaire');
+assert.equal(el('noteBody').textContent,'Entre dans la grotte pour continuer ton voyage.');
+legacy.command('ArrowDown');legacy.command('Enter');legacy.draw();
+assert(el('bearing').lastChild.textContent.startsWith('Grotte · Baie des dunes'));
+for(const [key,value] of Object.entries({bits:32767,fox:'fire',language:2,quality:1,wasd:true}))assert.equal(JSON.parse(localStorage.emberFox)[key],value);
 const html=fs.readFileSync('build/Ember.html','utf8');
-assert.equal((html.match(/data:audio\/wav;base64,/g)||[]).length,17);
+assert.equal((html.match(/data:audio\/wav;base64,/g)||[]).length,8+lands.length*3);
+for(let i=0;i<lands.length;i++)for(const type of ['music','den','river'])assert(html.includes('"'+type+i+'":"data:audio/wav;base64,'));
 assert(!html.includes("from './play.mjs'"));assert(html.includes('start();</script>'));
 const imports=JSON.parse(html.match(/<script type="importmap">(.*?)<\/script>/)[1]).imports;
 for(const name of ['three','three/core','world'])assert(imports[name].startsWith('data:text/javascript;base64,'));

@@ -1,0 +1,240 @@
+using Godot;
+using System;
+using static System.MathF;
+namespace kf.ember.game;
+
+public partial class Valley
+{
+    private enum Visit { Away, Incoming, Following, Landing, Perched, Departing, Crown }
+    private Visit visit;
+    private AnimalPose songbird=null!;
+    private Vector3 landingSpot,legStart,departure,crownEntry;
+    private float visitAge,birdYaw,birdBank,birdSide,wingClock,fold,reply,chirp,still,birdSize;
+    private int visits;
+    private bool BirdLanded=>visit==Visit.Perched||visit==Visit.Crown&&Perch>.998f;
+    private bool BirdFollowing=>visit==Visit.Following;
+    private readonly SphereMesh robinShape=new(){Radius=1,Height=2,RadialSegments=18,Rings=11};
+    private MeshInstance3D upperBill=null!,lowerBill=null!;
+
+    // Two pointed half-shells share a hinge so the bill opens during each chirp.
+    private MeshInstance3D RobinBill(bool upper){
+        var mesh=new ImmediateMesh();
+        mesh.SurfaceBegin(Mesh.PrimitiveType.Triangles,new StandardMaterial3D{
+            VertexColorUseAsAlbedo=true,VertexColorIsSrgb=true,Roughness=.67f,CullMode=BaseMaterial3D.CullModeEnum.Disabled
+        });
+        void Face(Vector3 a,Vector3 b,Vector3 c,string tint){
+            var n=(b-a).Cross(c-a).Normalized();
+            if(n.Y*(upper?1:-1)<0)n=-n;
+            mesh.SurfaceSetNormal(n);mesh.SurfaceSetColor(new Color(tint));
+            mesh.SurfaceAddVertex(a);mesh.SurfaceAddVertex(b);mesh.SurfaceAddVertex(c);
+        }
+        float side=upper?1:-1;
+        Vector3 crown=new(0,side*(upper?.025f:.017f),0);
+        Vector3 tip=new(0,-.004f,upper?-.092f:-.084f);
+        for(int s=-1;s<=1;s+=2){
+            Vector3 rim=new(s*.028f,0,0),ridge=new(s*.019f,.014f*side,0);
+            Face(crown,ridge,tip,upper?"594236":"bb7442");
+            Face(ridge,rim,tip,upper?"322627":"694231");
+            Face(rim,Vector3.Zero,tip,"24191a");
+        }
+        mesh.SurfaceEnd();
+        var bill=new MeshInstance3D{Mesh=mesh};
+        bird.AddChild(bill);return bill;
+    }
+
+    private void SetupSongbird(){
+        bird=Group(land);bird.Visible=false;
+        visit=Visit.Away;visits=0;fold=reply=chirp=still=wingClock=birdBank=birdSize=0;
+        var plumage=new AnimalModel();
+        string mantle=world switch{1=>"81513c",2=>"756761",3=>"786046",4=>"926a48",_=>"806048"};
+        const string bib="dc5224",belly="ffe5bd",quill="523c34";
+        plumage.Add(0,mantle,new(0,.012f,.026f),new(.119f,.122f,.181f),.15f);
+        plumage.Add(0,belly,new(0,-.024f,-.009f),new(.117f,.116f,.162f),.06f);
+        plumage.Add(0,bib,new(0,.022f,-.076f),new(.116f,.123f,.119f),.24f);
+        plumage.Add(1,mantle,new(0,.004f,.007f),new(.11f,.109f,.113f));
+        plumage.Add(1,bib,new(0,-.024f,-.036f),new(.103f,.097f,.089f));
+        upperBill=RobinBill(true);lowerBill=RobinBill(false);
+        for(int i=0;i<2;i++){
+            int s=2*i-1;
+            // The eye joint's local +Z points out from the cheek.
+            plumage.Add(3+i,"723c28",new(0,0,-.005f),new(.036f,.036f,.012f));
+            plumage.Add(3+i,"ffce89",Vector3.Zero,new(.032f,.032f,.011f));
+            plumage.Add(3+i,"170f13",new(0,0,.005f),new(.028f,.029f,.016f));
+            plumage.Add(3+i,"fffdf4",new(s*.008f,.01f,.019f),Vector3.One*.0078f);
+            plumage.Add(3+i,"e6d6c6",new(-s*.01f,-.009f,.019f),Vector3.One*.0037f);
+            plumage.Add(5+i,mantle,new(s*.099f,0,.017f),new(.14f,.042f,.093f));
+            plumage.Add(5+i,"a5754e",new(s*.108f,.012f,.035f),new(.112f,.034f,.062f));
+            // Overlapping primaries fan out beyond the wrist on the downstroke.
+            for(int j=0;j<5;j++){
+                float len=.131f-j*.013f;
+                plumage.Add(7+i,j%2==0?quill:"694835",new(s*(len-.03f),-.004f*j,j*.029f-.024f),
+                    new(len,.016f,.033f),0,-s*(.09f+.078f*j));
+            }
+            plumage.Add(7+i,"c99a67",new(s*.036f,.004f,.027f),new(.084f,.021f,.075f));
+            plumage.Add(7+i,mantle,new(s*.028f,.011f,.027f),new(.078f,.023f,.073f));
+            plumage.Add(9,quill,new(s*.022f,0,.071f),new(.034f,.014f,.097f),0,s*.105f);
+            plumage.Add(9,mantle,new(s*.017f,.009f,.046f),new(.036f,.016f,.084f),0,s*.09f);
+            plumage.Add(10+i,"aa633b",new(0,-.041f,.007f),new(.01f,.064f,.012f),-.17f);
+            for(int j=-1;j<2;j++)plumage.Add(10+i,"774331",new(j*.012f,-.096f,-.014f),new(.007f,.007f,.042f),0,-j*.41f);
+        }
+        songbird=plumage.Bind(bird,robinShape);
+        wildlifeCoats.Add(new(bird,Pile.Bird,songbird.Pieces,songbird.Bone));
+    }
+    private void ChangeVisit(Visit next){
+        visit=next;visitAge=0;legStart=bird.Position;
+    }
+    private void CallBird(){
+        // A second call elicits another song without resetting a bird that is already in frame.
+        reply=.37f;
+        flight=10.4f+1.1f*Sin(visits*2.39f);
+        if(visit==Visit.Departing)ChangeVisit(Visit.Following);
+        if(visit!=Visit.Away)return;
+        float phase=++visits*2.39f+world;
+        birdSide=visits%2==0?-1:1;
+        float heading=zen?angle:yaw;
+        Vector2 start=location+new Vector2(birdSide*(8+.85f*Cos(phase)),-4+1.3f*Sin(phase)).Rotated(-heading);
+        bird.Position=XZ(start,Max(Height(start.X,start.Y)+1.4f,actor.Position.Y+3.8f+.5f*Cos(phase)));
+        birdYaw=Atan2(start.X-location.X,start.Y-location.Y);
+        fold=birdBank=still=birdSize=0;
+        ChangeVisit(Visit.Incoming);
+    }
+    private void SendOff(){
+        if(visit==Visit.Departing)return;
+        Vector2 side=new Vector2(Cos(angle),-Sin(angle))*birdSide;
+        var path=(Forward(birdYaw)+Forward(angle)*.87f-side*.64f+WindDir*Breeze*.38f).Normalized();
+        departure=XZ(path*5.7f,2.38f);
+        ChangeVisit(Visit.Departing);
+    }
+    private bool FindLanding(){
+        for(int i=0;i<6;i++){
+            float side=birdSide*(i%2==0?1:-1);
+            var rel=new Vector2(side*(1.09f+.29f*(i/2)),-1.23f+.31f*(i/2));
+            Vector2 point=location+rel.Rotated(-yaw);
+            if(!FreeMeadow(point))continue;
+            landingSpot=GroundAt(point,.182f);
+            birdSide=side;
+            return true;
+        }
+        return false;
+    }
+    private void CrownVisit(){
+        // Hold both feet at the brow, in head space, as the seated fox breathes and turns.
+        float crown=Featured.Id switch{"red"=>.248f,"gray"=>.257f,"arctic"=>.307f,_=>.29f};
+        Vector3 perch=head.ToGlobal(new(0,crown,-.126f))+Vector3.Up*(.15f*Featured.Size);
+        if(visit!=Visit.Crown){
+            birdSide=-1;
+            crownEntry=visit==Visit.Away?VisitorPosition(5.2f,3.65f,-2.14f):bird.Position;
+            ChangeVisit(Visit.Crown);
+            reply=.51f;
+        }
+        float open=1-Perch;
+        var outer=SceneTime<28?crownEntry:VisitorPosition(-6.3f,4.76f,-3.12f);
+        bird.Position=perch.Lerp(outer,open)+Vector3.Up*(Sin(open*PI)*.55f);
+    }
+    private void UpdateSongbird(float dt){
+        if(visit==Visit.Away&&Perch<=0)return;
+        var before=bird.Position;
+        visitAge+=dt;
+        flight=Max(0,flight-dt);
+        chirp=Max(0,chirp-dt);
+        if(reply>0){
+            reply=Max(0,reply-dt);
+            if(reply==0){
+                chirp=.41f;
+                if(!foley.Playing)Foley("bird");
+            }
+        }
+        float fade=1;
+        if(Perch>0){
+            CrownVisit();
+            fade=SceneTime<28?1:Ease(0,.14f,Perch);
+        }else{
+            if(visit==Visit.Crown&&zen&&SceneTime>=32){visit=Visit.Away;bird.Visible=false;return;}
+            if(visit==Visit.Crown||flight<=0)SendOff();
+            bool canLand=speed<.24f&&!zen&&act<=0&&lift<=0&&swim<.1f;
+            still=canLand?still+dt:0;
+            if(!canLand&&visit is Visit.Perched or Visit.Landing)ChangeVisit(Visit.Following);
+            switch(visit){
+                case Visit.Incoming:
+                case Visit.Following:
+                    float direction=speed>.3f||zen?angle:yaw;
+                    var offset=new Vector2(birdSide*(1.46f+.42f*Sin(tick*1.74f)),
+                        -1.61f-.64f*Sin(tick*1.33f)-.31f*speed);
+                    var track=location+offset.Rotated(-direction)+WindDir*Breeze*.36f;
+                    float air=Max(Height(track.X,track.Y)+.57f,actor.Position.Y+1.51f+.19f*Sin(tick*3.18f));
+                    var target=XZ(track,air);
+                    float gap=target.DistanceTo(before);
+                    bird.Position=before.MoveToward(target,Min(dt*7.9f,gap*Damp(4.5f,dt)));
+                    if(visit==Visit.Incoming){
+                        fade=Ease(0,.44f,visitAge);
+                        if(visitAge>1.3f&&gap<1.53f)ChangeVisit(Visit.Following);
+                    }else if(still>1.73f&&flight>2.31f){
+                        if(FindLanding())ChangeVisit(Visit.Landing);
+                        else still=1.09f;
+                    }
+                    break;
+                case Visit.Landing:
+                    float down=Ease(0,1.05f,visitAge);
+                    bird.Position=legStart.Lerp(landingSpot,down)+Vector3.Up*(.18f*Sin(down*PI));
+                    if(down>=1){ChangeVisit(Visit.Perched);reply=.42f;}
+                    break;
+                case Visit.Perched:
+                    float hop=Ramp(visitAge,1.12f,1.27f,1.27f,1.42f);
+                    bird.Position=landingSpot+Vector3.Up*(hop*.101f);
+                    if(flight<1.24f)SendOff();
+                    break;
+                case Visit.Departing:
+                    float t=visitAge;
+                    bird.Position=legStart+departure*(t-.26f*(1-Exp(-t*3.84f)))+Vector3.Up*(1-Exp(-3*t));
+                    fade=1-Ease(2,3.2f,t);
+                    if(fade<=0){bird.Visible=false;visit=Visit.Away;return;}
+                    break;
+            }
+        }
+        if(dt<=0)return;
+        Vector3 move=bird.Position-before;
+        float goal=Atan2(-move.X,-move.Z);
+        if(visit==Visit.Crown&&Perch>.86f)goal=angle-.17f;
+        else if(BirdLanded||move.LengthSquared()<Square(dt*.61f))goal=Atan2(bird.Position.X-location.X,bird.Position.Z-location.Y);
+        float turn=Mathf.AngleDifference(birdYaw,goal);
+        birdYaw=Mathf.LerpAngle(birdYaw,goal,Damp(8.7f,dt));
+        birdBank=Smooth(birdBank,Math.Clamp(turn,-.51f,.51f),Damp(5,dt));
+        float close=visit==Visit.Crown?Ease(.93f,.999f,Perch):visit==Visit.Landing?Ease(.79f,1.06f,visitAge):BirdLanded?1:0;
+        fold=Smooth(fold,close,Damp(close>fold?15:19,dt));
+        wingClock+=dt*(26.7f+2.67f*Sin(tick*3.21f)+3.6f*Rain);
+        var scale=visit==Visit.Crown?.84f*Featured.Size:1;
+        birdSize=Mathf.MoveToward(birdSize,scale*fade,dt*2.85f);
+        bird.Visible=birdSize>.002f;
+        bird.Transform=new(new Basis(Vector3.Up,birdYaw)*Basis.FromScale(Vector3.One*Max(.002f,birdSize)),bird.Position);
+        PoseSongbird(move.Y/dt);
+    }
+    private void PoseSongbird(float climb){
+        var bones=songbird.Bone;
+        float t=tick,fly=1-fold;
+        float beat=Sin(wingClock);
+        float glide=visit==Visit.Following?.56f*Ease(.31f,.8f,Sin(t*2.1f)):0;
+        float pitch=Math.Clamp(climb*.12f,-.36f,.42f)*fly+.12f*fold;
+        float peck=visit==Visit.Perched?Ramp(visitAge,2,2.23f,2.29f,2.55f):0;
+        float song=Sin(PI*chirp/.41f);
+        float twitch=Sin(t*3.07f);
+        bones[0]=Pivot(new(0,.004f*Sin(t*6)-.025f*fly*beat,0),pitch-.24f*peck,0,birdBank*fly);
+        float glance=visit==Visit.Crown?-.24f+.18f*twitch:.47f*twitch;
+        bones[1]=bones[0]*Pivot(new(0,.118f-.03f*peck,-.105f),
+            .055f*Sin(t*4.79f)-.7f*peck+.21f*song-.46f*pitch,fold*glance,.16f*fold*Sin(t*2.33f));
+        upperBill.Transform=bones[1]*Pivot(new(0,-.009f,-.099f));
+        bones[2]=upperBill.Transform*Pivot(Vector3.Zero,-song*(.24f+.21f*Sin(t*46)));
+        lowerBill.Transform=bones[2];
+        bones[9]=bones[0]*Pivot(new(0,.016f,.149f),-.11f-.22f*fold+.076f*Sin(t*6),.097f*Sin(t*2)*fold);
+        for(int i=0;i<2;i++){
+            int s=2*i-1;
+            bones[3+i]=bones[1]*Pivot(new(s*.087f,.015f,-.069f),0,s*2.22f)*new Transform3D(
+                Basis.FromScale(new(1,1-.93f*Blink(t+.83f),1)),Vector3.Zero);
+            float flap=(.19f+beat*.92f)*(1-glide);
+            bones[5+i]=bones[0]*Pivot(new(s*.109f,.039f,-.043f),-.1f,-s*(.07f+fold*1.47f),s*Smooth(flap,-.23f,fold))
+                *new Transform3D(Basis.FromScale(new(1-.32f*fold,1,1-.28f*fold)),Vector3.Zero);
+            bones[7+i]=bones[5+i]*Pivot(new(s*.168f,0,0),0,-s*.13f,s*(.42f*Sin(wingClock-.91f)-.17f)*fly);
+            bones[10+i]=Pivot(new(s*.044f,-.082f,.011f),-1.09f*fly);
+        }
+        songbird.Apply();
+    }
+}

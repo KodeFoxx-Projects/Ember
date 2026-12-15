@@ -21,7 +21,7 @@ public partial class Valley : Node3D
     internal bool Done(int i)=>(memories&(1<<(5*world+i)))!=0;
     internal Vector2 Pos=>location;
     internal float Facing=>yaw;
-    internal bool Tracking=>sniff>0 && target!=-1;
+    internal bool Tracking=>sniff>0 && (target!=-1||pin==5);
     internal bool Sleeping=>rest>0;
     internal float DistanceTo(int i)=>location.DistanceTo(new Vector2(places[i].X,places[i].Z));
     public override void _Ready(){
@@ -45,6 +45,7 @@ public partial class Valley : Node3D
         if(reel)StartReel();
     }
     private void Enter(int id){
+        arrival=crossing=0;doorway=-1;
         LoadLand(id);
         location=new(0,13);vel=Vector2.Zero;
         angle=-.95f;pitch=.09f;yaw=0;distance=5.24f;
@@ -63,10 +64,13 @@ public partial class Valley : Node3D
         ReadConfig(file);
     }
     private void ReadConfig(ConfigFile file){
-        memories=file.GetValue("fox","memories",0).AsInt32()&32767;
-        world=Math.Clamp(file.GetValue("fox","world",0).AsInt32(),0,2);
+        if(file.HasSection("names"))foreach(string id in file.GetSectionKeys("names"))names[id]=file.GetValue("names",id,"").AsString();
+        friends=file.GetValue("fox","friends",0).AsInt32()&31;
+        memories=file.GetValue("fox","memories",0).AsInt32()&AllMemories;
+        world=Math.Clamp(file.GetValue("fox","world",0).AsInt32(),0,RegionCount-1);
         muted=file.GetValue("fox","muted",false).AsBool();
         int Level(string key,int fallback,int low,int high)=>Math.Clamp(file.GetValue("settings",key,fallback).AsInt32(),low,high);
+        forecast=Level("weather",0,0,Forecasts.Length-1);
         language=Level("language",0,0,2);
         energy=Level("energy",100,0,100);food=Level("food",92,0,100);
         chosenId=file.GetValue("fox","id","red").AsString();
@@ -83,7 +87,10 @@ public partial class Valley : Node3D
         var file=new ConfigFile();file.SetValue("fox","memories",demo?beforeDemo.Memories:memories);
         file.SetValue("fox","world",demo?beforeDemo.World:world);file.SetValue("fox","muted",muted);
         file.SetValue("fox","id",foxes[fox].Id);
+        file.SetValue("fox","friends",friends);
+        foreach(var entry in names)file.SetValue("names",entry.Key,entry.Value);
         file.SetValue("settings","language",language);
+        file.SetValue("settings","weather",forecast);
         file.SetValue("settings","energy",(int)Round(energy));file.SetValue("settings","food",(int)Round(food));
         file.SetValue("settings","wasd",wasd);file.SetValue("settings","toggleRun",toggleRun);
         file.SetValue("settings","music",musicLevel);file.SetValue("settings","ambient",ambientLevel);
@@ -95,7 +102,8 @@ public partial class Valley : Node3D
         message=title;line=subtitle;messageTimer=secs;
     }
     private void Sniff(){
-        if(rest>0||act>0)return;pin=-1;
+        if(rest>0||act>0)return;
+        if(pin>=0){sniff=8;messageTimer=0;Chime(0);return;}
         target=-1;
         for(int i=0;i<5;i++)
             if(!Done(i)&&(target<0||DistanceTo(i)<DistanceTo(target)))target=i;
@@ -119,12 +127,15 @@ public partial class Valley : Node3D
         if(!demo)Save();
         Chime(action+1);
         if(demo)Say(entries[action][0],entries[action][2],action==4?5:3.38f);
-        else if(fresh&&memories==32767)Say("Thuis in drie werelden","Je hebt alle vijftien herinneringen verzameld.",7);
+        else if(fresh&&memories==AllMemories)Say("Thuis in vijf werelden","Je hebt alle vijfentwintig herinneringen verzameld.",7);
         else if(fresh&&Score(world)==5)Say(worldName+" verkend","Alle vijf sporen gevonden. Reis verder met M.",6);
         else Say(entries[action][0],entries[action][2],4.6f);
     }
     internal void Command(Key key){
+        if(choosing&&!settings&&!report&&key==Key.N){EditName();GetViewport().SetInputAsHandled();return;}
+        if(doorway>=0)return;
         if(OverlayKey(key))return;
+        if(!journal&&key==Key.R){ChangeForecast(1);Save();return;}
         if(zen){
             if(key is Key.X or Key.Escape or Key.Space){Sit(false);return;}
             if(key==Key.T){Talk();return;}
@@ -139,7 +150,7 @@ public partial class Valley : Node3D
             return;
         }
         if(journal){
-            if(key is Key.Key1 or Key.Key2 or Key.Key3){Enter((int)key-(int)Key.Key1);Save();}
+            if(key is Key.Key1 or Key.Key2 or Key.Key3 or Key.Key4 or Key.Key5){Enter((int)key-(int)Key.Key1);Save();}
             if(key==Key.R){Enter(world);Save();}
             if(key==Key.Up)row=(row+4)%5;
             if(key==Key.Down)row=(row+1)%5;
@@ -158,6 +169,14 @@ public partial class Valley : Node3D
         }
     }
     public override void _Input(InputEvent e){
+        if(Naming){
+            if(e is InputEventKey {Pressed:true,Keycode:Key.Escape}){CloseName(false);GetViewport().SetInputAsHandled();}
+            if(e is InputEventMouseButton {Pressed:true,ButtonIndex:MouseButton.Left} click){
+                var p=click.Position-GetViewport().GetVisibleRect().Size*.5f;
+                if(p.Y>=47&&p.Y<=102&&Abs(p.X)<=224&&Abs(p.X)>15)CloseName(p.X>0);
+            }
+            return;
+        }
         if(e is InputEventKey {Pressed:true,Echo:false} k){
             Key key=k.Keycode is Key.M or Key.Plus or Key.Minus?k.Keycode:k.PhysicalKeycode;
             Command(key);
@@ -192,13 +211,17 @@ public partial class Valley : Node3D
             else if(zen){
                 zenAge+=dt;
                 if(Down(Key.Up)||Down(Key.Down)||Down(Key.W)||Down(Key.S)||Down(Key.A)||Down(Key.D)||Down(Key.Left)||Down(Key.Right))Sit(false);
-            }else if(reel)MoveInput(dt,ReelInput);else Move(dt);
+            }else if(reel)MoveInput(dt,ReelInput);
+            else if(capturing&&frame>=586&&frame<614)MoveInput(dt,k=>k is Key.Up or Key.Shift);
+            else Move(dt);
             if(choosing){ShowFox(0);RefreshHud();return;}
+            Travel(dt);
             if(!photo)LifeStep(dt);
             UpdatePose(photo?0:dt);Camera(dt);Effects(dt);
             if(!photo)UpdateHarvest();
             SparksAtTail(tick);
         }
+        WorldDetail(dt);
         foreach(string kind in Foliage){
             materials[kind].SetShaderParameter("fox_pos",actor.Position);
             materials[kind].SetShaderParameter("mouse_pos",mouse.Position);
@@ -220,7 +243,7 @@ public partial class Valley : Node3D
         closing=true;
         SetProcess(false);SetProcessInput(false);
         var tree=GetTree();
-        foreach(var player in new[]{music,air,water,bells,river,den,strings,voice,foley}){
+        foreach(var player in new[]{music,air,water,bells,river,den,strings,voice,foley,steps,rainfall,rumble,snore}){
             player.Stop();player.Stream=null;player.QueueFree();
         }
         // Wait until the stopped players have left the tree before draining the audio mix.
@@ -247,7 +270,7 @@ public partial class Valley : Node3D
         }
         Require(Done(0),"first encounter");
         memories=0;
-        for(int id=0;id<3;id++){
+        for(int id=0;id<RegionCount;id++){
             Command(Key.M);
             Command((Key)((int)Key.Key1+id));
             Require(world==id&&!journal,"travel");
@@ -270,8 +293,8 @@ public partial class Valley : Node3D
             }
             Command(Key.F);Require(!Tracking,"completed world");
         }
-        Require(memories==32767,"all worlds");
-        GD.Print("Ember test: 3 worlds, 15 memories, scent, jump, landing and terrain OK.");
+        Require(memories==AllMemories,"all worlds");
+        GD.Print("Ember test: 5 worlds, 25 memories, scent, jump, landing and terrain OK.");
     }
     private void VerifyControls(){
         if(!choosing||wasd||toggleRun)throw new InvalidOperationException("Incorrect defaults");
@@ -296,16 +319,16 @@ public partial class Valley : Node3D
         int savedWorld=beforeDemo.World;
         if(!demo||!showDemo)throw new InvalidOperationException("Demo did not start");
         int visits=0;
-        for(int i=0;i<5600&&visits<3;i++){
+        for(int i=0;i<12000&&visits<RegionCount;i++){
             int old=world;
             AdvanceTimers(.05f);Tour(.05f);
             if(old!=world)visits++;
             if(stop>0&&Score(world)!=stop)throw new InvalidOperationException("Demo missed a stop");
         }
         Command(Key.Escape);
-        if(!choosing||demo||world!=savedWorld||memories!=beforeDemo.Memories||location!=beforeDemo.Place||visits!=3)
+        if(!choosing||demo||world!=savedWorld||memories!=beforeDemo.Memories||location!=beforeDemo.Place||visits!=RegionCount)
             throw new InvalidOperationException("Demo did not return to journal");
-        GD.Print("Ember test: autoplay returned after 3 worlds and restored personal progress.");
+        GD.Print("Ember test: autoplay returned after 5 worlds and restored personal progress.");
     }
     private float fullWait;
     private void Capture(){
@@ -352,10 +375,11 @@ public partial class Valley : Node3D
             if(frame==192){Verify();Enter(0);photo=true;distance=4.23f;yaw=-.28f;pitch=.03f;}
             if(frame==225)StartFieldTest();
         }
-        if(frame>225&&frame<=458)FieldTest();
-        if(frame==459){OpenDen(true);Command(Key.K);return;}
-        if(frame>459&&benchmark)return;
-        if(frame>459&&report){
+        if(frame>225&&frame<824)FieldTest();
+        if(frame==824&&System.Array.IndexOf(OS.GetCmdlineUserArgs(),"--short")>=0){Finish();return;}
+        if(frame==824){OpenDen(true);Command(Key.K);return;}
+        if(frame>824&&benchmark)return;
+        if(frame>824&&report){
             if(fps[0]<=0||fps[1]<=0||fps[2]<=0||!choosing||demo)throw new InvalidOperationException("Benchmark samples");
             if(fullWait++<12)return;
             GetViewport().GetTexture().GetImage().SavePng($"{captureDir}/benchmark.png");
@@ -367,9 +391,9 @@ public partial class Valley : Node3D
             GD.Print("Ember test: benchmark, recommendation and cancellation OK.");
             Command(Key.G);fullWait=0;return;
         }
-        if(frame>459){
+        if(frame>824){
             fullWait+=(float)GetProcessDeltaTime();
-            if(frame<483||fullWait<1.1f)return;
+            if(frame<848||fullWait<1.1f)return;
             if(!Fullscreen)throw new InvalidOperationException("Fullscreen did not activate");
             GD.Print("Ember test: fullscreen "+GetWindow().Size);
             Command(Key.G);

@@ -19,15 +19,32 @@ export const lands=[
   meadow:[0x92b0cd,0xdde8fa,0xb2dfe8],path:0x94b7d1,bloom:[0xd2fcff,0xa9dfe9,0xc8bcff,0xffffff],leaf:[0xa2c8d6,0x92c1d9,0xe8ecff],fir:[0x265073,0x315066,0x244662],stone:0x596385,water:0x276297,
   points:[[-5,7,'Rode vossenbes','Zoek onder de sneeuw','Onder het ijs is de schil nog rood.'],[10,-1,'Smeltwater','Drink tussen de schotsen','Een dun stroompje zoekt zijn weg over het ijs.'],[-22,-8,'Onder de sneeuw','Maak een muizensprong','Je oren hoorden precies waar het bewoog.'],[21,16,'Geheim plekje','Graaf een kuiltje','De eerste vlokken wissen je sporen alweer uit.'],[-14,21,'Winternest','Rol je op','Het noorderlicht danst boven je hol.']]}
 ];
+lands.push(
+ {name:'Bloesemdal',time:'Lentelicht',track:'Een bloem op het water',sky:['6796c1','ffc1cc','fff1d2'],sun:[.54,.35,-1],fog:'f9cedd',
+  meadow:[0x406951,0x93bd57,0xe5cc82],path:0xe9b58e,bloom:[0xffabc2,0xffffef,0xfc7778,0xc0adff],leaf:[0xe8788d,0xffbecd,0xffe6dc],fir:[0x294e53,0x3e7666,0x7d8546],stone:0x95889e,water:0x3c9b9f,
+  points:[[5,6,'Voorjaarsfruit','Proef een kers','Een bloemblaadje blijft aan je snuit kleven.'],[-4,1,'Lotusvijver','Drink bij de lotus','De bladeren deinen op de rimpels.'],[17,-11,'Tussen de bloemen','Duik in de bloesem','Een staartje verdwijnt in het roze gras.'],[-22,16,'De kersenboom','Begraaf een kers','De boom wijst je straks de weg terug.'],[16,30,'Onder de takken','Slaap onder de bloesem','Er valt een deken van blaadjes over het hol.']]},
+ {name:'Duinbaai',time:'Avondgloed',track:'Zout op de wind',sky:['347ba8','ff9064','ffe2ac'],sun:[-.13,.155,-1],fog:'ffc59a',
+  meadow:[0x8a8550,0xe6b566,0xffdc99],path:0xf9dbac,bloom:[0xe8a475,0xfff2bf,0xb88163,0xffbe53],leaf:[0xc48e51,0xe7a342,0x829e62],fir:[0x425349,0x476953,0x887444],stone:0xb48468,water:0x0b9ba0,
+  points:[[-6,8,'Duindoorn','Proef een duindoornbes','Zuur vanbinnen en warm van de zon.'],[7,1,'De lagune','Drink bij de duinbron','De wind blaast belletjes over de lagune.'],[-19,-18,'Sporen in het zand','Spring in het duingras','De muis laat een spoor van stipjes achter.'],[26,10,'Schelpenpad','Verstop je voorraad','Een schelp markeert de plek.'],[-11,34,'Het duinhol','Rust in het zand','De wind ruist door het helmgras.']]}
+);
 const sq=a=>a*a;
-export function pathX(z,k){return 3.2*sin((z-13)*.24)-.21*(13-z)+k*.65*sin(z*.37)}
+// The map, player boundary and outer ridgeline share one irregular contour.
+export function boundary(a,k){return 66+5.4*sin(3*a+k*1.72)+3.6*cos(5*a+.6*k)+2.1*sin(9*a-.84*k)}
+function entrances(k){
+ return [-2.24+.17*k,.47-.29*k].map((a,i)=>{
+  const r=boundary(a,k)-5.2;
+  return [r*cos(a),r*sin(a),(k+(i?1:lands.length-1))%lands.length];
+ });
+}
+export function pathX(z,k){if(k>=3)return -pathX(z,k-3);return 3.2*sin((z-13)*.24)-.21*(13-z)+k*.65*sin(z*.37)}
 export function height(x,z,k){
- const r=hypot(x,z);
+ const r=hypot(x,z),edge=max(0,r-boundary(atan2(z,x),k)+1);
+ if(k>=3){x=-x;k-=3}
  const lake=hypot((x-9+5*k)/(14-1.6*k),(z+11)/(12+1.4*k));
  const island=3.6*exp(-sq((x-9+5*k)/4)-sq((z+13)/3.2));
  const rolling=.66*sin(x*.145+k)*cos(z*.147)+.5*sin(z*.224+k)+.29*sin(x*.29+z*.12)+.12*sin(z*.55-x*.43);
  return 1.65+rolling+1.2*exp(-sq((z-14)/8)) - 4.1/(1+exp((lake-1)*7))+island
- +max(0,r-28)*(.078+.065*sin(atan2(z,x)*8+k))+max(0,r-50)*.035;
+ +min(13,edge*edge*.265)+max(0,r-28)*(.078+.065*sin(atan2(z,x)*8+k))+max(0,r-50)*.035;
 }
 // A stream of coloured vertices. The fourth colour channel encodes wind weight.
 let data,n,groups;
@@ -103,6 +120,11 @@ export const foxes=[
 function fox(spec){
  const [fur,light,cream,soot,rust,side,inner,brow]=spec.colors.map(x=>parseInt(x,16));
  const ice=spec.id==='arctic',sand=spec.id==='fennec',gray=spec.id==='gray',fire=spec.id==='fire';
+ // The spare wind byte stores a rigid segment ID on the fox.
+ function tag(from,id){
+  const bytes=new Uint8Array(data);
+  for(let i=from;i<n;i++)bytes[20*i+19]=id;
+ }
  const finish=name=>end(spec.id+'.'+name,'fox');
  const wide=ice?1.27:sand?.93:1, deep=ice?1.15:1;
  const bib=fur;
@@ -121,9 +143,9 @@ function fox(spec){
  }
  finish('body');
  const muzzle=ice?.77:sand?.86:1;
- coat([[-.533,-.055,0,0],[-.45,-.04,.1,.077],[-.328,-.019,.172,.143],[-.207,.035,.262,.241],[-.032,.04,.323,.289],[.136,.056,.285,.262],[.244,.041,.19,.19],[.302,.02,.001,.001]]
+ coat([[-.533,-.055,0,0],[-.46,-.04,.092,.073],[-.378,-.032,.142,.102],[-.31,-.011,.185,.157],[-.25,.011,.233,.206],[-.207,.035,.262,.241],[-.032,.04,.323,.289],[.136,.056,.285,.262],[.244,.041,.19,.19],[.302,.02,.001,.001]]
   .map(([z,y,w,h])=>[z*muzzle,y,w*(ice?1.11:1),h*(ice?1.09:1)]),
-  (q,i,h)=>h<((q<=3)?-.21:-.49)?cream:gray?h<-.09?cream:h>.7?light:q<3?0x60595b:fur:h>.7?light:fur,20);
+  (q,i,h)=>h<((q<=5)?-.21:-.49)?cream:gray?h<-.09?cream:h>.7?light:q<5?0x60595b:fur:h>.7?light:fur,32);
  for(let s of [-1,1]){
   const X=x=>x*s*(ice?1.11:1);
   for(let i=0;i<3;i++){
@@ -134,10 +156,39 @@ function fox(spec){
    ball([X(.216),-.038,-.185],[.074,.059,.095],cream,10,7,.7);
    stick([X(.265),.055,-.132],[X(.267),-.052,.102],.055,.084,0x95614a);
   }
-  const ey=sand?1.25:1;
-  ball([X(.192),.051,-.257*muzzle],[.044*ey,.059*ey,.044*ey],0x191727,12,8,.95);
-  ball([X(.195),.064,-.257*muzzle-.039*ey],[.012*ey,.014*ey,.01*ey],fire?0xffbe35:0xfffdfa);
-  ball([X(.21),.142,-.204*muzzle],[.042,.017,.024],brow);
+  // A convex almond-shaped cornea on the tangent of the cheek. Both the
+  // coloured iris and the pupil conform to the dome, even in profile.
+  const ey=sand?.985:ice?.86:gray?.84:fire?.865:.835, eye=n;
+  const outward=[.786*s,0,-.619],sideways=[.619*s,0,.786];
+  const eyePoint=(u,v,d)=>add([X(.208),.051,-.257*muzzle],add(mul(sideways,u*ey),[outward[0]*d*ey,(v+u*.125)*ey,outward[2]*d*ey]));
+  const dome=(u,v)=>.043-.024*min(1.46,sq(u/.073)+sq(v/.064));
+  const iris=ice?0x5ca4b6:fire?0xff8024:sand?0xb96327:gray?0xc2874d:0xc57124;
+  const pupil=0x18131c;
+  const bands=[[.006,.007],[.032,.042],[.037,.048],[.048,.052],[.057,.059],[.071,.066],[.078,.075]];
+  for(let j=0;j<32;j++){
+   const a=j*TAU/32;
+   const point=(k,t)=>{
+    if(k<0)return eyePoint(-.009,.005,dome(-.009,.005));
+    const [w,h]=bands[k],dl=k<2?-.009:k<4?-.005:0;
+    const u=w*cos(t)+dl,v=h*sin(t)*(1-.13*abs(cos(t)))+(k<2?.004:0);
+    return eyePoint(u,v,dome(u,v)-(k===6?.019:0));
+   };
+   for(let k=0;k<bands.length;k++){
+    const c=k<2?pupil:k<4?mul(tint(iris),(.8-.42*sin(a)+.11*sin(a*13))*(k===2?.76:1)):k===4?0x44202a:0x311d23;
+    const p0=point(k-1,a),p1=point(k,a),p2=point(k,a+TAU/32),p3=point(k-1,a+TAU/32);
+    tri(p0,p1,p2,c,outward);if(k>0)tri(p0,p2,p3,c,outward);
+   }
+  }
+  tag(eye,186);
+  const gleam=n;
+  for(const [u,v,r] of [[-.022,.025,.014],[.014,-.015,.006]]){
+   ball(eyePoint(u,v,dome(u,v)+.002),[r,r*.97,r],0xfffdf4,12,8,.95);
+  }
+  tag(gleam,255);
+  for(let w of [-1,0,1]){
+   stick([X(.09),-.064+w*.017,-.418*muzzle],[X(.274+w*.016),-.084+w*.046,-.37*muzzle],.0018,.0006,cream,5)
+  }
+  ball([X(.212),.147,-.211*muzzle],[.039,.014,.026],brow,11,7,.89);
   stick([X(.038),-.099,-.492*muzzle],[X(.139),-.104,-.372*muzzle],.009,.004,soot);
  }
  ball([0,-.013,-.509*muzzle],[.077,.046,.048],soot,11,7,.82);
@@ -183,8 +234,8 @@ function fox(spec){
  }
  const tail=[[0,0,.106,.106],[.21,-.087,.147,.145],[.43,-.195,.191,.19],[.68,-.277,.21,.21],[.89,-.307,.188,.19],[1.04,-.299,.174,.17],[1.19,-.252,.139,.128],[1.33,-.176,.085,.081],[1.462,-.067,.001,.001]];
  if(fire){
-  coat([[0,0,.105,.105],[.26,-.1,.166,.182],[.54,-.185,.222,.242],[.79,-.172,.254,.28],[1.09,-.093,.285,.339],[1.34,.1,.248,.291],[1.47,.38,.174,.208],[1.53,.61,.112,.128],[1.44,.817,.004,.004]],
-   (q,i,h)=>q>6?0xffdf53:q>4?h<-.1?0xff6027:0xffad29:q>2?h<-.25?0xcf145a:0xff431b:h<0?0x6a1a7d:rust);
+  coat([[0,0,.105,.105],[.26,-.1,.166,.182],[.54,-.185,.222,.242],[.79,-.172,.254,.28],[1.09,-.093,.285,.339],[1.32,.081,.234,.279],[1.45,.29,.177,.201],[1.49,.46,.114,.118],[1.44,.636,.011,.014]],
+   (q,i,h)=>q>6?0xffaf3c:q>4?h<-.1?0xcb2446:0xff5d1b:q>2?h<-.25?0xcf145a:0xff431b:h<0?0x6a1a7d:rust);
   for(let s of [-1,1]){
    stick([s*.177,.02,1.21],[s*.307,.422,1.371],.14,0,0xff8423);
    stick([s*.094,.184,1.34],[s*.164,.716,1.187],.141,0,0xffbc28);
@@ -204,10 +255,16 @@ function fox(spec){
   const paw=ice?fur:sand?cream:gray?0x7d5039:soot,leg=fur;
   ball([0,-.08,0],[.109*wide,.203,rear?.159:.12],leg,10,7,.68);
   stick([0,0,0],[0,-.288,knee],.107*wide,.071*wide,leg,10);
-  stick([0,-.28,knee],[0,-.436,ankle],.079*wide,.058*wide,gray?side:rust,9);
+  let part=n;
+  stick([0,-.288,knee],[0,-.436,ankle],.079*wide,.058*wide,gray?side:rust,9);
   ball([0,-.292,knee],[.074*wide,.082,.08*wide],gray?side:rust);
-  stick([0,-.42,ankle*.94],[0,-.617,ankle-.036],.059*wide,.047*wide,paw);
+  tag(part,85);part=n;
+  ball([0,-.436,ankle],[.056*wide,.063,.058*wide],paw,9,6,.83);
+  stick([0,-.436,ankle],[0,-.617,ankle-.036],.059*wide,.047*wide,paw);
+  tag(part,170);part=n;
   ball([0,-.621,ankle-.052],[.072*wide,.061,.11*wide],paw);
+  for(let j of [-1,0,1])ball([.039*j*wide,-.64,ankle-.129+.014*abs(j)],[.032*wide,.039,.045],paw,7,5,.9);
+  tag(part,255);
   finish(rear?'hind':'fore')
  }
 }
@@ -262,21 +319,28 @@ function maple(color,winter){
 }
 function flora(k,l){
  let inst=Array.from({length:6},()=>[]),trees=[],rocks=[];
- const plant=(m,x,z,s)=>{inst[m].push([x,height(x,z,k),z,s,rand()*TAU]);if(hypot(x,z)<48)trees.push([x,z,s*(m<3?.25:.41)])};
+ const plant=(m,x,z,s)=>{inst[m].push([x,height(x,z,k),z,s,rand()*TAU]);if(hypot(x,z)<70)trees.push([x,z,s*(m<3?.25:.41)])};
  if(!k){
   plant(0,-6,9,1.43);plant(3,6.4,8.35,1.35);plant(1,-8.7,4.2,1.15);plant(4,-11,-1,1.06);
   plant(1,9,4,.94);plant(0,12,4,1.3);
- } else {plant(4,-5.7,9,1.1);plant(1,6,9,1.3);plant(3,8.1,4,1.23)}
- plant(k===2?0:4,9-5*k,-13,1.03);
+ } else {plant(4,k===4?-10.6:-5.7,9,1.1);plant(1,6,9,1.3);plant(3,8.1,4,1.23)}
+ plant(k===2?0:4,k<3?9-5*k:5*(k-3)-9,-13,1.03);
  for(let i=0;i<1520;i++){
   const x=range(-70,70),z=range(-70,70),r=hypot(x,z),d=abs(x-pathX(z,k));
   if(r>72||height(x,z,k)<.42||d<2.1||l.points.some(([u,v])=>hypot(u-x,v-z)<2.6))continue;
   if((z<21&&z>-21&&abs(x)<(k===1?4:6.5)+max(0,11-z)*.33)||hypot(x,z-13)<6)continue;
   const close=r<36;
   if(close&&rand()<(k===1?.39:.67))continue;
-  const decid=rand()<(k===1?.53:k===2?.06:.17)&&r<36;
+  const decid=rand()<(k===1?.53:k===2?.06:k===3?.79:k===4?.22:.17)&&r<(k===3?54:36);
   plant((decid?3:0)+Math.floor(rand()*3),x,z,range(.47,close?1.26:1.75));
  }
+ // Farther ridges and remote clearings retain the same seed in the central valley.
+ const centreSeed=seed;
+ for(let i=0;i<225;i++){
+  const a=range(0,TAU),r=range(73,87);
+  plant(i%3,r*cos(a),r*sin(a),range(.73,1.9));
+ }
+ seed=centreSeed;
  for(let i=0;i<6;i++){
   if(i<3)pine(l.fir[i],k===2);else maple(l.leaf[i-3],k===2);
   end('tree'+i,'tree',inst[i])
@@ -299,6 +363,14 @@ function flora(k,l){
   if(which===4&&rand()<.71)continue;
   plants[which].push([x,y-.029,z,range(.45,1.28)*min(1,d-.42),rand()*TAU])
  }
+ const plantSeed=seed;
+ for(let i=0;i<6800;i++){
+  const a=rand()*TAU,r=sqrt(range(44**2,70**2)),x=cos(a)*r,z=sin(a)*r;
+  if(abs(x-pathX(z,k))<1.6)continue;
+  const patch=sin(x*.38)+sin(z*.42);
+  plants[patch>.2?Math.floor(rand()*4):4].push([x,height(x,z,k)-.041,z,range(.67,1.42),TAU*rand()]);
+ }
+ seed=plantSeed;
  for(let i=0;i<6;i++){
   for(let j=0;j<(i===4?10:i===5?7:4);j++){
    const a=TAU*j/4.2,r=range(.045,.275),u=r*sin(a),v=r*cos(a),h=range(.17,.55);
@@ -326,6 +398,8 @@ function flora(k,l){
 }
 function soil(k,l){
  const L=168, step=.43, rows=[];
+ // Coarser skirt beyond the playable area hides the map edge in aerial shots.
+ const axis=i=>step*i+Math.sign(i)*max(0,abs(i)-160)**1.9*.58;
  function sample(x,z){
   const y=height(x,z,k),d=abs(x-pathX(z,k))+.19*sin(z*2.86)+range(-.115,.115);
   const variation=clamp(.42+.24*cos(z*.8+x*.365)+.28*sin(x*.344-z*.51)+range(-.11,.11));
@@ -338,7 +412,7 @@ function soil(k,l){
  }
  for(let j=-L;j<=L;j++){
   const row=[];
-  for(let i=-L;i<=L;i++)row.push(sample(i*step,j*step));
+  for(let i=-L;i<=L;i++)row.push(sample(axis(i),axis(j)));
   if(j>-L)for(let i=0;i<2*L;i++){
    const a=rows[i],b=rows[i+1],c=row[i],d=row[i+1];
    for(let p of [a,c,b,b,c,d])vertex(...p)
@@ -354,7 +428,7 @@ function soil(k,l){
    const h=peak+7*sin(9*a+2)+5*sin(17*a)+4*cos(32*a)+range(-1.9,1.9)-15*exp(-sq((a-.28)/.32));
    const row=[];
    for(let j=0;j<=layers;j++){
-    const t=j/layers,r=57+37*t+28*(1-ring)+range(-2,2)+3*cos(40*a),u=a+t*.017;
+    const t=j/layers,r=72+29*t+21*(1-ring)+range(-2,2)+3*cos(40*a),u=a+t*.017;
     row.push([r*sin(u),-7+h*t+range(-1.1,1.1),-r*cos(u)])
    }
    cells.push(row)
@@ -374,6 +448,13 @@ function soil(k,l){
   if(y<.08||d<.77||hypot(x,z)>46)continue;
   blades.push([x,y-.037,z,range(.39,1.32)*min(1.15,d-.34),rand()*TAU])
  }
+ const grassSeed=seed;
+ for(let i=0;i<32000;i++){
+  const a=rand()*TAU,r=sqrt(range(45**2,70**2)),x=cos(a)*r,z=sin(a)*r;
+  if(abs(x-pathX(z,k))<1.1)continue;
+  blades.push([x,height(x,z,k)-.041,z,range(.61,1.51),rand()*TAU]);
+ }
+ seed=grassSeed;
  for(let j=0;j<9;j++){
   const a=rand()*TAU,x=range(-.19,.19),z=range(-.19,.19),w=range(.015,.047),h=range(.135,.415);
   const c=mul(tint(j%3===0?l.meadow[2]:l.meadow[1]),range(.86,1.17));
@@ -393,7 +474,7 @@ function dens(k,l){
   if(i===0){
    // Separate fruit instances so a cluster can be picked without stripping the leaves.
    const berries=[];
-   const fruit=[0x772052,0xe53026,0xc80e34][k];
+   const fruit=[0x772052,0xe53026,0xc80e34,0xbc1545,0xf29410][k];
    ball([0,0,0],[.078,.087,.078],fruit,9,6,.68);
    for(let i=0;i<6;i++)ball([.056*sin(i),.027,.056*cos(i)],[.034,.041,.034],k?fruit:0xaa2053,6,4,.65);
    ball([0,.076,0],[.04,.018,.041],0x75882f,5,4);
@@ -434,12 +515,13 @@ function dens(k,l){
 // All clients use the same orchard layout. Cluster IDs persist across world changes.
 function orchard(k,points,obstacles){
  const sites=[[points[0][0],points[0][2],0]];
- const anchors=[[3,10],[-4,12],[10,15],[-12,8],[18,4],[-14,-3],[7,24],[-20,18],[25,-11],[-8,-24],[13,-24],[-5,26]];
+ const anchors=[[3,10],[-4,12],[10,15],[-12,8],[18,4],[-14,-3],[7,24],[-20,18],[25,-11],[-8,-24],[13,-24],[-5,26],
+  [-48,7],[-34,-39],[8,-56],[45,-26],[54,11],[33,47],[-4,53],[-41,42],[-21,-51]];
  for(const [x0,z0] of anchors){
   const type=1+(sites.length-1)%3,tree=type===2;
   for(let i=0;i<190;i++){
    const x=x0+cos(2.4*i)*i*.093,z=z0+sin(2.4*i)*i*.093,y=height(x,z,k);
-   if(y<.55||hypot(x,z)>38||hypot(x,z-13)<(tree?6.6:3.3)||abs(x-pathX(z,k))<2.1||
+   if(y<.55||hypot(x,z)>boundary(atan2(z,x),k)-3||entrances(k).some(([a,b])=>hypot(a-x,b-z)<9)||hypot(x,z-13)<(tree?6.6:3.3)||abs(x-pathX(z,k))<2.1||
      obstacles.some(([u,v,r])=>hypot(x-u,z-v)<r+2.6)||
      points.some(([u,,v])=>hypot(x-u,z-v)<4.4))continue;
    const id=sites.length;sites.push([x,z,type]);obstacles.push([x,z,tree?.32:.61]);
@@ -461,9 +543,19 @@ function orchard(k,points,obstacles){
     }
    }
    end('orchard'+id,tree?'tree':'solid',[[x,y,z,1,0]]);
-   const r=tree?.131:.095;
-   const color=[[0x5154b6,0xe6421c,0xfeaf20],[0x723374,0xffbb27,0xd02830],[0x53549f,0xeb4133,0xf9801b]][k][type-1];
-   ball([0,0,0],[r,r,r],color,9,6,.76);
+   const r=tree?.137:.095;
+   const color=[[0x5154b6,0xe6421c,0xfeaf20],[0x723374,0xffbb27,0xd02830],[0x53549f,0xeb4133,0xf9801b],[0x4851ad,0xe53940,0xfa6e92],[0x52439c,0xff8731,0xc91c41]][k][type-1];
+   if(tree){
+    for(let i=0;i<5;i++){
+     const a=i*TAU/5;
+     ball([r*.32*cos(a),.008,r*.32*sin(a)],[r*.73,r*.91,r*.73],mul(tint(color),.95+i*.02),10,7,.93);
+    }
+    ball([0,-r*.88,0],[.016,.01,.016],0x592126,7,5);
+   }else{
+    ball([0,0,0],[r,r,r],color,12,8,.89);
+    ball([0,.089,0],[.03,.01,.03],0x513343,6,4);
+   }
+   ball([-.04,r*.55,-r*.69],[r*.185,r*.132,r*.146],mix(tint(color),[255,247,205],.54),7,4);
    stick([0,r*.78,0],[.033,r+.068,0],.012,.009,0x514326,5);
    ball([.056,r+.018,.025],[.06,.012,.038],0x819f35,6,4);
    end('fruit'+id,'solid',fruit);
@@ -472,11 +564,45 @@ function orchard(k,points,obstacles){
  }
  return sites
 }
+function caves(k,l,passages,obstacles){
+ for(const [x,z,next] of passages){
+  const y=height(x,z,k),r=hypot(x,z),u=x/r,v=z/r;
+  const local=(a,b,c)=>[x+v*a+u*c,y+b,z-u*a+v*c];
+  // Leave the approach and the return landing open even in dense woodland.
+  const inside=(a,b)=>abs((a-x)*v-(b-z)*u)<3.8&&abs((a-x)*u+(b-z)*v+2.6)<6.9;
+  for(let g of groups)if(g.name.startsWith('tree')||g.name==='boulders')
+   g.instances=g.instances.filter(([a,,b])=>!inside(a,b));
+  for(let n=obstacles.length-1;n>=0;n--)if(inside(...obstacles[n]))obstacles.splice(n,1);
+  const stone=tint(l.stone),crystal=tint(lands[next].bloom[0]);
+  for(let j=0;j<3;j++){
+   for(let i=0;i<13;i++){
+    const a=PI*i/12,w=2.62+j*.33;
+    const pos=local(w*cos(a),.21+3.32*sin(a),j*1.68);
+    ball(pos,[1.14+rand()*.45,1.27+rand()*.32,1.22+rand()*.31],mul(stone,range(.57,1.21)),9,6,.22,.21);
+    if(i===0||i===12)obstacles.push([pos[0],pos[2],1.04]);
+    if(j===0&&i>1&&i<11){
+     const top=add(pos,[0,1.06,0]);
+     ball(top,[1.26,.39,1.13],k===2?0xe0f3ff:l.meadow[0],8,5,.36,.19);
+    }
+   }
+  }
+  for(let i=0;i<17;i++){
+   const a=PI*i/16;
+   tri(local(0,-1,3.8),local(3.12*cos(a),-1+5*sin(a),3.8),local(3.12*cos(a+PI/16),-1+5*sin(a+PI/16),3.8),0x150f21);
+  }
+  for(let side of [-1,1])for(let i=0;i<8;i++){
+   const at=local(side*(1.71+rand()*.52),-.19,-1.62+rand()*.53);
+   stick(at,add(at,[.22*rand(),.43+rand()*.85,.15*rand()]),.17,0,mul(crystal,range(.68,1.12)),5);
+  }
+ }
+ end('gate','solid');
+}
 export function generate(k){
  seed=8704+k;groups=[];begin();const l=lands[k];
  soil(k,l);const obstacles=flora(k,l),points=dens(k,l);
  const sites=orchard(k,points,obstacles);
- return {land:l,obstacles,points,sites,groups,route:tour(k,obstacles,points)}
+ const passages=entrances(k);caves(k,l,passages,obstacles);
+ return {land:l,passages,obstacles,points,sites,groups,route:tour(k,obstacles,points)}
 }
 
 // Route the demo once during world generation. Half-metre cells leave clearance for
@@ -489,6 +615,7 @@ function tour(k,obstacles,points){
   const [x,z]=at(i);blocked[i]=hypot(x,z)>40||height(x,z,k)<-.2;
  }
  for(const [a,b,r] of obstacles){
+  if(hypot(a,b)>43)continue;
   const reach=r+.62;
   for(let z=round((b-reach)*2);z<=round((b+reach)*2);z++)
    for(let x=round((a-reach)*2);x<=round((a+reach)*2);x++)

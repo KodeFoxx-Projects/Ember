@@ -59,12 +59,7 @@ public partial class Valley
     }
     private void SparksAtTail(float t){
         if(!glow.Visible)return;
-        glow.LightEnergy=.8f+.17f*Sin(t*6);
-        for(int i=0;i<18;i++){
-            float a=Mathf.PosMod(t*.72f+i*.41f,1);
-            var p=tail.ToGlobal(new Vector3(.21f*Sin(i*13+t+a),.17f+a*.91f,1.34f+.24f*Cos(t+i*13)));
-            embers.SetInstanceTransform(i,new Transform3D(Basis.Identity.Scaled(Vector3.One*((1-a)*.029f+.002f)),p));
-        }
+        AnimateFlames(t,((MeshInstance3D)tail).GetInstanceShaderParameter(FlameBend).AsVector4());
     }
     private void Select(int index){
         preview=(index+foxes.Length)%foxes.Length;menuTime=spin=0;
@@ -76,6 +71,7 @@ public partial class Valley
         if(demo)EndDemo();
         Bend(coat,Vector4.Zero);Bend(tail,Vector4.Zero);Bend(head,Vector4.Zero);
         foreach(var leg in feet)Bend(leg,Vector4.Zero);
+        if(tongue!=null)tongue.Visible=false;
         running=false;
         canResume=resume;fromJournal=journal;journal=photo=false;
         choosing=true;showDemo=false;settings=false;
@@ -85,6 +81,7 @@ public partial class Valley
     private void ShowFox(float dt){
         menuTime+=dt;
         float breath=Sin(menuTime*2.67f);
+        Bend(head,new(0,Blink(menuTime),EyeHeight,Blink(menuTime)));
         tail.Scale=Vector3.One;
         actor.Position=new(0,Height(0,13),13);
         actor.Rotation=new(0,2.18f+.19f*Sin(menuTime*.61f)+spin,0);
@@ -118,7 +115,7 @@ public partial class Valley
         hintTimer=12;
         if(confirm&&showDemo){
             beforeDemo=(world,memories,location,angle,yaw,pitch,distance);
-            demo=true;BeginTour(world);
+            savedSky=weatherClock;demo=true;BeginTour(world);
         }
         UpdatePose(0);Camera(1);
     }
@@ -132,7 +129,7 @@ public partial class Valley
         memories=0;stop=waypoint=0;demoTime=legTime=0;pauseAtStop=1.6f;
     }
     private void EndDemo(){
-        demo=showDemo=false;
+        demo=showDemo=false;weatherClock=savedSky;
         Enter(beforeDemo.World);
         location=beforeDemo.Place;memories=beforeDemo.Memories;angle=beforeDemo.Angle;
         yaw=beforeDemo.Yaw;pitch=beforeDemo.Pitch;distance=beforeDemo.Distance;
@@ -149,7 +146,7 @@ public partial class Valley
             distance=Smooth(distance,4.19f,dt*.91f);
             pitch=Smooth(pitch,.15f,dt);
             if(pauseAtStop<=0){
-                if(stop==places.Length){BeginTour((world+1)%3);return;}
+                if(stop==places.Length){BeginTour((world+1)%RegionCount);return;}
                 legTime=0;target=stop;sniff=3.7f;Chime(0);
             }
             return;
@@ -161,7 +158,7 @@ public partial class Valley
         float rate=legTime<1.46f?2.45f:4.85f+.62f*Sin(demoTime*1.2f);
         float stepSize=Min(len,rate*dt);
         vel=diff.Normalized()*rate;
-        speed=rate;stride+=stepSize*3.93f;
+        speed=rate;stride+=stepSize*(3.92f-1.09f*sprint)/Featured.Size;
         location+=stepSize*diff.Normalized();
         angle=Mathf.LerpAngle(angle,Atan2(-diff.X,-diff.Y),Min(1,dt*7));
         yaw=Mathf.LerpAngle(yaw,angle-.68f+.24f*Sin(demoTime*.55f),Min(1,dt*1.86f));
@@ -193,11 +190,15 @@ public partial class Valley
         else if(frames>16&&measured/frames<1f/57&&factor<.99f)view.Scaling3DScale=factor<.72f?.83f:1;
         elapsed=measured=0;frames=0;
     }
-    internal const int SettingsCount=9;
+    private static readonly int[] Rows=[8,0,1,2,3,4,9,5,6,7];
+    private void SelectSetting(int delta){
+        int i=Array.IndexOf(Rows,setting);
+        setting=Rows[(i+Rows.Length+delta)%Rows.Length];
+    }
     internal string SettingValue(int row)=>row switch{
         0=>wasd?"WASD":"Pijltjes",1=>toggleRun?"Wisselen":"Ingedrukt houden",2=>sensitivity+" / 10",
         3=>Fullscreen?"Aan":"Uit",4=>new[]{"67%","83%","100%","Automatisch"}[quality],
-        5=>muted?"Uit":"Aan",6=>musicLevel*10+"%",7=>ambientLevel*10+"%",8=>new[]{"Nederlands","English","Français"}[language],_=>""
+        5=>muted?"Uit":"Aan",6=>musicLevel*10+"%",7=>ambientLevel*10+"%",8=>new[]{"Nederlands","English","Français"}[language],9=>Forecasts[forecast],_=>""
     };
     internal void Adjust(int row,int by){
         setting=row;
@@ -209,6 +210,7 @@ public partial class Valley
             case 4:quality=(quality+by+4)%4;if(!benchmark)Resolution();break;
             case 5:muted=!muted;break;
             case 6:musicLevel=Math.Clamp(musicLevel+by,0,10);break;
+            case 9:ChangeForecast(by);break;
             case 8:language=(language+by+3)%3;break;
             case 7:ambientLevel=Math.Clamp(ambientLevel+by,0,10);break;
         }
@@ -220,8 +222,8 @@ public partial class Valley
         if(key==Key.B){Adjust(5,1);return true;}
         if(settings){
             if(key==Key.Escape)settings=false;
-            if(key==Key.Up)setting=(setting+SettingsCount-1)%SettingsCount;
-            if(key==Key.Down)setting=(setting+1)%SettingsCount;
+            if(key==Key.Up)SelectSetting(-1);
+            if(key==Key.Down)SelectSetting(1);
             if(key is Key.Left or Key.Right or Key.Enter or Key.Space)Adjust(setting,key==Key.Left?-1:1);
             if(key==Key.V){settings=false;if(benchmark)StopBenchmark();else if(!choosing)OpenDen(true);}
             return true;

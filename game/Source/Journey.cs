@@ -1,0 +1,75 @@
+using Godot;
+using System;
+using System.Collections.Generic;
+using static System.MathF;
+namespace kf.ember.game;
+
+public partial class Valley
+{
+    internal static readonly string[] Regions=["Zonvallei","Koperwoud","Maanmeer","Bloesemdal","Duinbaai"];
+    internal const int RegionCount=5;
+    private const int AllMemories=(1<<(RegionCount*5))-1;
+    internal Vector3[] passages=[];
+    internal static Vector2 Gate(Vector3 entry)=>new(entry.X,entry.Y);
+    internal float crossing;
+    private int doorway=-1;
+    private float arrival;
+    internal float Boundary(float a)=>66+5.4f*Sin(3*a+world*1.72f)+3.6f*Cos(5*a+.6f*world)+2.1f*Sin(9*a-.84f*world);
+    private void Travel(float dt){
+        if(choosing||demo||photo||zen||act>0)return;
+        if(arrival>0){arrival=Max(0,arrival-dt);crossing=Ease(0,1.3f,arrival);return;}
+        if(doorway<0){
+            for(int i=0;i<passages.Length;i++){
+                float gap=location.DistanceTo(Gate(passages[i]));
+                if(gap<6.2f&&messageTimer<=0)Say(Regions[(int)passages[i].Z],"Loop de grot in om verder te reizen.",2.7f);
+                if(gap<1.88f){doorway=i;Chime(2);break;}
+            }
+            return;
+        }
+        crossing=Min(1,crossing+dt*1.66f);
+        if(crossing<1)return;
+        int direction=doorway;
+        Enter((int)passages[direction].Z);
+        var exitPoint=Gate(passages[1-direction]);
+        location=exitPoint-exitPoint.Normalized()*5.5f;
+        angle=yaw=Atan2(exitPoint.X,exitPoint.Y);
+        UpdatePose(0);Camera(1);
+        crossing=1;arrival=1.3f;
+        Say(worldName,hour,4.2f);Save();
+    }
+
+    private readonly Dictionary<string,string> names=[];
+    private LineEdit nameBox=null!;
+    internal bool Naming=>nameBox.Visible;
+    internal string PersonalName=>names.GetValueOrDefault(Featured.Id,"");
+    private void SetupNames(CanvasLayer layer){
+        nameBox=new LineEdit{Visible=false,MaxLength=16,Alignment=HorizontalAlignment.Center,
+            ClearButtonEnabled=true,SelectAllOnFocus=true,Size=new Vector2(448,60)};
+        nameBox.AddThemeFontSizeOverride("font_size",27);
+        nameBox.AddThemeColorOverride("font_color",new Color("ffe6aa"));
+        layer.AddChild(nameBox);
+        nameBox.TextSubmitted+=_=>CloseName(true);
+    }
+    private void EditName(){
+        nameBox.Position=GetViewport().GetVisibleRect().Size*.5f-new Vector2(224,43);
+        nameBox.Text=PersonalName;nameBox.PlaceholderText=Tr(Featured.Name);
+        nameBox.Show();nameBox.GrabFocus();nameBox.SelectAll();
+    }
+    private void CloseName(bool confirm){
+        if(confirm){names[Featured.Id]=nameBox.Text.Trim();Save();}
+        nameBox.Hide();nameBox.ReleaseFocus();
+    }
+}
+
+public partial class Hud
+{
+    private void Personalize(){
+        DrawRect(new Rect2(0,0,w,h),Fade(new Color("041617"),.75f));
+        Panel(cx-264,cy-153,528,290,Ink,25);
+        Text("Geef je vos een naam",cx,cy-82,32,Paper,true,true);
+        Panel(cx-224,cy+47,209,55,Moss,13);
+        Text("Terug",cx-118,cy+82,22,Paper,true);
+        Panel(cx+15,cy+47,209,55,Gold,13);
+        Text("Bewaren",cx+118,cy+82,22,Ink,true,false,false);
+    }
+}

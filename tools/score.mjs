@@ -47,19 +47,25 @@ const scores=[
  [[33,40,48,52,55],[29,36,45,48,55],[36,43,47,50,55],[31,38,47,50,57],[33,40,48,52,59],[29,36,45,52,57],[26,33,45,48,52],[28,35,44,50,52]],
  [[39,46,53,55,58],[34,41,48,53,58],[32,39,48,51,58],[36,43,51,55,58],[32,39,46,51,55],[39,46,53,55,58],[41,48,51,56,60],[34,41,48,51,53]]
 ];
+scores.push(
+ [[41,48,53,57,60],[36,43,52,55,60],[38,45,53,57,62],[34,41,50,53,57],[31,38,46,50,53],[33,40,48,52,57],[34,41,50,53,58],[36,43,48,55,60]],
+ [[40,47,52,56,59],[35,42,51,54,59],[37,44,52,56,59],[33,40,49,52,57],[30,37,45,49,54],[35,42,51,54,59],[33,40,49,52,56],[35,42,49,54,59]]);
 const motifs=[
  [[0,69],[1.5,73],[2,74],[3.75,69],[5,66],[6.5,64],[9,62],[11,66],[12.5,69],[14,71]],
  [[.75,72],[1.5,71],[2.75,69],[5.5,64],[7,60],[9.75,62],[10.5,64],[12.25,67],[13.75,62]],
  [[.5,70],[2.5,77],[3,79],[6,75],[8.5,72],[11,70],[13.5,65],[15,67]]
 ];
-for(let w=0;w<3;w++){
- const beat=[.86,.755,1.055][w],bar=beat*4;
+motifs.push(
+ [[.25,69],[1.5,72],[2,77],[3.25,76],[5,72],[7,67],[8,69],[10,74],[11.5,77],[12,72],[14,70],[15.5,69]],
+ [[0,64],[2,71],[3,68],[5,66],[6.25,63],[8,64],[10.5,73],[12,71],[13.5,69],[14,68]]);
+for(let w=0;w<scores.length;w++){
+ const beat=[.86,.755,1.055,.928,1.12][w],bar=beat*4;
  begin(bar*16);
  for(let m=0;m<16;m++){
   const chord=scores[w][m%8],at=m*bar;
   for(let i=0;i<5;i++)note(at+i*.071,chord[i],bar*1.94,i<2?.112:.066,noise()*.66,1);
   note(at,chord[0]+12,3,.126,-.23);
-  const pattern=[[1,3,4,2,3],[2,4,3,2,1,3],[1,2,4]][w];
+  const pattern=[[1,3,4,2,3],[2,4,3,2,1,3],[1,2,4],[4,2,3,1,2],[2,4,3,2]][w];
   pattern.forEach((v,i)=>{if((m+i)%7!==4)note(at+(.49+i*(w===2?.99:.53))*beat+noise()*.019,chord[v]+12,3.8,.076+noise()*.015,.34,w===2?2:0)});
  }
  for(let m=0;m<4;m++)motifs[w].forEach(([t,key],i)=>{
@@ -102,8 +108,8 @@ for(let i=0;i<6;i++){
  save('bell'+i,.48)
 }
 // Short, sparse variations on each theme. The river and den blend these in on approach.
-for(let w=0;w<3;w++){
- const root=[62,57,63][w];
+for(let w=0;w<scores.length;w++){
+ const root=[62,57,63,65,64][w];
  begin(16);
  for(const [offset,n] of [[.13,12],[.45,19],[1.12,26],[4.36,19],[5.16,14],[7.2,12],[10.45,19],[11.3,26],[11.8,24],[13.2,19]])
   note(offset,root+n,3,.12,noise()*.65,2);
@@ -141,8 +147,8 @@ function bow(start,key,dur,gain,pan,detune=1){
   L[i]+=a*value;R[i]+=b*value;
  }
 }
-for(let w=0;w<3;w++){
- const beat=[1.11,1.02,1.32][w],bar=beat*4;
+for(let w=0;w<scores.length;w++){
+ const beat=[1.11,1.02,1.32,1.18,1.36][w],bar=beat*4;
  begin(bar*16);
  for(let m=0;m<16;m++){
   const at=m*bar, c=scores[w][m%8],answer=m>=8;
@@ -163,6 +169,17 @@ for(let w=0;w<3;w++){
   const span=(motifs[w][i+1]?.[0]??16)-t;
   bow((m*16+t)*beat,key-(m%2?12:0),span*beat+.53,.154,.07);
  });
+ // A quiet cello response and a plucked figure rising into the aerial passage.
+ for(let m=0;m<16;m++){
+  const chords=scores[w][m%8],at=m*bar;
+  if(m%4===2||m%4===3)bow(at+.27,chords[1]+12,bar*.92,.096,.19,.9993);
+  if(m>=7&&m<=13){
+   [1,2,3,4,3,2].forEach((degree,j)=>{
+    note(at+beat*(.21+j*.53),chords[degree]+(j<2?12:24),3.7,.046+.012*sin(m),.37*cos(m+j),2);
+   });
+   if(m%2)bow(at-.12,chords[0],bar*1.52,.118,-.27,.999);
+  }
+ }
  save('Sound/zen'+w,.71)
 }
 // Short nonlooping voices. Each fox has its own pitch, texture and call rhythm.
@@ -202,4 +219,54 @@ for(let k=0;k<4;k++){
   }
  }
  save('Sound/'+['mouse','bird','splash','leaves'][k],.38,false);
+}
+// Short pad impact followed by turf, dry leaves or powder snow.
+for(let ground=0;ground<3;ground++){
+ begin(.21);
+ let soft=0,grain=0;
+ for(let i=0;i<N;i++){
+  const t=i/sr;
+  soft+=.062*(noise()-soft);
+  grain+=[.23,.56,.14][ground]*(noise()-grain);
+  const scatter=.31+.69*abs(sin(t*[63,123,81][ground]));
+  const hit=sin(tau*(133-335*t)*t)*exp(-t*47);
+  const v=(.42*hit+(soft+grain*scatter)*exp(-t*[34,21,28][ground]))*min(1,t*260)*min(1,(N-i)/240);
+  L[i]=v;R[i]=v*.98;
+ }
+ save('Sound/step'+ground,.43,false);
+}
+
+// A seamless field of soft rain with isolated impacts on broad leaves.
+begin(19);
+let mist=0,rumble=0;
+for(let i=0;i<N;i++){
+ const t=i/sr;
+ mist+=.37*(noise()-mist);rumble+=.022*(noise()-rumble);
+ const v=(mist*.19+rumble*.43)*(.87+.13*sin(t*tau/19));
+ L[i]=v+.029*noise();R[i]=v+.029*noise();
+}
+for(let j=0;j<620;j++){
+ let pan=noise(),at=round(rand01()*N),freq=440+rand01()*1230;
+ for(let i=0;i<960;i++){
+  const t=i/sr,v=(sin(t*tau*freq*(1+.55*t))*.22+noise()*.78)*.19*min(1,t*900)*exp(-t*138);
+  L[(at+i)%N]+=v*(1-pan);R[(at+i)%N]+=v*(1+pan);
+ }
+}
+function rand01(){return (noise()+1)*.5}
+save('Sound/rain',.53,false);
+
+// Soft breathing for the grooming and sleeping passages.
+for(const doze of [false,true]){
+ begin(6.4);
+ let phase=0,air=0;
+ for(let i=0;i<N;i++){
+  const t=i/sr,f=t%3.2;
+  const breath=sin(Math.PI*f/3.2)**1.7;
+  phase+=tau*(doze?69+14*breath:93+6*breath)/sr;
+  air+=.11*(noise()-air);
+  const purr=sin(t*tau*(doze?17:23)+sin(t*3));
+  const v=breath*(.6+.39*purr)*(sin(phase)+.39*sin(phase*2)+air*(doze?4:.94));
+  L[i]=v;R[i]=v*.94;
+ }
+ save('Sound/'+(doze?'snore':'purr'),.42,false);
 }

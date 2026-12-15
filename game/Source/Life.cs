@@ -57,11 +57,11 @@ public partial class Valley
             float d=location.DistanceTo(p.Center);
             if(d<best){best=d;nearPlant=p;}
         }
-        if(pin>=0&&location.DistanceTo(Waypoint)<(pin==4?3.4f:2.14f))pin=-1;
+        if(pin>=0&&location.DistanceTo(Waypoint)<(pin==4?3.4f:2.14f)){pin=-1;sniff=0;}
     }
     private float Ripe(Patch p,int i){
         if(demo||!harvests.TryGetValue((world,p.Id,i),out float when))return 1;
-        return Ease(when-4,when,worldTime);
+        return Ease(when-19,when,worldTime);
     }
     private bool Pick(Patch patch){
         if(!demo&&food>=99.5f&&!(patch.Id==0&&!Done(0))){
@@ -100,7 +100,7 @@ public partial class Valley
                 Voice("bite");
                 if(!demo){
                     for(int i=picking.Start;i<picking.Start+picking.Count;i++)
-                        harvests[(world,picking.Id,i)]=worldTime+32+9*picking.Type+8*Sin(tick*2);
+                        harvests[(world,picking.Id,i)]=worldTime+158+24*picking.Type+18*Sin(tick*2);
                     food=Min(100,food+16+6*picking.Type+4*Sin(tick*3));
                     Save();
                 }
@@ -159,6 +159,9 @@ public partial class Valley
         if(location.DistanceTo(Spot(2))<5){Flee();return;}
         if(Height(location.X,location.Y)<.41f||nearest==1){
             Droplets(nearest==1?places[1]:Nose);Foley("splash");return;
+        }
+        if(!zen&&CallDeer()){
+            greetingTime=.001f;messageTimer=sniff=orbit=0;return;
         }
         foreach(var tree in forest){
             if(tree.DistanceTo(location)>2.6f)continue;

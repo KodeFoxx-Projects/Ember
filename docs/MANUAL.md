@@ -12,9 +12,9 @@ Je staat op een pad in de **Zonvallei**. Druk op **F** en volg het gouden geursp
 | Windows x64 | Pak de hele zip uit. Open de map `Ember` en start `Ember.cmd`. Laat de mappen ernaast staan. De uitvoering op een Windows-pc moet nog worden bevestigd. |
 | Browser | Open `Ember.html` in een recente desktopbrowser met WebGL 2. Klik of druk op een toets voor geluid. |
 
-Deze gids beschrijft de Mac- en Windows-game. De lichtere browserversie heeft de vijf vossen, drie werelden, het dagboek en de demo. De interactieve kaart, de verzorging van je vos, de zenmodus en de benchmark horen bij de desktopgame.
+Deze gids beschrijft de Mac- en Windows-game. In de browser kun je ook alle vijf werelden bezoeken, grotten volgen, fruit plukken en het dagboek en de demo gebruiken. Kies op de webkaart met **← →** tussen dagboek, fruit en grotten. Gebruik **↑ ↓** en **Enter** om een bestemming te volgen. De verzorging, persoonsnamen, uitgebreide dierenontmoetingen, het weer, de zenmodus en de benchmark horen bij de desktopgame.
 
-Op het startscherm kies je met de pijltjes, de muis of **1–5** een rode vos, vuurvos, poolvos, fennek of grijze vos. Sleep over het model om het te draaien. Klik op **Spelen** of druk op **Enter**. Met **V** wissel je later van vos. Je houdt je herinneringen.
+Op het startscherm kies je met de pijltjes, de muis of **1–5** een rode vos, vuurvos, poolvos, fennek of grijze vos. Sleep over het model om het te draaien. Druk op **N** of klik op **Naam** en geef je vos een naam van maximaal 16 tekens. Met **Enter** bewaar je de naam voor die vos. Bewaar een leeg veld om de soortnaam terug te zetten. Klik op **Spelen** of druk op **Enter**. Met **V** wissel je later van vos. Je houdt je herinneringen.
 
 **Taal wijzigen** kan ook midden in een sessie. Open met **O** of **F1** de instellingen en kies bij **Taal** voor Nederlands, English of Français. Nederlands is de standaard. Elke wijziging is meteen zichtbaar en wordt bewaard.
 
@@ -29,6 +29,7 @@ Op het startscherm kies je met de pijltjes, de muis of **1–5** een rode vos, v
 | **Scrollen** · **+ / −** | In- en uitzoomen. Op een geschikt trackpad werkt ook een knijpgebaar. |
 | **F** · **E** | Een nieuw spoor ruiken en van dichtbij iets onderzoeken, eten of drinken. |
 | **T** | Roepen. Probeer het bij de oever, in het bos en waar het gras ritselt. |
+| **R** | Wissel van weer, ook tijdens het zitten. Met de kaart open keer je terug naar het begin van de wereld. |
 | **X** | Op het droge gaan zitten en uitrusten. Druk opnieuw op **X** of beweeg om op te staan. |
 | **M** · **Tab** · **Esc** | Kaart en dagboek openen en de wandeling pauzeren. Sluit een open scherm met **Esc**. |
 | **P** | Fotomodus. Verplaats de camera met de muis of de pijltjes. **Enter** bewaart een PNG. **P** of **Esc** annuleert. |
@@ -39,19 +40,34 @@ Op het startscherm kies je met de pijltjes, de muis of **1–5** een rode vos, v
 
 ## Kaart en dagboek
 
-In elke wereld liggen **vijf herinneringen**. Zoek een fruitstruik, een drinkplek, een veldmuis, een plek voor je voorraad en een hol. De drie werelden zijn van meet af aan bereikbaar.
+In elke wereld liggen **vijf herinneringen**. Zoek een fruitstruik, een drinkplek, een veldmuis, een plek voor je voorraad en een hol. De vijf werelden zijn van meet af aan bereikbaar.
 
 1. Druk op **M**. De gouden pijl toont waar je staat en in welke richting je kijkt. De cijfers op de kaart komen overeen met de regels in het dagboek. Een gevulde ruit betekent dat je daar al iets hebt ontdekt.
-2. Klik op een plek of kies met **↑ ↓** een regel en druk op **Enter**. Je ziet nu de richting en de afstand op het kompas. Kies dezelfde bestemming opnieuw om te stoppen met volgen. Met **F** vervang je je bestemming door het dichtstbijzijnde nieuwe spoor.
-3. Kies op de kaart **1** voor de Zonvallei, **2** voor het Koperwoud of **3** voor het Maanmeer. Met **R** ga je terug naar het begin van de huidige wereld.
+2. Klik op een plek of kies met **↑ ↓** een regel en druk op **Enter**. Je ziet nu de richting en de afstand op het kompas. Kies dezelfde bestemming opnieuw om te stoppen met volgen. Druk op **F** voor een gouden geurspoor met lichtzuilen naar je bestemming. Zonder gekozen bestemming wijst het naar de dichtstbijzijnde nieuwe herinnering. De stroom toont de richting. Soms moet je zelf om rotsen heen.
+3. Klik op een **grotboog** bij de rand van de kaart en wandel tot in de grot. Het wordt even donker en je komt in het volgende landschap uit. Elke grot werkt in twee richtingen.
+4. Met **1–5** op de kaart reis je direct naar een wereld. **R** brengt je terug naar het begin van de huidige wereld.
+
+| Toets | Landschap | De twee grotten leiden naar |
+| --- | --- | --- |
+| 1 | Zonvallei | Duinbaai en Koperwoud |
+| 2 | Koperwoud | Zonvallei en Maanmeer |
+| 3 | Maanmeer | Koperwoud en Bloesemdal |
+| 4 | Bloesemdal | Maanmeer en Duinbaai |
+| 5 | Duinbaai | Bloesemdal en Zonvallei |
 
 ## Een dag als vos
 
-**Honger.** Kijk naar de balk *Buikje*. Bij honger piept de vos. Klik op een oranje vrucht op de kaart en loop naar de struik of boom. Druk op **E**. Voor een hooghangende appel of peer zet de vos zijn voorpoten tegen de stam en schudt de vrucht los. Geplukte vruchten groeien tijdens je wandeling terug.
+**Honger.** Kijk naar de balk *Buikje*. Bij honger piept de vos. Klik op een oranje vrucht op de kaart en loop naar de struik of boom. Druk op **E**. Voor een hooghangende appel of peer zet de vos zijn voorpoten tegen de stam en schudt de vrucht los. Per wereld zijn er 22 fruitplekken. Reken voor nieuwe vruchten op ongeveer 2½ tot 4 minuten actief spelen. De laatste seconden zie je ze groter worden. Na het afsluiten van de game begint de oogst opnieuw.
 
 **Energie.** Sprinten en springen kosten energie. Met honger of vermoeide poten ren je trager en spring je minder hoog. Je kunt altijd verder wandelen. Sta even stil, rust uit bij een hol met **E** of ga op een mooie plek zitten met **X**.
 
-**Zenmodus.** De camera zweeft om de zittende vos en de muziek verandert. Blijf even zitten om de vlinder en de vogel te zien. Je energie herstelt terwijl de wereld om je heen blijft bewegen. Wil je het spel helemaal pauzeren, open dan de kaart of de instellingen.
+**Dieren ontmoeten.** Blijf aan het begin van het pad staan en druk op **T** zodra je het ree kunt begroeten. Laat het zelf dichterbij komen. Het loopt even mee en de begroeting krijgt per wereld een eigen teken in je dagboek. Ren je op het ree af, dan schrikt het. Probeer **T** ook op een open plek. Een vogel kan aan komen vliegen, landen en met je meereizen.
+
+**Weer.** De zon en de maan bewegen. Een bui kan je vacht nat maken en bij het Maanmeer kan het sneeuwen. Let op de afdrukken van je poten en op hoe de vos zich uitschudt wanneer hij uit diep water komt.
+
+**Weer en water.** Bij automatisch weer komt de eerste bui na ongeveer 12 seconden op gang. De lucht verandert verder als je door een grot loopt. Druk buiten de kaart op **R** voor achtereenvolgens een regenbui, sneeuwval, sterrennacht, zonlicht en opnieuw automatisch weer. Je kunt ook met **O → Beeld → Weer** meteen een sfeer kiezen. Ember onthoudt die keuze. Wandel het ondiepe water in en kijk naar de belletjes en de kringetjes. Als je in de buurt komt, springt er soms een visje boven het water uit.
+
+**Zenmodus.** Ga op een droge plek zitten met **X**. In een cameracyclus van 68 seconden komt er bezoek, poetst de vos een poot en dommelt hij in. De camera stijgt tot boven de boomkruinen en keert terug bij de snuit. Bij elk landschap hoor je een eigen thema met strijkers. Je energie herstelt terwijl de wereld om je heen blijft bewegen. Wil je het spel helemaal pauzeren, open dan de kaart of de instellingen.
 
 ## Demomodus
 
@@ -61,17 +77,21 @@ Kies op het startscherm een vos en zet **Demomodus** aan met de schakelaar of **
 
 Wil je weten welke beeldkwaliteit past bij je computer? Stel eerst het venster of volledig scherm in zoals je wilt spelen. Druk op het startscherm op **K** of klik op **Benchmark starten**. Je hoeft de demo niet aan te zetten.
 
-Ember speelt negen korte stukken van de demoroute af. Elke wereld komt aan bod op **100%, 83% en 67%** van de 3D-resolutie. Reken op ongeveer een minuut. Laat het spel op de voorgrond staan. Verander je de venstergrootte, dan begint de meting opnieuw. Met **Esc** breek je de test af.
+Ember speelt vijftien korte stukken van de demoroute af. De metingen gebruiken steeds een regenbui, onafhankelijk van je eigen weerkeuze. Elke wereld komt aan bod op **100%, 83% en 67%** van de 3D-resolutie. Reken op anderhalve tot twee minuten. Laat het spel op de voorgrond staan. Verander je de venstergrootte, dan begint de meting opnieuw. Met **Esc** breek je de test af.
 
-**Gemiddeld** toont per resolutie het gemiddelde aantal beelden per seconde over de drie werelden. **Trage frames** toont hoe snel de zwaarste scènes draaien, gemeten op de grens van de traagste 5% van de beelden. Het advies houdt ook rekening met de wereld die op jouw computer het traagst draait.
+**Gemiddeld** toont per resolutie het gemiddelde aantal beelden per seconde over de vijf werelden. **Trage frames** toont hoe snel de zwaarste scènes draaien, gemeten op de grens van de traagste 5% van de beelden. Het advies houdt ook rekening met de wereld die op jouw computer het traagst draait.
 
-- **Advies toepassen** of **Enter** bewaart de aanbevolen **vaste** 3D-resolutie.
+- **Advies toepassen** of **Enter** bewaart de aanbevolen **vaste** beeldkwaliteit.
 - **Terug** of **Esc** behoudt je vorige keuze. **K** herhaalt de test.
-- **Automatisch** in **Instellingen → Beeld → 3D-resolutie** past de resolutie tijdens het spelen aan. Deze instelling staat standaard aan. Menu’s en tekst blijven scherp.
+- **Automatisch** in **Instellingen → Beeld → Beeldkwaliteit** past de resolutie tijdens het spelen aan. Deze instelling staat standaard aan. Menu’s en tekst blijven scherp.
+
+De beeldkwaliteit bepaalt ook de vacht, de veren, de schaduwafstand en de waterreflecties. Op 83% blijft een dunnere vacht over. Op 67% schakelt Ember de extra haren en veren uit. Menu’s behouden in elke stand hun eigen resolutie.
 
 ## Voortgang en foto’s
 
-De desktopgame bewaart je herinneringen, vos, wereld, buikje, energie en instellingen in `journal.cfg`. Na opnieuw starten begin je op het pad van de laatst gekozen wereld. Je foto’s staan als `Ember-*.png` naast het dagboek.
+**Vanuit 0.1** kun je direct verder met je vijftien bestaande herinneringen. De twee versies gebruiken dezelfde opslaglocatie. Maak een kopie van `journal.cfg` voor je na een sessie in 0.2 terugkeert naar 0.1. Die oudere versie kent de nieuwe werelden en vosnamen niet.
+
+De desktopgame bewaart je herinneringen, ontmoetingen met reeën, namen, vos, wereld, buikje, energie en instellingen in `journal.cfg`. Na opnieuw starten begin je op het pad van de laatst gekozen wereld. Je foto’s staan als `Ember-*.png` naast het dagboek.
 
 | Platform | Map |
 | --- | --- |

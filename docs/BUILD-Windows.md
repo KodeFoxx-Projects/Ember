@@ -44,7 +44,7 @@ Start-Process -FilePath (Join-Path $testMap "Ember\Ember.cmd")
 ## Checklist op de doelmachine
 
 1. Start de game uit de uitgepakte map. Wissel met **O** van taal. Sluit de game en open haar opnieuw om de opgeslagen keuze te controleren.
-2. Test in venster en met **G** op volledig scherm. Start op het keuzescherm met **K** de benchmark, wacht op alle negen proeven en probeer **Advies toepassen**.
+2. Test in venster en met **G** op volledig scherm. Start op het keuzescherm met **K** de benchmark, wacht op alle vijftien proeven en probeer **Advies toepassen**.
 3. Wandel met de pijltjes, ren met **Shift** en spring met **Spatie**. Kijk of de camera soepel meedraait en of je kunt zoomen. Probeer **M**, **E**, **T** en **X** bij fruit, water en dieren. Luister ook naar de wisselende muziek.
 4. Test **P** en **Enter**. De PNG en `journal.cfg` staan in `%APPDATA%\Godot\app_userdata\Ember\`. Ga met **V** terug naar het startscherm, schakel de demo in met **D** en druk op **Enter**. Controleer met **Esc** of je eigen voortgang behouden blijft.
 5. Open `build/Ember.html` in een actuele desktopbrowser met WebGL 2 voor een afzonderlijke visuele controle van de browserversie.

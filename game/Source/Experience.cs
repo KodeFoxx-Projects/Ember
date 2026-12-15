@@ -5,8 +5,10 @@ namespace kf.ember.game;
 
 public partial class Valley
 {
+    private Node3D? tongue;
+    private AudioStreamPlayer rumble=null!,snore=null!;
     private AudioStreamPlayer music=null!, air=null!, water=null!, bells=null!, river=null!, den=null!;
-    private AudioStreamPlayer strings=null!,voice=null!,foley=null!;
+    private AudioStreamPlayer strings=null!,voice=null!,foley=null!,steps=null!,rainfall=null!;
     private readonly System.Collections.Generic.Dictionary<string,AudioStreamWav> sounds=[];
     private void PlayClip(AudioStreamPlayer player,string clip){
         if(!sounds.TryGetValue(clip,out var wav))sounds[clip]=wav=Sound("Sound/"+clip,false);
@@ -31,7 +33,7 @@ public partial class Valley
     }
     private void Music(){
         if(music==null){
-            strings=Player();voice=Player();foley=Player();music=Player();river=Player();den=Player();air=Player("breeze");water=Player("brook");bells=Player();
+            rumble=Player("Sound/purr");snore=Player("Sound/snore");rainfall=Player("Sound/rain");steps=Player();strings=Player();voice=Player();foley=Player();music=Player();river=Player();den=Player();air=Player("breeze");water=Player("brook");bells=Player();
             for(int i=0;i<6;i++)notes[i]=Sound("bell"+i,false);
         }
         strings.Stream=Sound("Sound/zen"+world);strings.VolumeDb=-75;
@@ -49,15 +51,21 @@ public partial class Valley
         den.VolumeDb=Smooth(den.VolumeDb,song+(rest>0?-11:-52+home*40),dt*1.7f);
         music.VolumeDb=Smooth(music.VolumeDb,song+(-10-stream*4-hushed),dt*2);
         water.VolumeDb=Smooth(water.VolumeDb,ambient+(-52+stream*34-hushed),dt*3);
-        air.VolumeDb=Smooth(air.VolumeDb,ambient+(world==2?-39:-24-hushed),dt*2);
+        air.VolumeDb=Smooth(air.VolumeDb,ambient+(world==2?-36:-29)+13*Breeze-.22f*hushed,dt*2);
+        rainfall.VolumeDb=Smooth(rainfall.VolumeDb,ambient-66+Rain*(53-16*Snow),dt*2);
+        steps.VolumeDb=ambient-22+5*sprint;
         bells.VolumeDb=ambient-11;voice.VolumeDb=ambient-9;foley.VolumeDb=ambient-11;
+        rumble.VolumeDb=Smooth(rumble.VolumeDb,ambient+(zen||Meeting?-22+Wash*6-Doze*48:-72),Min(1,dt*3));
+        snore.VolumeDb=Smooth(snore.VolumeDb,ambient-72+Doze*54,Min(1,dt*4));
         strings.VolumeDb=Smooth(strings.VolumeDb,song+(zen&&!settings?-8:zen?-16:-69),dt*(zen?1.26f:2.5f));
         if(!zen&&strings.Playing&&strings.VolumeDb< -58)strings.Stop();
     }
     private void Chime(int id){
         bells.Stream=notes[id];bells.Play();
     }
-    private MultiMesh lights=null!,scent=null!;
+    private MultiMesh scent=null!;
+    private ShaderMaterial drift=null!;
+    private MultiMeshInstance3D lights=null!;
     private MultiMesh Sparks(int count,Color color){
         var mat=new StandardMaterial3D{ShadingMode=BaseMaterial3D.ShadingModeEnum.Unshaded,
             AlbedoColor=color,EmissionEnabled=true,Emission=color,EmissionEnergyMultiplier=3.4f};
@@ -67,32 +75,39 @@ public partial class Valley
         return batch;
     }
     private void SetupEffects(){
-        Animals();CreateVisitors();
-        lights=Sparks(world==2?620:190,new Color(world==2?"cbf9ff":world==1?"ff9641":"ffdd66"));
-        scent=Sparks(68,new Color("ffe6a2"));
+        Animals();CreateVisitors();SetupDeer();SetupSeason();SetupPond();SetupTracks();SetupRays();
+        tongue=Shape(head,"ed8690",Vector3.Zero,new(.03f,.025f,.08f));tongue.Visible=false;
+        drift=new ShaderMaterial{Shader=new Shader{Code=FileAccess.GetFileAsString("res://Shaders/drift.gdshader")}};
+        drift.SetShaderParameter("snow",world==2);
+        drift.SetShaderParameter("tint",new Color(world==2?"cbf9ff":world==1?"ff9641":"ffdd66"));
+        var body=new SphereMesh{Radius=1,Height=2,RadialSegments=5,Rings=2,Material=drift};
+        var dots=new MultiMesh{TransformFormat=MultiMesh.TransformFormatEnum.Transform3D,Mesh=body,
+            InstanceCount=world==2?620:190,CustomAabb=new Aabb(new(-20,-3,-20),new(40,12,40))};
+        for(int i=0;i<dots.InstanceCount;i++)dots.SetInstanceTransform(i,Transform3D.Identity);
+        lights=new MultiMeshInstance3D{Multimesh=dots,CastShadow=GeometryInstance3D.ShadowCastingSetting.Off};
+        land.AddChild(lights);
+        scent=Sparks(68,new Color("ffce63"));
     }
     private void Effects(float dt){
+        PondStep(photo?0:dt);
         Wildlife(photo?0:dt);
         Visitors(photo?0:dt);
         lake.SetShaderParameter("clock",tick);
-        for(int i=0;i<lights.InstanceCount;i++){
-            float r=2+(i*3.23f)%17,a=i*2.39f,rate=world==2?-.97f:.21f;
-            float x=location.X+r*Cos(a)+.46f*Sin(tick*.53f+i);
-            float z=location.Y+r*Sin(a)+.56f*Cos(tick*.33f+i);
-            float y=actor.Position.Y-2+Mathf.PosMod(7.312f*i+tick*rate,10);
-            float size=world==2?.019f:.013f+.009f*Sin(tick*2+i);
-            lights.SetInstanceTransform(i,new Transform3D(Basis.Identity.Scaled(Vector3.One*size),new Vector3(x,y,z)));
-        }
+        UpdateDeer(photo?0:dt);
+        SeasonStep(photo?0:dt);
+        FadePrints();
+        lights.Position=actor.Position;
+        drift.SetShaderParameter("clock",tick);
         scent.VisibleInstanceCount=Tracking?68:0;
         if(!Tracking)return;
-        var to=places[target];
+        var to=XZ(Waypoint);
 
         for(int i=0;i<68;i++){
             float f=Mathf.PosMod(i/68f+tick*.24f,1);
             var p=actor.Position.Lerp(to,f);
-            p.X+=.22f*Sin(f*18-tick*1.6f);
+            p+=XZ((Waypoint-location).Normalized().Orthogonal()*(.42f*Sin(f*15+tick*.81f)*Sin(PI*f)+.145f*Sin(i*2.39f)));
             p.Y=Max(0,Height(p.X,p.Z))+.53f+.13f*Cos(f*16+tick);
-            float size=.035f*(.67f+.33f*Sin(tick*7+i))*(.2f+.8f*f);
+            float size=.054f*(.67f+.33f*Sin(tick*7+i))*(.54f+.46f*f);
             scent.SetInstanceTransform(i,new Transform3D(Basis.Identity.Scaled(Vector3.One*size),p));
         }
     }

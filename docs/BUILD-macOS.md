@@ -51,10 +51,19 @@ Gebruik na wijzigingen in `tools/valley.mjs` of `tools/score.mjs` een volledige 
 3. Open `build/Ember.html` in een desktopbrowser met WebGL 2. Het Node-script test de spelregels en de ingesloten bronnen. De visuele browsercontrole doe je in de browser.
 4. Optioneel maakt `bash tools/reel.sh` een gameplayvideo met muziek in `build/Ember-Preview.mp4`. Voor een tweede codering van bestaande beelden gebruik je `bash tools/reel.sh --encode`.
 
+Met `bash tools/preview.sh --short` sla je uitsluitend de benchmark en het omschakelen naar volledig scherm over. Controleer ook `artifacts/gate.png`, `rain.png`, `sky.png`, `zen.png` en `friends.png`. Voor een korte lus uit de videoframes gebruik je na de opname de volgende opdrachten.
+
+```bash
+clang -O2 -fobjc-arc -framework Foundation -framework CoreGraphics -framework ImageIO tools/mac/teaser.m -o .tools/teaser
+.tools/teaser build/Ember.gif 405 4 388 14
+```
+
+De vier getallen bepalen de breedte, de afstand tussen bronframes, het eerste frame en het aantal beelden.
+
 ## Als de build stopt
 
 - **Er ontbreken tools of modules bij een offline build.** Draai één keer `bash tools/build.sh --locked` met internettoegang.
 - **Een controlesom klopt niet.** Controleer de downloadbron en de verwachte hash in `versions.json`. Haal het getroffen archief opnieuw op en laat de controle intact.
 - **C# vindt de Godot SDK niet.** Start vanuit de projectmap met de scripts. Die koppelen de lokale .NET SDK aan de NuGet-pakketten uit de bijpassende Godot-versie. Controleer of `global.json`, `NuGet.Config`, `game/Ember.csproj` en `versions.json` uit dezelfde revisie komen.
 
-Houd gegenereerde binaries, media, testbeelden en lokale toolchains buiten Git. Zie [Releases](RELEASING.md) voor de bèta- en buildnummers, de releasebranch en de downloads.
+Bewaar uitsluitend de geselecteerde README-beelden in `docs/media/`. Houd de volledige opnames, andere testbeelden, lokale toolchains en binaries buiten Git. Zie [Releases](RELEASING.md) voor de bèta- en buildnummers, de releasebranch en de downloads.

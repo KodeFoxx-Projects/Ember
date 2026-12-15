@@ -7,7 +7,92 @@ h1,h2,h3{font:normal clamp(25px,2.7vw,46px) Georgia,serif;margin:0}button{font:i
 #hud{position:absolute;inset:0;pointer-events:none;background:linear-gradient(#04151a80,transparent 19%,transparent 77%,#04151a9c);text-shadow:0 2px 6px #0007}#hud button{pointer-events:all}
 header,footer{position:absolute;display:flex;align-items:center;left:3.3vw;right:3.3vw;gap:1.2vw}header{top:4.6vh}footer{bottom:5vh}svg{width:clamp(44px,5vw,81px)}small{color:#ffd27b;text-transform:uppercase;letter-spacing:2px;font-size:.81em}kbd{display:inline-block;font:inherit;font-weight:bold;font-size:.87em;padding:3px 9px;border-radius:6px;background:#102527a8;margin-right:6px}#count{margin-left:auto;background:#10252794;border-radius:50px;padding:8px 19px}#book{margin-left:auto}#pause{border-radius:50%;width:2.5em;height:2.5em;padding:0}
 #prompt,#bearing,#spark{position:absolute;left:50%;transform:translateX(-50%);text-align:center;white-space:pre-line}#prompt{bottom:15%;background:#102527cf;border-radius:26px;padding:14px 26px;line-height:1.6}#spark{font:32px Georgia;color:#ffde88}#bearing{top:6.3%;letter-spacing:2px;color:#fff7da}
-dialog{background:#112525f7;color:#fff6df;border:none;border-radius:22px;max-width:min(91vw,810px);padding:clamp(17px,3vw,49px)}dialog::backdrop{background:#06171891}#worlds{display:flex;gap:10px;margin:1.5em auto}#worlds button{flex:1;background:#203533;border-radius:14px;border:1px solid transparent}#worlds button:hover,#worlds .active{background:#36534a;border-color:#ffc77a}#close{float:right}#entries{line-height:1.85}#entries span{float:right}hr{border:none;border-bottom:1px solid #eee3;margin:1.4em auto}p{line-height:1.8}
+dialog{background:#112525f7;color:#fff6df;border:none;border-radius:22px;max-width:min(91vw,810px);padding:clamp(17px,3vw,49px)}dialog::backdrop{background:#06171891}p{line-height:1.6}
+#menu{--gold:#ffd27b;--sage:#b6cfc3;--edge:1px solid #d5f7df26;width:min(94vw,1110px);max-width:94vw;max-height:94vh;padding:clamp(15px,2.25vw,35px);font-size:clamp(13px,min(1.35vw,2.1vh),18px);background:#102422fc;border:var(--edge);box-shadow:0 20px 70px #02111174;scrollbar-color:#496b59 #112522}
+#menu::backdrop{background:#031512ad;backdrop-filter:blur(4px)}
+#menu button:focus-visible,#menu summary:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+#menu button{transition:background .16s,border-color .16s;color:inherit}
+#menu button:disabled{cursor:default}
+#mapTop,#mapTools,.legend,#mapTabs,.guide{display:flex;align-items:center;gap:1em}
+#mapTop{padding-bottom:.8em;border-bottom:var(--edge)}
+#mapTop h2{font-size:2em}
+#mapName{font:1.45em Georgia,serif;color:var(--gold)}
+#total{margin-left:auto;white-space:nowrap}
+#mapGrid{display:grid;grid-template-columns:1.17fr 1fr;gap:clamp(1.5em,3.8vw,4em);margin:1em 0;align-items:center}
+#mapDisc{position:relative;width:min(100%,61vh);margin:auto;aspect-ratio:1;isolation:isolate}
+#terrain{width:100%;height:100%;pointer-events:none;position:absolute;inset:0}
+#mapDisc b{position:absolute;color:var(--gold);font-size:.77em;transform:translate(-50%,-50%);z-index:1}
+#mapPins button,#you,#routeLine{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center}
+#mapPins button{border-radius:50%;border:1.5px solid #fff6df;font-weight:700;width:clamp(23px,6.1%,33px);aspect-ratio:1;padding:0;background:#112722;box-shadow:0 1px 5px #0f241f77;z-index:2;font-size:.88em}
+#mapPins .fruit{width:clamp(17px,4.7%,28px);background:transparent;border:0;box-shadow:none;z-index:1}
+.berry,#mapPins .fruit:before{display:inline-block;content:'';position:relative;background:#ff9761;border-radius:50%;border:2px solid #112722;width:.87em;height:.87em;box-sizing:border-box}
+#mapPins .fruit:before{width:63%;height:63%}
+#mapPins .fruit:after{content:'';width:30%;height:16%;background:#c9e39f;position:absolute;top:3%;left:51%;transform:rotate(-30deg);border-radius:100% 0}
+#mapPins .fruit:disabled:before{background:#99a6a2}
+#mapPins button.gate{color:var(--gold);border-color:#f7d290;background:#23373b}
+.arch,#mapPins button.gate:before{display:inline-block;content:'';width:1em;height:.87em;border:.23em solid currentColor;border-bottom:0;border-radius:55% 55% 0 0;box-sizing:border-box;vertical-align:-.05em}
+#mapPins button.gate:before{width:63%;height:54%}
+#mapPins button.found{background:#ffd27b;color:#112722;border-color:#102722}
+#mapPins button.pinned{outline:2px solid var(--gold);outline-offset:3px}
+#mapPins button.highlight,#mapPins button:enabled:hover{box-shadow:0 0 0 4px #fff4bc8a,0 0 15px #ede9a8b3;z-index:3}
+#you{color:var(--gold);background:#112722;border:1px solid #efcc7e;border-radius:50%;width:5.7%;aspect-ratio:1;z-index:4;pointer-events:none;box-shadow:0 1px 8px #132d29aa}
+#you:before{content:'';position:absolute;inset:-15% 13% 14%;background:var(--gold);clip-path:polygon(50% 0%,97% 100%,50% 75%,3% 100%)}
+#routeLine{transform-origin:0 0;border-top:3px dotted #fff5cd;filter:drop-shadow(0 1px 1px #123c37);pointer-events:none}
+.legend{justify-content:center;flex-wrap:wrap;font-size:.85em;gap:1em;color:var(--sage);margin-top:.45em}
+.legend i{color:var(--gold);font-style:normal;margin-right:5px}
+#mapTabs{gap:.4em;align-items:stretch}
+#mapTabs button{flex:1;background:none;border:0;border-radius:9px;color:var(--sage);padding:.53em .25em}
+#mapTabs button[aria-pressed=true]{color:var(--gold);background:#335647}
+#mapTabs button:hover,#mapTools button:hover{background:#375745}
+#entries{display:grid;gap:.32em;max-height:15.9em;overflow:auto;scrollbar-color:#577462 transparent;scroll-padding:.4em}
+#menu #entries button{display:flex;align-items:center;gap:.8em;min-height:2.9em;padding:.35em .8em;border-radius:10px;background:#1a3531;border:1px solid transparent;text-align:left}
+#menu #entries button.pinned{border-color:#e0bb70}
+#menu #entries button.highlight,#menu #entries button:enabled:hover{background:#365b4b}
+#entries strong{color:var(--gold);min-width:1em}
+#entries span{margin-left:auto;white-space:nowrap;color:var(--sage);font-size:.87em}
+#entries em{font-style:normal;color:var(--gold)}
+#entries button:disabled{opacity:.63}
+#instructions{font-size:.89em;color:var(--sage);margin:.8em 0}
+#note{margin:1em 0 0;min-height:4.7em;font-size:.93em;line-height:1.45;color:var(--sage)}
+#note strong{display:block;color:var(--gold);font:1.36em Georgia,serif;line-height:1.3;margin-bottom:.3em}
+#follow{display:block;width:100%;margin:.9em 0;background:var(--gold);border-radius:11px;font-weight:700}
+#menu #follow{color:#102422}
+#menu #follow:enabled:hover{background:#ffe5a7}
+#menu #follow:disabled{background:#708a81}
+.guide{color:var(--sage);justify-content:center;font-size:.81em;gap:1.4em}
+.guide kbd{font-size:1em;color:#fff4d1;background:#37594c}
+#worlds{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.6em}
+#worlds button{display:grid;grid-template-columns:auto 1fr;gap:.15em .55em;align-items:center;text-align:left;background:#203533;border-radius:12px;border:1px solid transparent;padding:.53em .65em;font-size:.94em}
+#worlds kbd{grid-row:span 2;margin:0;color:var(--gold);background:#102422;padding:.25em .48em}
+#worlds span:last-child{font-size:.77em;color:var(--sage)}
+#worlds button:hover,#worlds button.active{background:#36534a;border-color:#ffc77a}
+#worlds button.active span:last-child{color:var(--gold)}
+#veil{position:absolute;inset:0;background:#0b1417;opacity:0;pointer-events:none}
+#mapTools{border-top:var(--edge);margin-top:1em;padding-top:1em;font-size:.85em;gap:.6em;flex-wrap:wrap}
+#mapTools button{border-radius:10px;padding:.5em .9em}
+#mapTools summary{cursor:pointer;color:var(--gold);padding:.45em 0}
+#mapTools details[open]{order:4;flex:0 0 100%}
+#song{margin-left:auto}
+#bearing.tracking{display:flex;align-items:center;justify-content:center;gap:10px;background:#0a2522ce;font-size:.97em;letter-spacing:normal;padding:.5em 1.1em;border-radius:2em;max-width:40vw}
+#bearing.tracking i{font-style:normal;color:#ffd27b;line-height:1;font-size:1.4em;display:inline-block}
+@media(max-height:780px){
+ #menu{padding:clamp(12px,2.4vh,24px)}
+ #mapGrid{margin:.75em 0}
+ #mapDisc{width:min(100%,58vh)}
+ #mapTools{padding-top:.6em;margin-top:.7em}
+}
+@media(max-width:760px){
+ #mapGrid{grid-template-columns:1fr;gap:1em}
+ #mapDisc{width:min(100%,50vh)}
+ #mapTop{gap:.5em;flex-wrap:wrap}
+ #mapTop h2{font-size:1.42em}
+ #mapName{font-size:1.12em}
+ #mapTop #close{padding:5px 9px}
+ #worlds{gap:.35em;grid-template-columns:repeat(auto-fit,minmax(min(130px,100%),1fr))}
+ #worlds button{font-size:.88em}
+ #song{display:none}
+ #bearing.tracking{top:17%;max-width:92vw;width:max-content}
+}
 #boot{position:absolute;inset:0;display:grid;place-content:center;background:#122322;text-align:center;z-index:5}
 [hidden]{display:none!important}@media(max-width:700px){footer>span:first-child,#bearing{display:none}header{gap:9px}#worlds button{padding:10px 4px}small{font-size:.68em}}
 #start,#demoHud,#utilities{position:absolute;inset:0;pointer-events:none;z-index:2}
@@ -62,17 +147,40 @@ dialog{background:#112525f7;color:#fff6df;border:none;border-radius:22px;max-wid
 <button id="goStart">V　 Startscherm</button>
 </dialog>
 <div id="hud">
+<div id="veil"></div>
 <header><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" stroke="#fff6df" fill="#11252580" stroke-width="2"/><path fill="#ffc16b" d="M22 22 41 36 50 34 59 36 78 22 73 53 50 73 27 53Z"/><path fill="#fff6df" d="M27 48 50 66 73 48 83 57 50 78 17 57Z"/><path fill="#122322" d="M35 48 43 51 41 54ZM65 48 57 51 59 54ZM45 69H55L50 76Z"/></svg>
 <div><h1 id="name"></h1><small id="hour"></small></div>
 <div id="count"></div><button id="pause" aria-label="Pauze">Ⅱ</button></header>
 <div id="bearing"></div><div id="spark" hidden>◈</div><div id="prompt" hidden></div>
-<footer><span><kbd id="moveKeys">←↑↓→</kbd>Stappen</span><span><kbd>Shift</kbd>Rennen</span><span><kbd>Spatie</kbd>Springen</span><span><kbd>F</kbd>Ruiken</span><button id="changeFox"><kbd>V</kbd>Vos</button><button id="book"><kbd>M</kbd>Dagboek</button></footer>
+<footer><span><kbd id="moveKeys">←↑↓→</kbd>Stappen</span><span><kbd>Shift</kbd>Rennen</span><span><kbd>Spatie</kbd>Springen</span><span><kbd>F</kbd>Ruiken</span><button id="changeFox"><kbd>V</kbd>Vos</button><button id="book"><kbd>M</kbd>Kaart</button></footer>
 </div>
-<dialog id="menu"><button id="close">Verder ×</button><small id="total"></small><h2>Dagboek</h2><div id="worlds"></div><div id="entries"></div>
-<hr><small id="song"></small> <button id="volume"></button>
-<button id="menuGear">O　 Instellingen</button>
-<p id="howTo"></p>
-<small>V · Kies vos of demo　 M · Dagboek　 P · Fotomodus　 Enter · Foto bewaren</small></dialog>
+<dialog id="menu" aria-labelledby="mapTitle">
+ <div id="mapTop"><h2 id="mapTitle">Kaart</h2><span id="mapName"></span><small id="total"></small><button id="close">Verder ×</button></div>
+ <div id="mapGrid">
+  <div>
+   <div id="mapDisc">
+    <canvas id="terrain" width="640" height="640" aria-hidden="true"></canvas>
+    <b id="north" style="left:50%;top:1.6%"></b><b id="east" style="left:98.4%;top:50%"></b>
+    <b id="south" style="left:50%;top:98.4%"></b><b id="west" style="left:1.6%;top:50%"></b>
+    <div id="routeLine"></div><div id="mapPins"></div><span id="you"></span>
+   </div>
+   <div class="legend"><span><i>▲</i>Vos</span><span><i class="berry"></i>Fruit</span><span><i class="arch"></i>Grot</span><span><i>◆</i>Gevonden</span></div>
+  </div>
+  <div>
+   <div id="mapTabs"><button id="journalTab">Dagboek</button><button id="fruitTab">Fruit</button><button id="caveTab">Grotten</button></div>
+   <div id="instructions">Kies een plek om te volgen</div>
+   <div id="entries"></div>
+   <div id="note" aria-live="polite"><strong id="noteTitle"></strong><span id="noteBody"></span></div>
+   <button id="follow">Volgen</button>
+   <div class="guide"><span><kbd>← →</kbd><span>Kaart</span></span><span><kbd>↑ ↓</kbd>Kiezen</span><span><kbd>Enter</kbd>Volgen</span></div>
+  </div>
+ </div>
+ <div id="worlds"></div>
+ <div id="mapTools">
+  <details><summary>Besturing</summary><p id="howTo"></p><small>V · Kies vos of demo　 M · Dagboek　 P · Fotomodus　 Enter · Foto bewaren</small></details>
+  <small id="song"></small><button id="restart"><kbd>R</kbd>Startplek</button><button id="volume"></button><button id="menuGear">O　 Instellingen</button>
+ </div>
+</dialog>
 <script>window.addEventListener('error',e=>{document.querySelector('#boot p').textContent=e.message||'Kies een browser met WebGL 2.'});</script>
 <!-- importmap -->
 <script type="module">import {start} from './play.mjs';start(undefined,await (await fetch('../game/Data/locale.txt')).text())</script>

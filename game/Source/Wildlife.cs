@@ -5,7 +5,10 @@ namespace kf.ember.game;
 
 public partial class Valley
 {
-    private MultiMesh flock=null!,butterflies=null!;
+    private const int Fliers=11,Blooms=36;
+    private MultiMesh flock=null!,butterflies=null!,swifts=null!,insects=null!;
+    private readonly Vector2[] meadow=new Vector2[Blooms],lastFlight=new Vector2[Blooms];
+    private readonly float[] stir=new float[Blooms],flutters=new float[Blooms],bearing=new float[Blooms];
     private ShaderMaterial lake=null!;
     private readonly Vector4[] circles=new Vector4[5];
     private void Ripple(Vector3 pos){
@@ -20,25 +23,36 @@ public partial class Valley
         land.AddChild(new MultiMeshInstance3D{Multimesh=batch,CastShadow=GeometryInstance3D.ShadowCastingSetting.Off});
         return batch;
     }
-    private MultiMesh Wings(bool bird){
+    private MultiMesh SwiftMesh(bool wing){
         var geo=new ImmediateMesh();
         var mat=new StandardMaterial3D{ShadingMode=BaseMaterial3D.ShadingModeEnum.Unshaded,
-            VertexColorUseAsAlbedo=true,CullMode=BaseMaterial3D.CullModeEnum.Disabled};
+            VertexColorUseAsAlbedo=true,VertexColorIsSrgb=true,CullMode=BaseMaterial3D.CullModeEnum.Disabled};
         geo.SurfaceBegin(Mesh.PrimitiveType.Triangles,mat);
         void Face(Vector3 a,Vector3 b,Vector3 c,string color){
             geo.SurfaceSetColor(new Color(color));geo.SurfaceAddVertex(a);geo.SurfaceAddVertex(b);geo.SurfaceAddVertex(c);
         }
-        if(bird){
-            Face(new(0,0,-.139f),new(.39f,.08f,-.076f),new(0,0,.17f),"1e2833");
-            Face(new(.34f,.08f,-.076f),new(.75f,-.09f,.17f),new(.23f,.06f,.11f),"27303a");
+        string cap=world==4?"c3d6df":"1e2833",breast=world==4?"fbf7e8":"748599";
+        if(wing){
+            Vector3 shoulder=new(0,0,-.147f),elbow=new(.28f,0,-.167f),edge=new(.4f,0,.061f);
+            Face(shoulder,elbow,edge,cap);
+            Face(shoulder,edge,new(.01f,0,.127f),breast);
+            Face(elbow,edge,new(.74f,0,.039f),"202735");
+            for(int j=0;j<4;j++){
+                float x=.73f-.09f*j;
+                Face(new(x-.19f,0,.045f),new(x,0,.039f),new(x+.039f,0,.105f+.018f*j),j%2==0?cap:"313c48");
+            }
         }else{
-            string c=world==1?"ffe6b1":"67ceff";
-            Face(new(0,0,0),new(.129f,0,-.137f),new(.156f,0,-.034f),c);
-            Face(new(0,0,0),new(.156f,0,-.034f),new(.107f,0,.053f),c);
-            Face(new(0,0,0),new(.108f,0,.061f),new(.068f,0,.098f),"b7f4ff");
+            Vector3 beak=new(0,0,-.319f),rear=new(0,0,.293f),belly=new(0,-.082f,-.069f),back=new(0,.086f,-.064f);
+            for(int s=-1;s<2;s+=2){
+                Vector3 side=new(s*.091f,0,-.083f);
+                Face(side,back,beak,cap);Face(side,back,rear,cap);
+                Face(side,belly,beak,breast);Face(side,belly,rear,breast);
+                Face(new(0,0,.081f),new(s*.047f,0,.117f),new(s*.163f,0,.462f),cap);
+                Face(new(0,0,.081f),rear,new(s*.163f,0,.462f),cap);
+            }
         }
         geo.SurfaceEnd();
-        return Instances(geo,bird?14:32);
+        return Instances(geo,wing?Fliers*2:Fliers);
     }
     private MultiMesh leaves=null!,drops=null!;
     private Node3D cache=null!;
@@ -47,8 +61,9 @@ public partial class Valley
     private void Scatter(Vector3 at){
         origin=at;scatter=1.27f;Foley("leaves");
     }
-    private void Droplets(Vector3 at){
-        wet=.72f;wetOrigin=at;wetOrigin.Y=0;Ripple(at);
+    private void Droplets(Vector3 at,bool airborne=false){
+        wet=.72f;wetOrigin=at;
+        if(!airborne){wetOrigin.Y=0;Ripple(at);}
     }
     private void Disturbances(float dt){
         scatter=Max(0,scatter-dt);wet=Max(0,wet-dt);
@@ -79,30 +94,31 @@ public partial class Valley
     private void Animals(){
         scatter=wet=0;
         leaves=Instances(new SphereMesh{Radius=.064f,Height=.025f,RadialSegments=6,Rings=3,
-            Material=new StandardMaterial3D{AlbedoColor=new Color(world==2?"e0f6ff":world==1?"ea7b23":"dab64c")}},26);
+            Material=new StandardMaterial3D{AlbedoColor=new Color(world switch{2=>"e0f6ff",1=>"ea7b23",3=>"ffb5ce",_=>"dab64c"})}},26);
         drops=Instances(new SphereMesh{Radius=.024f,Height=.078f,RadialSegments=6,Rings=3,
             Material=new StandardMaterial3D{AlbedoColor=new Color("aee6ee")}},21);
         leaves.VisibleInstanceCount=drops.VisibleInstanceCount=0;
         cache=new MeshInstance3D{Mesh=new SphereMesh{Radius=.103f,Height=.19f,Material=new StandardMaterial3D{AlbedoColor=new Color("af2033")}},Visible=false};
         land.AddChild(cache);
-        flock=Wings(true);butterflies=Wings(false);
-        butterflies.VisibleInstanceCount=world==2?0:32;
+        flock=SwiftMesh(true);swifts=SwiftMesh(false);
+        butterflies=Instances(ButterflyWing(false),Blooms*2);
+        insects=Instances(new SphereMesh{Radius=1,Height=2,RadialSegments=6,Rings=3,
+            Material=new StandardMaterial3D{AlbedoColor=new Color("261c32")}},Blooms);
+        butterflies.VisibleInstanceCount=insects.VisibleInstanceCount=0;
+        for(int i=0;i<Blooms;i++){
+            float radius=5+(i*4.77f)%48;
+            Vector2 point=i<sites.Length?sites[i].Center+Vector2.FromAngle(i*2.47f)*1.7f:
+                Vector2.FromAngle(i*2.39f)*radius;
+            if(i==0)point=new(1.7f,9.3f);
+            meadow[i]=lastFlight[i]=point;
+            stir[i]=0;flutters[i]=bearing[i]=i*2.39f;
+        }
         Array.Fill(ages,9);lastSplash=-10;
     }
     private void Wildlife(float dt){
         Disturbances(dt);
-        for(int i=0;i<7;i++){
-            float phase=tick*.117f+i*.049f;
-            float x=Sin(phase)*28+i*.73f-11,z=-6-Cos(phase)*26+Abs(i-3)*1.61f;
-            float y=10.82f+1.15f*Sin(phase*3+i*.55f)+i*.22f;
-            Flutter(flock,i,new(x,y,z),-phase-PI*.5f,.17f+.47f*Sin(tick*6+i)*Max(0,Sin(tick*.97f+i*.4f)));
-        }
-        if(world!=2)for(int i=0;i<16;i++){
-            float a=i*2.39f, r=4+(i*4.7f)%18f;
-            float x=Cos(a)*r+1.6f*Sin(tick*.92f+i*.83f),z=5+Sin(a)*r+1.5f*Cos(tick*.72f+i*.77f);
-            float y=Max(0,Height(x,z))+.89f+.29f*Sin(tick*2.2f+i);
-            Flutter(butterflies,i,new(x,y,z),a-tick*.83f,.68f+.72f*Sin(tick*21+i));
-        }
+        Soar();
+        if(world!=2)Pollinate(dt);
         if(actor.Position.Y<.04f&&tick-lastSplash>(speed>.4f?.29f:1.55f)){
             lastSplash=tick;
             Ripple(actor.Position);
@@ -113,9 +129,51 @@ public partial class Valley
         }
         lake.SetShaderParameter("ripples",circles);
     }
-    private static void Flutter(MultiMesh mesh,int i,Vector3 p,float yaw,float opening){
-        var pose=new Basis(Vector3.Up,yaw)*new Basis(Vector3.Back,opening);
-        mesh.SetInstanceTransform(i*2,new(pose,p));
-        mesh.SetInstanceTransform(i*2+1,new(new Basis(Vector3.Up,yaw)*new Basis(Vector3.Back,PI-opening),p));
+    private void Soar(){
+        // Two loose formations at different altitudes. Fly along the tangent, leaning into the turn.
+        for(int i=0;i<Fliers;i++){
+            bool near=i<7;
+            float sign=near?1:-1;
+            float phase=near?tick*.147f+i*.065f:2.41f-tick*.115f+i*.057f;
+            float radius=(near?26:44)+1.4f*Abs((near?3:8)-i)+Sin(tick*.74f+i);
+            Vector2 point=new Vector2(Sin(phase),-Cos(phase))*radius+WindDir*(Breeze*1.35f);
+            float y=(near?10.3f:13.6f)+1.55f*Sin(phase*3+i*.55f)+.23f*i+.82f*Rain;
+            float bank=sign*(.19f+.24f*Sin(phase*2+i*.33f))+.27f*Breeze*Sin(tick*.93f+i);
+            var pose=new Transform3D(Basis.FromEuler(new(.16f*Cos(phase*3+i*.55f),
+                sign*(-PI*.5f)-phase,bank)),XZ(point,y));
+            float beat=Ease(-.22f,.77f,Sin(tick*1.41f+i*.64f)+Rain*.42f);
+            swifts.SetInstanceTransform(i,pose);
+            Flutter(flock,i,pose,.115f+.64f*Sin(tick*9.1f+i)*beat);
+        }
+    }
+    private void Pollinate(float dt){
+        int n=0;
+        for(int i=0;i<Blooms;i++){
+            var away=meadow[i]-location;
+            float distance=away.Length();
+            if(distance>34)continue;
+            float t=tick*(.89f+.014f*(i%9))+i*3.71f;
+            float startle=1-Ease(.5f,calling>0?5.1f:2.45f,distance);
+            stir[i]=Smooth(stir[i],startle,Damp(startle>0?4.7f:1.75f,dt));
+            float rest=Max(Rain*.86f,Ramp(Mathf.PosMod(t,10),4.3f,5.9f,7.23f,8.88f))*(1-stir[i]);
+            var sweep=new Vector2(1.17f*Sin(t)+.32f*Sin(t*2.8f),1.27f*Cos(.81f*t));
+            var p=meadow[i]+(sweep+WindDir*(Breeze*.67f))*(1-rest)+away.Normalized()*stir[i]*.78f;
+            var motion=lastFlight[i]-p;
+            if(motion.LengthSquared()>.000001f)bearing[i]=Mathf.LerpAngle(bearing[i],Atan2(motion.X,motion.Y),Damp(8.7f,dt));
+            lastFlight[i]=p;
+            float hover=.96f+.24f*Sin(t*2.1f)+.08f*Sin(t*6.66f)+.74f*stir[i];
+            float y=Max(0,Height(p.X,p.Y))+Smooth(hover,.36f,rest);
+            float size=(.65f+.14f*Sin(i*3.13f))*(1-Ease(28,34,distance));
+            var pose=new Transform3D(Basis.FromEuler(new(.17f*Sin(t*3),bearing[i],.26f*Sin(t*2.4f)))*
+                Basis.FromScale(Vector3.One*Max(.005f,size)),XZ(p,y));
+            flutters[i]+=dt*Smooth(21+2.7f*Sin(t)+3*stir[i],4.7f,rest);
+            insects.SetInstanceTransform(n,pose*new Transform3D(Basis.FromScale(new(.014f,.014f,.071f)),Vector3.Zero));
+            Flutter(butterflies,n++,pose,.69f+.31f*rest+(.68f-.36f*rest)*Sin(flutters[i]));
+        }
+        butterflies.VisibleInstanceCount=n*2;insects.VisibleInstanceCount=n;
+    }
+    private static void Flutter(MultiMesh mesh,int i,Transform3D pose,float opening){
+        mesh.SetInstanceTransform(i*2,new(pose.Basis*new Basis(Vector3.Back,opening),pose.Origin));
+        mesh.SetInstanceTransform(i*2+1,new(pose.Basis*new Basis(Vector3.Back,PI-opening),pose.Origin));
     }
 }

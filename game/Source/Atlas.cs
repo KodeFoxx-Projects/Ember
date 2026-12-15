@@ -38,23 +38,24 @@ public partial class Valley
         // Derive bathymetry, ridges and trails directly from the playable terrain.
         const int n=640;
         byte[] pixels=new byte[n*n*4];
-        var low=new Color(new[]{"629076","a07951","75959f"}[world]);
-        var high=new Color(new[]{"baad6c","dca65b","dcebdd"}[world]);
+        var low=new Color(new[]{"629076","a07951","75959f","8eae84","baa16e"}[world]);
+        var high=new Color(new[]{"baad6c","dca65b","dcebdd","ffd3e4","ffe0ad"}[world]);
         var deep=new Color("174862");var shore=new Color("5fb9b4");var sand=new Color("f5cf82");
         for(int i=0;i<n;i++)for(int j=0;j<n;j++){
-            float x=(j-n/2)*94f/n,z=(i-n/2)*94f/n;
+            float x=(j-n/2)*170f/n,z=(i-n/2)*170f/n;
             float radius=Sqrt(x*x+z*z);
-            if(radius>46.5f)continue;
+            float border=Boundary(Atan2(z,x));
+            if(radius>border+2.3f)continue;
             float h=Height(x,z);
             float light=Height(x+.28f,z+.31f)-h;
-            float path=3.2f*Sin((z-13)*.24f)-.21f*(13-z)+world*.65f*Sin(z*.37f);
+            float path=(world<3?1:-1)*(3.2f*Sin((z-13)*.24f)-.21f*(13-z)+(world%3)*.65f*Sin(z*.37f));
             var col=h<0?deep.Lerp(shore,Exp(h*1.13f)):low.Lerp(high,Ease(.6f,4.7f,h));
             if(h>=0)col=col.Lerp(sand,.68f*(1-Ease(.39f,.79f,Abs(x-path))));
             float contour=Abs(h*1.28f-Round(h*1.28f));
             col*=.94f+light*.64f+.081f*Sin(i*13.8f+j*1.53f)*Cos(j*2.35f)+.109f*(1-Ease(0,.1f,contour));
             if(Abs(h)<.066f)col=col.Lerp(sand,.64f);
             int k=(i*n+j)*4;
-            pixels[k]=(byte)Math.Clamp(col.R8,0,255);pixels[k+1]=(byte)Math.Clamp(col.G8,0,255);pixels[k+2]=(byte)Math.Clamp(col.B8,0,255);pixels[k+3]=(byte)(255*(1-Ease(43,46.5f,radius)));
+            pixels[k]=(byte)Math.Clamp(col.R8,0,255);pixels[k+1]=(byte)Math.Clamp(col.G8,0,255);pixels[k+2]=(byte)Math.Clamp(col.B8,0,255);pixels[k+3]=(byte)(255*(1-Ease(border,border+2.3f,radius)));
         }
         atlas=ImageTexture.CreateFromImage(Image.CreateFromData(n,n,false,Image.Format.Rgba8,pixels));
     }
@@ -63,7 +64,7 @@ public partial class Valley
 public partial class Hud
 {
     private Vector2 MapCenter=>new(cx-264,cy+21);
-    private Vector2 MapPoint(Vector2 p)=>MapCenter+p*6.92f;
+    private Vector2 MapPoint(Vector2 p)=>MapCenter+p*(650.48f/170f);
     private Vector2 MapSpot(int i)=>MapPoint(new(Game.places[i].X,Game.places[i].Z));
     private void Menu(){
         DrawRect(new Rect2(0,0,w,h),Fade(new Color("031416"),.65f));
@@ -74,7 +75,8 @@ public partial class Hud
         Text(Game.worldName,x+228,y+72,31,Gold,false,true);
         Text("×",x+1162,y+61,34,Paper,true);
         if(Game.atlas!=null)DrawTextureRect(Game.atlas,new Rect2(center-Vector2.One*325.24f,Vector2.One*650.48f),false);
-        DrawArc(center,302,0,Tau,152,Fade(Paper,.4f),1.6f,true);
+        Vector2 Rim(float a)=>MapPoint(Vector2.FromAngle(a)*Game.Boundary(a));
+        for(int i=0;i<180;i++)Line(Rim(Tau*i/180),Rim(Tau*(i+1)/180),Fade(Paper,.55f),1.5f);
         for(int i=0;i<48;i++){
             Vector2 dir=Vector2.Up.Rotated(Tau*i/48);
             Line(center+dir*306,center+dir*(i%3==0?314:309),Fade(Gold,.65f));
@@ -85,7 +87,7 @@ public partial class Hud
         }
         foreach(var tree in Game.forest){
             var p=MapPoint(tree);
-            DrawColoredPolygon([p+new Vector2(0,-5),p+new Vector2(3.9f,3.8f),p+new Vector2(-3.9f,3.8f)],Fade(Ink,.61f));
+            DrawColoredPolygon([p+new Vector2(0,-3),p+new Vector2(2.5f,2.4f),p+new Vector2(-2.5f,2.4f)],Fade(Ink,.61f));
         }
         void Fruit(Vector2 p,bool ready){
             DrawCircle(p,6,Ink,true,-1,true);
@@ -97,6 +99,14 @@ public partial class Hud
         foreach(var (pos,ripe,label) in Game.Orchard()){
             var berry=MapPoint(pos);Fruit(berry,ripe);
             if(berry.DistanceTo(GetLocalMousePosition())<13){fruitName=label;hovered=berry;}
+        }
+        foreach(var entry in Game.passages){
+            var cave=MapPoint(Valley.Gate(entry));
+            bool hover=cave.DistanceTo(GetLocalMousePosition())<22;
+            DrawCircle(cave,17,hover?Moss:Ink,true,-1,true);
+            DrawArc(cave+Vector2.Down*4,9,PI,Tau,24,Gold,4,true);
+            Line(cave+new Vector2(-10,6),cave+new Vector2(10,6),Gold,2);
+            if(hover){fruitName=Valley.Regions[(int)entry.Z];hovered=cave;}
         }
         var player=MapPoint(Game.Pos);
         int selected=Game.row;
@@ -137,17 +147,22 @@ public partial class Hud
         string info=Game.Done(selected)?item[2]:"Je schrijft hier iets na je eerste bezoek.";
         DrawMultilineString(sans,new(x+700,y+536),Game.Tr(info),HorizontalAlignment.Left,460,18,2,Dim);
         Line(new(x+697,y+588),new(x+1153,y+588),Fade(Paper,.21f));
+        if(Game.FriendHere){
+            Paw(x+961,y+618,14,Gold);
+            Text("Ree begroet",x+985,y+624,18,Gold);
+        }
         Text("Reizen",x+700,y+628,28,Paper,false,true);
-        for(int i=0;i<3;i++){
-            float b=x+692+i*159;
-            Panel(b,y+647,151,73,Game.world==i?Moss:Over(b,y+647,151,73)?new Color("365346"):new Color("1c3331"),12);
-            Text(new[]{"Zonvallei","Koperwoud","Maanmeer"}[i],b+76,y+677,18,Game.world==i?Gold:Paper,true);
-            Text((i+1)+"   ·   "+Game.Score(i)+" / 5",b+76,y+704,16,Dim,true);
+        for(int i=0;i<Valley.RegionCount;i++){
+            float b=x+692+i*95;
+            Panel(b,y+647,91,73,Game.world==i?Moss:Over(b,y+647,91,73)?new Color("365346"):new Color("1c3331"),12);
+            Text(Valley.Regions[i],b+46,y+677,14,Game.world==i?Gold:Paper,true);
+            Text((i+1)+"   ·   "+Game.Score(i)+" / 5",b+46,y+704,14,Dim,true);
         }
         Line(new(x+57,y+757),new(x+1160,y+757),Fade(Paper,.21f));
         Fruit(new(x+67,y+792),true);Text("Fruit",x+84,y+798,18,Dim);
         Gem(x+207,y+792,8,Gold,true);Text("Gevonden",x+225,y+798,18,Dim);
-        Keycap("R","Startplek",x+408,y+799);
+        DrawArc(new(x+386,y+797),8,PI,Tau,24,Gold,3,true);Text("Grot",x+402,y+798,18,Dim);
+        Keycap("R","Startplek",x+481,y+799);
         Keycap("↑ ↓","Kiezen",x+683,y+799,55);
         Keycap("Enter","Volgen",x+856,y+799,64);
         Keycap("M","Terug",x+1040,y+799);
@@ -155,12 +170,16 @@ public partial class Hud
     private void AtlasClick(Vector2 p){
         float x=p.X-cx+609,y=p.Y-cy+416;
         for(int i=0;i<5;i++)if(p.DistanceTo(MapSpot(i))<21||x>=692&&x<=1159&&y>=146+i*63&&y<203+i*63){Game.Mark(i);return;}
+        foreach(var entry in Game.passages){
+            var point=Valley.Gate(entry);
+            if(p.DistanceTo(MapPoint(point))<22){Game.MarkFruit(point,Valley.Regions[(int)entry.Z]);return;}
+        }
         foreach(var (pos,ready,label) in Game.Orchard()){
             if(p.DistanceTo(MapPoint(pos))>=13)continue;
             if(ready||Game.pin==5&&Game.destination==pos)Game.MarkFruit(pos,label);
             return;
         }
-        if(x>=692&&x<1169&&y>=647&&y<720)Game.Command((Key)((int)Key.Key1+(int)((x-692)/159)));
+        if(x>=692&&x<1167&&y>=647&&y<720)Game.Command((Key)((int)Key.Key1+(int)((x-692)/95)));
         else if(y>=757&&x>408&&x<600)Game.Command(Key.R);
         else if(y>=757&&x>856&&x<1011)Game.Mark(Game.row);
         else if(x>1134&&y<97||x<0||y<0||x>1218||y>832||y>=757&&x>1040)Game.Command(Key.M);

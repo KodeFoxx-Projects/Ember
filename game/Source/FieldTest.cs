@@ -18,6 +18,83 @@ public partial class Valley
         }
         var tree=sites[2];
         switch(frame){
+            case 459:
+                Enter(0);friends=0;Command(Key.T);
+                Check(greetingTime>0,"call roe at trailhead");break;
+            case 538:
+                Shot("greet");Check(DeerGreeting&&Meeting,"roe approach");break;
+            case 558:
+                Shot("friends");Check(FriendHere,"journal encounter");break;
+            case 570:
+                var config=JournalConfig();friends=0;ReadConfig(config);
+                Check(FriendHere&&friends==1,"encounter persistence");
+                Enter(1);Check(!FriendHere,"independent encounters");break;
+            case 581:Shot("autumn");Enter(2);angle=yaw=0;break;
+            case 593:
+                Check(deer[0].Escape>0,"sprint startles deer");break;
+            case 608:Shot("snow-run");Check(nextPrint>2,"pawprints");break;
+            case 622:
+                yaw=angle+3.06f;pitch=.47f;distance=zoom=4.8f;focusReady=false;break;
+            case 633:
+                Shot("snow-path");Enter(0);location=new(6,-3.3f);break;
+            case 640:
+                Check(swim>.4f,"swimming");location=new(6,2);break;
+            case 645:
+                Check(shake>0&&wet>0,"shake water off");Shot("dry");
+                GD.Print("Ember test: roe greeting, memory, flight, tracks and drying OK.");break;
+            case 646:
+                OpenDen(true);Command(Key.N);Check(Naming,"name editor");
+                nameBox.Text="Jules";break;
+            case 650:
+                Shot("naming");CloseName(true);var journalWithName=JournalConfig();
+                names.Clear();ReadConfig(journalWithName);Check(PersonalName=="Jules","custom name saved");
+                names.Clear();Command(Key.Enter);Enter(3);angle=0;break;
+            case 656:
+                Shot("blossom");MarkFruit(Gate(passages[1]),"Duinbaai");Command(Key.F);break;
+            case 676:
+                Shot("trail");Check(guide.Visible,"glowing scent");
+                location=new(-6,-1.7f);angle=yaw=0;weatherClock=24;focusReady=false;sniff=0;break;
+            case 685:
+                Shot("rain");Check(Rain>.5f&&wetFur>.15f&&rainLayer.Visible,"rain and wet fur");
+                Check(System.Array.Exists(shoal,f=>f.Root.Position.Y>0)&&pearls.VisibleInstanceCount>0,"jumping fish and bubbles");
+                weatherClock=185;break;
+            case 690:
+                Shot("moon");Check(Nightfall>.9f,"moonlight");
+                Command(Key.R);Check(forecast==1&&Rain>.9f&&Snow==0,"rain preset");
+                var rainy=JournalConfig();forecast=0;ReadConfig(rainy);
+                Check(forecast==1,"saved weather");
+                Command(Key.R);Check(forecast==2&&Snow>.9f,"snow preset");
+                Command(Key.R);Check(forecast==3&&Nightfall>.9f&&Rain==0,"night preset");
+                Command(Key.R);Check(forecast==4&&Nightfall==0&&Rain==0,"sun preset");
+                Command(Key.R);Check(forecast==0,"automatic weather");messageTimer=0;
+                var cave=Gate(passages[1]);location=cave-cave.Normalized()*7;
+                yaw=angle=System.MathF.Atan2(-cave.X,-cave.Y);pitch=.16f;focusReady=false;break;
+            case 696:Shot("gate");location=Gate(passages[1]);break;
+            case 718:
+                Check(world==4&&location.DistanceTo(Gate(passages[0]))>5,"cave crossing and safe arrival");break;
+            case 759:
+                Shot("dunes-gate");Enter(4);angle=0;break;
+            case 765:Shot("dunes");Command(Key.X);zenAge=15.93f;break;
+            case 772:Shot("groom");Check(Wash>.9f,"washing");zenAge=23.21f;break;
+            case 780:Shot("blink");Check(BirdLanded,"bird perched");zenAge=44;break;
+            case 786:Shot("sky");Check(cam.Position.Y-actor.Position.Y>12,"aerial");zenAge=55;break;
+            case 792:Shot("wide");zenAge=61.1f;break;
+            case 798:Shot("sleep");Check(Doze>.9f,"rest");Command(Key.X);break;
+            case 802:
+                Enter(3);Command(Key.X);zenAge=9.6f;break;
+            case 810:Shot("spring");zenAge=23.62f;break;
+            case 822:
+                Shot("springbird");Command(Key.X);
+                GD.Print("Ember test: caves, name, scent ribbon, rain, moon, grooming, aerial view and sleep OK.");break;
+            case 823:
+                Check(DetailLevel==2,"full coat preset");
+                GetViewport().Scaling3DScale=.83f;WorldDetail(.016f);
+                Check(DetailLevel==1&&!guardHairs[3]!.Visible,"lighter coat");
+                GetViewport().Scaling3DScale=.67f;WorldDetail(.016f);
+                Check(DetailLevel==0&&!guardHairs[0]!.Visible&&!atmosphere.SsaoEnabled,"reduced geometry");
+                Resolution();WorldDetail(.016f);
+                Check(guardHairs[0]!.Visible&&atmosphere.SsaoEnabled,"restored coat");
+                GD.Print("Ember test: adaptive coat and light quality OK.");break;
             case 248:
                 Shot("zen");Check(zen&&energy>21&&moth.Visible&&moth.GlobalPosition.DistanceTo(Nose)<.03f,"butterfly");
                 zenAge=23;break;
@@ -32,7 +109,8 @@ public partial class Valley
             case 336:Shot("bite");break;
             case 363:
                 Shot("picked");Check(food>40&&Ripe(tree,tree.Start)==0,"nutrition and harvest");
-                worldTime+=80;Check(Ripe(tree,tree.Start)==1,"regrowth");
+                worldTime+=80;Check(Ripe(tree,tree.Start)==0,"slow regrowth");
+                worldTime+=180;Check(Ripe(tree,tree.Start)==1,"regrowth");
                 location=Spot(2)+Vector2.Down*1.57f;distance=zoom=3.91f;pitch=.04f;
                 yaw=1.23f;focusReady=false;Proximity();Command(Key.E);
                 break;
@@ -56,6 +134,7 @@ public partial class Valley
                 Shot("map");
                 MarkFruit(sites[1].Center,Crop(sites[1]));
                 Check(pin==5&&Waypoint==sites[1].Center&&!journal,"fruit navigation");
+                Command(Key.F);Check(Tracking&&Waypoint==sites[1].Center,"sniff marked destination");
                 food=energy=0;float low=Condition;reminder=messageTimer=calling=0;
                 LifeStep(.016f);
                 Check(whine>0&&low<.7f,"hunger");

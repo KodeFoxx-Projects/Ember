@@ -1,4 +1,4 @@
-import {generate,generateFoxes} from './valley.mjs';
+import {generate,generateFoxes,lands} from './valley.mjs';
 import fs from 'node:fs';
 function pack(name,scene){
  const file=fs.openSync('game/Data/'+name+'.bin','w');
@@ -9,4 +9,4 @@ function pack(name,scene){
 }
 
 pack('foxes',generateFoxes());
-for(let k=0;k<3;k++)pack('land'+k,generate(k));
+for(let k=0;k<lands.length;k++)pack('land'+k,generate(k));
