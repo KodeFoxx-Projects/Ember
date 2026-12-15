@@ -148,6 +148,7 @@ public partial class Valley
             coil-=dt;
             if(coil>0)return;
             vy=launch;dt=-coil;coil=0;
+            if(dt==0)return;
         }
         if(lift==0&&vy==0)return;
         lift+=vy*dt-6.65f*dt*dt;vy-=dt*13.3f;
@@ -228,26 +229,24 @@ public partial class Valley
         float plea=Ramp(2.8f-whine,0,.45f,2,2.8f);
         float nod=.039f*breath-.77f*neck-.47f*sleep-.34f*bodyPitch+.055f*run*g+.11f*bite+.27f*bark-.33f*rise;
         float lookAt=(-.13f+.27f*Sin(tick*1.51f))*(1-gait)*(1-sleep)*(1-neck)*(1-rise)+1.2f*sleep;
+        float chin=Chin,stir=Stir;
+        lookAt-=1.2f*chin+.18f*stir*earSide;
+        nod+=.20f*chin+.074f*stir;
         lookAt*=1-greetingBlend;
         nod+=.122f*greetingBlend+.058f*bow;
         head.Rotation=new(nod+.34f*plea+sit*(ZenNod-.29f),Smooth(lookAt,ZenLook,sit)+.42f*drying*Sin(shake*33-.79f)+bark*.12f+(picking?.Tree==true?-.42f*lower*pickSide:0), .046f*Sin(tick*1.25f)+.128f*bark+.26f*plea+.19f*greetingBlend*Sin(greetingTime*1.72f)+twist*.26f);
-        head.Position=new(0,1.085f-.267f*neck-.23f*sleep+.018f*bite,-.656f-.045f*neck);
+        head.Position=new(0,1.085f-.267f*neck-.23f*sleep+.018f*bite-.125f*chin+.036f*stir,-.656f-.045f*neck-.129f*chin);
         if(Wash>0){
             int side=washPaw==1?1:-1;
             head.Rotation=head.Rotation.Lerp(new(-1.21f-.13f*Lick,-.24f*side,.16f*side),Wash);
             head.Position+=new Vector3(.084f*side,-.21f,.086f)*Wash;
         }
-        if(tongue!=null){
-            tongue.Visible=Lick>.06f;
-            if(tongue.Visible){
-                tongue.Position=new(0,-.106f-.031f*Lick,head.ToLocal(Nose).Z+.068f-.073f*Lick);
-                tongue.Scale=new(.036f,.026f,.082f*Lick);
-            }
-        }
+        if(tongue!=null)tongue.Visible=Wash>.83f&&Lick>.09f;
         float blink=Max(Max(sleep,Max(drying,Rain*.46f)),Max(Blink(tick),.85f*bow));
         blink=Max(blink,Max(Drowsy,.83f*Wash));
         float peek=zen&&BirdLanded?Ramp(SceneTime,23.12f,23.54f,24.16f,24.82f):0;
-        Bend(head,new(.063f*bite+.066f*bark+.058f*Lick,blink*(1-.89f*peek),EyeHeight,blink));
+        Bend(head,new(.063f*bite+.066f*bark+.058f*Lick,
+            blink*(1-.89f*peek)*(earSide<0?1-.83f*stir:1),EyeHeight,blink*(earSide>0?1-.83f*stir:1)));
         ears[0].Rotation=new(-.41f*sprint-.62f*plea-.25f*drying-.19f*Rain+.087f*breeze,.36f*lookAt+.2f*greetingBlend,.06f+.24f*Pow(Max(0,Sin(tick*3.51f)),16)+.14f*bark);
         ears[1].Rotation=new(-.41f*sprint-.62f*plea-.19f*drying-.23f*Rain+.073f*breeze,.34f*lookAt-.15f*greetingBlend,-.04f-.2f*Pow(Max(0,Sin(tick*2.33f)),12));
         bool fire=Featured.Id=="fire";

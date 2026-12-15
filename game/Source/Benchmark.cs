@@ -19,7 +19,8 @@ public partial class Valley
     private const int Trials=RegionCount*3;
     private const float Warmup=1.4f,Measure=4.2f;
     private double stageTime;
-    private ulong stamp;
+    private ulong stamp,missingSince;
+    private long drawnFrame=-1;
     internal static readonly float[] Scales=[.67f,.83f,1];
     internal static string Percent(int i)=>Round(Scales[i]*100)+"%";
     private void StartBenchmark(){
@@ -40,7 +41,7 @@ public partial class Valley
         weatherClock=fallDistance=0;lightAt=-1;windTravel=Vector2.Zero;
         BeginTour(id,stage%3==0);
         ApplyFox(selection);samples.Clear();
-        pauseAtStop=.35f;stageTime=0;stamp=0;
+        pauseAtStop=.35f;stageTime=0;stamp=missingSince=0;drawnFrame=-1;
         GetViewport().Scaling3DScale=Scales[2-stage%3];
         ResetMotion();UpdatePose(0);Camera(1);
     }
@@ -55,9 +56,21 @@ public partial class Valley
         return choice;
     }
     private void BenchmarkFrame(float dt){
-        if(!capturing&&!GetWindow().HasFocus()){stamp=0;return;}
-        if(testSize!=GetWindow().Size){ResetTrials();return;}
         ulong now=Time.GetTicksUsec();
+        // A minimized app may process gameplay without displaying new images.
+        // Never time the gap or count those callbacks as successfully rendered frames.
+        long drawn=Engine.GetFramesDrawn();
+        if(drawn==drawnFrame||!capturing&&!GetWindow().HasFocus()){
+            stamp=0;
+            if(missingSince==0)missingSince=now;
+            if(capturing&&now-missingSince>8_000_000){
+                GD.PushError($"Benchmark stalled at trial {stage+1} and frame {drawn}. Keep the game visible and the screen awake.");
+                Finish(1);
+            }
+            return;
+        }
+        missingSince=0;drawnFrame=drawn;
+        if(testSize!=GetWindow().Size){ResetTrials();return;}
         if(stamp==0){stamp=now;return;}
         float interval=(now-stamp)*.000001f;stamp=now;
         if(interval<=0)return;
@@ -77,6 +90,7 @@ public partial class Valley
         fps[i]+=rate/RegionCount;
         worst[i]=Min(worst[i],rate);
         slow[i]=Min(slow[i],trialLow[stage]);
+        if(capturing)GD.Print($"Ember trial {stage+1}: {samples.Count} frames on {Percent(i)}, engine frame {drawn}");
         if(++stage<Trials){BeginTrial();return;}
         recommended=Recommend(worst,slow);
         GD.Print($"Ember benchmark {testSize}: 67% {fps[0]:F1}, 83% {fps[1]:F1}, 100% {fps[2]:F1} FPS, recommended {Percent(recommended)}");

@@ -66,6 +66,12 @@ copy(runtime,path.join(out,'dotnet'));copy(engine,path.join(out,'engine'));
 const start=['@echo off','setlocal','cd /d "%~dp0"','set "DOTNET_ROOT=%~dp0dotnet"','set "DOTNET_ROOT_X64=%DOTNET_ROOT%"','set "PATH=%DOTNET_ROOT%;%PATH%"','start "" "%~dp0engine\\'+path.basename(exe)+'" --path "%~dp0Valley"'];
 fs.writeFileSync(path.join(out,'Ember.cmd'),start.join('\r\n')+'\r\n');
 // Portable test entry point, isolated from the player's journal. No SDK or shell addons.
+const testLaunch=start.at(-1).replace('start ""','start "" /wait');
+const profileChecks=['write','read'].flatMap(mode=>[
+ testLaunch+' --log-file "%REPORT%\\'+mode+'.log" --resolution 900x720 --audio-driver Dummy -- --capture "%REPORT%" --'+mode+'-profile',
+ 'if errorlevel 1 goto failed',
+ 'findstr /c:"Ember profile:" "%REPORT%\\'+mode+'.log" >nul || goto failed'
+]);
 const test=[...start.slice(0,-1),
  'set "REPORT=%TEMP%\\Ember-test-%RANDOM%-%RANDOM%"',
  'mkdir "%REPORT%" || exit /b 1',
@@ -74,10 +80,12 @@ const test=[...start.slice(0,-1),
  'if errorlevel 1 goto failed',
  'if not exist "%REPORT%\\benchmark.json" goto failed',
  'findstr /c:"Ember test: fullscreen" "%REPORT%\\engine.log" >nul || goto failed',
+ ...profileChecks,
+ 'findstr /c:"fresh process and 30 portraits OK" "%REPORT%\\read.log" >nul || goto failed',
  'echo Completed. See benchmark.json in "%REPORT%"',
  'start "" explorer.exe "%REPORT%"',
  'exit /b 0',
- ':failed','echo Test failed. Inspect "%REPORT%\\engine.log"','pause','exit /b 1'];
+ ':failed','echo Test failed. Inspect logs in "%REPORT%"','pause','exit /b 1'];
 fs.writeFileSync(path.join(out,'Ember-Test.cmd'),test.join('\r\n')+'\r\n');
 for(const f of ['dotnet/dotnet.exe','engine/'+path.basename(exe)]){
  const buf=fs.readFileSync(path.join(out,f));

@@ -84,6 +84,8 @@ public partial class Valley
                 float y=p.Y,z=p.Z;
                 var tint=warm.Lerp(coat,Ease(-.06f,.15f,y));
                 tint=tint.Lerp(white,.84f*Ease(-.066f,-.13f,y));
+                var cheek=Square((z+.22f)/.079f)+Square((y+.03f)/.033f);
+                tint=tint.Lerp(dark,.46f*Ease(1.38f,.04f,cheek));
                 float brow=Square((z+.111f)/.077f)+Square((y-.094f)/.024f);
                 return tint.Lerp(white,.61f*Ease(1.55f,.39f,brow));
             });

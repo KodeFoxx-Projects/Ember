@@ -63,6 +63,22 @@ public partial class Valley
         }
     }
 
+    private Vector3 groomContact;
+    private bool LickedPaw=>tongue is {Visible:true}&&Wash>.95f&&Lick>.9f&&
+        tongue.ToGlobal(Vector3.Forward).DistanceTo(groomContact)<.034f*Featured.Size;
+    private void GroomPaw(Vector3 pad,float side){
+        // Keep the tip on the lifted pad as the muzzle dips. Both targets are
+        // evaluated after the head pose, in the same frame and fox scale.
+        if(tongue is not {Visible:true})return;
+        Vector3 start=new(.012f*side,-.068f-.039f*Lick,head.ToLocal(Nose).Z+.068f);
+        groomContact=actor.ToGlobal(pad+new Vector3(.026f*side,.073f,-.044f));
+        Vector3 end=start.Lerp(head.ToLocal(groomContact),Lick);
+        var shaft=end-start;
+        if(shaft.LengthSquared()<.000001f){tongue.Visible=false;return;}
+        var basis=Basis.LookingAt(shaft,Vector3.Right)*Basis.FromScale(new(.024f,.035f,.5f*shaft.Length()));
+        tongue.Transform=new(basis,start.Lerp(end,.5f));
+    }
+
     private void PlacePaws(float sleep,float sit,float rise,float push,float lower,float air,float bow,float dtPose){
         float size=Featured.Size;
         float contact=Smooth(.45f,.295f,sprint);
@@ -85,7 +101,7 @@ public partial class Valley
             up+=.127f*tuck+.052f*air;
             step+=air*(fore?-.32f:.34f)+tuck*(fore?.49f:-.47f);
             if(fore){
-                step+=sleep*.47f-.25f*bow;
+                step+=sleep*.47f-.25f*bow-Chin*(.94f+.04f*side*earSide);
                 if(action==3&&act>0){
                     float dig=act*19+side*1.57f;
                     up+=Max(0,Sin(dig))*.251f*lower;step+=.171f*Cos(dig)*lower;
@@ -110,11 +126,12 @@ public partial class Valley
             }
             if(i==washPaw&&Wash>0){
                 Vector3 muzzle=actor.ToLocal(Nose);
-                local=local.Lerp(new(muzzle.X,muzzle.Y-.109f+.034f*Lick,muzzle.Z+.028f),Wash);
+                local=local.Lerp(new(muzzle.X-.025f*side,muzzle.Y-.198f+.022f*Lick,muzzle.Z+.068f),Wash);
+                GroomPaw(local,side);
             }
             Vector3 goal=toBody*local-hip;
             float roll=-coat.Rotation.X+.63f*liftPhase*move*(1-2*swing)+tuck*.59f+(fore?rise*1.38f:0);
-            SolveLeg(i,goal,roll+(i==washPaw?Wash*.86f:0),up);
+            SolveLeg(i,goal,roll+(i==washPaw?Wash*.55f:0),up);
         }
     }
     // Solve the thigh and shin as a triangle in the sagittal plane, then

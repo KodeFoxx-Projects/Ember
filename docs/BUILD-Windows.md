@@ -4,7 +4,7 @@
 
 Mac en Windows gebruiken dezelfde C#-game, shaders, modellen, muziek en vertalingen. Het Windows-pakket bevat de x64-versies van Godot .NET en de .NET-runtime. De pakketstructuur en de uitvoerbare bestanden worden tijdens de build gecontroleerd. De uitvoering op een echte Windows-pc moet in deze bèta nog worden bevestigd.
 
-Deze gids volgt **0.3 in ontwikkeling · `20261215-0600`**. De extra teststarter `Ember-Test.cmd` hoort bij het nieuwe ontwikkelpakket. De openbare download is nog 0.2.
+Deze gids volgt **0.3 releasekandidaat · `20261215-0656`**. De extra teststarter `Ember-Test.cmd` hoort bij het nieuwe ontwikkelpakket. De openbare download is nog 0.2.
 
 **Alleen spelen?** Pak de [Windows-download](https://github.com/KodeFoxx-Projects/Ember/releases) volledig uit en dubbelklik op `Ember\Ember.cmd`. Houd de mappen `engine`, `dotnet` en `Valley` naast het startbestand.
 
@@ -45,9 +45,9 @@ Start-Process -FilePath (Join-Path $testMap "Ember\Ember-Test.cmd") -Wait
 
 ## Automatische test op een fysieke Windows-pc
 
-Dubbelklik op `Ember\Ember-Test.cmd` als je de test nog niet met PowerShell hebt gestart. Voor deze stap zijn Godot en .NET al in de zip aanwezig. Laat het spel op de voorgrond staan tot het zelf sluit. De test start op 1920 × 1152, controleert onder meer volledig scherm en doorloopt de vijf werelden in drie kwaliteitsstanden. Hij laat je eigen dagboek ongemoeid.
+Dubbelklik op `Ember\Ember-Test.cmd` als je de test nog niet met PowerShell hebt gestart. Voor deze stap zijn Godot en .NET al in de zip aanwezig. Laat het spel op de voorgrond staan tot het zelf sluit. De test start op 1920 × 1152, controleert onder meer volledig scherm en doorloopt de vijf werelden in drie kwaliteitsstanden. Daarna start het spel twee keer met een apart dagboek voor naam, taal, de vier verzorgingsstanden en de variatie van de rustscènes. Het simuleert per kwaliteitsstand vijf minuten rust en maakt dertig portretten van vossen. Je eigen dagboek blijft ongemoeid.
 
-Na een geslaagde test opent Verkenner een nieuwe map onder `%TEMP%` met een naam als `Ember-test-1234-5678`. Bekijk de schermafbeeldingen en controleer `engine.log` en `benchmark.json`. Bij een fout toont het opdrachtvenster het pad naar het logbestand. De automatische test gebruikt de stille audiodriver `Dummy`. Voor een geluidscontrole gebruik je de gewone starter.
+Na een geslaagde test opent Verkenner een nieuwe map onder `%TEMP%` met een naam als `Ember-test-1234-5678`. Bekijk de schermafbeeldingen en controleer `engine.log`, `benchmark.json`, `write.log` en `read.log`. Bij een fout toont het opdrachtvenster het pad naar het logbestand. De automatische test gebruikt de stille audiodriver `Dummy`. Voor een geluidscontrole gebruik je de gewone starter.
 
 ## Checklist op de doelmachine
 

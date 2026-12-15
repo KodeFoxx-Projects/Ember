@@ -2,7 +2,7 @@
 
 [Spelen](../README.md) · [Open tickets](https://github.com/KodeFoxx-Projects/Ember/issues?q=is%3Aissue%20is%3Aopen) · [Releaseprocedure](RELEASING.md)
 
-**Ontwikkelversie 0.3 · build `20261215-0600`** op `main`. De [downloadbare bèta 0.2](https://github.com/KodeFoxx-Projects/Ember/releases/tag/v0.2-beta.20261215-0516) blijft apart beschikbaar. Controleer in **Over Ember** met **I** welke versie je test.
+**Releasekandidaat 0.3 · build `20261215-0656`** op `main`. De [downloadbare bèta 0.2](https://github.com/KodeFoxx-Projects/Ember/releases/tag/v0.2-beta.20261215-0516) blijft apart beschikbaar. Controleer in **Over Ember** met **I** welke versie je test.
 
 ## Vier prioriteiten van Yves voor 0.3
 
@@ -15,13 +15,18 @@
 
 ## Getest op de Mac met M5 · 0.3
 
-- De keuzeproef doorliep 450 momenten in wisselende omstandigheden. Alle veertien scènes kwamen aan bod. De test controleert opeenvolgende scènes, herhaald opstaan en weer gaan zitten en het uitlezen van bewaarde openingen.
-- De speeltest controleerde de sneeuwvlok op de snuit, de rekbeweging en het snuffelen in de wind. De bladeren en vuurvliegjes verdwijnen bij opstaan. De strijkers en harp pauzeren samen in de instellingen.
+- De nieuwe profieltest controleerde de vier verzorgingsstanden na afsluiten en opnieuw starten. Ook de Franse taalkeuze, de naam Étoile, de herinneringen, de drie vorige openingen en het begin van de muziek kwamen terug. Het tijdelijke dagboek staat los van de speler.
+- We hebben [fotogalerijen voor alle dertien modellen](REFERENCE-REVIEW.md) geraadpleegd en dertig portretten van vossen vergeleken. De vijf vossen zijn op elk van de drie grafische standen gefotografeerd met de ogen open en dicht.
+- De weerproef bekeek per halve spelseconde vijf gebieden met elk vijf verschillende beginwaarden, telkens over twee speldagen. De proef controleerde ook op abrupte overgangen rond middernacht en op het uiteenlopende moment waarop dieren hun schuilplaats verlaten.
+- Bij 512 simulaties van telkens 72 keuzes met zonlicht kregen we 21 verschillende volgordes voor de eerste keer wassen, slapen en de twee landingen. Met een lege geschiedenis kwamen wassen, slapen en de vlinder binnen de eerste zes scènes aan bod. Voor de vier samen controleert de proef de eerste negen scènes. Bij regen, sneeuw of duisternis kan een bezoeker langer wegblijven.
+- De keuzeproef doorliep 450 momenten in wisselende omstandigheden. Alle vijftien scènes kwamen aan bod. De test controleert opeenvolgende scènes, herhaald opstaan en weer gaan zitten en het uitlezen van bewaarde openingen.
+- De speeltest controleerde de sneeuwvlok op de snuit, de rekbeweging, het snuffelen in de wind en de houding met de kin op de poten. De bladeren en vuurvliegjes verdwijnen bij opstaan. De strijkers en harp pauzeren samen in de instellingen.
 - Honger en vermoeidheid werken in alle vier combinaties. De dekking van de lokale boomzoekfunctie is vergeleken met de volledige lijst. Op de geteste posities bleven van 1.689.480 mogelijke controles 7.789 kandidaten over. Dit telt kandidaten voor botsingen en zegt niets over de totale beeldsnelheid.
-- De uitgepakte app doorliep alle vijftien benchmarkproeven en volledig scherm bij 3420 × 2146. In de eerste automatische opname bleven enkele opeenvolgende beelden gelijk. We hebben de bijbehorende cijfers verworpen. De testscripts controleren nu ook op identieke beelden.
-- Bij de herhaling op de M5 met Metal en het scherm actief waren de acht rustbeelden verschillend. Op 1920 × 1152 was het advies **100%**. De vijf werelden haalden op die stand gemiddeld 87,8 fps. De zwaarste wereld haalde 82,5 fps en de laagste waarde voor de trage frames was 50,3 fps. De test gebruikt een stille audiodriver en de game begrenst de beeldsnelheid op 90 fps. Herhaal de benchmark op het apparaat waarop je speelt.
-
-- De SHA-256-controle van alle drie de bestanden slaagde. De 123 gedeelde bestanden zijn byte voor byte vergeleken tussen de Mac-app en het Windows-pakket. De uitvoering op Windows is nog open.
+- Op de Mac doorliep de uitgepakte releasekandidaat drie versnelde pauzes van vijf spelminuten, één per kwaliteitsstand. We telden 30 scèneovergangen en 34 kleine gebeurtenissen. De hoogste gemeten draaisnelheid van de rustcamera was 0,46 radiaal per seconde. In een aparte zonnige sessie sliep de vos met gesloten ogen in de eerste scène. De vlinder landde in de vierde op zijn neus. In de vijfde zagen we meerdere likbewegingen tegen de voorpoot en in de zesde landde het roodborstje op zijn kop.
+- De uitgepakte app doorliep alle vijftien benchmarkproeven en volledig scherm bij 3420 × 2146. Een proef met een eerdere build die geen nieuwe beelden meer meldde is afgebroken en buiten de resultaten gehouden.
+- De M5 met Metal adviseerde op 1920 × 1152 **100%**. Over vijf werelden was het gemiddelde op die stand 60,0 fps. De zwaarste wereld haalde 60,0 fps en de laagste waarde voor de trage frames was 57,6 fps. De test gebruikt een stille audiodriver. Herhaal de benchmark op het apparaat waarop je speelt.
+- In de browser zijn op proefbuild 0648 het kiezen van de poolvos, het versiescherm, starten en de kaart van de Zonvallei gecontroleerd. De geautomatiseerde Three.js-proef doorliep de vijf gebieden en de grotten.
+- De SHA-256-controle van alle drie de bestanden slaagde. De 126 gedeelde bestanden zijn byte voor byte vergeleken tussen de Mac-app en het Windows-pakket. De uitvoering op Windows is nog open.
 
 ## Te controleren op andere machines
 

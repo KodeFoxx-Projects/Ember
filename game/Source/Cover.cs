@@ -41,36 +41,55 @@ public partial class Valley
         public bool Arrived(Vector2 from)=>Active&&from.DistanceSquaredTo(Goal)<.34f;
     }
 
-    // Only search when the rain starts, or if an animal was driven out of cover.
-    // Try the sheltered side of an actual tree, then a fruit shrub in open meadows.
+    // Keep an animal under cover through a brief lull. Individuals venture
+    // back out at different times, well below their threshold for going in.
     private void FindRefuge(ref Refuge refuge,Vector2 from,float threshold,float dt,bool startled){
-        if(startled||Shelter<.14f){
+        if(startled||Shelter<threshold*.39f){
             refuge=default;
             return;
         }
         if(!refuge.Active&&Shelter<threshold)return;
-        if(refuge.Active){
-            if(refuge.Arrived(from))return;
-            refuge.Patience-=dt;
-            if(refuge.Patience>0)return;
+        if(refuge.Arrived(from))return;
+        refuge.Patience-=dt;
+        if(refuge.Patience>0)return;
+        refuge=SeekCover(from,threshold,refuge.Active?refuge.Goal:null);
+    }
+
+    private bool RefugePath(Vector2 from,Vector2 goal){
+        // One-time path check. Two fixed samples used to miss narrow trunks
+        // and the shore on longer crossings. The last sample is the landing.
+        int samples=System.Math.Max(1,Mathf.CeilToInt(from.DistanceTo(goal)/.64f));
+        float margin=Min(3.85f,from.DistanceTo(location));
+        for(int i=samples;i>0;i--){
+            var p=from.Lerp(goal,(float)i/samples);
+            if(p.DistanceSquaredTo(location)<margin*margin||!FreeMeadow(p))return false;
         }
-        var best=float.PositiveInfinity;
-        Vector2 goal=from;
+        return true;
+    }
+
+    private Refuge SeekCover(Vector2 from,float threshold,Vector2? stalled){
+        // A missed search is not a shelter. Wait before trying again, instead
+        // of declaring the exposed starting point safe for the entire storm.
+        var choice=new Refuge{Patience=1.95f+threshold*2};
+        float best=15;
+        var lee=WindDir.Rotated(.33f*Sin(threshold*137));
         void Consider(Vector2 centre,float radius){
             float d=centre.DistanceSquaredTo(from);
-            if(d>best||d<.01f)return;
+            if(d>Square(best+radius)||d<.01f)return;
             var near=(from-centre).Normalized();
             for(int i=0;i<4;i++){
-                var offset=i switch{0=>WindDir,1=>near,2=>near.Orthogonal(),_=>-near.Orthogonal()};
+                var offset=i switch{0=>lee,1=>near,2=>near.Orthogonal(),_=>-near.Orthogonal()};
                 var candidate=centre+offset*radius;
-                if(!FreeMeadow(candidate))continue;
-                // Don't aim through a trunk or across the pond.
-                if(!FreeMeadow(from.Lerp(candidate,.5f))||!FreeMeadow(from.Lerp(candidate,.78f)))continue;
-                goal=candidate;best=d;return;
+                float travel=candidate.DistanceTo(from);
+                float score=travel+(.52f+.71f*Breeze)*(1-offset.Dot(WindDir));
+                if(score>=best||stalled is Vector2 old&&old.DistanceSquaredTo(candidate)<.8f)continue;
+                if(!RefugePath(from,candidate))continue;
+                choice=new Refuge{Active=true,Goal=candidate,Patience=3.5f+.96f*travel};
+                best=score;
             }
         }
         foreach(var p in forest)Consider(p,1.52f);
-        if(best>8*8)foreach(var patch in sites)Consider(patch.Center,patch.Tree?1.32f:1.62f);
-        refuge=new Refuge{Active=true,Goal=goal,Patience=7f};
+        if(best>7)foreach(var patch in sites)Consider(patch.Center,patch.Tree?1.32f:1.62f);
+        return choice;
     }
 }

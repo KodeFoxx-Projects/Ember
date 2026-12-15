@@ -9,6 +9,7 @@ uniform vec4 weather;
 uniform bool flame=false;
 uniform vec3 fox_pos;
 uniform vec3 mouse_pos;
+uniform vec4 rest_focus=vec4(0.);
 instance uniform int rig = 0;
 instance uniform vec4 bend = vec4(0.);
 instance uniform vec4 paw_pose = vec4(0.);
@@ -76,6 +77,15 @@ void vertex(){
  if(kind==1||kind==2){
   // Let grass bend below passing paws without lifting its roots.
   float part=min(smoothstep(.43,1.22,distance(world.xz,mouse_pos.xz)),smoothstep(.72,1.77,distance(world.xz,fox_pos.xz)));
+  if(rest_focus.w>0.){
+   // During low portraits keep the face clear while retaining a soft frame of
+   // nearby flowers. Lower stems along the view ray without moving the roots.
+   vec2 axis=rest_focus.xz-CAMERA_POSITION_WORLD.xz;
+   vec2 relative=world.xz-CAMERA_POSITION_WORLD.xz;
+   float t=clamp(dot(relative,axis)/max(.001,dot(axis,axis)),0.,1.);
+   float clear=1.-smoothstep(.42,.91,length(relative-axis*t));
+   part*=1.-rest_focus.w*clear;
+  }
   VERTEX.y*=mix(.12,1.,part);
  }
  vec2 breeze=weather.xy*(.27+weather.z*1.7)*(.48+gust);
@@ -121,9 +131,11 @@ void fragment(){
   EMISSION+=wet*(.21*sheen+.09*rim)*vec3(.75,.91,1.);
   if(rig==3&&COLOR.a>.5){
    float open_eye=1.-eye_closure;
-   ALBEDO=c*(.05+.95*open_eye);
-   EMISSION=COLOR.a>.94?vec3(1.8,1.75,1.67)*open_eye:
-    (c*.42+vec3(.044,.056,.079)*sheen+vec3(.02,.031,.05)*rim)*open_eye;
+   // The lashes meet before the last glint can thin to a bright line.
+   float exposed=open_eye*smoothstep(.04,.26,open_eye);
+   ALBEDO=mix(vec3(.018,.012,.014),c,exposed);
+   EMISSION=COLOR.a>.94?vec3(1.8,1.75,1.67)*exposed:
+    (c*.42+vec3(.044,.056,.079)*sheen+vec3(.02,.031,.05)*rim)*exposed;
   }
  } else if(kind==4){
   ALBEDO*=1.-weather.w*.13;

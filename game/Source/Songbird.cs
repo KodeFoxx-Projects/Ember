@@ -30,7 +30,7 @@ public partial class Valley
         }
         float side=upper?1:-1;
         Vector3 crown=new(0,side*(upper?.025f:.017f),0);
-        Vector3 tip=new(0,-.004f,upper?-.092f:-.084f);
+        Vector3 tip=new(0,-.004f,upper?-.077f:-.071f);
         for(int s=-1;s<=1;s+=2){
             Vector3 rim=new(s*.028f,0,0),ridge=new(s*.019f,.014f*side,0);
             Face(crown,ridge,tip,upper?"594236":"bb7442");
@@ -50,10 +50,10 @@ public partial class Valley
         const string bib="dc5224",belly="ffe5bd",quill="523c34";
         plumage.Add(0,mantle,new(0,.012f,.026f),new(.119f,.122f,.181f),.15f);
         plumage.Add(0,belly,new(0,-.024f,-.009f),new(.117f,.116f,.162f),.06f);
-        plumage.Add(0,bib,new(0,.022f,-.076f),new(.116f,.123f,.119f),.24f);
+        plumage.Add(0,bib,new(0,.036f,-.074f),new(.112f,.111f,.116f),.24f);
         plumage.Add(1,mantle,new(0,.004f,.007f),new(.11f,.109f,.113f));
         plumage.Add(1,"888178",new(0,-.018f,-.024f),new(.107f,.101f,.096f));
-        plumage.Add(1,bib,new(0,-.024f,-.04f),new(.102f,.096f,.088f));
+        plumage.Add(1,bib,new(0,-.013f,-.052f),new(.099f,.102f,.085f));
         upperBill=RobinBill(true);lowerBill=RobinBill(false);
         for(int i=0;i<2;i++){
             int s=2*i-1;
@@ -65,6 +65,9 @@ public partial class Valley
             plumage.Add(3+i,"e6d6c6",new(-s*.01f,-.009f,.019f),Vector3.One*.0037f);
             plumage.Add(5+i,mantle,new(s*.099f,0,.017f),new(.14f,.042f,.093f));
             plumage.Add(5+i,"a5754e",new(s*.108f,.012f,.035f),new(.112f,.034f,.062f));
+            for(int j=0;j<3;j++)
+                plumage.Add(5+i,j==2?"c69870":"987454",new(s*(.087f+j*.022f),.034f-j*.005f,.036f),
+                    new(.026f,.009f,.047f),0,-s*.14f);
             // Overlapping primaries fan out beyond the wrist on the downstroke.
             for(int j=0;j<5;j++){
                 float len=.131f-j*.013f;

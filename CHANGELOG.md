@@ -1,5 +1,16 @@
 # Wijzigingen in Ember
 
+## 0.3 bèta · releasekandidaat 20261215-0656
+
+- De vijftiende rustscène laat de vos met de kin op de voorpoten liggen. Een oor draait en soms gaat één oog open. Het ritme varieert, ook bij het gapen. Als een dier wegloopt komt de vos rustig terug in beeld.
+- Pootjes wassen, slapen en de bezoekjes van vlinder en roodborstje krijgen meer kans als ze uitblijven. We bewaren ook gemiste kansen. Een vlucht die halverwege afbreekt door regen telt niet als landing. De tong volgt de opgetilde voorpoot.
+- Gras en bloemen wijken in lage camerastanden voor de snuit van de vos.
+- De eerste bui en het verdere weer variëren per sessie, streek en speldag. Hazen en reeën zoeken langs een droge route een schuilplaats en komen na een bui op verschillende momenten terug.
+- Na ongeveer zestien seconden sprinten raakt een uitgeruste vos vermoeid. Wandelen geeft weer adem. Honger en vermoeidheid blijven afzonderlijk instelbaar. Ook fracties blijven bij opslaan bewaard.
+- Vernieuwde snuiten, oren, tenen, staartkleuren en oogleden. De [fotogalerijen](docs/REFERENCE-REVIEW.md) geven kijktips voor de vijf vossen en acht andere dieren.
+- Minder tekenwerk bij een stilstaand rustscherm. De benchmark negeert vensters die geen nieuw beeld tekenen. Een afzet op de grens van twee beelden kan de sprong niet meer voortijdig beëindigen.
+- Nieuwe herstartproef voor Mac en Windows met een eigen dagboek, alle vier verzorgingsstanden, vijftien gesimuleerde minuten rust en dertig portretten.
+
 ## 0.3 in ontwikkeling · 20261215-0600
 
 - **Over Ember** op desktop en web vertelt waarom Yves Schelpe het spel maakte en toont de volledige versie, het buildnummer en een link naar de repository.

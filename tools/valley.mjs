@@ -62,8 +62,8 @@ function tri(a,b,c,col,dir=null,smooth=0,ns=null){
  let normal=unit(cross(sub(b,a),sub(c,a)));
  const flip=dir&&dot(normal,dir)<0;
  if(flip)normal=mul(normal,-1);
- const rgb=tint(col);
- for(let i of flip?[0,2,1]:[0,1,2])vertex([a,b,c][i],rgb,ns?unit(mix(normal,ns[i],smooth)):normal)
+ const rgb=typeof col==="function"?null:tint(col);
+ for(let i of flip?[0,2,1]:[0,1,2])vertex([a,b,c][i],rgb??col([a,b,c][i],ns[i]),ns?unit(mix(normal,ns[i],smooth)):normal)
 }
 function ball(p,s,col,l=9,m=6,soft=.4,jag=0){
  const rows=[];
@@ -148,12 +148,54 @@ function fox(spec){
  const muzzle=ice?.77:sand?.86:1;
  const faceWidth=ice?1.11:1;
  const snout=sand?.84:ice?1.05:gray?.96:.92;
- coat([[-.533,-.055,0,0],[-.46,-.04,.092*snout,.073],[-.378,-.032,.142*snout,.102],[-.31,-.011,.185,.157],[-.25,.011,.233,.206],[-.207,.035,.262,.241],[-.032,.04,.323,.289],[.136,.056,.285,.262],[.244,.041,.19,.19],[.302,.02,.001,.001]]
-  .map(([z,y,w,h])=>[z*muzzle,y,w*faceWidth,h*(ice?1.09:1)]),
-  (q,i,h)=>h<(q<=5?-.21:-.49)?cream:
-   gray?h<-.09?cream:h>.7?light:q<4?0x71686a:fur:
-   fire&&q<5&&h<.5?0x753048:h>.7?light:fur,32);
+ // The last two columns locate the lip seam on each half of a cross-section:
+ // angle from the crown and half-width in radians. Both sides meet at the
+ // underside of the nose. The seam is skin, so it bends with the jaw.
+ const skullRows=[
+  [-.538,-.041,0,0,PI-.12,.12],
+  [-.519,-.046,.034*snout,.036,PI-.12,.12],
+  [-.501,-.044,.059*snout,.054,2.59,.091],
+  [-.481,-.042,.078*snout,.066,2.43,.078],
+  [-.460,-.040,.092*snout,.073,2.33,.071],
+  [-.419,-.036,.117*snout,.087,2.23,.058],
+  [-.378,-.032,.142*snout,.102,2.13,.043],
+  [-.341,-.024,.164,.125,2.00,.029],
+  [-.310,-.011,.185,.157,1.88,0],
+  [-.250,.011,.233,.206],[-.207,.035,.262,.241],[-.032,.04,.323,.289],
+  [.136,.056,.285,.262],[.244,.041,.19,.19],[.302,.02,.001,.001]
+ ].map(([z,y,w,h,a=2.04,d=0])=>[z*muzzle,y,w*faceWidth,h*(ice?1.09:1),a,d]);
+ const blend=(a,b,t)=>mix(tint(a),tint(b),clamp(t));
+ const lip=ice?0x41404a:gray?0x492f2b:sand?0x663f31:0x472426;
+ function cheek(s){
+  const rows=skullRows.map(([z,y,w,h,angle,half],i)=>{
+   const before=skullRows[max(0,i-1)],after=skullRows[min(skullRows.length-1,i+1)];
+   const dz=after[0]-before[0],dw=(after[2]-before[2])/dz,dh=(after[3]-before[3])/dz,dy=(after[1]-before[1])/dz;
+   return Array.from({length:20},(_,j)=>{
+    const theta=j<=12?(angle-half)*j/12:angle+half+(PI-angle-half)*(j-13)/6;
+    const x=sin(theta),up=cos(theta),along=z/muzzle;
+    const p=[s*w*x,y+h*up,z];
+    const normal=i?unit([s*h*x,w*up,-h*x*x*dw-w*up*(dy+dh*up)]):[0,0,-1];
+    // Let russet and cream meet gradually along the whisker pad and cheek.
+    const pale=(gray?-.11:-.22)-.25*clamp((along+.21)/.2);
+    let c=blend(fur,light,(up-.51)/.45);
+    if(gray||fire)c=blend(c,gray?0x635861:0x753048,clamp((-.18-along)/.11)*clamp((.59-up)/.36));
+    c=blend(c,cream,(pale+.13-up)/.26);
+    return {p,normal,c};
+   });
+  });
+  function face(a,b,c,ink){
+   if(a.p[2]===b.p[2]&&abs(a.p[1]-b.p[1])+abs(a.p[0]-b.p[0])<1e-8)return;
+   if(a.p[2]===c.p[2]&&abs(a.p[1]-c.p[1])+abs(a.p[0]-c.p[0])<1e-8)return;
+   for(const v of s>0?[a,c,b]:[a,b,c])vertex(v.p,ink||v.c,v.normal);
+  }
+  for(let i=1;i<rows.length;i++)for(let j=0;j<19;j++){
+   const a=rows[i-1][j],b=rows[i-1][j+1],c=rows[i][j],d=rows[i][j+1];
+   const seam=j===12&&i<=8?tint(lip):null;
+   face(a,b,c,seam);face(d,c,b,seam);
+  }
+ }
  for(let s of [-1,1]){
+  cheek(s);
   const X=x=>x*s*faceWidth;
   for(let i=0;i<3;i++){
    stick([X(.19),-.053+i*.041,-.045],[X(.326+.023*i),-.152+i*.068,.058],.101,0,i===2?fur:cream,8)
@@ -230,9 +272,6 @@ function fox(spec){
   }
   // Taper the light guard hairs into the cheek instead of a separate brow spot.
   stick([X(.183),.124,-.233*muzzle],[X(.243),.148,-.159*muzzle],.016,.005,ice?light:brow,8);
-  const corner=[X(.139*snout),-.092,-.37*muzzle];
-  stick([X(.041*snout),-.102,-.486*muzzle],corner,.007,.004,soot);
-  stick(corner,[X(.174),-.067,-.318*muzzle],.004,.0007,soot,5);
  }
  const nose=sand?.79:ice?.87:gray?.89:1;
  ball([0,-.013,-.509*muzzle],[.071*nose,.043*nose,.046*nose],soot,14,8,.87);
@@ -250,30 +289,39 @@ function fox(spec){
  }
  headPart('head');
  for(let s of [-1,1]){
-  if(ice){
-   ball([s*.208,.258,.006],[.112,.143,.099],fur,14,8,.79);
-   ball([s*.208,.283,-.059],[.062,.073,.042],0xc0c0c6,12,8,.79)
-  }else if(sand||fire){
-   // A shallow concave ear with a lifted rim and soft inner lining.
-   const contour=sand?[[.066,.197],[.134,.486],[.334,.735],[.467,.794],[.516,.759],[.545,.61],[.51,.415],[.396,.222],[.277,.102]]
-                     :[[.07,.19],[.136,.371],[.326,.62],[.327,.468],[.385,.515],[.35,.241],[.287,.125]];
-   const center=[s*(sand?.298:.227),sand?.392:.29,-.026];
-   const edge=contour.map(([x,y])=>[s*x,y,-.097+.1*y]);
-   const inside=edge.map(v=>add(mix(v,center,.196),[0,0,-.026]));
-   for(let j=0;j<edge.length;j++){
-    const u=(j+1)%edge.length,front=[0,0,-1];
-    const rim=sand?cream:soot;
-    tri(edge[j],edge[u],inside[j],rim,front);tri(inside[j],inside[u],edge[u],rim,front);
-    tri(inside[j],inside[u],center,j%3===0?0xffc299:inner,front);
-    tri(edge[j],edge[u],add(center,[0,0,.179]),sand?j===3?0xb87040:fur:j<3?soot:rust,[0,0,1])
-   }
-  }else{
-   const a=[s*.078,.213,-.106],b=[s*.311,.117,-.008],c=[s*(gray?.292:.245),gray?.488:.522,.031],d=[s*.169,.196,.14],e=[s*.234,.247,-.053];
-   const rim=gray?0x4d4644:soot;
-   for(let [x,y,z,k] of [[a,b,e,rim],[a,e,c,rim],[b,c,e,rim],[a,d,c,rim],[b,d,c,rim],[a,b,d,fur]])
-    tri(x,y,z,k,sub(mix(x,y,.5),[s*.193,.22,.038]));
-   tri([s*.12,.22,-.113],[s*.282,.163,-.043],[s*(gray?.273:.235),gray?.411:.438,-.024],inner,[0,0,-1]);
-   stick([s*.094,.213,.05],[s*.237,.389,.065],.074,.016,light);
+  // One continuous shell around a recessed ear. Round the outline at the
+  // tips without moving the base where each independently pivoting ear joins.
+  const outline=ice?[[.091,.191],[.113,.321],[.147,.389],[.207,.407],[.269,.395],[.309,.344],[.318,.256],[.28,.154]]:
+   sand?[[.066,.197],[.134,.486],[.334,.735],[.467,.794],[.516,.759],[.545,.61],[.51,.415],[.396,.222],[.277,.102]]:
+   fire?[[.07,.19],[.136,.371],[.326,.62],[.327,.468],[.385,.515],[.35,.241],[.287,.125]]:
+   gray?[[.074,.203],[.147,.37],[.268,.495],[.296,.483],[.326,.33],[.315,.166],[.26,.105]]:
+   [[.072,.207],[.135,.391],[.234,.522],[.251,.518],[.296,.333],[.304,.173],[.251,.106]];
+  const rounding=ice?.28:sand?.22:fire?.052:.16;
+  const edge=outline.flatMap((p,j)=>{
+   const next=outline[(j+1)%outline.length];
+   return [mix(p,next,rounding),mix(next,p,rounding)];
+  }).map(([x,y])=>[s*x,y,-.126+.21*y+.066*(x-.2)]);
+  const center=[s*(sand?.31:fire?.245:.211),sand?.404:ice?.287:.294,ice?-.051:-.025];
+  const ridge=edge.map(p=>add(mix(p,center,.108),[0,0,-.029]));
+  const inset=edge.map(p=>add(mix(p,center,ice?.39:sand?.185:.26),[0,0,-.027]));
+  const rear=edge.map(p=>add(mix(p,center,.32),[0,0,.073]));
+  const front=[0,0,-1],back=[0,0,1];
+  const trim=ice?light:sand?cream:gray?0x554539:soot;
+  const bowl=ice?0xc1c7d0:sand?0xf1b69b:inner;
+  for(let j=0;j<edge.length;j++){
+   const k=(j+1)%edge.length;
+   const low=clamp(1.38-edge[j][1]/(sand?.52:ice?.31:.33));
+   const reverse=ice?fur:sand?(j===6||j===7?0xb87040:fur):blend(trim,fire?rust:fur,low);
+   const lining=blend(bowl,cream,low*.62);
+   const band=(a,b,color,dir)=>{
+    tri(a[j],a[k],b[j],color,dir,.44,[dir,dir,dir]);
+    tri(b[j],b[k],a[k],color,dir,.44,[dir,dir,dir]);
+   };
+   band(edge,ridge,trim,front);
+   band(ridge,inset,blend(trim,lining,ice?.25:sand?.17:.31),front);
+   tri(inset[j],inset[k],center,lining,front,.81,[front,front,front]);
+   band(edge,rear,reverse,back);
+   tri(rear[j],rear[k],add(center,[0,0,.107]),reverse,back,.65,[back,back,back]);
   }
   headPart(s>0?'earR':'earL')
  }
@@ -287,12 +335,18 @@ function fox(spec){
    stick([s*.105,-.18,.85],[s*.224,.278,1.011],.14,0,0xff6a21);
   }
  }else{
-  coat(tail.map(([z,y,w,h])=>[z*(ice?.91:1),y,w*wide,h*wide]),(q,i,h)=>{
-   if(gray)return q>6||h>.88?soot:h<-.41?light:fur;
-   if(sand)return q>6?soot:h<-.29?cream:fur;
-   if(ice)return h<-.31?side:h>.33?light:fur;
-   return q>6||(q===6&&i%3!==0)?cream:q===1?rust:h<-.25?0xcf4315:h>.4?light:fur
-  });
+  // Shade shared ring vertices consistently on the two sides of each seam.
+  // Leave the last colour change to the fibres at the tip of the brush.
+  function brush([x,y,z],normal){
+   const h=normal[1];
+   if(ice)return blend(side,light,h*.77+.5);
+   const hairs=sin(21*x+17*y)*.024;
+   if(gray)return blend(blend(light,fur,(h+.64)*2.1),soot,max((h-.7)*4.1,(z+hairs-1.11)*6));
+   if(sand)return blend(blend(cream,fur,(h+.53)*2.48),soot,(z+hairs-1.06)*6);
+   const gold=blend(blend(rust,fur,(z-.02)*3.2),light,(h+.12)*1.15);
+   return blend(gold,cream,(z+hairs-.958)*5.42);
+  }
+  coat(tail.map(([z,y,w,h])=>[z*(ice?.91:1),y,w*wide,h*wide]),()=>brush);
  }
  finish('tail');
  for(let rear of [false,true]){
@@ -307,8 +361,16 @@ function fox(spec){
   ball([0,-.436,ankle],[.056*wide,.063,.058*wide],paw,9,6,.83);
   stick([0,-.436,ankle],[0,-.617,ankle-.036],.059*wide,.047*wide,paw);
   tag(part,170);part=n;
-  ball([0,-.621,ankle-.052],[.072*wide,.061,.11*wide],paw);
-  for(let j of [-1,0,1])ball([.039*j*wide,-.64,ankle-.129+.014*abs(j)],[.032*wide,.039,.045],paw,7,5,.9);
+  // A soft instep merges with four closely spaced toes. Keep the sole at
+  // the existing IK contact height, with the two centre toes slightly ahead.
+  const breadth=wide*(rear?.94:1);
+  ball([0,-.617,ankle-.052],[.075*breadth,.062,.105],paw,12,7,.93);
+  for(const j of [-1.5,-.5,.5,1.5]){
+   const outer=abs(j)>1;
+   const toe=blend(paw,ice||sand?cream:fur,outer?.038:.071);
+   ball([.032*j*breadth,-.64,ankle-(outer?.108:.126)],
+    [.026*breadth,.039,outer?.047:.054],toe,8,5,.96);
+  }
   tag(part,255);
   finish(rear?'hind':'fore')
  }

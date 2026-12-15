@@ -6,7 +6,7 @@
 
 ![Een vlinder landt op de neus van de rode vos onder de bloesems](docs/media/blossom.jpg)
 
-## In ontwikkeling voor 0.3
+## Releasekandidaat 0.3 · 20261215-0656
 
 > Ik ben Yves Schelpe. Vossen hebben een speciaal plekje in mijn hart. Ik maakte Ember als meditatiespel. Wandel op je eigen tempo, luister naar de wind of ga gewoon even zitten.
 
@@ -16,13 +16,19 @@ De [downloadbare bèta](https://github.com/KodeFoxx-Projects/Ember/releases/tag/
 | --- | --- |
 | ![De vos kijkt naar het ree, dat in het zonlicht staat](docs/media/rest-roe.jpg) | ![Een vos sluit de ogen in een regenbui](docs/media/rest-storm.jpg) |
 
-**Ga zitten met X.** Je vos kan zich uitrekken in de ochtendzon of met zijn snuit een sneeuwvlok opvangen. Ember kiest op desktop uit veertien rustscènes. De plek, de dieren in de buurt, het weer en de vermoeidheid van de vos bepalen wat er kan gebeuren. De buien komen geleidelijk op. In het Koperwoud dwarrelen meer bladeren uit de bomen. Aan het Maanmeer gaat lichte sneeuw over in een dichte sneeuwbui.
+**Ga zitten met X.** Je vos legt zijn kin op de voorpoten. Eén oor draait. Soms gluurt hij even tussen zijn oogleden door en dommelt weer in. Ember kiest op desktop uit vijftien rustscènes. De plek, de dieren in de buurt, het weer en de vermoeidheid van de vos bepalen wat er kan gebeuren. De buien komen geleidelijk op. In het Koperwoud dwarrelen meer bladeren uit de bomen. Aan het Maanmeer gaat lichte sneeuw over in een dichte sneeuwbui.
 
 Voor een wandeling zonder zorgen kun je bij **O → Verzorging** honger en vermoeidheid elk apart uitzetten. Bekijk de [studies van de vijf vossen](docs/FOX-STUDIES.md) en de [acht andere diermodellen](docs/ANIMAL-STUDIES.md) om te zien hoe de ogen, veren en vacht zijn opgebouwd.
 
-| Een briesje door het Koperwoud | Een sneeuwvlok op je neus |
-| --- | --- |
-| ![De vos rekt zich uit terwijl bladeren voorbijdwarrelen](docs/media/stretch.gif) | ![De poolvos volgt een sneeuwvlok die op zijn neus landt](docs/media/crystal.gif) |
+| Wind in het Koperwoud | Toch nog even kijken | Sneeuw op je neus |
+| --- | --- | --- |
+| ![De vos rekt zich uit terwijl bladeren voorbijdwarrelen](docs/media/stretch.gif) | ![De rode vos ligt met de voorpoten vooruit en opent even één oog](docs/media/chin.gif) | ![De poolvos volgt een sneeuwvlok die op zijn neus landt](docs/media/crystal.gif) |
+
+| Eerst een schone poot | In slaap gevallen | Bezoek tussen de bloesems |
+| --- | --- | --- |
+| ![De vos brengt een poot naar zijn bek en likt de tenen schoon](docs/media/clean.gif) | ![De rode vos slaapt in het Koperwoud](docs/media/nap.gif) | ![Een vlinder landt op de neus van de vos](docs/media/nose.gif) |
+
+Ook op dezelfde plek begint een rustpauze anders. Ember onthoudt de laatste drie openingen na het afsluiten. Blijf je zitten, dan krijgen de vier recentste scènes even geen beurt. Kleine bewegingen, een briesje of een bezoeker volgen hun eigen ritme. Heb je de vos al een tijd geen poot zien wassen of zien slapen, dan krijgen die momenten voorrang. Voor de vlinder kies je een droge plek bij daglicht. [Bekijk de fotostudies naast de spelmodellen](docs/REFERENCE-REVIEW.md).
 
 ## Ga even zitten
 

@@ -4,7 +4,7 @@
 
 Deze gids is voor een **Mac met Apple Silicon**. Het app-pakket richt zich op macOS 14 of hoger en gebruikt Metal. Wil je alleen spelen, pak dan de [Mac-download](https://github.com/KodeFoxx-Projects/Ember/releases) uit. De engine en de .NET-runtime zitten in de app.
 
-Deze gids volgt de ontwikkeling van **0.3 · `20261215-0600`**. De openbare download is nog 0.2. Controleer bij een lokale build in **Over Ember** met **I** of je de verwachte versie en het juiste buildnummer ziet.
+Deze gids volgt de releasekandidaat van **0.3 · `20261215-0656`**. De openbare download is nog 0.2. Controleer bij een lokale build in **Over Ember** met **I** of je de verwachte versie en het juiste buildnummer ziet.
 
 ## Eerste build
 
@@ -52,7 +52,13 @@ Gebruik na wijzigingen in `tools/valley.mjs` of `tools/score.mjs` een volledige 
 1. Draai `bash tools/preview.sh` in een grafische sessie. De verpakte app opent op 1920 × 1152, test onder meer alle werelden, de bediening, de demo, de zenmodus en de benchmark en schakelt kort naar volledig scherm. Laat het venster met rust tot het vanzelf sluit. Je eigen dagboek blijft onaangeroerd.
 2. Controleer `artifacts/engine.log`, `artifacts/benchmark.json` en de PNG’s in `artifacts/`. Bekijk onder meer `about.png`, `rest-roe.png` en `rest-storm.png`. De automatisering gebruikt de stille audiodriver `Dummy`. Start de app ook normaal en luister naar de stemmen, het water en de overgang naar de muziek bij **X**.
 3. Open `build/Ember.html` in een desktopbrowser met WebGL 2. Test **Over Ember** met **I** vanaf het startscherm en de instellingen. Sluit met **Esc** en controleer of je naar het juiste scherm terugkeert.
-4. Optioneel maakt `bash tools/reel.sh` een gameplayvideo met muziek in `build/Ember-Preview.mp4`. Voor de aparte film over de rustmodus gebruik je `bash tools/reel.sh --rest`. Voor een tweede codering van bestaande gameplaybeelden gebruik je `bash tools/reel.sh --encode`.
+4. Optioneel maakt `bash tools/reel.sh` een gameplayvideo met muziek in `build/Ember-Preview.mp4`. Voor de aparte film over de rustmodus gebruik je `bash tools/reel.sh --rest`. Met `bash tools/reel.sh --visits` maak je `build/Ember-Momenten.mp4` met het wassen, het slapen en de twee landingen. Voor een tweede codering van bestaande gameplaybeelden gebruik je `bash tools/reel.sh --encode`.
+
+Voer ook `node tools/profile-test.mjs` uit. De app start tweemaal en maakt in een nieuwe map onder `artifacts/` een eigen testdagboek. De tweede start controleert naam, taal, herinneringen, de drie vorige openingen, de muziek en de vier combinaties van honger en vermoeidheid. Daarna volgen drie versnelde rustproeven van elk vijf spelminuten, een zonnige rustpauze zonder vaste scènevolgorde en dertig portretten. Bekijk de [verhoudingen, oogleden en modelkeuzes](REFERENCE-REVIEW.md). Deze versnelde proef meet geen fps.
+
+Om een uitgepakte app te testen zet je voor een van beide opdrachten `EMBER_APP="/volledig/pad/Ember.app"`. Gebruik de broncode met hetzelfde buildnummer.
+
+Met `bash tools/preview.sh --benchmark-only` herhaal je alleen de vijftien metingen en de controle op volledig scherm. Laat de app zichtbaar tijdens het meten. Als Godot tijdens de test acht seconden geen nieuw beeld tekent, stopt de meting met een foutmelding.
 
 Met `bash tools/preview.sh --short` sla je de benchmark en het omschakelen naar volledig scherm over. Een eerder rapport kan dan nog in `artifacts/` staan. Controleer bij elke vergelijking de build in het rapport.
 
@@ -64,7 +70,7 @@ Pas het advies toe en speel vijf minuten met de gewone audiodriver. Controleer o
 
 ## Ondertekening
 
-De lokale audit is uitgevoerd voor deze ontwikkelbuild. De [ondertekeningsgids](SIGNING.md) beschrijft ook de optionele stappen voor distributie. Voor [ticket #2](https://github.com/KodeFoxx-Projects/Ember/issues/2) blijven ondertekening met Developer ID, notarisatie door Apple en de downloadtest op een tweede Mac met Gatekeeper open.
+De lokale audit is uitgevoerd voor deze releasekandidaat. De [ondertekeningsgids](SIGNING.md) beschrijft ook de optionele stappen voor distributie. Voor [ticket #2](https://github.com/KodeFoxx-Projects/Ember/issues/2) blijven ondertekening met Developer ID, notarisatie door Apple en de downloadtest op een tweede Mac met Gatekeeper open.
 
 ## Videofragment
 
@@ -79,7 +85,7 @@ De vier getallen bepalen de breedte, de afstand tussen bronframes, het eerste fr
 
 ## Als de opname stilvalt
 
-De scripts controleren of de rustscènes verschillende beelden opleveren. Houd het venster tijdens een benchmark zichtbaar op de voorgrond. Zie je dezelfde opname in verschillende scènes, gebruik die fps-meting dan niet als referentie. Controleer of je scherm wakker is. Met `caffeinate -d bash tools/preview.sh` houd je het tijdens deze test actief, zonder de systeeminstellingen te wijzigen. Voor de films kun je op dezelfde manier `caffeinate -d bash tools/reel.sh` en `caffeinate -d bash tools/reel.sh --rest` gebruiken.
+De scripts controleren of de rustscènes verschillende beelden opleveren. Houd het venster tijdens een benchmark zichtbaar op de voorgrond. Zie je dezelfde opname in verschillende scènes, gebruik die fps-meting dan niet als referentie. Controleer of je scherm wakker is. Met `caffeinate -du -t 260 bash tools/preview.sh` houd je het tijdens deze test actief, zonder de systeeminstellingen te wijzigen. Voor de films kun je op dezelfde manier `caffeinate -du -t 260 bash tools/reel.sh` en `caffeinate -du -t 260 bash tools/reel.sh --rest` gebruiken.
 
 ## Als de build stopt
 

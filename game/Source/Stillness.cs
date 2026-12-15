@@ -12,13 +12,21 @@ public partial class Valley
     private Vector3 returnAim,returnPos,lastAim;
     private float returnFov;
     // Keep the published demo and film timecodes independent of live rest sessions.
-    private bool FixedRest=>!stagedRest&&(capturing||reel||demo||benchmark);
+    private bool FixedRest=>!stagedRest&&(capturing&&profileTest==null||reel||demo||benchmark);
     private bool LiveRest=>zen&&!FixedRest;
     private float SceneTime=>LiveRest?visitorClock:zenAge%68;
     private float Approach=>zen?Ramp(SceneTime,4,9.3f,13.4f,17.6f):0;
     private float Perch=>zen?Ramp(SceneTime,19,23.1f,28,32):0;
     private float Wash=>LiveRest?Grooming:zen?Ramp(SceneTime,14.61f,15.95f,18.42f,19.77f):exitWash*GettingUp;
-    private float Lick=>!zen?exitLick*GettingUp:Wash*Pow(.5f+.5f*Cos((LiveRest?zenAge:SceneTime-16.2f)*9.1f),2);
+    private float Lick{
+        get{
+            if(!zen)return exitLick*GettingUp;
+            float amount=Wash;
+            if(amount<=0)return 0;
+            float beat=LiveRest?cueAge*lickPace+lickOffset:(SceneTime-16.2f)*9.1f;
+            return amount*Square(.5f+.5f*Cos(beat));
+        }
+    }
     private float Doze=>LiveRest?SleepingFox:zen?Ramp(SceneTime,31,35.8f,60.9f,65.35f):exitSleep*GettingUp;
     private float Drowsy=>LiveRest?RestBlink:zen?Ramp(SceneTime,19.9f,21.5f,24.3f,26.8f):exitBlink*GettingUp;
     private float ZenNod=>LiveRest?restPitch:!zen?exitNod*GettingUp:.086f*Sin(zenAge*.65f)+.21f*Approach+.41f*Perch;
@@ -33,6 +41,7 @@ public partial class Valley
         exitWash=!active&&LiveRest?Wash:0;exitSleep=!active&&LiveRest?Doze:0;
         exitLick=!active&&LiveRest?Lick:0;exitBlink=!active&&LiveRest?Drowsy:0;
         exitLook=!active&&LiveRest?restLook:0;exitNod=!active&&LiveRest?restPitch:0;
+        exitChin=!active&&LiveRest?Chin:0;
         exitStretch=!active&&LiveRest?Stretch:0;
         stagedRest=liveTest;
         if(!active){
@@ -110,14 +119,14 @@ public partial class Valley
         Shape(animal,c,new(0,.204f,-.187f),new(.128f,.117f,.149f));
         Shape(animal,"302026",new(0,.189f,-.325f),new(.026f,.019f,.028f));
         for(int s=-1;s<2;s+=2){
-            Shape(animal,c,new(.075f*s,.317f,-.16f),new(.06f,.062f,.045f)).Rotation=new(-.31f,0,-.28f*s);
-            Shape(animal,"d48f71",new(.076f*s,.317f,-.183f),new(.039f,.048f,.029f)).Rotation=new(-.31f,0,-.28f*s);
+            Shape(animal,c,new(.075f*s,.317f,-.16f),new(.054f,.055f,.043f)).Rotation=new(-.31f,0,-.28f*s);
+            Shape(animal,"d48f71",new(.076f*s,.317f,-.183f),new(.034f,.041f,.029f)).Rotation=new(-.31f,0,-.28f*s);
             Shape(animal,"291b1c",new(.089f*s,.232f,-.275f),new(.026f,.028f,.026f));
             Shape(animal,"ffffed",new(.098f*s,.246f,-.295f),Vector3.One*.0065f);
             Shape(animal,c,new(.1f*s,.06f,.091f),new(.064f,.078f,.143f));
             Shape(animal,"c99976",new(.064f*s,.039f,-.116f),new(.047f,.045f,.084f));
         }
-        Shape(animal,"db9687",new(0,.055f,.314f),new(.014f,.014f,.206f));
+        Shape(animal,"db9687",new(0,.055f,.293f),new(.013f,.013f,.157f));
         var skin=new System.Collections.Generic.List<Marking>();
         foreach(var child in animal.GetChildren())
             if(child is MeshInstance3D { MaterialOverride: StandardMaterial3D material } part)
@@ -162,6 +171,7 @@ public partial class Valley
         UpdateHares(dt);
         UpdateSongbird(dt);
         UpdateMoth(dt);
+        ObserveRest();
     }
     private Vector3 VisitorPosition(float x,float y,float z)=>actor.GlobalPosition+new Basis(Vector3.Up,angle)*new Vector3(x,y,z);
 }

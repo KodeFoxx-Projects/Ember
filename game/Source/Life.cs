@@ -24,35 +24,6 @@ public partial class Valley
     private bool eaten,fallen;
     private Vector2 approach;
     private float pickSide;
-    internal float energy=100,food=92;
-    // Keep the 0.1 save fields. Turning a need off freezes it without losing progress.
-    internal bool hungerOn=true,staminaOn=true;
-    internal bool Hungry=>hungerOn&&food<32;
-    internal bool Tired=>staminaOn&&energy<29;
-    internal bool Exercising=>staminaOn&&speed>3.55f;
-    private float Condition=>1-(hungerOn?.15f*(1-Ease(3,43,food)):0)
-        -(staminaOn?.32f*(1-Ease(2,39,energy)):0);
-    private void ToggleNeed(bool hunger){
-        if(hunger)hungerOn=!hungerOn;
-        else staminaOn=!staminaOn;
-        if(message is "Een knorrend buikje" or "Zware pootjes")messageTimer=0;
-        if(whine>0){voice.Stop();whine=0;}
-        hintTimer=5;reminder=6;
-    }
-    private void Metabolism(float dt){
-        if(zen||rest>0){
-            if(staminaOn&&energy<100)energy=Min(100,energy+dt*(zen?restRate*1.35f:12.4f));
-            return;
-        }
-        // Actual movement drives exertion. Holding Shift against a rock costs nothing extra.
-        float effort=Ease(3.41f,5.91f,speed);
-        float swimCost=swim*Ease(.35f,2.4f,speed);
-        if(staminaOn){
-            float rate=speed<.4f?1.15f:-.09f-.035f*speed-3.15f*effort-.61f*swimCost;
-            energy=Math.Clamp(energy+dt*rate,0,100);
-        }
-        if(hungerOn)food=Max(0,food-dt*(.078f+speed*.051f+effort*.25f+.08f*swimCost));
-    }
     internal int language;
     internal string Prompt=>act>0||rest>0?"":nearest>=0?entries[nearest][1]:nearPlant==null?"":Crop(nearPlant);
     private string Crop(Patch p)=>p.Type switch{
@@ -126,19 +97,14 @@ public partial class Valley
                 if(!demo){
                     for(int i=picking.Start;i<picking.Start+picking.Count;i++)
                         harvests[(world,picking.Id,i)]=worldTime+158+24*picking.Type+18*Sin(tick*2);
-                    if(hungerOn)food=Min(100,food+16+6*picking.Type+4*Sin(tick*3));
+                    EatFruit(picking.Type);
                     Save();
                 }
             }
         }
         if(demo)return;
         Metabolism(dt);
-        if(zen||rest>0)return;
-        reminder=Max(0,reminder-dt);
-        if((Hungry||Tired)&&reminder==0&&act==0&&calling==0&&messageTimer==0){
-            whine=2.8f;Voice("whine");reminder=48;
-            Say(Hungry?"Een knorrend buikje":"Zware pootjes",Hungry?"Zoek fruit op de kaart en eet met E.":"Ga zitten met X om uit te rusten.",4);
-        }
+        NeedFeedback(dt);
     }
     private void UpdateHarvest(){
         foreach(var patch in sites){

@@ -4,6 +4,7 @@ uniform vec3 sun;
 uniform bool night;
 uniform float clock;
 uniform vec2 paws;
+uniform vec4 rest_focus=vec4(0.);
 uniform vec4 weather;
 uniform vec4 leaf_flow;
 varying float shimmer;
@@ -31,6 +32,15 @@ void vertex(){
         float gust=wind+.42*sin(clock*2.35+phase)+leaf_flow.z*.35;
         p.xz+=h*(weather.xy*(.14+.15*gust)*h+push*.78);
         p.y-=h*(.77*contact*contact+weather.z*.038);
+        // Bend the whole clump from its root. Tall lupines and reeds use a
+        // separate material from the meadow grass and can mask a low portrait.
+        if(rest_focus.w>0.){
+            vec2 axis=rest_focus.xz-CAMERA_POSITION_WORLD.xz;
+            vec2 offset=anchor.xz-CAMERA_POSITION_WORLD.xz;
+            float t=clamp(dot(offset,axis)/max(.001,dot(axis,axis)),0.,1.);
+            float amount=rest_focus.w*(1.-smoothstep(.72,1.35,length(offset-axis*t)));
+            p.y*=1.-.94*amount;
+        }
     }else if(motion==1){
         float wave=sin(clock*1.83+phase);
         p.y+=(.009+.004*weather.z)*wave+p.x*.018*wind;

@@ -6,13 +6,32 @@ namespace kf.ember.game;
 
 public partial class Valley
 {
-    private enum Moment { Moth,Robin,Wash,Nap,Listen,Water,Neighbour,Drizzle,Above,Twilight,ValleyView,Stretch,Scent,Snowflake,None }
+    private enum Moment { Moth,Robin,Wash,Nap,Listen,Water,Neighbour,Drizzle,Above,Twilight,ValleyView,Stretch,Scent,Snowflake,Chin,None }
     private readonly record struct RestPlace(float Night,float Rain,float Snow,float Cover,float Wind,float Hiding,
         bool Water,bool Company,bool Tired,int Region){
         public float Exposure=>Max(Rain,Hiding);
     }
     private readonly record struct Take(Moment Kind,float Duration,float Sweep,float Reach);
     private readonly Random restRandom=new();
+    // Only the four original close encounters get an extra turn when overdue.
+    // The movie, the tour and the player never advance each other's history.
+    private static readonly Moment[] favourites=[Moment.Wash,Moment.Nap,Moment.Moth,Moment.Robin];
+    private readonly int[] restWait=new int[favourites.Length],tourWait=new int[favourites.Length];
+    private bool encounterSeen;
+    private void ObserveRest(){
+        if(!LiveRest||arranged||encounterSeen)return;
+        // Count the action itself, not just its selection. A passing shower can
+        // send a guest home and a player can stand up before the fox falls asleep.
+        encounterSeen=take.Kind switch{
+            Moment.Wash=>LickedPaw,
+            Moment.Nap=>Doze>.97f&&Drowsy>.96f,
+            Moment.Moth=>Approach>.999f&&moth.Visible&&moth.Position.DistanceTo(Nose)<.03f,
+            Moment.Robin=>BirdLanded&&Perch>.998f&&bird.Visible,
+            _=>false
+        };
+        if(!encounterSeen)return;
+        (demo?tourWait:restWait)[Array.IndexOf(favourites,take.Kind)]=-restRandom.Next(1,5);
+    }
     private readonly List<Vector3> seatObstacles=[];
     private Take take;
     // Opening history follows the player across starts. A short in-session history
@@ -30,13 +49,20 @@ public partial class Valley
             string label=file.GetValue("rest","opening"+i,"").AsString();
             openings[i]=Enum.TryParse<Moment>(label,out var value)&&value>=0&&value<Moment.None?value:Moment.None;
         }
+        for(int i=0;i<favourites.Length;i++)
+            restWait[i]=Math.Clamp(file.GetValue("rest","wait"+favourites[i],0).AsInt32(),-4,12);
         musicPhrase=Math.Clamp(file.GetValue("rest","phrase",-1).AsInt32(),-1,3);
     }
     private void SaveRest(ConfigFile file){
         for(int i=0;i<openings.Length;i++)file.SetValue("rest","opening"+i,openings[i].ToString());
         file.SetValue("rest","phrase",musicPhrase);
+        for(int i=0;i<favourites.Length;i++)file.SetValue("rest","wait"+favourites[i],restWait[i]);
     }
-    private float rhythm,gestureTime,exitStretch;
+    private float rhythm,gestureTime,exitStretch,exitChin,earSide,stirAt,curiosity,lickPace,lickOffset;
+    // The chin rests on extended forepaws. A sound can wake a single ear and eye
+    // without forcing the whole body back up or interrupting the shot.
+    private float Chin=>LiveRest?take.Kind==Moment.Chin?Doze:0:exitChin*GettingUp;
+    private float Stir=>LiveRest&&take.Kind==Moment.Chin?Chin*Ramp(Progress-stirAt,0,.032f,.093f,.158f)*curiosity:0;
     private int washPaw=1;
     private float Stretch=>LiveRest?take.Kind==Moment.Stretch?Ramp(Progress,.076f,.32f,.64f,.9f):0:exitStretch*GettingUp;
     private float Scenting=>LiveRest&&take.Kind==Moment.Scent?Ramp(Progress,.11f,.36f,.61f,.84f):0;
@@ -58,7 +84,11 @@ public partial class Valley
     }
     private float Grooming=>take.Kind==Moment.Wash?
         Max(Ramp(Progress,.17f,.31f,.49f,.57f),Ramp(Progress,.61f,.69f,.78f,.9f)):0;
-    private float SleepingFox=>take.Kind==Moment.Nap?Ramp(Progress,.11f,.29f,.77f,.96f)*(1-alertTime):0;
+    private float SleepingFox=>(take.Kind switch{
+        Moment.Nap=>Ramp(Progress,.11f,.29f,.77f,.96f),
+        Moment.Chin=>Ramp(Progress,.09f,.32f,.78f,.98f),
+        _=>0
+    })*(1-alertTime);
     private float RestBlink=>take.Kind switch{
         Moment.Robin=>Ramp(visitorClock,19.9f,21.5f,24.3f,26.8f),
         Moment.Drizzle=>Ramp(Progress,.21f,.33f,.49f,.56f)*.81f,
@@ -70,15 +100,15 @@ public partial class Valley
         _=>0
     };
     private float RestDynamics=>LiveRest?Ramp(Progress,0,.24f,.75f,1)*(take.Kind switch{
-        Moment.Nap=>-4.8f,Moment.Snowflake=>-3.1f,Moment.Above or Moment.ValleyView=>1.3f,
+        Moment.Nap or Moment.Chin=>-4.8f,Moment.Snowflake=>-3.1f,Moment.Above or Moment.ValleyView=>1.3f,
         Moment.Water or Moment.Drizzle=>-2.7f,_=>-1.1f}):0;
     private float ShaftWeight=>LiveRest?(1+spotlight)*(1-.47f*Rain)*(1-.35f*treeCover)*
         (1-.45f*Max(Approach,Perch)+.31f*(take.Kind==Moment.Above?Ramp(Progress,.15f,.44f,.67f,1):0)):1;
 
-    // Six choices work in all weather. Reserve the previous three openings and
+    // Seven choices work in all weather. Reserve the previous three openings and
     // last two shots first, then exclude two more if the location allows.
     private static Take ChooseTake(RestPlace site,ReadOnlySpan<Moment> history,ReadOnlySpan<Moment> blocked,float choice,
-        float movement,float range,float bar){
+        float movement,float range,float bar,ReadOnlySpan<int> waiting=default){
         float wet=site.Exposure;
         float day=1-site.Night;
         Span<float> weights=stackalloc float[]{
@@ -95,7 +125,8 @@ public partial class Valley
             .49f+1.18f*(1-site.Cover)*(1-wet),
             1.15f+(site.Tired?.08f:.52f),
             .59f+site.Wind*2.7f,
-            site.Snow>.55f&&site.Rain>.04f?5.7f:0
+            site.Snow>.55f&&site.Rain>.04f?5.7f:0,
+            1.24f+(site.Tired?1.82f:0)+day*(1-wet)*.79f
         };
         foreach(var excluded in blocked)if(excluded!=Moment.None)weights[(int)excluded]=0;
         int available=0;
@@ -105,6 +136,24 @@ public partial class Valley
             if(excluded==Moment.None||weights[(int)excluded]==0)continue;
             weights[(int)excluded]=0;
             available--;
+        }
+        // Keep weather and recency vetoes absolute. In a dry run the three
+        // signature moments all fit in six shots, but never in a fixed order.
+        if(!waiting.IsEmpty){
+            int longest=0;
+            for(int i=0;i<favourites.Length;i++){
+                int k=(int)favourites[i];
+                if(weights[k]<=0)continue;
+                int age=waiting[i]-(favourites[i]==Moment.Robin?2:0);
+                if(age>0)weights[k]*=1+.64f*age;
+                longest=Math.Max(longest,age);
+            }
+            if(longest>=3){
+                for(int k=0;k<weights.Length;k++){
+                    int i=Array.IndexOf(favourites,(Moment)k);
+                    if(i<0||waiting[i]-(favourites[i]==Moment.Robin?2:0)<longest)weights[k]=0;
+                }
+            }
         }
         float total=0;
         foreach(float w in weights)total+=w;
@@ -119,6 +168,7 @@ public partial class Valley
         float bars=kind switch{
             Moment.Moth or Moment.Robin=>4,
             Moment.Nap=>site.Tired?7:5,
+            Moment.Chin=>site.Tired?6:4.5f,
             Moment.Above or Moment.ValleyView or Moment.Twilight=>4,
             Moment.Snowflake=>3.5f,Moment.Wash or Moment.Stretch=>2.5f,_=>3
         };
@@ -135,7 +185,7 @@ public partial class Valley
         SurveySeat();
         NextTake(true);
         int start=take.Kind switch{
-            Moment.Nap or Moment.Drizzle=>1,Moment.Above or Moment.ValleyView=>2,
+            Moment.Nap or Moment.Chin or Moment.Drizzle=>1,Moment.Above or Moment.ValleyView=>2,
             Moment.Neighbour or Moment.Robin=>3,_=>0
         };
         if(start==musicPhrase)start=(start+1+restRandom.Next(3))%4;
@@ -186,15 +236,25 @@ public partial class Valley
         var place=new RestPlace(Nightfall,Rain,Snow,treeCover,Breeze,Shelter,shore!=location,neighbour!=null,Tired,world);
         var starts=demo?tourOpenings:openings;
         var history=demo?tourRecent:recent;
+        var waiting=demo?tourWait:restWait;
+        encounterSeen=false;
         take=forced==Moment.None?ChooseTake(place,history,first?starts:[],restRandom.NextSingle(),
-            restRandom.NextSingle(),restRandom.NextSingle(),restBar):new Take(forced,4*restBar,.75f,1);
+            restRandom.NextSingle(),restRandom.NextSingle(),restBar,waiting):new Take(forced,4*restBar,.75f,1);
         arranged=forced!=Moment.None;
-        if(!arranged)take=take with{Duration=take.Duration+restBar*.5f*restRandom.Next(5)};
+        if(!arranged){
+            for(int i=0;i<waiting.Length;i++)waiting[i]=Math.Min(12,waiting[i]+1);
+            take=take with{Duration=take.Duration+restBar*.5f*restRandom.Next(5)};
+        }
         ChoosePath();
         if(first)Remember(starts,take.Kind);
         if(forced==Moment.None)Remember(history,take.Kind);
         rhythm=forced==Moment.None?(restRandom.NextSingle()-.5f)*.54f:0;
         gestureTime=forced==Moment.None?.12f+restRandom.NextSingle()*.55f:.18f;
+        earSide=take.Sweep<0?-1:1;
+        stirAt=arranged?.41f:Between(.35f,.59f);
+        curiosity=arranged?1:restRandom.Next(5)==0?0:Between(.55f,1);
+        lickPace=arranged?9.1f:Between(7.7f,10.3f);
+        lickOffset=arranged?0:Between(0,Tau);
         washPaw=take.Kind==Moment.Wash&&take.Sweep<0?0:1;
         cueAge=0;visitorClock=68;retreatAt=-1;ripplePlayed=false;
         PrepareLens(first);
@@ -207,7 +267,7 @@ public partial class Valley
 
     private void DirectRest(float dt){
         cueAge+=dt;
-        if(cueAge>=take.Duration||retreatAt>=0&&cueAge>retreatAt+2.86f)NextTake(false);
+        if(retreatAt>=0?cueAge>retreatAt+2.86f:cueAge>=take.Duration)NextTake(false);
         var type=take.Kind;
         float progress=Progress;
         visitorClock=VisitorTime(type,progress);
@@ -341,6 +401,8 @@ public partial class Valley
         float flick=FlakeContact*Ramp(Progress,.58f,.61f,.64f,.67f);
         for(int i=0;i<2;i++){
             float side=2*i-1;
+            float listenUp=side==earSide?Stir:.13f*Stir;
+            ears[i].Rotation+=new Vector3(-.32f*Chin+.53f*listenUp,.22f*listenUp*side,side*(.29f*Chin-.23f*listenUp));
             float follow=notice*(.11f+side*.08f)*driftSide;
             ears[i].Rotation+=new Vector3(listenAt*(side==driftSide?.19f:.04f),follow,0);
             ears[i].Rotation+=new Vector3(.19f*listen-.24f*Drowsy-.37f*Stretch+.17f*wind,shift*(.39f+.16f*side)+.17f*flick,side*(.21f*Drowsy+twitch*.14f));
@@ -351,7 +413,8 @@ public partial class Valley
         head.Rotation+=new Vector3(.084f*flick,0,.178f*flick*Sin(cueAge*23));
         head.Rotation+=new Vector3(0,0,.18f*shift+.13f*listen);
         if(take.Kind==Moment.Nap&&calling==0){
-            float yawn=Ramp(cueAge,2.2f,3.01f,3.5f,4.36f)*(1-alertTime);
+            float lead=arranged?0:(stirAt-.35f)*4.7f;
+            float yawn=curiosity*Ramp(cueAge-lead,2.2f,3.01f,3.5f,4.36f)*(1-alertTime);
             if(yawn>0){
                 head.Rotation+=new Vector3(.23f*yawn,0,.11f*yawn);
                 float eyes=Max(Max(Doze,Drowsy),Max(Blink(tick),yawn*.96f));
@@ -370,7 +433,8 @@ public partial class Valley
 
     private float fromYaw,fromRadius,fromElevation,deltaYaw,blendTime,entryBlur;
     private float focusDistance,restLift;
-    private Vector3 companionStart;
+    private Vector3 companionStart,companionAim;
+    private float companionWeight;
 
     private float LensClearance(float azimuth,float reach){
         float score=0;
@@ -395,7 +459,8 @@ public partial class Valley
         if(first||stagedRest)focusDistance=fromRadius;
         // The last camera position already contains the previous terrain correction.
         restLift=0;
-        companionStart=neighbour?.Position??actor.Position;
+        companionAim=companionStart=neighbour?.Position??actor.Position;
+        companionWeight=1;
 
         float side=take.Sweep>0?1:-1;
         float desired=angle+side*2.15f;
@@ -409,7 +474,8 @@ public partial class Valley
             case Moment.Stretch:desired=angle+side*1.41f;break;
             case Moment.Snowflake:desired=angle+side*2.68f;break;
             case Moment.Scent:desired=angle+side*1.98f;break;
-            case Moment.Nap:desired=angle+1.86f;break;
+            case Moment.Nap:desired=angle-2.09f;break;
+            case Moment.Chin:desired=angle+side*2.98f;break;
             case Moment.Water:desired=Atan2(-water.X,-water.Y)+.69f*side;reach=7;break;
             case Moment.Neighbour:desired=Atan2(-other.X,-other.Z)+PI*.5f*side;reach=7;break;
             case Moment.Twilight:desired=Atan2(-sun.X,-sun.Z)+.14f*side;reach=6;break;
@@ -458,7 +524,14 @@ public partial class Valley
                 break;
             case Moment.Wash:
                 aim=shoulder.Lerp(face,.52f)+XZ(Forward(angle)*(.15f*size));
-                span=3.34f-.55f*middle;rise=.31f+.64f*middle;blur=.27f;fov=39;
+                focus=face.Lerp(Nose,.62f*Wash);
+                span=3.48f-.89f*middle;rise=.41f+.43f*middle;blur=.24f;fov=39;
+                break;
+            case Moment.Chin:
+                aim=face.Lerp(Nose,.28f)+Vector3.Up*size*(.073f-.12f*Chin);
+                span=4.52f-1.82f*middle;rise=.59f-.5f*Chin;
+                focus=face.Lerp(Nose,.32f+.19f*middle);
+                near=.41f;far=.53f;blur=.16f+.15f*middle;fov=39;swing*=.53f;
                 break;
             case Moment.Nap:
                 aim=shoulder.Lerp(face,.71f)-Vector3.Up*(.074f*Doze);
@@ -496,8 +569,12 @@ public partial class Valley
                 fov=48;swing*=.67f;break;
             case Moment.Neighbour:
                 var friend=neighbour?.Position??companionStart;
-                var target=companionStart+(friend-companionStart).LimitLength(1.74f);
-                target.Y+=.69f;
+                // Let an animal leave the composition. Do not keep pulling focus
+                // towards empty grass or jerk the lens around a fleeing hare.
+                float visible=neighbour?.Visible==true?1-Ease(1.68f,4.6f,friend.DistanceTo(companionStart)):0;
+                companionWeight=Smooth(companionWeight,visible,Damp(.92f,dt));
+                companionAim=companionAim.MoveToward(friend,dt*1.1f);
+                var target=shoulder.Lerp(companionAim+Vector3.Up*.69f,companionWeight);
                 float gap=target.DistanceTo(shoulder);
                 aim=shoulder.Lerp(target,.41f+.093f*middle);
                 focus=face.Lerp(target,middle);
@@ -575,6 +652,30 @@ public partial class Valley
                 Remember(log,kind);seen|=1<<(int)kind;
             }
         }
+        // Under clear skies all four familiar encounters must have a chance
+        // to play. Sample different choices and cooldowns, never the film path.
+        var sunlit=new RestPlace(0,0,0,.24f,.32f,0,true,true,false,0);
+        var variations=new HashSet<int>();
+        for(int run=0;run<512;run++){
+            var queue=new int[favourites.Length];
+            Moment[] log=[Moment.None,Moment.None,Moment.None,Moment.None];
+            int seenHere=0,order=0;
+            for(int j=0;j<72;j++){
+                var kind=ChooseTake(sunlit,log,[],rng.NextSingle(),rng.NextSingle(),rng.NextSingle(),4.3f,queue).Kind;
+                if(kind==Moment.None||Array.IndexOf(log,kind)>=0)throw new InvalidOperationException("Repeated sunny scene");
+                Remember(log,kind);
+                for(int k=0;k<queue.Length;k++){
+                    if(kind==favourites[k]){
+                        if((seenHere&(1<<k))==0){order=order*10+k+1;seenHere|=1<<k;}
+                        queue[k]=-rng.Next(1,5);
+                    }else if(++queue[k]>9)throw new InvalidOperationException("Starved encounter");
+                }
+                if(j==5&&(seenHere&7)!=7||j==8&&seenHere!=15)throw new InvalidOperationException("Late sunny visit");
+            }
+            variations.Add(order);
+        }
+        if(variations.Count<12)throw new InvalidOperationException("Predictable visits");
+        GD.Print($"Ember test: 512 sunny walks, {variations.Count} encounter orders OK.");
         // Old saves have no rest section. Read a full history back through the
         // same ConfigFile code used by the game and ignore malformed entries.
         var saved=JournalConfig();
@@ -593,6 +694,6 @@ public partial class Valley
             Ramp(VisitorTime(Moment.Moth,.5f),4,9.3f,13.4f,17.6f)<.99f||
             Ramp(VisitorTime(Moment.Robin,.5f),19,23.1f,28,32)<.99f)
             throw new InvalidOperationException("Missing rest scene or visitor landing.");
-        GD.Print("Ember test: 450 rest decisions, all fourteen scenes, guest timing, climate and repeat protection OK.");
+        GD.Print("Ember test: 450 rest decisions, all fifteen scenes, guest timing, climate and repeat protection OK.");
     }
 }

@@ -1,5 +1,7 @@
 # De vijf vossen van Ember
 
+[Bekeken fotogalerijen en kijktips per dier](REFERENCE-REVIEW.md)
+
 Voor de modellen van bèta 0.3 vergeleken we de verhoudingen van de kop, de oogopslag en de verdeling van lichte en donkere vacht. De dertig fotoverwijzingen hieronder leiden naar het beeld of de bestandspagina. De notities steunen op de beeldbeschrijvingen in de zoekresultaten, de bestandspagina’s en de soortbeschrijvingen. We hebben de fotobestanden niet in het spel opgenomen.
 
 ## Rode vos · *Vulpes vulpes*
@@ -80,6 +82,12 @@ We bekeken vijf portretten uit het keuzescherm en drie rustscènes op 1920 × 11
 | Poolvos | De donkere oogrand en de kleine neus steken duidelijk af tegen de witte wangen. Bij de eerste proefrender verscheen een witte stip naast het verste oog. De reflectie ligt nu vlak op het hoornvlies. Bij de tweede proefrender op dezelfde kijkhoek volgt ze de oogrand. |
 
 In `rest-storm.png` is het zichtbare oog van de rode vos tot een smalle boog geknepen. In `rest-doze.png` draait de kop van de camera weg. In `rest-roe.png` ligt de scherpte op de ree. Voor een beoordeling van beide oogleden tijdens het indommelen en ontwaken is nog een scherp vooraanzicht nodig.
+
+### Verfijning voor de releasekandidaat
+
+Bij de poolvos in beeld 0380 van de rustscène leken de mondhoeken twee losse streepjes. In `rest-gust.png` stak een oranje punt achter het oor uit. De vijf modellen hebben nu een mondlijn in het oppervlak van de snuit. De lijn komt onder de neus samen en beweegt met de kaak. De vachtkleur loopt geleidelijk over van de wang naar de snuit. Elk oor heeft een doorlopende rand rond een verdiept binnenoor. Aan elke poot staan de twee middelste tenen iets vóór de twee buitenste.
+
+Bij het dichtknijpen van de ogen dooft het lichtpuntje eerder en krijgt het gesloten ooglid één donkere tint. Controleer in de volgende proefrender vooral de mondlijn van voren, de achterkant van de oren bij het draaien en de oogleden tijdens een knipoog.
 
 ## Voor wie aan de modellen werkt
 

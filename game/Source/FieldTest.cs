@@ -103,7 +103,8 @@ public partial class Valley
                 Check(guardHairs[0]!.Visible&&atmosphere.SsaoEnabled,"restored coat");
                 GD.Print("Ember test: adaptive coat and light quality OK.");break;
             case 824:
-                CheckConditionAndGrid();
+                CheckConditionAndGrid();CheckNeeds();
+                Enter(0);CheckClimate();
                 Enter(0);Command(Key.X);StageRest(Moment.Neighbour,.47f);break;
             case 839:
                 Shot("rest-roe");StageRest(Moment.Above,.62f);break;
@@ -138,6 +139,9 @@ public partial class Valley
                 Shot("rest-gust");Check(petals?.VisibleInstanceCount>0&&notice>.35f,"passing leaves");
                 ResetInterludes();StartInterlude(Interlude.Fireflies);elapsedVisit=visitLength*.39f;
                 RestWorld(.04f);Check(glints?.VisibleInstanceCount>0&&spotlight>0,"fireflies");
+                ResetInterludes();StageRest(Moment.Chin,.408f);break;
+            case 980:
+                Shot("rest-chin");Check(Chin>.98f&&Stir>.8f,"sleepy ear and eye");
                 Command(Key.X);Check(petals?.VisibleInstanceCount==0&&glints?.VisibleInstanceCount==0,"world cleanup");Enter(0);
                 Sit(true,true);
                 var opener=take.Kind;

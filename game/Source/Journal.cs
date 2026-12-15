@@ -19,7 +19,18 @@ public partial class Valley
         hud.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
     }
     private bool ClickHud(Vector2 p)=>hud!=null&&hud.Click(p);
-    private void RefreshHud(){hud.Visible=shade.Visible=!photo||settings;gradient.SetShaderParameter("choosing",choosing);hud.QueueRedraw();}
+    private bool quietFrame;
+    private bool? menuShader;
+    private void RefreshHud(){
+        bool visible=!photo||settings;
+        if(hud.Visible!=visible)hud.Visible=shade.Visible=visible;
+        if(menuShader!=choosing){gradient.SetShaderParameter("choosing",choosing);menuShader=choosing;}
+        // Godot retains the letterbox drawing. Redraw it once as the overlay
+        // fades, and immediately on hover, resizing, settings or movement.
+        bool still=visible&&zen&&!demo&&!settings&&!journal&&crossing<=0&&zenAge>=4.2f&&hud.GetLocalMousePosition().Y>=98;
+        if(visible&&!(still&&quietFrame))hud.QueueRedraw();
+        quietFrame=still;
+    }
 }
 
 public partial class Hud : Control

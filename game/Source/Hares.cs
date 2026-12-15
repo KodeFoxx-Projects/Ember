@@ -74,9 +74,9 @@ public partial class Valley
             fur.Add(4+i,"c28236",new(s*.013f,0,-.007f),new(.024f,.029f,.029f));
             fur.Add(4+i,"241620",new(s*.023f,0,-.013f),new(.016f,.017f,.022f));
             fur.Add(4+i,"fffce7",new(s*.034f,.011f,-.021f),Vector3.One*.007f);
-            fur.Add(6+i,ink,new(0,.18f,0),new(.058f,.201f,.038f));
+            fur.Add(6+i,ink,new(0,.19f,0),new(.055f,.202f,.038f));
             fur.Add(6+i,back,new(0,.148f,-.006f),new(.064f,.19f,.039f));
-            fur.Add(6+i,"e19c87",new(0,.153f,-.021f),new(.039f,.142f,.03f));
+            fur.Add(6+i,"e19c87",new(0,.152f,-.021f),new(.035f,.138f,.029f));
             fur.Add(8+i,side,new(0,-.074f,0),new(.048f,.124f,.05f));
             fur.Add(8+i,belly,new(0,-.169f,-.029f),new(.044f,.034f,.075f));
             fur.Add(10+i,back,new(0,-.037f,-.018f),new(.101f,.154f,.171f),-.38f);

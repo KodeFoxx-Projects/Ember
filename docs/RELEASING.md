@@ -2,7 +2,7 @@
 
 [Startpagina](../README.md) · [Mac-build](BUILD-macOS.md) · [Windows-build](BUILD-Windows.md) · [Ondertekening](SIGNING.md) · [Bord](BOARD.md)
 
-**0.3 · `20261215-0600` is een ontwikkelbuild.** De [publieke bèta 0.2](https://github.com/KodeFoxx-Projects/Ember/releases/tag/v0.2-beta.20261215-0516) blijft de huidige download. Het [bord van 0.2](https://github.com/KodeFoxx-Projects/Ember/issues/5) is gearchiveerd. Houd verdere controles bij op het [ontwikkelbord](BOARD.md).
+**0.3 · `20261215-0656` is een releasekandidaat.** De [publieke bèta 0.2](https://github.com/KodeFoxx-Projects/Ember/releases/tag/v0.2-beta.20261215-0516) blijft de huidige download. Het [bord van 0.2](https://github.com/KodeFoxx-Projects/Ember/issues/5) is gearchiveerd. Houd verdere controles bij op het [ontwikkelbord](BOARD.md).
 
 Gebruik `main` voor de geïntegreerde ontwikkeling van 0.3. De gepubliceerde branches voor 0.1 en 0.2 blijven bestaan. Maak `codex/release/0.3-beta` pas bij de publicatie van 0.3. Elke push naar die branch start een publieke release. Een correctie binnen dezelfde reeks krijgt een nieuw buildnummer. Maak geen tweede build met hetzelfde nummer. De tijdzone is Europe/Brussels.
 

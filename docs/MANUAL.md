@@ -2,7 +2,7 @@
 
 [Startpagina](../README.md) · [Downloads](https://github.com/KodeFoxx-Projects/Ember/releases) · [Bediening](#bediening) · [Benchmark](#benchmark)
 
-Deze handleiding volgt de 0.3-ontwikkelversie. De [handleiding van de downloadbare 0.2-bèta](https://github.com/KodeFoxx-Projects/Ember/blob/v0.2-beta.20261215-0516/docs/MANUAL.md) blijft beschikbaar.
+Deze handleiding volgt de releasekandidaat van 0.3. De [handleiding van de downloadbare 0.2-bèta](https://github.com/KodeFoxx-Projects/Ember/blob/v0.2-beta.20261215-0516/docs/MANUAL.md) blijft beschikbaar.
 
 Je staat op een pad in de **Zonvallei**. Druk op **F** en volg het gouden geurspoor naar de bramen. Zodra de actie in beeld komt, druk je op **E**. Daarmee schrijf je de eerste herinnering in je dagboek. Je bepaalt zelf waar je daarna heen gaat. Er is geen tijdslimiet.
 
@@ -62,7 +62,7 @@ In elke wereld liggen **vijf herinneringen**. Zoek een fruitstruik, een drinkple
 
 **Honger.** Kijk naar de balk *Buikje*. Bij honger piept de vos. Klik op een oranje vrucht op de kaart en loop naar de struik of boom. Druk op **E**. Voor een hooghangende appel of peer zet de vos zijn voorpoten tegen de stam en schudt de vrucht los. Per wereld zijn er 22 fruitplekken. Reken voor nieuwe vruchten op ongeveer 2½ tot 4 minuten actief spelen. De laatste seconden zie je ze groter worden. Na het afsluiten van de game begint de oogst opnieuw.
 
-**Conditie.** Sprinten, springen en zwemmen kosten conditie. Een uitgeruste vos raakt bij onafgebroken sprinten op vlak terrein na ongeveer 22 seconden vermoeid. Met honger of vermoeide poten ren je trager en spring je minder hoog. Je kunt altijd verder wandelen. Sta even stil, rust uit bij een hol met **E** of ga op een mooie plek zitten met **X**.
+**Conditie.** Sprinten, springen en zwemmen kosten conditie. Een uitgeruste vos raakt bij onafgebroken sprinten op vlak terrein na ongeveer 16 seconden vermoeid. Met honger of vermoeide poten ren je trager en spring je minder hoog. Tijdens rustig wandelen kom je weer op adem. Je kunt altijd verder wandelen. Sta even stil, rust uit bij een hol met **E** of ga op een mooie plek zitten met **X**.
 
 **Vrij rondwandelen.** Kies bij **O → Verzorging** of je **Honger** en **Vermoeidheid** wilt voelen. Beide staan standaard aan. Zet je er een uit, dan verdwijnt die balk, blijft de huidige waarde bewaard en heeft de vos er geen last meer van. Je kunt ook dan nog fruit plukken en uitrusten. Je keuzes gelden voor alle vossen en blijven bewaard.
 
@@ -70,11 +70,13 @@ In elke wereld liggen **vijf herinneringen**. Zoek een fruitstruik, een drinkple
 
 **Schuilen.** Bij een stevige bui zoeken reeën en hazen dekking. De veldmuis duikt haar hol in. De vlinders sluiten hun vleugels laag bij de grond en het roodborstje kan vanuit de beschutting antwoorden. Geef de dieren even tijd om weer tevoorschijn te komen. In het Koperwoud zie je bladeren loskomen als het waait. Bij het Maanmeer valt automatisch lichte tot dichte sneeuw.
 
-**Weer en water.** Bij automatisch weer komt de eerste bui na ongeveer 12 seconden op gang. De lucht verandert verder als je door een grot loopt. Druk buiten de kaart op **R** voor achtereenvolgens een regenbui, sneeuwval, sterrennacht, zonlicht en opnieuw automatisch weer. Je kunt ook met **O → Beeld → Weer** meteen een sfeer kiezen. Ember onthoudt die keuze. Geef de hemel ongeveer vijf seconden om van sfeer te veranderen. Wandel het ondiepe water in en kijk naar de belletjes en de kringetjes. Als je in de buurt komt, springt er soms een visje boven het water uit.
+**Weer en water.** In een gewone wandeling verschillen het begin, de duur en de kracht van de buien per sessie, gebied en speldag. In de demo volgt het weer een vaste route. De lucht verandert verder als je door een grot loopt. Druk buiten de kaart op **R** voor achtereenvolgens een regenbui, sneeuwval, sterrennacht, zonlicht en opnieuw automatisch weer. Je kunt ook met **O → Beeld → Weer** meteen een sfeer kiezen. Ember onthoudt die keuze. Geef de hemel ongeveer vijf seconden om van sfeer te veranderen. Wandel het ondiepe water in en kijk naar de belletjes en de kringetjes. Als je in de buurt komt, springt er soms een visje boven het water uit.
 
-**Zenmodus.** Ga op een droge plek zitten met **X**. De game kiest een van veertien scènes op basis van de omgeving, het daglicht, vermoeidheid en het weer. Ga eens bij het water zitten of wacht in een open veld tot de camera boven de boomkruinen komt. Soms kijkt de vos naar een bezoeker, poetst hij een poot of dommelt hij in. Bij het opnieuw gaan zitten slaat Ember de laatste drie openingen over, ook na een herstart. Terwijl je blijft zitten komen de vier recentste scènes niet meteen terug.
+**Zenmodus.** Ga op een droge plek zitten met **X**. De game kiest een van vijftien scènes op basis van de omgeving, het daglicht, vermoeidheid en het weer. Ga eens bij het water zitten of wacht in een open veld tot de camera boven de boomkruinen komt. Soms kijkt de vos naar een bezoeker, poetst hij een poot of dommelt hij in. Bij het opnieuw gaan zitten slaat Ember de laatste drie openingen over, ook na een herstart. Terwijl je blijft zitten komen de vier recentste scènes niet meteen terug.
 
-De camera kan lang stil blijven, meedraaien, naderen, afstand nemen of omhoog zweven. Een briesje kan de aandacht van de vos trekken. Let aan het Maanmeer op zijn neus en in de schemering op de vuurvliegjes. De vos kan in zijn slaap met één oor bewegen. Per wereld hoor je eigen strijkers en een harppartij die op het weer en de scène reageert. Je energie herstelt terwijl de wereld om je heen blijft bewegen. Wil je het spel helemaal pauzeren, open dan de kaart of de instellingen.
+**Pootjes wassen, slapen en bezoek.** Kies bij **O → Beeld → Weer** eens **Zonlicht** in het Bloesemdal en blijf enkele minuten zitten. Aan de oren kun je zien wanneer de vos een geluid hoort. Bij het wassen kan hij zowel de linker- als de rechtervoorpoot optillen. Een vlinder kan op zijn neus landen. Een roodborstje kan op zijn kop neerstrijken. In een bui zoeken bezoekers dekking. Komt er regen voor de landing of sta je vroeg op, dan blijft dat bezoek een volgende keer aan de beurt. De vier momenten krijgen extra kans als je ze een tijd gemist hebt.
+
+De camera kan lang stil blijven, meedraaien, naderen, afstand nemen of omhoog zweven. Een briesje kan de aandacht van de vos trekken. Let aan het Maanmeer op zijn neus en in de schemering op de vuurvliegjes. De vos kan opgerold slapen of zijn kin op de voorpoten leggen. Soms draait één oor en gaat er even één oog open. Per wereld hoor je eigen strijkers en een harppartij die op het weer en de scène reageert. Je energie herstelt terwijl de wereld om je heen blijft bewegen. Wil je het spel helemaal pauzeren, open dan de kaart of de instellingen.
 
 ## Demomodus
 

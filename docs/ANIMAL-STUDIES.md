@@ -1,5 +1,7 @@
 # Dierenstudies voor Ember 0.3
 
+[Bekeken fotogalerijen en kijktips per dier](REFERENCE-REVIEW.md)
+
 [Bekijk ook de vijf vossen](FOX-STUDIES.md) · [Spelhandleiding](MANUAL.md)
 
 De acht modellen hieronder hebben elk zes fotoreferenties. De notities combineren soortbeschrijvingen uit de gelinkte wiki’s met de fotobeschrijvingen van de beeldzoeker. De foto’s blijven bij de oorspronkelijke bronnen. De vormen, materialen en bewegingen in het spel zijn eigen werk. De gedragingen zijn afgestemd op het spel.

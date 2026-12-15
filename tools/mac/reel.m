@@ -24,7 +24,8 @@ static void sound(AVMutableComposition *film,NSString *clip,double start,double 
 }
 int main(int argc,char **argv){@autoreleasepool {
     if(argc<3||argc>4)return 1;
-    BOOL rest=argc==4&&strcmp(argv[3],"--rest")==0;
+    BOOL visits=argc==4&&strcmp(argv[3],"--visits")==0;
+    BOOL rest=visits||(argc==4&&strcmp(argv[3],"--rest")==0);
     NSError *err=nil;
     NSURL *tmp=url(@(argv[1]));
     AVAssetWriter *writer=[[AVAssetWriter alloc]initWithURL:tmp fileType:AVFileTypeQuickTimeMovie error:&err];
@@ -44,7 +45,7 @@ int main(int argc,char **argv){@autoreleasepool {
         check(CVPixelBufferPoolCreatePixelBuffer(NULL,feed.pixelBufferPool,&buf)==kCVReturnSuccess,nil);
         CVPixelBufferLockBaseAddress(buf,0);
         CGContextRef ctx=CGBitmapContextCreate(CVPixelBufferGetBaseAddress(buf),w,h,8,CVPixelBufferGetBytesPerRow(buf),colors,kCGBitmapByteOrder32Little|kCGImageAlphaPremultipliedFirst);
-        NSData *bytes=[NSData dataWithContentsOfFile:[NSString stringWithFormat:@".tools/%@/%04d.jpg",rest?@"rest-reel":@"reel",i]];
+        NSData *bytes=[NSData dataWithContentsOfFile:[NSString stringWithFormat:@".tools/%@/%04d.jpg",visits?@"visits-reel":rest?@"rest-reel":@"reel",i]];
         NSBitmapImageRep *image=[NSBitmapImageRep imageRepWithData:bytes];
         check(image!=nil,nil);
         double iw=CGImageGetWidth(image.CGImage),ih=CGImageGetHeight(image.CGImage);
@@ -66,7 +67,14 @@ int main(int argc,char **argv){@autoreleasepool {
     AVAsset *video=[AVAsset assetWithURL:tmp];
     check([film insertTimeRange:CMTimeRangeMake(kCMTimeZero,video.duration) ofAsset:video atTime:kCMTimeZero error:&err],err);
     NSMutableArray *mix=[NSMutableArray array];
-    if(rest){
+    if(visits){
+        sound(film,@"Sound/zen0",0,.79,mix);
+        sound(film,@"Sound/harp0",0,.3,mix);
+        sound(film,@"breeze",0,.15,mix);
+        sound(film,@"Sound/purr",.52,.092,mix);
+        sound(film,@"Sound/snore",6.91,.15,mix);
+        sound(film,@"Sound/bird",20.16,.22,mix);
+    }else if(rest){
         sound(film,@"Sound/zen2",0,.79,mix);
         sound(film,@"Sound/harp2",0,.32,mix);
         sound(film,@"breeze",0,.14,mix);

@@ -4,14 +4,14 @@ cd "$(dirname "$0")/.."
 name="Ember-Preview"
 options=()
 frames=.tools/reel
-temp="$(mktemp -d .tools/reel-XXXXXX)"
-if [[ "${1:-}" == "--rest" ]]; then
-    name="Ember-Rust"
-    options=(--rest)
-    frames=.tools/rest-reel
-    mkdir -p .tools/rest-reel artifacts
-    build/Ember.app/Contents/MacOS/Ember --resolution 1600x960 --audio-driver Dummy -- --capture "$PWD/.tools/rest-reel" --rest-reel >artifacts/rest-reel.log 2>&1
-    grep 'Ember rest reel: 600 frames' artifacts/rest-reel.log
+if [[ "${1:-}" == "--rest" || "${1:-}" == "--visits" ]]; then
+    kind="${1#--}"
+    if [[ "$kind" == "rest" ]]; then name="Ember-Rust"; else name="Ember-Momenten"; fi
+    options=("$1")
+    frames=".tools/$kind-reel"
+    mkdir -p "$frames" artifacts
+    "${EMBER_APP:-build/Ember.app}/Contents/MacOS/Ember" --resolution 1600x960 --audio-driver Dummy -- --capture "$PWD/$frames" "--$kind-reel" >"artifacts/$kind-reel.log" 2>&1
+    grep "Ember $kind reel: 600 frames" "artifacts/$kind-reel.log"
 elif [[ "${1:-}" != "--encode" ]]; then
     bash tools/preview.sh --reel
 fi

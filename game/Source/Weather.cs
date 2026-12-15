@@ -12,6 +12,11 @@ public partial class Valley
     private float savedSky,forecastAge,hideUntil;
     private float Shelter, Snow, Gust, leafTime;
     private WeatherFront currentFront,previousFront;
+    private const float SolarDay=326;
+    // Sample the weather by game time. Returning from a demo or a preset never
+    // consumes random numbers or advances the player's sequence of fronts.
+    private readonly uint climateSeed=(uint)System.Random.Shared.Next();
+    private bool ScriptedSky=>demo||capturing&&profileTest==null||benchmark;
 
     // Keep the solar altitude and azimuth separate. Interpolating a wrapped hour
     // would send the sun all the way around the sky on a quick change of preset.
@@ -29,9 +34,64 @@ public partial class Valley
         if(!settings&&!choosing&&!zen)Say("Weer",Forecasts[forecast],1.7f);
     }
 
+    // Integer mixing keeps values stable at a given moment even after long sessions.
+    private static float WeatherNoise(uint key){
+        unchecked{
+            key=(key^(key>>16))*0x7feb352du;
+            key=(key^(key>>15))*0x846ca68bu;
+            return (key^(key>>16))*(1f/4294967296f);
+        }
+    }
+
+    private static WeatherFront LocalWeather(float t,int zone,uint seed,Vector2 orbit){
+        bool polar=zone==2;
+        // The autumn woods catch several shorter fronts. The dunes have long
+        // sunny spells. Vary their spacing between days and leave room for cloud
+        // to build and dissolve entirely on either side of every boundary.
+        int day=(int)Floor(t/SolarDay);
+        uint region=unchecked(seed+0x9e3779b9u*(uint)(zone+1));
+        uint date=unchecked(region+0x85ebca6bu*(uint)day);
+        int count=(zone switch{1=>4,2=>4,4=>2,_=>3})+(WeatherNoise(date)>.6f?1:0);
+        float span=SolarDay/count;
+        int slot=(int)Floor((t-day*SolarDay)/span);
+        float local=t-day*SolarDay-slot*span;
+        uint key=unchecked(date+0x27d4eb2du*(uint)(slot+1));
+        float phase=WeatherNoise(region^0xda71u)*Tau;
+        // Light powder carries through the seams, including a change of day.
+        float powder=polar?.145f+.058f*Sin(.18f*t+phase)+.028f*Sin(.61f*t+phase):0;
+        float afternoon=Sin(Tau*(slot+.5f)/count);
+        float dry=zone switch{1=>.08f,2=>.07f,3=>.24f,4=>.39f,_=>.2f};
+        if((slot>0||day>0&&!polar)&&WeatherNoise(key)<dry)
+            return new(powder,polar?1:0,powder,orbit);
+
+        float start=9+(.43f*span-8)*WeatherNoise(key^0x21u);
+        float length=(zone switch{1=>25,2=>29,4=>16,_=>20})+21*WeatherNoise(key^0x22u);
+        float end=Min(span-8,start+length);
+        float fade=Min(9,(end-start)*.34f);
+        float envelope=Ramp(local,start,start+fade,end-fade,end);
+        float cloud=Ramp(local,start-8,start+3,end-3,end+7);
+        float power=WeatherNoise(key^0x23u);
+        float peak=zone switch{
+            1=>.49f+.52f*power+.07f*afternoon,
+            2=>.52f+.50f*power-.10f*orbit.X,
+            3=>.31f+.54f*power+.08f*afternoon,
+            4=>.29f+.51f*power-.1f*afternoon,
+            _=>.36f+.57f*power+.095f*afternoon
+        };
+        // One proper snow squall per polar night, even in a run of mild days.
+        if(polar&&slot==0)peak=Max(peak,.9f+.1f*power);
+        peak=Min(1,peak);
+        float drift=phase+WeatherNoise(key^0x24u)*Tau;
+        float pulse=.93f+.048f*Sin(t*.4f+drift)+.022f*Sin(t*.86f+phase);
+        float lull=.36f*WeatherNoise(key^0x25u)*Ramp(local-start,8,13,16,22);
+        float amount=Mathf.Lerp(powder,peak*pulse*(1-lull),envelope);
+        float veil=Mathf.Lerp(powder,.34f+.66f*peak,cloud);
+        return new(amount,polar?1:0,veil,orbit);
+    }
+
     private WeatherFront ForecastAt(float t){
         int mode=ActiveForecast;
-        var orbit=Vector2.FromAngle(Tau*t/326+(world==2?PI:0));
+        var orbit=Vector2.FromAngle(Tau*t/SolarDay+(world==2?PI:0));
         if(benchmark)return new(.94f,0,1,orbit);
         if(mode==3)return new(0,0,0,Vector2.Left);
         if(mode==4)return new(0,0,0,Vector2.Right);
@@ -42,8 +102,8 @@ public partial class Valley
             return new(amount,mode==2?1:0,.51f+.49f*amount,orbit);
         }
 
-        // Deterministic fronts can be sampled at any time, including after a
-        // benchmark or a demo. Morning drizzle and the main band have separate peaks.
+        if(!ScriptedSky)return LocalWeather(t,world,climateSeed,orbit);
+        // Reproducible skies on the guided tour, in stills and in the trailer.
         float band=Floor(t/112);
         float time=t-band*112;
         float seed=band*2.39f+world*1.72f;
@@ -159,11 +219,17 @@ public partial class Valley
         Shelter=Smooth(Shelter,retreat,Damp(retreat>Shelter?1.52f:.33f,dt));
         if(Shelter<.001f&&retreat==0)Shelter=0;
 
-        float sweepTime=.63f*t+1.67f*Sin(.109f*t+world)+world;
-        Gust=Ease(.28f,.99f,Sin(sweepTime))*(.64f+.36f*Cos(.29f*t+world));
+        float windTime=ScriptedSky?t:t+142*WeatherNoise(climateSeed);
+        float sweepTime=.63f*windTime+1.67f*Sin(.109f*windTime+world)+world;
+        Gust=Ease(.28f,.99f,Sin(sweepTime))*(.64f+.36f*Cos(.29f*windTime+world));
+        if(world==1&&!ScriptedSky){
+            // A second, slower gust lifts another wave of leaves after the first.
+            float trailing=Ease(.24f,1,Sin(.43f*windTime-2.7f));
+            Gust+=(1-Gust)*trailing*(.32f+.4f*squall);
+        }
         float baseWind=world switch{1=>.25f,2=>.22f,4=>.34f,_=>.18f};
-        Breeze=Mathf.Clamp(baseWind+.09f*Sin(.21f*t)+(.33f+.13f*squall)*Gust+.38f*squall,0,1);
-        WindDir=Vector2.FromAngle(.36f+world*.85f+.53f*Sin(.041f*t)+.21f*Sin(.17f*t)+.12f*Gust);
+        Breeze=Mathf.Clamp(baseWind+.09f*Sin(.21f*windTime)+(.33f+.13f*squall)*Gust+.38f*squall,0,1);
+        WindDir=Vector2.FromAngle(.36f+world*.85f+.53f*Sin(.041f*windTime)+.21f*Sin(.17f*windTime)+.12f*Gust);
         // Integrate speed rather than multiplying a changing wind by elapsed time.
         windTravel+=WindDir*((.17f+Breeze)*dt);
         leafTime+=dt*(.68f+.61f*Breeze+.28f*Gust);

@@ -58,7 +58,8 @@ public partial class Valley
             float wetTarget=Max(Rain*(.88f-.48f*Snow),swim);
             wetFur=Smooth(wetFur,wetTarget,Damp(wetTarget>wetFur?2.8f:shake>0?1.54f:.095f,dt));
         }
-        foreach(var mat in materials.Values)mat.SetShaderParameter("weather",new Vector4(WindDir.X,WindDir.Y,Breeze,wetFur));
+        var wind=new Vector4(WindDir.X,WindDir.Y,Breeze,wetFur);
+        foreach(var mat in materials.Values)mat.SetShaderParameter(WeatherParam,wind);
         materials["fox"].SetShaderParameter("clock",tick);
         CoatDetail(dt);
         beams.Visible=zen&&!choosing;

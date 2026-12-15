@@ -14,7 +14,7 @@ node tools/mac/sign.mjs audit build/Ember.app
 
 Zonder argumenten voert het script dezelfde controle uit. Je kunt ook een oudere uitgepakte app opgeven, bijvoorbeeld `build/0.2/Ember.app`. Het script herkent Mach-O-bestanden aan hun binaire header, controleert alle architecturen met `codesign` en controleert de geneste Godot-app en de buitenste Ember-app ook recursief. Symbolische koppelingen, onverwachte bundels en ongeldige handtekeningen stoppen de controle.
 
-De geteste builds 0.2 (`20261215-0516`) en 0.3 (`20261215-0600`) bevatten elk 17 Mach-O-bestanden en twee appbundels. Eén ad-hochandtekening bij de launcher is normaal voor deze lokale builds. Een geslaagde audit bevestigt de handtekeningen. De status van de Apple-notarisatie controleer je afzonderlijk in stap 4.
+De geteste builds 0.2 (`20261215-0516`) en 0.3 (`20261215-0656`) bevatten elk 17 Mach-O-bestanden en twee appbundels. Eén ad-hochandtekening bij de launcher is normaal voor deze lokale builds. Een geslaagde audit bevestigt de handtekeningen. De status van de Apple-notarisatie controleer je afzonderlijk in stap 4.
 
 Meldt een afgeschermde omgeving een ongeldige handtekening bij een externe leverancier, herhaal dan precies dezelfde audit in Terminal op de Mac. Als de fout blijft bestaan, controleer je de herkomst en controlesommen van de build en herstel je de bron voordat je verdergaat.
 

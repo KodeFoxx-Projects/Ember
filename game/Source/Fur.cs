@@ -83,7 +83,7 @@ public partial class Valley
                     *(1-.29f*ruff)*(part>=3?.66f:1)*Sqrt(fade));
                 var root=p-face*Min(part==2?.006f:.003f,loft*.29f);
                 var tip=p+(lay+side*(seed-.5f)*.39f)*size+n*loft;
-                var col=colors[i];
+                var col=colors[i]*(1-u-v)+colors[i+1]*u+colors[i+2]*v;
                 var shade=col.Darkened(.08f*rng.NextSingle());
                 verts.Add(root-width);verts.Add(root+width);verts.Add(tip);
                 dirs.Add(n);dirs.Add(n);dirs.Add((n+lay*.18f).Normalized());

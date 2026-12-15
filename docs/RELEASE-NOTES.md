@@ -1,10 +1,10 @@
-# Ember 0.3 bèta · in ontwikkeling
+# Ember 0.3 bèta · releasekandidaat 20261215-0656
 
 Ga in het Koperwoud met **X** zitten. Misschien rekt de vos zich uit en kijkt hij een dwarrelend blad na. Probeer het nog eens bij het Maanmeer. Een sneeuwvlok kan precies op zijn neus belanden.
 
-- Veertien rustscènes met vijf rustige camerabewegingen. Kleine gebeurtenissen hebben een eigen ritme. De strijkers en harp veranderen mee met het landschap en de bui.
-- Motregen, windvlagen en sneeuwbuien komen geleidelijk op. Na een bui wachten dieren even voordat ze hun schuilplaats verlaten.
-- Sprinten maakt de vos sneller moe en hongerig. Zet beide effecten apart aan of uit met **O → Verzorging**.
+- Vijftien rustscènes met vijf rustige camerabewegingen. De vos kan zijn kin op de voorpoten leggen en even één oog openen. Pootjes wassen, slapen en de bezoekjes van de vlinder en het roodborstje komen eerder terug als je ze lang gemist hebt. De game onthoudt de laatste drie openingen, ook na opnieuw opstarten. De strijkers en harp veranderen mee met het landschap en de bui.
+- Motregen, windvlagen en sneeuwbuien komen geleidelijk op en verschillen per wandeling. Na een bui wachten dieren even voordat ze hun schuilplaats verlaten.
+- Sprinten maakt de vos sneller moe en hongerig. Rustig wandelen helpt om weer op adem te komen. Zet beide effecten apart aan of uit met **O → Verzorging**.
 - De vossen en hun buren hebben fijnere ogen en nieuwe vacht-, veren- en vleugeldetails. De game zoekt hindernissen in de directe omgeving en past verre dieren minder vaak aan.
 - Test de beeldkwaliteit met **K**. Je vindt de vijftien metingen in `benchmark.json` naast je dagboek. Gebruik **I** voor het verhaal van Yves, het buildnummer en de link om Ember te forken.
 

@@ -32,7 +32,17 @@ public partial class Valley : Node3D
         capturing=args.Length>=2&&args[0]=="--capture";
         if(capturing){
             captureDir=args[1];
-            restReel=args.Length>2&&args[2]=="--rest-reel";
+            if(args.Length>2&&args[2]=="--benchmark-only")frame=TestEnd-1;
+            if(args.Length>2&&args[2] is "--write-profile" or "--read-profile"){
+                profileTest=args[2];
+                if(profileTest=="--read-profile"){
+                    using var saved=new ConfigFile();
+                    if(saved.Load(TestProfile)!=Error.Ok){GD.PushError("Missing test journal.");GetTree().Quit(1);return;}
+                    ReadConfig(saved);
+                }
+            }
+            visitsReel=args.Length>2&&args[2]=="--visits-reel";
+            restReel=visitsReel||args.Length>2&&args[2]=="--rest-reel";
             reel=restReel||args.Length>2&&args[2]=="--reel";
         }
         if(!capturing)ReadSave();
@@ -74,10 +84,8 @@ public partial class Valley : Node3D
         ReadRest(file);
         forecast=Level("weather",0,0,Forecasts.Length-1);
         language=Level("language",0,0,2);
-        energy=Level("energy",100,0,100);food=Level("food",92,0,100);
+        ReadNeeds(file);
         chosenId=file.GetValue("fox","id","red").AsString();
-        hungerOn=file.GetValue("settings","hungerOn",true).AsBool();
-        staminaOn=file.GetValue("settings","staminaOn",true).AsBool();
         wasd=file.GetValue("settings","wasd",false).AsBool();
         toggleRun=file.GetValue("settings","toggleRun",false).AsBool();
         musicLevel=Level("music",8,0,10);ambientLevel=Level("ambient",8,0,10);
@@ -96,9 +104,7 @@ public partial class Valley : Node3D
         foreach(var entry in names)file.SetValue("names",entry.Key,entry.Value);
         file.SetValue("settings","language",language);
         file.SetValue("settings","weather",forecast);
-        file.SetValue("settings","energy",(int)Round(energy));file.SetValue("settings","food",(int)Round(food));
-        file.SetValue("settings","hungerOn",hungerOn);
-        file.SetValue("settings","staminaOn",staminaOn);
+        WriteNeeds(file);
         file.SetValue("settings","wasd",wasd);file.SetValue("settings","toggleRun",toggleRun);
         file.SetValue("settings","music",musicLevel);file.SetValue("settings","ambient",ambientLevel);
         file.SetValue("settings","quality",quality);file.SetValue("settings","sensitivity",sensitivity);
@@ -119,14 +125,14 @@ public partial class Valley : Node3D
         else {messageTimer=0;Chime(0);}
     }
     private void Interact(){
-        if(act>0||lift>0||coil>0||rest>0)return;
+        if(act>0||lift>0||vy!=0||coil>0||rest>0)return;
         if(!demo&&nearPlant!=null&&nearest<0){Pick(nearPlant);return;}
         if(nearest<0){Talk(false);return;}
         action=nearest;sniff=0;act=1.6f;
         if(action==0&&!Pick(sites[0]))return;
         if(action==pin)pin=-1;
         angle=Atan2(location.X-places[action].X,location.Y-places[action].Z);
-        if(action==2){pounceStart=location;launch=6.1f;coil=.23f;Flee();}
+        if(action==2){pounceStart=location;BeginLeap(true);Flee();}
         if(action==1){Foley("splash");Droplets(places[1]);}
         if(action==3)Scatter(places[3]);
         if(action==4){rest=5;act=4;}
@@ -169,11 +175,8 @@ public partial class Valley : Node3D
         if(key==Key.F)Sniff();
         if(key==Key.E)Interact();
         if(key==Key.T)Talk();
-        if(key==Key.X&&act<=0&&lift==0&&coil==0)Sit(true);
-        if(key==Key.Space&&lift==0&&act<=0&&coil<=0&&impact<.19f){
-            launch=5.36f*Condition;coil=.13f;
-            if(staminaOn)energy=Max(0,energy-2.85f);
-        }
+        if(key==Key.X&&act<=0&&lift==0&&vy==0&&coil==0&&rest<=0)Sit(true);
+        if(key==Key.Space)BeginLeap();
     }
     public override void _Input(InputEvent e){
         if(Naming){
@@ -201,6 +204,8 @@ public partial class Valley : Node3D
             yaw-=m.Relative.X*.001f*sensitivity;pitch=Math.Clamp(pitch+m.Relative.Y*.0008f*sensitivity,-.21f,1.15f);orbit=1.65f;
         }
     }
+    private static readonly StringName FoxParam=new("fox_pos"),MouseParam=new("mouse_pos"),RestFocus=new("rest_focus");
+    private bool partFlowers;
     public override void _Process(double delta){
         Adapt(delta);
         float dt=Min((float)delta,.05f);
@@ -229,15 +234,25 @@ public partial class Valley : Node3D
             SparksAtTail(tick);
         }
         WorldDetail(dt);
-        foreach(string kind in Foliage){
-            materials[kind].SetShaderParameter("fox_pos",actor.Position);
-            materials[kind].SetShaderParameter("mouse_pos",mouse.Position);
+        Vector3 foxAt=actor.Position,mouseAt=mouse.Position;
+        bool portrait=zen&&cam.Position.DistanceSquaredTo(foxAt)<81;
+        Vector4 focal=Vector4.Zero;
+        if(portrait){
+            var face=head.GlobalPosition;
+            focal=new Vector4(face.X,face.Y,face.Z,Ease(0,1.3f,zenAge)*(1-Ease(5,9,cam.Position.DistanceTo(foxAt))));
         }
-        materials["tree"].SetShaderParameter("fox_pos",actor.Position);
-        materials["ground"].SetShaderParameter("fox_pos",actor.Position);
+        foreach(string kind in Foliage){
+            if(portrait||partFlowers)materials[kind].SetShaderParameter(RestFocus,focal);
+            materials[kind].SetShaderParameter(FoxParam,foxAt);
+            materials[kind].SetShaderParameter(MouseParam,mouseAt);
+        }
+        if(portrait||partFlowers)season.SetShaderParameter(RestFocus,focal);
+        partFlowers=portrait;
+        materials["tree"].SetShaderParameter(FoxParam,foxAt);
+        materials["ground"].SetShaderParameter(FoxParam,foxAt);
         MixAudio(dt);RefreshHud();
         if(capturing){
-            try{if(reel)ReelFrame();else Capture();}
+            try{if(profileTest!=null)ProfileFrame();else if(reel)ReelFrame();else Capture();}
             catch(Exception e){GD.PushError(e.ToString());GetTree().Quit(1);}
         }
     }
@@ -245,7 +260,7 @@ public partial class Valley : Node3D
         if(what==NotificationWMCloseRequest){Save();Finish();}
     }
     private bool closing;
-    private async void Finish(){
+    private async void Finish(int exitCode=0){
         if(closing)return;
         closing=true;
         SetProcess(false);SetProcessInput(false);
@@ -256,7 +271,7 @@ public partial class Valley : Node3D
         // Wait until the stopped players have left the tree before draining the audio mix.
         await ToSignal(tree,SceneTree.SignalName.ProcessFrame);
         await ToSignal(tree.CreateTimer(.36),SceneTreeTimer.SignalName.Timeout);
-        tree.Quit();
+        tree.Quit(exitCode);
     }
     private void AdvanceTimers(float dt){
         if(!demo&&!zen)worldTime+=dt;
@@ -340,6 +355,7 @@ public partial class Valley : Node3D
             throw new InvalidOperationException("Demo did not return to journal");
         GD.Print("Ember test: autoplay returned after 5 worlds and restored personal progress.");
     }
+    private const int TestEnd=984;
     private float fullWait;
     private void Capture(){
         frame++;
@@ -398,11 +414,11 @@ public partial class Valley : Node3D
             if(frame==192){Verify();Enter(0);photo=true;distance=4.23f;yaw=-.28f;pitch=.03f;}
             if(frame==225)StartFieldTest();
         }
-        if(frame>225&&frame<964)FieldTest();
-        if(frame==964&&System.Array.IndexOf(OS.GetCmdlineUserArgs(),"--short")>=0){Finish();return;}
-        if(frame==964){OpenDen(true);Command(Key.K);return;}
-        if(frame>964&&benchmark)return;
-        if(frame>964&&report){
+        if(frame>225&&frame<TestEnd)FieldTest();
+        if(frame==TestEnd&&System.Array.IndexOf(OS.GetCmdlineUserArgs(),"--short")>=0){Finish();return;}
+        if(frame==TestEnd){OpenDen(true);Command(Key.K);return;}
+        if(frame>TestEnd&&benchmark)return;
+        if(frame>TestEnd&&report){
             if(fps[0]<=0||fps[1]<=0||fps[2]<=0||!choosing||demo)throw new InvalidOperationException("Benchmark samples");
             if(fullWait++<12)return;
             GetViewport().GetTexture().GetImage().SavePng($"{captureDir}/benchmark.png");
@@ -414,9 +430,9 @@ public partial class Valley : Node3D
             GD.Print("Ember test: benchmark, recommendation and cancellation OK.");
             Command(Key.G);fullWait=0;return;
         }
-        if(frame>964){
+        if(frame>TestEnd){
             fullWait+=(float)GetProcessDeltaTime();
-            if(frame<988||fullWait<1.1f)return;
+            if(frame<TestEnd+24||fullWait<1.1f)return;
             if(!Fullscreen)throw new InvalidOperationException("Fullscreen did not activate");
             GD.Print("Ember test: fullscreen "+GetWindow().Size);
             Command(Key.G);

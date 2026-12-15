@@ -44,7 +44,7 @@ public partial class Valley
         float arc=Ease(.08f,.96f,f);
         float glide=Ease(.04f,holdAt,f);
         bool wide=take.Kind is Moment.Above or Moment.ValleyView or Moment.Twilight;
-        bool portrait=take.Kind is Moment.Robin or Moment.Moth or Moment.Snowflake;
+        bool portrait=take.Kind is Moment.Robin or Moment.Moth or Moment.Snowflake or Moment.Wash or Moment.Chin;
         float freedom=wide?.33f:portrait?.47f:1;
         switch(travelStyle){
             case TravelStyle.Still:
