@@ -2,7 +2,7 @@
 
 [Startpagina](../README.md) · [Mac-build](BUILD-macOS.md) · [Windows-build](BUILD-Windows.md) · [Ondertekening](SIGNING.md) · [Bord](BOARD.md)
 
-**0.4 · openbare bèta `20261215-1347`**. De [release](https://github.com/KodeFoxx-Projects/Ember/releases/tag/v0.4-beta.20261215-1347) hoort bij `main` en `codex/release/0.4-beta`. Het eerdere concept van 0836 is een oudere build. Bij 1126 werd de concepttaak geannuleerd. Build 1347 volgt de rechtstreekse publicatieroute. Houd de fysieke proeven bij op het [ontwikkelbord](BOARD.md).
+**Ember 0.4 · `20261215-1347`**. De [release](https://github.com/KodeFoxx-Projects/Ember/releases/tag/v0.4-beta.20261215-1347) verscheen via `codex/release/0.4-beta` en is daarna als **Latest** gemarkeerd. De tag, de vier bijlagen en de controlesommen bleven gelijk. Gebruik de tag om deze uitgave te reproduceren. Houd de fysieke proeven bij op het [ontwikkelbord](BOARD.md).
 
 Gebruik `main` voor de geïntegreerde ontwikkeling van 0.4. De gepubliceerde branches voor 0.1 en 0.2 blijven bestaan. Een correctie binnen dezelfde reeks krijgt een nieuw buildnummer in de tijdzone Europe/Brussels.
 

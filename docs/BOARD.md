@@ -2,9 +2,11 @@
 
 [Spelen](../README.md) · [Open tickets](https://github.com/KodeFoxx-Projects/Ember/issues?q=is%3Aissue%20is%3Aopen) · [Releaseprocedure](RELEASING.md)
 
-**[0.4 bèta · 20261215-1347](https://github.com/KodeFoxx-Projects/Ember/releases/tag/v0.4-beta.20261215-1347)** op `main` en `codex/release/0.4-beta`. Met **I** zie je welke build je test. De [oudere bèta 0.2](https://github.com/KodeFoxx-Projects/Ember/releases/tag/v0.2-beta.20261215-0516) blijft apart beschikbaar.
+**[Ember 0.4 · 20261215-1347](https://github.com/KodeFoxx-Projects/Ember/releases/tag/v0.4-beta.20261215-1347)** is de huidige GitHub-release. De tag en de releasebranch wijzen naar dezelfde commit. De documentatie op `main` is daarna bijgewerkt met ontwikkelnummer 20261215-1405. Met **I** zie je welke build je test.
 
 ## Stand van 0.4
+
+- [x] [#10 · Releaseworkflow](https://github.com/KodeFoxx-Projects/Ember/issues/10) · De beide taken gebruiken setup-node 7.2.0. Linux en macOS slaagden zonder waarschuwing over Node 20. De vier gedownloade bijlagen kwamen overeen met de SHA-256-waarden. De Windows-download doorliep de intro en de drie manieren om over te slaan.
 
 - [x] 105 veldnotities, 95 verschillende bronnen, 3 talen. De kaarten hebben eigen sleutels en laten bestaande dagboeken intact. Voor de browser zijn 68 kaarten bereikbaar.
 - [x] De vijf nieuwe eilanden hebben samen 32,13 hectare inclusief water. De droogtest vindt paden naar alle 50 vindplaatsen, 185 fruitplekken en 10 doorgangen naar buureilanden.

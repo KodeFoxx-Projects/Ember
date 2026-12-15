@@ -1,5 +1,9 @@
 # Wijzigingen in Ember
 
+## Ontwikkeling · 20261215-1405
+
+- De startpagina toont de drie downloads, bewegende spelbeelden en twee opnamen uit de nieuwe grotten. GitHub markeert de uitgave van 1347 als **Latest**. De tag, de spelbestanden en de controlesommen zijn ongewijzigd.
+
 ## 0.4 · de vos en de vonk · 20261215-1347
 
 - De vos kijkt naar een gouden vonk op het nieuwe pictogram van Ember. Je ziet het op de Windows-starter, in het spelvenster en op de Mac-app.
