@@ -2,7 +2,7 @@
 
 [Spelen](../README.md) · [Open tickets](https://github.com/KodeFoxx-Projects/Ember/issues?q=is%3Aissue%20is%3Aopen) · [Releaseprocedure](RELEASING.md)
 
-**Releasekandidaat 0.3 · build `20261215-0656`** op `main`. De [downloadbare bèta 0.2](https://github.com/KodeFoxx-Projects/Ember/releases/tag/v0.2-beta.20261215-0516) blijft apart beschikbaar. Controleer in **Over Ember** met **I** welke versie je test.
+**Releasekandidaat 0.3 · build `20261215-0736`** op `main`. De [downloadbare bèta 0.2](https://github.com/KodeFoxx-Projects/Ember/releases/tag/v0.2-beta.20261215-0516) blijft apart beschikbaar. Controleer in **Over Ember** met **I** welke versie je test.
 
 ## Vier prioriteiten van Yves voor 0.3
 
@@ -13,7 +13,9 @@
 | 3. Verzorging naar keuze | De vos krijgt bij rennen eerder honger en wordt sneller moe. Test **Honger** en **Vermoeidheid** afzonderlijk en samen onder **O → Verzorging**, ook na herstart. |
 | 4. Detail en prestaties | Bekijk ogen, pupillen en oogleden van dichtbij en vergelijk de modellen in alle kwaliteitsstanden. Raadpleeg per dier minimaal zes fotoreferenties en een wiki over de soort. De bronnen staan bij de [vossen](FOX-STUDIES.md) en [andere dieren](ANIMAL-STUDIES.md). |
 
-## Getest op de Mac met M5 · 0.3
+## Getest op de Mac met M5 · 0.3 tot en met build 20261215-0656
+
+De nieuwe NuGet-configuratie van build `20261215-0736` moet nog op een Mac worden gebouwd en getest.
 
 - De nieuwe profieltest controleerde de vier verzorgingsstanden na afsluiten en opnieuw starten. Ook de Franse taalkeuze, de naam Étoile, de herinneringen, de drie vorige openingen en het begin van de muziek kwamen terug. Het tijdelijke dagboek staat los van de speler.
 - We hebben [fotogalerijen voor alle dertien modellen](REFERENCE-REVIEW.md) geraadpleegd en dertig portretten van vossen vergeleken. De vijf vossen zijn op elk van de drie grafische standen gefotografeerd met de ogen open en dicht.
@@ -26,15 +28,32 @@
 - De uitgepakte app doorliep alle vijftien benchmarkproeven en volledig scherm bij 3420 × 2146. Een proef met een eerdere build die geen nieuwe beelden meer meldde is afgebroken en buiten de resultaten gehouden.
 - De M5 met Metal adviseerde op 1920 × 1152 **100%**. Over vijf werelden was het gemiddelde op die stand 60,0 fps. De zwaarste wereld haalde 60,0 fps en de laagste waarde voor de trage frames was 57,6 fps. De test gebruikt een stille audiodriver. Herhaal de benchmark op het apparaat waarop je speelt.
 - In de browser zijn op proefbuild 0648 het kiezen van de poolvos, het versiescherm, starten en de kaart van de Zonvallei gecontroleerd. De geautomatiseerde Three.js-proef doorliep de vijf gebieden en de grotten.
-- De SHA-256-controle van alle drie de bestanden slaagde. De 126 gedeelde bestanden zijn byte voor byte vergeleken tussen de Mac-app en het Windows-pakket. De uitvoering op Windows is nog open.
+- De SHA-256-controle van alle drie de bestanden slaagde. De 126 gedeelde bestanden zijn byte voor byte vergeleken tussen de Mac-app en het Windows-pakket.
 
-## Te controleren op andere machines
+## Getest op Windows x64 · 0.3
+
+- De lokale build `20261215-0656` compileerde met een lege NuGet-cache op Windows 11 Pro (10.0.26300). De uitgepakte zip doorliep `Ember-Test.cmd` met de NVIDIA GeForce RTX 4080 (driver 32.0.16.2101, Vulkan). Op deze pc was .NET ook globaal geïnstalleerd.
+- Het spel vroeg 1920 × 1152 aan. Het venster mat 1920 × 1061 en volledig scherm werkte op 1920 × 1080. De vijftien metingen met stille audio gaven **100%** als advies. Op die stand was het gemiddelde 59,3 fps. Bloesemdal was het zwaarst met 56,7 fps.
+- Na de herstart kwamen de drie eerdere openingen en de vier verzorgingsstanden terug. Drie versnelde rustproeven van vijf spelminuten gaven 30 scèneovergangen en 34 kleine gebeurtenissen. Wassen, slapen en beide landingen slaagden. De dertig portretten hadden elk een andere controlesom.
+- Een apart testprofiel opende de normale WASAPI-uitgang op 48 kHz. Het uitgebreide log meldde waarschuwingen over Vulkan-lagen. De geluidskwaliteit en een gewone speelsessie blijven te controleren.
+
+### Geïntegreerde GPU · build 20261215-0736
+
+De uitgepakte Windows-zip draaide de [stille benchmark](BUILD-Windows.md#meten-op-een-pc-met-twee-gpus) op de Intel UHD Graphics 770 (driver 32.0.101.6129, Vulkan). Alle vijftien metingen bij 1920 × 1061 en de controle op volledig scherm bij 1920 × 1080 slaagden. Het advies was **67%**. Bloesemdal was op elke stand de zwaarste wereld.
+
+| Schaal | Gemiddelde over vijf werelden | Bloesemdal |
+| --- | ---: | ---: |
+| 100% | 18,6 fps | 16,1 fps |
+| 83% | 22,4 fps | 18,5 fps |
+| 67% | 30,2 fps | 22,5 fps |
+
+## Resterende controles
 
 | Ticket | Volgende controle |
 | --- | --- |
-| [#1 · Windows x64](https://github.com/KodeFoxx-Projects/Ember/issues/1) | **Open.** Test de uitgepakte 0.3-zip op een fysieke Windows-pc met `Ember-Test.cmd`. Start daarna `Ember.cmd` voor geluid, de vijf gebieden, taal, vosnaam en het toepassen van het benchmarkadvies. Zie [Windows](BUILD-Windows.md). |
+| [#1 · Windows x64](https://github.com/KodeFoxx-Projects/Ember/issues/1) | **Deels getest.** Herhaal op een pc zonder vooraf geïnstalleerde Godot of .NET. Speel via `Ember.cmd` met geluid en controleer de vijf gebieden, taal, vosnaam en het toepassen van het benchmarkadvies. Zie [Windows](BUILD-Windows.md). |
 | [#2 · Developer ID en notarisatie](https://github.com/KodeFoxx-Projects/Ember/issues/2) | **Open.** De lokale audit is uitgevoerd en de optionele [hulpmiddelen voor ondertekening en notarisatie](SIGNING.md) zijn klaar. Nog te doen zijn ondertekenen met Developer ID, notarisatie door Apple en de download testen op een tweede Mac met Gatekeeper. |
-| [#3 · Oudere GPU’s](https://github.com/KodeFoxx-Projects/Ember/issues/3) | **Open.** Meet op een M1-Mac en een Windows-pc met geïntegreerde GPU. Vergelijk het advies met vijf minuten spelen. Let op vacht, ogen, water bij regen, de muizensprong en de camera boven de boomgrens. |
+| [#3 · Oudere GPU’s](https://github.com/KodeFoxx-Projects/Ember/issues/3) | **Deels getest.** Meet op een M1-Mac. Vergelijk op de M1 en de Intel UHD 770 het advies met vijf minuten spelen met geluid. Let op vacht, ogen, water bij regen, de muizensprong en de camera boven de boomgrens. |
 
 De automatische speeltest gebruikt op beide platforms de stille audiodriver `Dummy`. Beluister stemmen, muziek en omgeving ook in een gewone sessie. De volledige test schrijft `benchmark.json` op de Mac naar `artifacts/` en op Windows naar een nieuwe map `%TEMP%\Ember-test-…\`. De gewone benchmark met **K** bewaart het rapport naast `journal.cfg`. De rapporten blijven lokaal.
 

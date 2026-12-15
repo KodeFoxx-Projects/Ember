@@ -92,6 +92,5 @@ if(mode!=='check' && !process.exitCode && lock.dotnet && lock.godot && lock.thre
  const replace=(file,re,value)=>fs.writeFileSync(file,fs.readFileSync(file,'utf8').replace(re,value));
  replace('game/Ember.csproj',/Godot.NET.Sdk\/[0-9.]+/,'Godot.NET.Sdk/'+g.version);
  replace('game/Ember.csproj',/net\d+\.0/,'net'+d.version.split('.')[0]+'.0');
- replace('NuGet.Config',/\.tools\/.*?Godot_mono.app/,'.tools/godot-'+g.version+'/Godot_mono.app');
  replace('game/project.godot',/PackedStringArray\("[0-9.]+"/,'PackedStringArray("'+g.version.split('.').slice(0,2).join('.')+'"');
 }

@@ -6,7 +6,7 @@
 
 ![Een vlinder landt op de neus van de rode vos onder de bloesems](docs/media/blossom.jpg)
 
-## Releasekandidaat 0.3 · 20261215-0656
+## Releasekandidaat 0.3 · 20261215-0736
 
 > Ik ben Yves Schelpe. Vossen hebben een speciaal plekje in mijn hart. Ik maakte Ember als meditatiespel. Wandel op je eigen tempo, luister naar de wind of ga gewoon even zitten.
 
@@ -90,6 +90,14 @@ De eerste vijftien herinneringen uit [0.1](https://github.com/KodeFoxx-Projects/
 | Windows-pakket en Three.js | [Bouwen op Windows](docs/BUILD-Windows.md) |
 | Mac-handtekeningen en notarisatie | [Distributie op macOS](docs/SIGNING.md) |
 | Bètaversies, downloadbestanden en checksums | [Releaseprocedure](docs/RELEASING.md) |
+
+| Vanuit de projectmap | Windows x64 (PowerShell) | macOS (Apple Silicon) |
+| --- | --- | --- |
+| Eerste build met de vastgelegde versies | `node tools/windows.mjs --locked` | `bash tools/build.sh --locked` |
+| Alleen C# opnieuw compileren | `node tools/windows.mjs --compile-only` | `bash tools/compile.sh` |
+| Spel testen na een volledige build | Pak de zip uit en start `Ember\Ember-Test.cmd` | `bash tools/preview.sh` en `node tools/profile-test.mjs` |
+
+De scripts kiezen per platform de lokale .NET SDK en tonen het pad naar het Godot-pakket. Alleen compileren laat de bestaande zip en app ongemoeid.
 
 `game/` bevat de Godot-scène, C#-code, shaders en vertalingen. `tools/` genereert de modellen, landschappen en originele muziek en bouwt de programma’s. `web/` bevat de aparte Three.js-spelloop. [versions.json](versions.json) legt de toolchains en hashes vast. De desktoprenderer gebruikt HDR-belichting en ACES-tonemapping voor SDR-uitvoer.
 

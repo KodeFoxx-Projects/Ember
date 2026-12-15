@@ -14,7 +14,9 @@ const node=(...args)=>run(process.execPath,...args);
 const dir=p=>fs.mkdirSync(p,{recursive:true});
 const copy=(from,to)=>fs.cpSync(from,to,{recursive:true});
 const locked=process.argv.includes('--locked');
-if(win)node('tools/versions.mjs',locked?'install':'update');
+const compileOnly=process.argv.includes('--compile-only');
+if(compileOnly&&!win)throw Error('Use bash tools/compile.sh on macOS.');
+if(win&&!compileOnly)node('tools/versions.mjs',locked?'install':'update');
 const lock=JSON.parse(fs.readFileSync('versions.json','utf8')),meta=lock.windows;
 assert.equal(lock.godot.version,meta.godot.version);
 assert.equal(lock.dotnet.version,meta.dotnet.version);
@@ -23,6 +25,10 @@ const cache='.tools/windows';
 dir(cache);
 function fetchArchive(name){
  const data=meta[name],dest=cache+'/'+name+'-'+data.version,archive=dest+'.zip';
+ if(compileOnly){
+  if(!fs.existsSync(dest))throw Error('Missing '+dest+'. Run node tools/windows.mjs --locked first.');
+  return path.resolve(dest);
+ }
  if(!fs.existsSync(archive)){
   run('curl','-fsSL','--retry','2','--output',archive+'.part',data.url);
   fs.renameSync(archive+'.part',archive);
@@ -35,27 +41,34 @@ function fetchArchive(name){
  console.log('Verified',name,data.version);
  return path.resolve(dest)
 }
-const runtime=fetchArchive('runtime'),godot=fetchArchive('godot');
+const godot=fetchArchive('godot');
 const exe=fs.readdirSync(godot,{recursive:true}).find(file=>/_mono_win64\.exe$/i.test(file));
 assert(exe,'Godot Windows executable missing');
 const engine=path.dirname(path.join(godot,exe));
-const sdkPath='GodotSharp/Tools/nupkgs';
+if(win){
+ const sdk=fetchArchive('dotnet');
+ const packages=path.join(engine,'GodotSharp/Tools/nupkgs');
+ const sdkPackage=path.join(packages,'Godot.NET.Sdk.'+meta.godot.version+'.nupkg');
+ if(!fs.existsSync(sdkPackage))throw Error('Missing '+sdkPackage+'. Run node tools/windows.mjs --locked.');
+ console.log('Godot SDK:',sdkPackage);
+ if(!compileOnly){
+  dir('game/Data');dir('build');
+  for(const step of ['geometry','score','web','check'])node('tools/'+step+'.mjs');
+ }
+ process.env.DOTNET_ROOT=sdk;process.env.DOTNET_CLI_HOME=path.resolve(cache,'cli');
+ process.env.NUGET_PACKAGES=path.resolve(cache,'nuget');
+ process.env.DOTNET_CLI_TELEMETRY_OPTOUT='1';
+ process.env.DOTNET_GENERATE_ASPNET_CERTIFICATE='false';
+ // MSBuild resolves the Godot SDK before restore processes --configfile.
+ process.env.EMBER_GODOT_NUPKGS=packages;
+ run(path.join(sdk,'dotnet.exe'),'build','game/Ember.csproj','--disable-build-servers');
+ if(compileOnly)process.exit(0);
+}
+const runtime=fetchArchive('runtime');
 const stage=fs.mkdtempSync(path.join(os.tmpdir(),'ember-windows-'));
 const out=path.join(stage,'Ember'),project=path.join(out,'Valley');
 dir(project);
 const assembly='.godot/mono/temp/bin/Debug';
-if(win){
- const sdk=fetchArchive('dotnet');
- dir('game/Data');dir('build');
- for(const step of ['geometry','score','web','check'])node('tools/'+step+'.mjs');
- process.env.DOTNET_ROOT=sdk;process.env.DOTNET_CLI_HOME=path.resolve(cache,'cli');
- process.env.NUGET_PACKAGES=path.resolve(cache,'nuget');
- process.env.DOTNET_CLI_TELEMETRY_OPTOUT='1';
- const local=path.join(engine,sdkPath).replaceAll('&','&amp;');
- const config=path.resolve(cache,'NuGet.Config');
- fs.writeFileSync(config,'<configuration><packageSources><clear/><add key="GodotLocal" value="'+local+'"/></packageSources></configuration>');
- run(path.join(sdk,'dotnet.exe'),'build','game/Ember.csproj','--configfile',config,'--disable-build-servers');
-}
 for(const file of ['Data','Shaders','Source','Valley.tscn','Ember.csproj','project.godot'])copy('game/'+file,path.join(project,file));
 dir(path.join(project,assembly));
 for(const file of fs.readdirSync('game/'+assembly).filter(f=>/\.(dll|json)$/.test(f)))copy('game/'+assembly+'/'+file,path.join(project,assembly,file));

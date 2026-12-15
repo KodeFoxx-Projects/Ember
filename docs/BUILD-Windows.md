@@ -2,9 +2,9 @@
 
 [Startpagina](../README.md) · [macOS](BUILD-macOS.md) · [Spelhandleiding](MANUAL.md) · [Releases](RELEASING.md)
 
-Mac en Windows gebruiken dezelfde C#-game, shaders, modellen, muziek en vertalingen. Het Windows-pakket bevat de x64-versies van Godot .NET en de .NET-runtime. De pakketstructuur en de uitvoerbare bestanden worden tijdens de build gecontroleerd. De uitvoering op een echte Windows-pc moet in deze bèta nog worden bevestigd.
+Mac en Windows gebruiken dezelfde C#-game, shaders, modellen, muziek en vertalingen. Het Windows-pakket bevat de x64-versies van Godot .NET en de .NET-runtime. De pakketstructuur en de uitvoerbare bestanden worden tijdens de build gecontroleerd. Zie het [ontwikkelbord](BOARD.md) voor de automatische Windows-test en de resterende speelproeven.
 
-Deze gids volgt **0.3 releasekandidaat · `20261215-0656`**. De extra teststarter `Ember-Test.cmd` hoort bij het nieuwe ontwikkelpakket. De openbare download is nog 0.2.
+Deze gids volgt **0.3 releasekandidaat · `20261215-0736`**. De extra teststarter `Ember-Test.cmd` hoort bij het nieuwe ontwikkelpakket. De openbare download is nog 0.2.
 
 **Alleen spelen?** Pak de [Windows-download](https://github.com/KodeFoxx-Projects/Ember/releases) volledig uit en dubbelklik op `Ember\Ember.cmd`. Houd de mappen `engine`, `dotnet` en `Valley` naast het startbestand.
 
@@ -30,6 +30,12 @@ node tools/windows.mjs
 De controle geeft exitcode **2** als er stabiele updates beschikbaar zijn. De gewone build werkt de versies bij, controleert de archieven en zet de SDK, runtime, Godot en de lokale NuGet-bron in `.tools/windows/`. Alle benodigde pakketten worden door de scripts opgehaald. Je hoeft geen globale Godot- of .NET-installatie te kiezen.
 
 Gebruik `node tools/windows.mjs --locked` om te bouwen met de versies uit `versions.json`. Deze variant hergebruikt de gedownloade archieven en kan zonder netwerk draaien zodra de volledige cache voor die versies aanwezig is. Ontbrekende archieven vereisen internet.
+
+## Dagelijks ontwikkelen
+
+Voer na een eerste volledige build `node tools/windows.mjs --compile-only` uit om alleen C# te compileren. Deze opdracht toont het gevonden Godot-pakket en gebruikt de al uitgepakte tools zonder downloads. Ze werkt de zip en een eerder uitgepakte game niet bij. Gebruik voor een nieuwe speeltest opnieuw `node tools/windows.mjs --locked` en pak de nieuwe zip uit.
+
+Bij **MSB4236** controleer je de regel `Godot SDK`. Het pakket hoort onder `.tools/windows/godot-…/` in `GodotSharp/Tools/nupkgs` te staan. Ontbreekt het, voer dan de volledige build met `--locked` uit. Het Windows-script zet `EMBER_GODOT_NUPKGS` vóór het starten van .NET. Zo leest MSBuild via `NuGet.Config` de juiste bron zodra het de SDK zoekt. Alleen `--configfile` meegeven aan de herstelstap is daarvoor te laat. De [Mac-build](BUILD-macOS.md) kiest zijn eigen bron.
 
 ## Uitpakken en testen
 
@@ -60,6 +66,30 @@ Na een geslaagde test opent Verkenner een nieuwe map onder `%TEMP%` met een naam
 De gewone benchmark met **K** bewaart `%APPDATA%\Godot\app_userdata\Ember\benchmark.json` naast het dagboek. Elke volledige meting via **K** vervangt dit rapport. De tijdelijke testmap van `Ember-Test.cmd` blijft apart. Beide rapporten blijven lokaal en bevatten de build, het platform, de GPU, de resolutie, de vijftien metingen en het advies.
 
 Voor [ticket #1](https://github.com/KodeFoxx-Projects/Ember/issues/1) zijn beide routes op een fysieke Windows-pc nodig. Noteer de buildcode, Windows-versie, GPU, driverversie, resolutie en eventuele reproductiestappen. Gebruik voor [ticket #3](https://github.com/KodeFoxx-Projects/Ember/issues/3) een pc met geïntegreerde GPU en vergelijk het advies met vijf minuten gewoon spelen. Controleer logfragmenten op privégegevens voordat je ze deelt.
+
+### Meten op een pc met twee GPU’s
+
+Controleer het veld `gpu` in `benchmark.json`. Godot kan automatisch de losse videokaart kiezen. Wil je de geïntegreerde chip meten, open dan PowerShell in de uitgepakte map naast `Ember.cmd`. Vraag eerst de lijst met GPU’s op.
+
+```powershell
+$env:DOTNET_ROOT = (Resolve-Path .\dotnet).Path
+$env:DOTNET_ROOT_X64 = $env:DOTNET_ROOT
+$env:PATH = "$env:DOTNET_ROOT;$env:PATH"
+$godot = (Get-ChildItem .\engine\*_mono_win64_console.exe).FullName
+& $godot --path .\Valley --verbose --audio-driver Dummy --quit
+```
+
+Zoek de regel met `Integrated`. Vul het nummer van die regel in bij `$gpu`. Op de test-pc was dit 1. De eerste opdracht na het aanmaken van de rapportmap voert de stille benchmark uit. De laatste start de gewone game met geluid op dezelfde GPU.
+
+```powershell
+$gpu = 1
+$rapport = (New-Item -ItemType Directory -Path (Join-Path $env:TEMP ("Ember-GPU-" + [guid]::NewGuid()))).FullName
+& $godot --path .\Valley --gpu-index $gpu --resolution 1920x1152 --audio-driver Dummy --log-file "$rapport\engine.log" -- --capture $rapport --benchmark-only
+Get-Content "$rapport\benchmark.json"
+& $godot --path .\Valley --gpu-index $gpu --resolution 1920x1152
+```
+
+Controleer de werkelijke venstergrootte in beide rapporten. Windows kan het venster verkleinen om het op het scherm te laten passen. Gebruik **K** en vergelijk het advies met vijf minuten spelen.
 
 ## Windows-pakket samenstellen op de Mac
 

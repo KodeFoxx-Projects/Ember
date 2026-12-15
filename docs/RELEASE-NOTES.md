@@ -1,4 +1,4 @@
-# Ember 0.3 bèta · releasekandidaat 20261215-0656
+# Ember 0.3 bèta · releasekandidaat 20261215-0736
 
 Ga in het Koperwoud met **X** zitten. Misschien rekt de vos zich uit en kijkt hij een dwarrelend blad na. Probeer het nog eens bij het Maanmeer. Een sneeuwvlok kan precies op zijn neus belanden.
 
@@ -15,7 +15,9 @@ De [laatste publieke download](https://github.com/KodeFoxx-Projects/Ember/releas
 | Platform | Starten |
 | --- | --- |
 | Mac met Apple Silicon | Pak de Mac-zip uit en open Ember.app. Deze bèta is ad hoc ondertekend en nog niet door Apple genotariseerd. |
-| Windows x64 | Pak de volledige zip uit en open Ember.cmd. Uitvoering op een Windows-pc is nog niet bevestigd. |
+| Windows x64 | Pak de volledige zip uit en open Ember.cmd. De automatische speeltest op Windows 11 met een RTX 4080 is geslaagd. |
 | WebGL 2 | Open het HTML-bestand in je browser. Deze lichtere versie bevat de vijf werelden, kaart, grotten, fruit, muziek en demo. De uitgebreide dieren, weerscyclus, zenmodus en benchmark horen bij de desktopgame. |
+
+De buildscripts voor Windows en macOS kiezen nu elk hun eigen Godot-pakketten. De automatische Windows-test gebruikt stille audio. Een gewone speelsessie met geluid en een Mac-build met de nieuwe configuratie staan nog open. Bekijk de [testresultaten](BOARD.md).
 
 [Handleiding](https://github.com/KodeFoxx-Projects/Ember/blob/main/docs/MANUAL.md) · [Wijzigingen](https://github.com/KodeFoxx-Projects/Ember/blob/main/CHANGELOG.md) · [Probleem melden](https://github.com/KodeFoxx-Projects/Ember/issues/new/choose)

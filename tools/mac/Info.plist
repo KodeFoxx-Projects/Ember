@@ -5,8 +5,8 @@
 <key>CFBundleName</key><string>Ember</string>
 <key>CFBundleDisplayName</key><string>Ember</string>
 <key>CFBundleIdentifier</key><string>be.ember.foxvalley</string>
-<key>EmberBuild</key><string>20261215-0656</string>
-<key>CFBundleVersion</key><string>2540.6.56</string>
+<key>EmberBuild</key><string>20261215-0736</string>
+<key>CFBundleVersion</key><string>2540.7.36</string>
 <key>CFBundleShortVersionString</key><string>0.3.0</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleIconFile</key><string>Ember.icns</string>

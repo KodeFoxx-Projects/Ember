@@ -1,5 +1,10 @@
 # Wijzigingen in Ember
 
+## 0.3 bèta · releasekandidaat 20261215-0736
+
+- Windows en macOS kiezen elk hun eigen lokale Godot-pakketten voordat .NET de SDK zoekt. Windows kan nu ook met een lege NuGet-cache bouwen. Na de eerste build compileert `node tools/windows.mjs --compile-only` alleen de C#-code. Op de Mac gebruik je `bash tools/compile.sh`.
+- De uitgepakte Windows-game doorliep de automatische speeltest op een RTX 4080. De [meetresultaten en resterende controles](docs/BOARD.md) staan per platform op het ontwikkelbord.
+
 ## 0.3 bèta · releasekandidaat 20261215-0656
 
 - De vijftiende rustscène laat de vos met de kin op de voorpoten liggen. Een oor draait en soms gaat één oog open. Het ritme varieert, ook bij het gapen. Als een dier wegloopt komt de vos rustig terug in beeld.

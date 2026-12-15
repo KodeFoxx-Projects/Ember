@@ -4,7 +4,7 @@
 
 Deze gids is voor een **Mac met Apple Silicon**. Het app-pakket richt zich op macOS 14 of hoger en gebruikt Metal. Wil je alleen spelen, pak dan de [Mac-download](https://github.com/KodeFoxx-Projects/Ember/releases) uit. De engine en de .NET-runtime zitten in de app.
 
-Deze gids volgt de releasekandidaat van **0.3 · `20261215-0656`**. De openbare download is nog 0.2. Controleer bij een lokale build in **Over Ember** met **I** of je de verwachte versie en het juiste buildnummer ziet.
+Deze gids volgt de releasekandidaat van **0.3 · `20261215-0736`**. De openbare download is nog 0.2. Controleer bij een lokale build in **Over Ember** met **I** of je de verwachte versie en het juiste buildnummer ziet.
 
 ## Eerste build
 
@@ -91,6 +91,6 @@ De scripts controleren of de rustscènes verschillende beelden opleveren. Houd h
 
 - **Er ontbreken tools of modules bij een offline build.** Draai één keer `bash tools/build.sh --locked` met internettoegang.
 - **Een controlesom klopt niet.** Controleer de downloadbron en de verwachte hash in `versions.json`. Haal het getroffen archief opnieuw op en laat de controle intact.
-- **C# vindt de Godot SDK niet.** Start vanuit de projectmap met de scripts. Die koppelen de lokale .NET SDK aan de NuGet-pakketten uit de bijpassende Godot-versie. Controleer of `global.json`, `NuGet.Config`, `game/Ember.csproj` en `versions.json` uit dezelfde revisie komen.
+- **C# vindt de Godot SDK niet (MSB4236).** Voer `bash tools/compile.sh` uit. De regel `Godot SDK` hoort naar `Godot_mono.app/Contents/Resources/GodotSharp/Tools/nupkgs` te wijzen. Ontbreekt het pakket, draai dan `bash tools/build.sh --locked`. Het script `tools/env.sh` zet `EMBER_GODOT_NUPKGS` voordat MSBuild via `NuGet.Config` de SDK zoekt. De [Windows-build](BUILD-Windows.md) vult dezelfde variabele met een eigen pad. Controleer ook of `global.json`, `NuGet.Config`, `game/Ember.csproj` en `versions.json` uit dezelfde revisie komen.
 
 Bewaar uitsluitend de geselecteerde README-beelden in `docs/media/`. Houd de volledige opnames, andere testbeelden, lokale toolchains en binaries buiten Git. Zie [Releases](RELEASING.md) voor de bèta- en buildnummers, de releasebranch en de downloads.
