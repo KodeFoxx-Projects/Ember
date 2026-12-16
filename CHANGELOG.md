@@ -1,5 +1,12 @@
 # Wijzigingen in Ember
 
+## 0.4 · Ontwikkelbuild 20261216-1015
+
+- **Samen ademen** heeft een eigen pauzeknop. Met **Spatie** of **A** op Xbox kun je op elk moment pauzeren en op hetzelfde punt verdergaan.
+- **Drie ritmes naast elkaar.** Open de uitleg met **H** of **R3**. Vergelijk de ademritmes met de pijltjes, het richtingspad of de muis. De toelichting bij elke oefening werkt offline.
+- **Een volle minuut of vijf minuten.** De timer begint bij je keuze. Van oefening wisselen behoudt je resterende tijd. Na afloop blijft de vos zitten.
+- De automatische spelproef controleert nu de wandeling naar de grotuitgang en herstart de game nadat je via de klankkamer het Maanmeer bereikt.
+
 ## 0.4 · Ontwikkelbuild 20261216-0929
 
 - **Het roodborstje vliegt voorop.** Blijf even staan wanneer het je bezoekt. Met een tweede roep kun je vragen waar nog iets te ontdekken valt.

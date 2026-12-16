@@ -2,7 +2,7 @@
 
 [Startpagina](../README.md) · [Downloads](https://github.com/KodeFoxx-Projects/Ember/releases/tag/v0.4-beta.20261215-1416) · [Bediening](#bediening) · [Benchmark](#benchmark)
 
-Deze handleiding beschrijft **Ember 0.4 · ontwikkelbuild 20261216-0929**. Speel je de [bèta van 1416](https://github.com/KodeFoxx-Projects/Ember/blob/v0.4-beta.20261215-1416/docs/MANUAL.md), dan ontbreken de nieuwe doorgangen, de klankkamer en de directe ademknop nog. Bekijk alle [105 kaarten in 21 hoofdstukken](VELDGIDS.md) met hun bronnen.
+Deze handleiding beschrijft **Ember 0.4 · ontwikkelbuild 20261216-1015**. Speel je de [bèta van 1416](https://github.com/KodeFoxx-Projects/Ember/blob/v0.4-beta.20261215-1416/docs/MANUAL.md), dan ontbreken de nieuwe doorgangen, de klankkamer en de directe ademknop nog. Bekijk alle [105 kaarten in 21 hoofdstukken](VELDGIDS.md) met hun bronnen.
 
 Je staat op een pad in de **Zonvallei**. Druk op **F** en volg het gouden geurspoor naar de bramen. Zodra de actie in beeld komt, druk je op **E**. Daarmee schrijf je de eerste herinnering in je dagboek. Je bepaalt zelf waar je daarna heen gaat. Er is geen tijdslimiet.
 
@@ -34,7 +34,8 @@ Sluit je controller aan voor of tijdens het spelen. Op desktop volgen de knoppen
 | Kijken | Omhoog en omlaag zoomen. Rechts wisselt het weer. Links opent de voskeuze. Druk de rechterstick in voor een foto, druk op **A** om vast te leggen en op **B** om terug te gaan. |
 | Veldgids | **View** opent de kaart. **Y** opent hier de gids. Kies een hoofdstuk met **LB/RB** en een kaart met omhoog of omlaag. **A** volgt het spoor, **R3** reist naar een vindplaats, **X** opent een bron en **B** gaat terug. |
 | Rust | **Y** gaat zitten. Omhoog of omlaag op het richtingspad wisselt van meditatie. **B**, **Y** of bewegen met de linkerstick laat je opstaan. |
-| Samen ademen | Druk tijdens de rust op **RB**. Met **LB** kies je de oefening, met **L3** de duur. **R3** opent de uitleg, **A** opent daar de bron en **B** sluit de uitleg. **RB** geeft je weer vrije rust. |
+| Samen ademen | Druk tijdens de rust op **RB**. Met **LB** kies je de oefening, met **L3** de duur. **A** pauzeert en hervat. Met **RB** keer je terug naar vrije rust. |
+| Uitleg bij de oefening | Open met **R3** en vergelijk de ritmes met links en rechts op het richtingspad. **A** opent hier de bron in je browser. **B** sluit de uitleg. |
 | Kaart en opties | **View** opent de kaart. Druk de rechterstick in (**R3**) om meteen naar het gekozen nummer te reizen. Met **LB/RB** reis je naar de vorige of volgende wereld. **Menu** opent de instellingen. Keuzes bevestig je met **A**, teruggaan doe je met **B**. |
 
 De browser ondersteunt standaardcontrollers voor bewegen, de camera, springen, rennen, onderzoeken, ruiken, de kaart en menu’s. Klik eerst in het spel voor geluid. De rustmodus, naamkeuze en trillingen horen bij de desktopgame.
@@ -141,8 +142,9 @@ De webversie bewaart 68 kaarten in je browser. Je kunt reizen tussen de eilanden
 
 Ga zitten met **X** en druk op **F**. Op Xbox gebruik je **Y → RB**. Dit kan vanaf de eerste wandeling, ook als je nog geen steenstapels hebt gevonden. De stippen tellen mee. De lichtbloem groeit bij het inademen en krimpt bij het uitademen. Kijk ook naar de lichtjes rond je vos.
 
-- Met **E** of **LB** kies je een oefening. Met **C** of **L3** kies je één minuut, vijf minuten of geen timer. Aan het einde blijft je vos rustig zitten.
-- **H** of **R3** pauzeert de begeleiding en toont de uitleg. Open de bron met **U** of **A**. Gebruik **H** of **B** om verder te gaan.
+- Met **E** of **LB** kies je het volgende ritme. Met **C** of **L3** kies je één minuut, vijf minuten of geen timer. De tijd gaat in zodra je de duur kiest. Wissel je van ritme, dan behoud je de resterende tijd. Aan het einde blijft je vos rustig zitten.
+- **Spatie** of **A** pauzeert de oefening. Druk nog eens om op hetzelfde punt verder te gaan. Je kunt ook linksboven op de pauzeknop klikken.
+- **H** of **R3** zet de tijd stil en toont de drie oefeningen met uitleg. Kies met **← →**, het richtingspad of de muis. De tekst staat in de game. Alleen **U** of **A** opent de bron in je browser. Sluit de uitleg met **H** of **B**. Had je de oefening zelf al gepauzeerd, dan blijft die pauze staan.
 - **F** of **RB** brengt je terug naar vrije rust. Met **X** of **Y** op Xbox sta je op.
 
 De seconden zijn een visuele leidraad. Adem zo licht en kort als prettig voelt. Stop bij ongemak of duizeligheid en adem weer op je eigen tempo. Ember meet je ademhaling niet.

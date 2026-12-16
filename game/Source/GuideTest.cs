@@ -328,6 +328,7 @@ public partial class Valley
             case 480:
                 GD.Print("Ember test: eight crystal cave returns by door and map OK.");
                 Enter(0);GamepadButton(JoyButton.Y);GamepadButton(JoyButton.RightShoulder);
+                GamepadButton(JoyButton.LeftStick);
                 for(int i=0;i<57;i++){zenAge+=.05f;UpdatePose(.05f);Camera(.05f);}
                 break;
             case 486:
@@ -337,7 +338,12 @@ public partial class Valley
             case 491:
                 Shot("breath-out");language=2;GamepadButton(JoyButton.RightStick);break;
             case 497:
-                Shot("breath-info");GamepadButton(JoyButton.B);GamepadButton(JoyButton.Y);
+                Shot("breath-info");GamepadButton(JoyButton.B);GamepadButton(JoyButton.A);
+                break;
+            case 500:
+                Shot("breath-pause");
+                RequireProfile(BreathPaused&&strings.StreamPaused,"pause exercise and rest music");
+                GamepadButton(JoyButton.A);GamepadButton(JoyButton.Y);
                 language=0;usingGamepad=false;
                 CheckPassages();
                 break;
@@ -366,7 +372,23 @@ public partial class Valley
             case 581:
                 Shot("robin-guide");
                 CheckTrails();
-                Finish();break;
+                Enter(0);Command(Key.X);Command(Key.F);Command(Key.H);
+                break;
+            case >=582 and <=609:
+                // Render each translation of each rhythm. Leave two draws
+                // between switching tabs and capturing the viewport.
+                int n=(guideFrame-582)/3;
+                if(n==9){
+                    GD.Print("Ember test: nine exercise screens in NL, EN and FR OK.");
+                    Command(Key.H);Command(Key.X);Finish();break;
+                }
+                if((guideFrame-582)%3==0){
+                    language=n/3;usingGamepad=language==1;
+                    var center=hud.Size*.5f;
+                    ClickHud(center+new Vector2(308*(n%3-1),-170));
+                    RequireProfile(BreathInfo&&CurrentBreath==Patterns[n%3],"pick breath by mouse");
+                }else if((guideFrame-582)%3==2)Shot($"exercise-{language}-{pattern}");
+                break;
         }
     }
 
@@ -394,27 +416,71 @@ public partial class Valley
             RequireProfile(Inhaling&&Expansion==0&&!BreathInfo,"no hold");
             GamepadButton(JoyButton.LeftShoulder);
         }
-        GamepadButton(JoyButton.LeftStick);AdvanceBreath(59);
-        RequireProfile(GuidedBreath&&ExerciseMinutes==1,"one minute");
-        AdvanceBreath(1);RequireProfile(!GuidedBreath&&zen,"finish seated");
-        Command(Key.F);Command(Key.C);AdvanceBreath(299);
-        RequireProfile(GuidedBreath&&ExerciseMinutes==5,"five minutes");
+        AdvanceBreath(6.5f);
+        float wave=Expansion;
+        GamepadButton(JoyButton.LeftStick);
+        RequireProfile(SecondsLeft==60&&ExerciseProgress==0&&wave==Expansion&&!Inhaling,"start timer mid-exhale");
+        GamepadButton(JoyButton.A);AdvanceBreath(13);
+        RequireProfile(zen&&BreathPaused&&SecondsLeft==60&&wave==Expansion,"pause freezes phase");
+        GamepadButton(JoyButton.RightStick);GamepadButton(JoyButton.DpadLeft);
+        RequireProfile(CurrentBreath==Patterns[^1]&&BreathInfo,"previous rhythm wraps");
+        GamepadButton(JoyButton.DpadRight);Command(Key.Right);Command(Key.Left);
+        RequireProfile(CurrentBreath==Patterns[0],"controller and keyboard selection");
+        GamepadButton(JoyButton.B);AdvanceBreath(10);
+        RequireProfile(BreathPaused&&!BreathInfo&&SecondsLeft==60&&PhaseTime==0,"help keeps pause");
+        Command(Key.Space);AdvanceBreath(11);Command(Key.E);
+        RequireProfile(!BreathPaused&&SecondsLeft==49&&CurrentBreath==Patterns[1],"changing rhythm keeps timer");
+        AdvanceBreath(48);
+        RequireProfile(GuidedBreath&&ExerciseMinutes==1&&SecondsLeft==1,"one minute");
+        AdvanceBreath(1);RequireProfile(!GuidedBreath&&zen&&BreathFinished,"finish seated");
+        Command(Key.F);AdvanceBreath(3);Command(Key.C);AdvanceBreath(299);
+        RequireProfile(GuidedBreath&&ExerciseMinutes==5&&SecondsLeft==1&&!BreathFinished,"five minutes");
         AdvanceBreath(1);Command(Key.X);
         RequireProfile(!zen&&!GuidedBreath&&!BreathInfo&&ExerciseMinutes==0,"reset breathing");
+        Command(Key.X);Command(Key.F);Command(Key.C);Command(Key.C);Command(Key.C);
+        AdvanceBreath(360);RequireProfile(GuidedBreath&&ExerciseMinutes==0,"untimed after timer");
+        Command(Key.Space);Command(Key.H);GamepadButton(JoyButton.Y);
+        RequireProfile(!zen&&!PauseGuidance&&!GuidedBreath,"stand from paused help");
         padMove=Vector2.One;usingGamepad=triggerHeld=running=padSprint=true;
         ReleasePad();
         RequireProfile(!running&&!triggerHeld&&!padSprint&&padMove==Vector2.Zero,"release controller");
         usingGamepad=false;
         GD.Print("Ember test: direct breathing, three patterns, timer, pause, release controller OK.");
+        GD.Print("Ember test: full timers, pause, resume and exercise selection OK.");
+    }
+    private void WalkPassage(){
+        // Walk towards the point just ahead on the actual gold ribbon.
+        // Use the ordinary movement and collision code, including the stones.
+        const float dt=.05f;
+        Vector2 end=Passage;
+        if(pin!=5||Waypoint!=end)TrackBelow(5);
+        RequireProfile(Tracking&&Waypoint==end,"passage marked for walk");
+        for(int i=0;i<650;i++){
+            var delta=end-location;
+            if(delta.Length()<2.4f)break;
+            if(!Tracking)Command(Key.F);
+            RequireProfile(Tracking&&Waypoint==end,"renew passage scent "+world);
+            var next=ScentPoint(end,delta.Normalized().Orthogonal(),1.4f/delta.Length());
+            tick+=dt;AdvanceTimers(dt);
+            yaw=MathF.Atan2(location.X-next.X,location.Y-next.Y);orbit=1;
+            MoveInput(dt,key=>key==Key.Up);
+            RequireProfile(Height(location.X,location.Y)>.05f,"dry walk to passage "+world);
+        }
+        for(int i=0;i<4;i++)MoveInput(dt,_=>false);
+        RequireProfile(location.DistanceTo(end)<2.7f,$"walk to passage {world} at {location} towards {end}");
+        RequireProfile(EchoChamber&&!SongComplete?InChoir:DoorPrompt==PassageName,"destination reached on foot");
     }
     private void CrossAndCheck(){
-        int next=otherIsland,bits=memories;
-        SetDoorPose(FarGate+Vector2.Down,0);
-        RequireProfile(AtPassage&&DoorPrompt==PassageName,"marked passage");
+        int next=otherIsland,bits=memories,notesBefore=NoteCount;
+        var sound=deepMusic;
+        if(!AtPassage)WalkPassage();
+        RequireProfile(AtPassage&&DoorPrompt.Contains(Tr(Regions[next])),"marked passage");
         GamepadButton(JoyButton.X);
         for(int i=0;i<14;i++)CaveStep(.1f);
         RequireProfile(world==next&&!Underground&&land.Visible&&Height(location.X,location.Y)>.05f&&
-            !Tracking&&memories==bits&&passageView==null&&wonderMaterial==null&&deepMusic==null,"dry crossing "+next);
+            !Tracking&&memories==bits&&NoteCount==notesBefore&&passageView==null&&passageSun==null&&
+            wonderMaterial==null&&deepMusic==null&&sound is {Playing:false}&&drips==null&&trickle==null&&
+            cam.Environment==null&&actor.GetParent()==land&&voice.Bus==SfxBus,"dry crossing "+next);
     }
     private void CheckPassages(){
         foreach(int island in new[]{0,2,4,1,3}){
@@ -425,8 +491,10 @@ public partial class Valley
             Command(Key.H);RequireProfile(Slot==0,"no sixth card");Command(Key.M);
             Command(Key.Up);GamepadButton(JoyButton.A);
             RequireProfile(Tracking&&Waypoint==Passage,"scent to passage");
+            WalkPassage();
             Command(Key.M);Command(Key.Up);GamepadButton(JoyButton.RightStick);
             for(int i=0;i<9;i++)CaveStep(.1f);
+            RequireProfile(island==3?InChoir:AtPassage,"quick travel to same passage");
             if(island==3)break;
             if(island==1){
                 Command(Key.E);for(int i=0;i<14;i++)CaveStep(.1f);
@@ -435,6 +503,7 @@ public partial class Valley
             CrossAndCheck();
         }
         RequireProfile(InChoir&&!SongComplete,"walk down to bells");
+        GD.Print("Ember test: follow scent on foot and quick travel to five passages OK.");
         GD.Print("Ember test: 640 cave plans, six map rows, five routes and dry island arrivals OK.");
     }
     private void CheckVariants(){

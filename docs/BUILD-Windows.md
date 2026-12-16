@@ -79,6 +79,8 @@ Na een geslaagde test opent Verkenner een nieuwe map onder `%TEMP%` met een naam
 
 De laatste stap van `Ember-Test.cmd` controleert ook het roodborstje, de route door beide deuren van de mijn en het antwoord op een eigen melodie. Vergelijk `robin-offer.png`, `robin-guide.png`, `choir.png` en `open-pass.png` in de testmap. Speel met echte audio twee keer dezelfde steen en nog twee andere. Roep en controleer of je de vier tonen in de juiste volgorde hoort.
 
+Vanaf ontwikkelbuild 1015 volgt de proef het geurspoor naar de uitgangen ook lopend. Zoek in `read.log` naar `restart at Moon Lake OK`. Bekijk `breath-in.png`, `breath-out.png` en `breath-pause.png`. De negen beelden `exercise-0-0.png` tot en met `exercise-2-2.png` tonen de drie oefeningen in het Nederlands, Engels en Frans. Test de pauzeknop daarna met een fysieke controller tijdens een uitademing.
+
 Vanuit de bronmap kun je het rapport met `node tools/benchmark-report.mjs --current --standard "pad-naar-testmap"` controleren. Gebruik `--supersample` in plaats van `--standard` voor de extra proef met 150%. Geef meerdere mappen mee om de resultaten onder elkaar te zien. Laat `--current` weg voor de vergelijking met een oudere build.
 
 ## Checklist op de doelmachine

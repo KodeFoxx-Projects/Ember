@@ -109,7 +109,10 @@ public partial class Valley : Node3D
         if(file.GetValue("settings","fullscreen",false).AsBool())FullscreenMode(true);
     }
     private void Save(){
-        if(!capturing&&!Intro)JournalConfig().Save("user://journal.cfg");
+        if(Intro||capturing&&profileTest!="--write-profile")return;
+        using var file=JournalConfig();
+        var result=file.Save(capturing?TestProfile:"user://journal.cfg");
+        if(capturing)RequireProfile(result==Error.Ok,"write isolated journal");
     }
     private ConfigFile JournalConfig(){
         var file=new ConfigFile();file.SetValue("fox","memories",demo?beforeDemo.Memories:memories);
@@ -173,7 +176,8 @@ public partial class Valley : Node3D
         if(BreathInfo&&!settings){
             if(key is Key.H or Key.Escape or Key.Enter)BreathInfo=false;
             else if(key==Key.U&&!capturing)OS.ShellOpen(CurrentBreath.Url);
-            else if(key==Key.E)NextBreath();
+            else if(key is Key.E or Key.Right)SelectBreath(pattern+1);
+            else if(key==Key.Left)SelectBreath(pattern-1);
             else if(key is Key.Space or Key.X)Sit(false);
             return;
         }
@@ -181,8 +185,8 @@ public partial class Valley : Node3D
         if(!zen&&!photo&&(Reading||key==Key.H)){GuideKey(key);return;}
         if(!journal&&key==Key.R&&!Underground){ChangeForecast(1);Save();return;}
         if(zen){
-            if(key is Key.X or Key.Escape or Key.Space){Sit(false);return;}
             if(BreathCommand(key))return;
+            if(key is Key.X or Key.Escape or Key.Space){Sit(false);return;}
             if(key==Key.Z){CycleMeditation();return;}
             if(key==Key.T){Talk();return;}
             if(key is Key.M or Key.Tab)Sit(false);else return;
@@ -264,7 +268,7 @@ public partial class Valley : Node3D
         if(reel)dt=1f/25;
         PollGamepad(dt);
         if(!settings&&choosing)ShowFox(dt);
-        else if(!settings&&!journal&&!BreathInfo){
+        else if(!settings&&!journal&&!PauseGuidance){
             if(!photo){
                 tick+=dt;
                 AdvanceTimers(dt);

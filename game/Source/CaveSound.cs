@@ -81,7 +81,7 @@ public partial class Valley
     }
     private void MixCave(float dt,float ambient){
         if(drips==null)return;
-        bool paused=journal||settings||photo;
+        bool paused=journal||settings||photo||PauseGuidance;
         float gain=ambient-(paused?13:zen?4:0);
         if(EchoChamber){
             foreach(var bell in bellVoices){

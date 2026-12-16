@@ -2,6 +2,26 @@
 
 [Ontwikkelbord](BOARD.md) · [Oorspronkelijke overdracht](OPTIMIZATION-HANDOVER.md) · [Windows](BUILD-Windows.md) · [macOS](BUILD-macOS.md)
 
+## 16 december 2026 · Windows · ontwikkelbuild 20261216-1015
+
+### Samen ademen
+
+In 0929 nam de timer bij het kiezen van een duur de verstreken tijd van de lopende ademhaling over. Wie na 6,5 seconden één minuut koos, kreeg nog 53,5 seconden. `Breathing.cs` houdt de oefentijd en de fase nu apart bij. Een andere duur begint op nul en laat de huidige beweging doorgaan. Een ander ritme begint met inademen en behoudt de resterende tijd. **Spatie** of **A** zet de begeleiding en de twee rustsporen stil. De uitleg kan open en dicht terwijl de eigen pauze blijft staan.
+
+De [drie bronverwijzingen](MANUAL.md#samen-ademen) en de [achtergrond over getuite lippen](https://en.wikipedia.org/wiki/Pursed-lip_breathing) zijn opnieuw nagekeken voor [#19](https://github.com/KodeFoxx-Projects/Ember/issues/19). De [NHS](https://www.nhs.uk/mental-health/self-help/guides-tools-and-activities/breathing-exercises-for-stress/) beschrijft tellen tot vijf als dat prettig is. Eén seconde per tel is een keuze in Ember. [CHFT](https://www.cht.nhs.uk/services/clinical-services/oncology/information-and-support/prehabilitation/breathlessness-and-relaxation) noemt 4 en 6 seconden. [Cleveland Clinic](https://my.clevelandclinic.org/health/treatments/9443-pursed-lip-breathing) beschrijft 2 seconden in en 4 of meer uit. De game gebruikt 2 en 4. De uitleg en de animatie zijn lokaal beschikbaar. Ember registreert geen ademhaling.
+
+De Windows-proef kiest de duur tijdens een uitademing, pauzeert, wisselt van tabblad, sluit de uitleg en hervat. Er zijn negen beelden van de uitleg gemaakt en bekeken. De besturing op een fysieke controller en het comfort bij vrij spelen blijven bij [#14](https://github.com/KodeFoxx-Projects/Ember/issues/14).
+
+### Van Bloesemdal naar het Maanmeer
+
+De proef voor [#16](https://github.com/KodeFoxx-Projects/Ember/issues/16) stuurt de vos met de gewone bewegingscode naar een punt op het getekende geurspoor. De vijf routes lopen door de botsingscontrole. De proef controleert ook snelreizen, de aangekondigde bestemming, de mijn, de bodem bij aankomst en het opruimen van licht, camera en geluid.
+
+Het eerste profielproces lost het raadsel op en vertrekt via de boog. Het gebruikt de gewone automatische opslag met een apart proefbestand. Het tweede proces controleert de voskeuze, het eiland, de naam, taal, herinneringen en veldkaarten. Draai op de Mac met de uitgepakte app zowel `bash tools/preview.sh --guide-test` als `node tools/profile-test.mjs` volgens de [Mac-gids](BUILD-macOS.md). Luister apart of de klanken van de grot verdwijnen bij aankomst.
+
+### Meting in de uitgepakte Windows-app
+
+De build compileerde zonder fouten of waarschuwingen. De profielen van beide processen kwamen overeen en alle 30 portretten hadden een verschillende controlesom. Bij 1920 × 1061 met Vulkan op de RTX 4080 lag het gemiddelde van de vijf werelden op 60,00 fps bij 100%. De lage meting in Koperwoud was 58,82 fps. Het schaaladvies was 100%. De drie metingen in [#20](https://github.com/KodeFoxx-Projects/Ember/issues/20) betreffen verschillende builds. De adviesregel bleef gelijk. De webproef controleerde alle vijf werelden en 398 drietalige teksten.
+
 ## 16 december 2026 · Windows · ontwikkelbuild 20261216-0929
 
 De [speelanalyse](../BIBLE.md#vervolg-van-de-speelanalyse--0929) onderzoekt twee keuzes na een ontdekking. In [#21](https://github.com/KodeFoxx-Projects/Ember/issues/21) draait het om de omweg met het roodborstje. In [#22](https://github.com/KodeFoxx-Projects/Ember/issues/22) gaat het om een eigen melodie na de puzzel. Houd spontane spelersreacties apart van de controles met gesimuleerde invoer.

@@ -97,7 +97,7 @@ public partial class Valley
     }
     private void MixRest(float dt,float song){
         // Both tracks and the shot clock wait together while inspecting the journal or settings.
-        bool paused=LiveRest&&(settings||journal||photo||BreathInfo);
+        bool paused=LiveRest&&(settings||journal||photo||PauseGuidance);
         if(strings.StreamPaused!=paused)strings.StreamPaused=paused;
         if(restAccent.StreamPaused!=paused)restAccent.StreamPaused=paused;
         if(song<=-80)strings.VolumeDb=restAccent.VolumeDb=-80;

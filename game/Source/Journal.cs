@@ -29,7 +29,7 @@ public partial class Valley
         // Godot retains the letterbox drawing. Redraw it once as the overlay
         // fades, and immediately on hover, resizing, settings or movement.
         bool padChanged=lastHudPad!=usingGamepad;lastHudPad=usingGamepad;
-        bool still=!padChanged&&visible&&zen&&!GuidedBreath&&!demo&&!settings&&!journal&&crossing<=0&&zenAge>=4.2f&&MeditationLabel<=0&&hud.GetLocalMousePosition().Y>=98;
+        bool still=!padChanged&&visible&&zen&&!GuidedBreath&&!demo&&!settings&&!journal&&crossing<=0&&zenAge>=4.2f&&MeditationLabel<=0&&!hud.ShowRestControls;
         if(visible&&!(still&&quietFrame))hud.QueueRedraw();
         quietFrame=still;
     }
@@ -174,18 +174,26 @@ public partial class Hud : Control
             Panel(166,y-5,1+1.3f*amount,10,(i==0?Game.Hungry:Game.Tired)?new Color("ff9968"):i==0?Gold:new Color("a6e2bf"),5);
         }
     }
+    internal bool ShowRestControls{
+        get{
+            var p=GetLocalMousePosition();
+            return (p.Y<98||p.Y>Size.Y-90)&&new Rect2(Vector2.Zero,Size).HasPoint(p);
+        }
+    }
     private void Cinema(){
-        float t=Game.zenAge,k=Min(1,t/1.6f);
+        float t=Game.zenAge,k=Game.GuidedBreath?1:Min(1,t/1.6f);
         DrawRect(new Rect2(0,0,w,h*.068f*k),new Color("071214"));
         DrawRect(new Rect2(0,h*(1-.068f*k),w,h*.068f*k),new Color("071214"));
         if(Game.GuidedBreath){BreathingHud();return;}
-        if(Game.MeditationLabel>0||GetLocalMousePosition().Y<98){
+        if(Game.BreathFinished&&Game.MeditationLabel>0)
+            Text("Oefening afgerond",cx,42,26,Gold,true,true);
+        if(Game.MeditationLabel>0||ShowRestControls){
             int index=Game.MeditationIndex;
-            ControlBadge("F",PadGlyph.RB,"Samen ademen",cx-455,h-27);
-            if(Game.Unlocked>0)ControlBadge("Z",PadGlyph.DPadUD,Game.MeditationTitle(index),cx-193,h-27);
-            Text(Game.Unlocked>0?Game.MeditationHint(index):"Zoek een stapel stenen.",cx+36,h-27,17,Dim);
+            ControlBadge("F",PadGlyph.RB,"Samen ademen",cx-410,h-27);
+            if(Game.Unlocked>0)ControlBadge("Z",PadGlyph.DPadUD,Game.MeditationTitle(index),cx-168,h-27);
+            Text(Game.MeditationHint(index),cx+55,h-27,17,Dim);
         }
-        if(t<4.2f||GetLocalMousePosition().Y<98){
+        if(t<4.2f||ShowRestControls){
             Text(Game.worldName,55,48,30,Paper,false,true);
             if(Game.usingGamepad)ControlBadge("X",PadGlyph.Y,"Verder",w-205,h-27);
             else Text("X    Verder",w-159,h-27,20,Paper,true);
@@ -203,8 +211,8 @@ public partial class Hud : Control
         if(AboutClick(p)||MenuClick(p))return true;
         if(Game.zen){
             if(p.Y>h-90&&p.X>w-299)Game.Command(Key.X);
-            else if(p.Y>h-80&&p.X>=cx-469&&p.X<cx-203)Game.Command(Key.F);
-            else if(p.Y>h-80&&p.X>=cx-203&&p.X<cx+360)Game.Command(Key.Z);
+            else if(p.Y>h-80&&p.X>=cx-424&&p.X<cx-181)Game.Command(Key.F);
+            else if(Game.Unlocked>0&&p.Y>h-80&&p.X>=cx-181&&p.X<cx+360)Game.Command(Key.Z);
             return true;
         }
         if(!Game.journal){

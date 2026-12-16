@@ -104,6 +104,13 @@ public partial class Valley
         guide.Visible=!choosing&&Tracking&&!zen;
         if(guide.Visible)ScentPath();
     }
+    // Sample the same path for the ribbon, pillars and walking test.
+    private Vector2 ScentPoint(Vector2 end,Vector2 side,float f){
+        var v=location.Lerp(end,f)+side*(.42f*Sin(f*15+tick*.81f)*Sin(PI*f));
+        if(!Underground)return v;
+        v.X+=TunnelX(v.Y)-Smooth(TunnelX(location.Y),TunnelX(end.Y),f);
+        return Confine(v,1.3f);
+    }
     private void ScentPath(){
         var end=Waypoint;
         var side=(end-location).Normalized().Orthogonal();
@@ -112,11 +119,7 @@ public partial class Valley
         streamer.SetShaderParameter(DarknessParam,Nightfall);
         pillar.SetShaderParameter(AmountParam,strength);
         Vector3 PathAt(float f){
-            var v=location.Lerp(end,f)+side*(.42f*Sin(f*15+tick*.81f)*Sin(PI*f));
-            if(Underground){
-                v.X+=TunnelX(v.Y)-Smooth(TunnelX(location.Y),TunnelX(end.Y),f);
-                v=Confine(v,1.3f);
-            }
+            var v=ScentPoint(end,side,f);
             return XZ(v,Max(0,Height(v.X,v.Y))+.51f+.114f*Sin(19*f-tick*1.2f));
         }
         pathLight.ClearSurfaces();

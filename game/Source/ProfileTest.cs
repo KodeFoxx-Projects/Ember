@@ -34,8 +34,16 @@ public partial class Valley
             hungerOn=false;staminaOn=true;
             Adjust(4,-1);
             RequireProfile(quality==SuperQuality&&GetViewport().Scaling3DScale==1.5f,"select 150%");
-            using var file=JournalConfig();
-            RequireProfile(file.Save(TestProfile)==Error.Ok,"write");
+            // Use the real autosave at the far arch. A manual write here
+            // would mask a missing save on arrival at the next island.
+            Enter(3);VisitDoor();
+            for(int j=0;j<motif.Length;j++){
+                SetDoorPose(BellSite(motif[j])+Vector2.Down,0);
+                Command(Key.E);
+            }
+            RequireProfile(SongComplete&&echoStep==0,"leave while mountain answers");
+            CrossAndCheck();
+            RequireProfile(world==2&&echoStep<0&&cam.Environment==null,"arrival at Moon Lake");
             GD.Print($"Ember profile: {Build} {string.Join(",",openings)} {musicPhrase}");
             Finish();return;
         }
@@ -56,7 +64,12 @@ public partial class Valley
             GD.Print("Ember test: four hunger and stamina profiles across a restart OK.");
             int prior=musicPhrase;
             var excluded=(Moment[])openings.Clone();
-            LeaveDen(true);Command(Key.X);
+            RequireProfile(choosing&&world==2&&preview==fox,"restored island at fox selection");
+            LeaveDen(true);
+            RequireProfile(world==2&&!Underground&&!Tracking&&land.Visible&&Height(location.X,location.Y)>.05f,
+                "dry start on the destination island");
+            GD.Print("Ember test: cave crossing, autosave and restart at Moon Lake OK.");
+            Enter(0);Command(Key.X);
             RequireProfile(LiveRest&&Array.IndexOf(excluded,take.Kind)<0&&musicPhrase!=prior,"first scene after restart");
             Command(Key.X);
             ValidateLongRest();

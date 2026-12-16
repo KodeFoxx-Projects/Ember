@@ -27,6 +27,7 @@ function launch(mode){
  assert(new Set(openings).size===3&&!openings.includes('None'));
  if(mode==='read'){
   assert.match(log,/four hunger and stamina profiles across a restart OK/);
+  assert.match(log,/cave crossing, autosave and restart at Moon Lake OK/);
   assert.match(log,/live paw washing, sleep, butterfly on nose and robin on head OK/);
   assert.match(log,/fresh process and 30 portraits OK/);
  }

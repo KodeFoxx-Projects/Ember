@@ -6,7 +6,7 @@
 
 ## Stand van 0.4
 
-### Ontwikkelbuild 20261216-0929
+### Ontwikkelbuild 20261216-1015
 
 De functies staan in de desktopcode. De volgende punten blijven open voor een vrije speelproef of een controle op echte hardware.
 
@@ -15,12 +15,17 @@ De functies staan in de desktopcode. De volgende punten blijven open voor een vr
 | [#13 · Is het leuk om te verkennen?](https://github.com/KodeFoxx-Projects/Ember/issues/13) | [Vijf minuten spelen](../BIBLE.md). Noteer de eerste verrassing en waar iemand vrijwillig terugkeert. |
 | [#21 · Een nieuw spoor](https://github.com/KodeFoxx-Projects/Ember/issues/21) | Merkt iemand de uitnodiging van het roodborstje op en kiest die speler zelf voor de omweg? Probeer na de vijfde herinnering nog eens te ruiken. |
 | [#22 · Jouw melodie](https://github.com/KodeFoxx-Projects/Ember/issues/22) | Blijft de speler na het opengaan van de boog uit zichzelf nog even spelen? Luister naar de echo met twee dezelfde tonen en let op de lichtjes zonder geluid. |
-| [#14 · Samen ademen](https://github.com/KodeFoxx-Projects/Ember/issues/14) en [#19 · Oefeningen en uitleg](https://github.com/KodeFoxx-Projects/Ember/issues/19) | Probeer de lichtbloem zonder geluid. Controleer het ritme, de leesbaarheid en het pauzeren bij de uitleg. |
+| [#14 · Samen ademen](https://github.com/KodeFoxx-Projects/Ember/issues/14) | Probeer de lichtbloem zonder geluid en met een fysieke Xbox-controller op Windows en Mac. Controleer de overgang van vrij zitten naar de begeleiding en weer terug. Test **A** om te pauzeren, **R3** om te lezen en **B** om de uitleg te sluiten. |
 | [#15 · Herkenbare grotten](https://github.com/KodeFoxx-Projects/Ember/issues/15) | Vergelijk drie bezoeken per grot op Windows en Metal. Let op wat een roep verandert. |
-| [#16 · Doorgangen](https://github.com/KodeFoxx-Projects/Ember/issues/16) en [#17 · Klankkamer](https://github.com/KodeFoxx-Projects/Ember/issues/17) | Test de uitgang zonder snelreizen en de klankstenen zonder geluid. Controleer vervolgens het geluid na een eilandwissel. |
+| [#16 · Doorgangen](https://github.com/KodeFoxx-Projects/Ember/issues/16) en [#17 · Klankkamer](https://github.com/KodeFoxx-Projects/Ember/issues/17) | Loop op de Mac zonder snelreizen naar de boog. Luister bij de eilandwissel en start de app opnieuw. Controleer bij de voskeuze of je verder kunt op het Maanmeer. |
 | [#18 · Sneeuw](https://github.com/KodeFoxx-Projects/Ember/issues/18) | Vergelijk de vlok op de neus en een sneeuwbui op Metal en Vulkan. |
 | [#20 · Schaaladvies op RTX 4080](https://github.com/KodeFoxx-Projects/Ember/issues/20) | Herhaal de meting in Koperwoud met dezelfde verversingssnelheid en vergelijk het advies met vrij spelen. |
 | [#7 · Xbox op Mac](https://github.com/KodeFoxx-Projects/Ember/issues/7#issuecomment-7763313133) | Volg de [koppelstappen voor de MacBook](BUILD-macOS.md#xbox-op-een-macbook) en test de bediening met geluid en trilling. |
+
+### Gecontroleerd in 1015
+
+- [#19 · Oefeningen en uitleg](https://github.com/KodeFoxx-Projects/Ember/issues/19) · De drie ritmes en de [bronnen](MANUAL.md#samen-ademen) zijn nagekeken. De Windows-proef toont alle negen combinaties van taal en oefening. De timer loopt onafhankelijk van het gekozen ritme en wacht tijdens pauze en uitleg.
+- [#16 · Doorgangen](https://github.com/KodeFoxx-Projects/Ember/issues/16) · De Windows-proef volgt de geur lopend op alle vijf routes en controleert ook snelreizen. Een tweede proces leest de automatische opslag van de oversteek van Bloesemdal naar het Maanmeer.
 
 ### Uitgebrachte bèta’s
 

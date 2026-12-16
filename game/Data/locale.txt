@@ -295,6 +295,10 @@ Wissen|Erase|Effacer
 Vrije rust|Free rest|Repos libre
 Ademlicht|Breath of light|Souffle de lumière
 Samen ademen|Breathe together|Respirer ensemble
+Hervatten|Resume|Reprendre
+Opstaan|Stand up|Se lever
+Adem op je eigen tempo.|Breathe at your own pace.|Respire à ton rythme.
+Oefening afgerond|Exercise complete|Exercice terminé
 Adem in|Breathe in|Inspire
 Adem uit|Breathe out|Expire
 Oefening|Exercise|Exercice

@@ -61,8 +61,8 @@ public partial class Valley
         var next=(Meditation)NextMeditation(MeditationIndex,MeditationMask());
         ChangeMeditation(next);
     }
-    private void ChangeMeditation(Meditation next){
-        SetBreathing(next==Meditation.Breath);
+    private void ChangeMeditation(Meditation next,bool guided=false){
+        SetBreathing(guided||next==Meditation.Breath);
         if(next==meditation)return;
         Array.Copy(meditationMix,meditationFrom,meditationMix.Length);
         meditation=next;

@@ -188,6 +188,7 @@ public partial class Valley
             if(BreathInfo){
                 Command(btn switch{
                     JoyButton.A=>Key.U,JoyButton.LeftShoulder=>Key.E,JoyButton.Y=>Key.X,
+                    JoyButton.DpadLeft=>Key.Left,JoyButton.DpadRight=>Key.Right,
                     JoyButton.RightStick or JoyButton.B or JoyButton.Back=>Key.H,_=>Key.None});
                 return;
             }
@@ -198,7 +199,8 @@ public partial class Valley
                 case JoyButton.RightStick:Command(Key.H);break;
                 case JoyButton.DpadUp:case JoyButton.DpadDown:Command(Key.Z);break;
                 case JoyButton.DpadRight:Command(Key.R);break;
-                case JoyButton.Y:case JoyButton.B:case JoyButton.A:Command(Key.X);break;
+                case JoyButton.A:Command(GuidedBreath?Key.Space:Key.X);break;
+                case JoyButton.Y:case JoyButton.B:Command(Key.X);break;
                 case JoyButton.X:Command(Key.T);break;
                 case JoyButton.Back:Command(Key.M);break;
                 case JoyButton.Start:Command(Key.O);break;
@@ -250,7 +252,7 @@ public partial class Valley
             triggerHeld=true;
         }else if(rt<.2f)triggerHeld=false;
 
-        if(Naming||BreathInfo)return;
+        if(Naming||BreathInfo||BreathPaused&&!settings)return;
 
         bool inMenu=settings||journal||choosing||report||about;
         if(inMenu){

@@ -64,3 +64,9 @@ Gebruik eerst de gewone vijf minuten. Vraag pas daarna wat de speler bij een twe
 Begin voor [#22](https://github.com/KodeFoxx-Projects/Ember/issues/22) bij de klankkamer. Laat de speler zelf kiezen wat er na de vierde toon gebeurt. Noteer of die meteen vertrekt, nog een steen aanraakt of de grot laat antwoorden. Vergelijk met een ronde zonder geluid. Een directe keuze voor de uitgang is ook geldig. Vraag wat de doorslag gaf.
 
 De stille Windows-proef controleert welke reacties mogelijk zijn. Alleen de vrije proef kan laten zien of iemand ze uit zichzelf ontdekt en wil herhalen.
+
+## Samen ademen · 1015
+
+Bij rustig zitten moet je even kunnen wegkijken zonder je plek kwijt te raken. De oefening heeft nu een eigen pauzeknop. De duur en het ritme lopen op afzonderlijke klokken. Zo kun je halverwege een uitademing een minuut kiezen of een ander ritme proberen zonder tijd te verliezen.
+
+Laat de speler eerst zelf vanaf het zitten een oefening starten. Vraag daarna even te pauzeren, een ander ritme te bekijken en verder te gaan. Noteer in [#14](https://github.com/KodeFoxx-Projects/Ember/issues/14) wanneer de speler naar de vos, de lichtbloem of de tekst keek. Vraag welke aanwijzing gemist zou worden als die verdween.
