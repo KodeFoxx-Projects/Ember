@@ -162,8 +162,9 @@ public partial class Valley
                 root.AddChild(new OmniLight3D{Position=mark+new Vector3(0,2.1f,.22f),LightColor=hue,
                     LightEnergy=1.36f,OmniRange=4.8f,OmniAttenuation=1.14f,LightVolumetricFogEnergy=.21f});
             }else{
-                ChamberFind(root,shell,ice,mark,i);
-                CaveGem(root,mark,hue,i);
+                var pedestal=world==2&&i==1?GroundAt(IceFan,0):mark;
+                ChamberFind(root,shell,ice,pedestal,i);
+                CaveGem(root,pedestal,hue,i);
             }
         }
         for(int i=0;!Foundry&&i<14;i++){

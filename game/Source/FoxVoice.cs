@@ -27,7 +27,7 @@ public partial class Valley
         bool call=mood=="call";
         int phrase=0;
         if(call){
-            if(!capturing||guideTest){
+            if(!capturing||guideTest||walkTest){
                 Span<int> choices=stackalloc int[Calls.Length];
                 int n=0;
                 for(int i=0;i<Calls.Length;i++)if(i!=lastPhrase&&i!=priorPhrase)choices[n++]=i;

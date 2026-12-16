@@ -2,7 +2,7 @@
 
 [Startpagina](../README.md) · [Downloads](https://github.com/KodeFoxx-Projects/Ember/releases/tag/v0.4-beta.20261215-1416) · [Bediening](#bediening) · [Benchmark](#benchmark)
 
-Deze handleiding beschrijft **Ember 0.4 · ontwikkelbuild 20261216-1015**. Speel je de [bèta van 1416](https://github.com/KodeFoxx-Projects/Ember/blob/v0.4-beta.20261215-1416/docs/MANUAL.md), dan ontbreken de nieuwe doorgangen, de klankkamer en de directe ademknop nog. Bekijk alle [105 kaarten in 21 hoofdstukken](VELDGIDS.md) met hun bronnen.
+Deze handleiding beschrijft **Ember 0.4 · kandidaat 20261216-1050**. Speel je de [bèta van 1416](https://github.com/KodeFoxx-Projects/Ember/blob/v0.4-beta.20261215-1416/docs/MANUAL.md), dan ontbreken de nieuwe doorgangen, de klankkamer en de directe ademknop nog. Bekijk alle [105 kaarten in 21 hoofdstukken](VELDGIDS.md) met hun bronnen.
 
 Je staat op een pad in de **Zonvallei**. Druk op **F** en volg het gouden geurspoor naar de bramen. Zodra de actie in beeld komt, druk je op **E**. Daarmee schrijf je de eerste herinnering in je dagboek. Je bepaalt zelf waar je daarna heen gaat. Er is geen tijdslimiet.
 
@@ -200,6 +200,8 @@ Kies op het startscherm een vos en zet **Demomodus** aan met de schakelaar of **
 Wil je weten welke beeldkwaliteit past bij je computer? Stel eerst het venster of volledig scherm in zoals je wilt spelen. Druk op het startscherm op **K** of klik op **Benchmark starten**. Je hoeft de demo niet aan te zetten.
 
 Ember speelt vijftien korte stukken van de demoroute af. De metingen gebruiken steeds een regenbui, onafhankelijk van je eigen weerkeuze. Elke wereld komt standaard aan bod op **100%, 83% en 67%** van de 3D-resolutie. Reken op anderhalve tot twee minuten. Laat het spel op de voorgrond staan. Verander je de venstergrootte, dan begint de meting opnieuw. Met **Esc** breek je de test af.
+
+Heb je op een Windows-pc met geïntegreerde graphics het advies 67% of 83% toegepast? Als je daarna **Automatisch** kiest, begint Ember op die schaal en kan de kwaliteit weer stijgen. Dit geldt zolang je het spel openhoudt en op de gemeten venstergrootte speelt.
 
 Heb je een krachtige videokaart? Kies met **O → Beeld → Beeldkwaliteit** de stand **150% · SSAA**. Ember tekent dan 2,25 keer zoveel pixels en verkleint het beeld om fijne randen in gras en vacht gladder te maken. Dit kost extra videogeheugen. Druk met deze stand actief op het startscherm op **K** om **150%, 100% en 83%** te vergelijken. Bij haperingen kun je terug naar **Automatisch** en opnieuw meten.
 

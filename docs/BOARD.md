@@ -6,7 +6,9 @@
 
 ## Stand van 0.4
 
-### Ontwikkelbuild 20261216-1015
+### Releasekandidaat 20261216-1050
+
+Voor de Mac-test hoort bij deze kandidaat een [GitHub-concept](https://github.com/KodeFoxx-Projects/Ember/releases) met de twee desktopbestanden, de webversie en `SHA256SUMS.txt`. Gebruik de [Mac-proeven](BUILD-macOS.md#proeven-voor-de-04-kandidaat) op de uitgepakte app van deze build. Bewaar de ruwe meetgegevens buiten Git.
 
 De functies staan in de desktopcode. De volgende punten blijven open voor een vrije speelproef of een controle op echte hardware.
 
@@ -17,10 +19,16 @@ De functies staan in de desktopcode. De volgende punten blijven open voor een vr
 | [#22 · Jouw melodie](https://github.com/KodeFoxx-Projects/Ember/issues/22) | Blijft de speler na het opengaan van de boog uit zichzelf nog even spelen? Luister naar de echo met twee dezelfde tonen en let op de lichtjes zonder geluid. |
 | [#14 · Samen ademen](https://github.com/KodeFoxx-Projects/Ember/issues/14) | Probeer de lichtbloem zonder geluid en met een fysieke Xbox-controller op Windows en Mac. Controleer de overgang van vrij zitten naar de begeleiding en weer terug. Test **A** om te pauzeren, **R3** om te lezen en **B** om de uitleg te sluiten. |
 | [#15 · Herkenbare grotten](https://github.com/KodeFoxx-Projects/Ember/issues/15) | Vergelijk drie bezoeken per grot op Windows en Metal. Let op wat een roep verandert. |
-| [#16 · Doorgangen](https://github.com/KodeFoxx-Projects/Ember/issues/16) en [#17 · Klankkamer](https://github.com/KodeFoxx-Projects/Ember/issues/17) | Loop op de Mac zonder snelreizen naar de boog. Luister bij de eilandwissel en start de app opnieuw. Controleer bij de voskeuze of je verder kunt op het Maanmeer. |
+| [#7 · Doorgangen en klankkamer op Mac](https://github.com/KodeFoxx-Projects/Ember/issues/7) | Loop zonder snelreizen naar de boog. Luister bij de eilandwissel en start de app opnieuw. Controleer bij de voskeuze of je verder kunt op het Maanmeer. Zie ook [#16](https://github.com/KodeFoxx-Projects/Ember/issues/16) en [#17](https://github.com/KodeFoxx-Projects/Ember/issues/17). |
 | [#18 · Sneeuw](https://github.com/KodeFoxx-Projects/Ember/issues/18) | Vergelijk de vlok op de neus en een sneeuwbui op Metal en Vulkan. |
 | [#20 · Schaaladvies op RTX 4080](https://github.com/KodeFoxx-Projects/Ember/issues/20) | Herhaal de meting in Koperwoud met dezelfde verversingssnelheid en vergelijk het advies met vrij spelen. |
 | [#7 · Xbox op Mac](https://github.com/KodeFoxx-Projects/Ember/issues/7#issuecomment-7763313133) | Volg de [koppelstappen voor de MacBook](BUILD-macOS.md#xbox-op-een-macbook) en test de bediening met geluid en trilling. |
+
+### Gecontroleerd in 1050
+
+- [#3 · Geïntegreerde GPU](https://github.com/KodeFoxx-Projects/Ember/issues/3) · De Intel UHD 770 speelde vijf minuten met WASAPI. Na de correctie schakelde de stille controle van het advies 67% naar Automatisch op 67%. De vergelijkbare M1-proef staat open.
+- [#15 · Grotten](https://github.com/KodeFoxx-Projects/Ember/issues/15) en [#18 · Sneeuw](https://github.com/KodeFoxx-Projects/Ember/issues/18) · De 72 opnamen op Vulkan leverden een cameracorrectie op bij de eerste vondst in de ijsgrot. Zie de [meetgegevens en beperkingen](COMMS-DEV.md).
+- [#1 · Windows](https://github.com/KodeFoxx-Projects/Ember/issues/1) · De uitgepakte Windows-launcher startte tweemaal met een leeg zoekpad voor ontwikkeltools. Dertig unieke portretten en de automatische opslag op het Maanmeer zijn gecontroleerd. De schone pc en de luisterproef blijven open.
 
 ### Gecontroleerd in 1015
 
@@ -31,7 +39,7 @@ De functies staan in de desktopcode. De volgende punten blijven open voor een vr
 
 - [x] [#11 · Intro en pictogram](https://github.com/KodeFoxx-Projects/Ember/issues/11) · Op de M5 miste de eerste start van 1347 twee landschappen. De proef in 1416 controleert de vijf scènes na een gesimuleerde laadpauze, de drie manieren om over te slaan en het herstel van de spelerkeuzes. Het icoon van de actieve app is vergeleken met dat van Finder op 32, 128 en 256 pixels.
 - [x] [#12 · Grotten en ijs](https://github.com/KodeFoxx-Projects/Ember/issues/12) · Op Metal zijn de vijf ingangen bereikbaar via de kaart. Echo, pauzeren in fotomodus, twee watervallen, natte vacht, opdrogen, pootafdrukken en de overgang naar zwemmen zijn gecontroleerd. De kristalgrot is acht keer achter elkaar verlaten via de kaart en de deur. Elke keer keerde het aantal knooppunten terug naar 4.328.
-- [ ] Herhaal de [Windows-test voor 1416](BUILD-Windows.md#controle-op-windows-voor-1416) op een fysieke pc. De controles voor de M1, batterij, Developer ID, notarisatie, hardwarecontroller en de volledige luisterproef blijven open.
+- [ ] Herhaal de [Windows-test voor 1050](BUILD-Windows.md#controle-op-windows-voor-1050) op een pc zonder ontwikkeltools. De controles voor de M1, batterij, Developer ID, notarisatie, hardwarecontroller en de volledige luisterproef blijven open.
 
 - [x] [#6 · M5 op netvoeding](https://github.com/KodeFoxx-Projects/Ember/issues/6) · Beide [benchmarkreeksen van 1416](COMMS-DEV.md) adviseerden 100%. Op 1920 × 1152 gaven de standaardmetingen 59,58 fps op 100% en 60,00 fps op 83%.
 - [x] [#10 · Releaseworkflow](https://github.com/KodeFoxx-Projects/Ember/issues/10) · De beide taken gebruiken setup-node 7.2.0. Linux en macOS slaagden zonder waarschuwing over Node 20. De vier gedownloade bijlagen kwamen overeen met de SHA-256-waarden. De Windows-download doorliep de intro en de drie manieren om over te slaan.

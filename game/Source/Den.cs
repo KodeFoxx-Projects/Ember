@@ -206,6 +206,12 @@ public partial class Valley
     private readonly bool discrete=RenderingServer.GetVideoAdapterType()==RenderingDevice.DeviceType.DiscreteGpu;
     private struct AutoScale {
         private int fastWindows,ceiling;
+        private Vector2I advisedSize;
+        private int advisedScale;
+        // Only use an accepted benchmark for this session at the tested size.
+        internal void Remember(Vector2I size,int percent){
+            advisedSize=size;advisedScale=percent;
+        }
         // Keep the two FSR steps independent. A light frame at 83% does not
         // predict the cost of restoring indirect light and the full coat.
         private int nativeWait,mediumWait;
@@ -220,6 +226,7 @@ public partial class Valley
             ceiling=mac&&pixels>0
                 ?Math.Clamp((int)(Math.Sqrt(9_216_000d/pixels)*20)*5,100,150)
                 :discreteGpu&&pixels is >0 and <=4_096_000?150:100;
+            if(!mac&&!discreteGpu&&size==advisedSize&&advisedScale is 67 or 83)return advisedScale;
             return mac?100:ceiling;
         }
         internal int Next(int percent,float fps){
@@ -259,12 +266,13 @@ public partial class Valley
         frames=0;measured=0;
         measuredSize=GetWindow().Size;
         int initial=autoScale.Reset(measuredSize,OperatingSystem.IsMacOS(),discrete);
-        ApplyRenderScale(quality==AutoQuality&&(!capturing||visualTest)?initial/100f:QualityScales[quality]);
+        ApplyRenderScale(quality==AutoQuality&&(!capturing||visualTest||walkTest)?initial/100f:QualityScales[quality]);
     }
     private void Adapt(double delta){
-        if(benchmark||quality!=AutoQuality||capturing)return;
+        if(benchmark||quality!=AutoQuality||capturing&&!walkTest)return;
         var window=GetWindow();
-        if(journal||settings||photo||!window.HasFocus()){measured=0;frames=0;return;}
+        // The unattended walk keeps rendering and logs every frame without focus.
+        if(journal||settings||photo||!walkTest&&!window.HasFocus()){measured=0;frames=0;return;}
         if(measuredSize!=window.Size){
             measuredSize=window.Size;frames=0;measured=0;
             int initial=autoScale.Reset(measuredSize,OperatingSystem.IsMacOS(),discrete);

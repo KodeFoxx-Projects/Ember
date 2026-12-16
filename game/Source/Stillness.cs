@@ -12,7 +12,7 @@ public partial class Valley
     private Vector3 returnAim,returnPos,lastAim;
     private float returnFov;
     // Keep the published demo and film timecodes independent of live rest sessions.
-    private bool FixedRest=>!stagedRest&&(capturing&&profileTest==null&&!guideTest||reel||demo||benchmark);
+    private bool FixedRest=>!stagedRest&&(capturing&&profileTest==null&&!guideTest&&!walkTest||reel||demo||benchmark);
     private bool LiveRest=>zen&&!FixedRest;
     private float SceneTime=>LiveRest?visitorClock:zenAge%68;
     private float Approach=>zen?Ramp(SceneTime,4,9.3f,13.4f,17.6f):0;
@@ -53,7 +53,7 @@ public partial class Valley
         if(active){
             returnTime=0;entryCam=cam.Position;entryAim=entryCam-cam.GlobalBasis.Z*arm;entryFov=cam.Fov;
             restRate=4.65f+.81f*Sin(location.X+location.Y)+.32f*Cos(tick);
-            if(capturing&&!reel&&!restChecked)CheckRestDirection();
+            if(capturing&&!reel&&!walkTest&&!restChecked)CheckRestDirection();
             cam.Attributes=cinema;lastAim=entryAim;
             if(FixedRest){washPaw=1;strings.Stream=restTheme;strings.Play();}
             else BeginRest();

@@ -65,7 +65,17 @@ public partial class Valley
         Measure(60,3);Check(110);
         current=auto.Reset(new Vector2I(1920,1080),false,false);
         Measure(60,15);Check(100);
+        var tested=new Vector2I(1920,1080);
+        auto.Remember(tested,67);
+        current=auto.Reset(tested,false,false);Check(67);
+        Measure(60,3);Check(83);Measure(60,3);Check(100);
+        current=auto.Reset(new Vector2I(1280,720),false,false);Check(100);
+        current=auto.Reset(tested,true,false);Check(100);
+        auto.Remember(tested,83);
+        current=auto.Reset(tested,false,false);Check(83);
         current=auto.Reset(new Vector2I(1920,1080),false,true);Check(150);
+        auto.Remember(tested,100);
+        current=auto.Reset(tested,false,false);Check(100);
         GD.Print("Ember test: automatic Retina, discrete and integrated scale decisions OK.");
     }
 

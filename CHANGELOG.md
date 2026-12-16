@@ -1,5 +1,14 @@
 # Wijzigingen in Ember
 
+## 0.4 · Releasekandidaat 20261216-1050
+
+- **De vos blijft in beeld bij de eerste vondst in de ijsgrot.** De ijszuilen groeien tegen de oever en de camera blijft ervoor. De vindplaats en het geurspoor liggen nog op dezelfde plek.
+
+- **Minder haperingen bij het inschakelen van Automatisch.** Als je op een geïntegreerde Windows-GPU het advies van **K** toepast, gebruikt de game dat in dezelfde sessie als beginstand bij de gemeten venstergrootte. De beeldkwaliteit kan daarna weer stijgen.
+- Twee nieuwe proeven helpen bij het vergelijken van Windows en Mac. De wandeling meet een minuut per eiland met geluid, een vossenroep en een adempauze. De beeldproef toont dezelfde dertig grotbezoeken en het weer bij het Maanmeer overdag en 's nachts.
+- De herstartproef kan op Windows rechtstreeks via de meegeleverde `Ember.exe` lopen en vergelijkt net als op de Mac alle dertig portretten.
+- De [releasenotities](docs/RELEASE-NOTES.md) verzamelen ook de veranderingen uit 0848, 0929 en 1015 sinds de vorige openbare bèta.
+
 ## 0.4 · Ontwikkelbuild 20261216-1015
 
 - **Samen ademen** heeft een eigen pauzeknop. Met **Spatie** of **A** op Xbox kun je op elk moment pauzeren en op hetzelfde punt verdergaan.

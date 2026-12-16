@@ -49,12 +49,20 @@ public partial class Valley
         float c=TunnelX(z),w=TunnelRadius(z)-margin;
         return new(Math.Clamp(p.X,c-w,c+w),z);
     }
+    // Keep the first find and its scent target walkable. The solid fan grows
+    // from the left bank, with the loose gem over the original find.
+    private Vector2 IceFan=>Below(1)+Vector2.Left*1.18f;
+    private const float IceFanClearance=1.08f;
     private void CaveCamera(){
         var headAt=actor.Position+Vector3.Up*Featured.Size*.94f;
+        bool glacier=world==2&&!Foundry;
+        Vector2 fan=glacier?IceFan:default;
+        float top=glacier?CavernFloor(fan.X,fan.Y)+2.5f:0;
         Vector3 safe=headAt;
         for(int i=1;i<=36;i++){
             Vector3 p=headAt.Lerp(cam.Position,i/36f);
             var flat=new Vector2(p.X,p.Z);
+            if(glacier&&p.Y<top&&flat.DistanceSquaredTo(fan)<IceFanClearance*IceFanClearance)break;
             if(Confine(flat,.65f)!=flat||p.Y<CavernFloor(p.X,p.Z)+.22f||p.Y>Roof(p.Z)-.76f)break;
             safe=p;
         }

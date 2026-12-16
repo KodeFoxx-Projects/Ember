@@ -2,6 +2,22 @@
 
 [Ontwikkelbord](BOARD.md) · [Oorspronkelijke overdracht](OPTIMIZATION-HANDOVER.md) · [Windows](BUILD-Windows.md) · [macOS](BUILD-macOS.md)
 
+## 16 december 2026 · Kandidaat 20261216-1050
+
+### Windows x64
+
+De uitgepakte app liep op Windows 10.0.26300 met Vulkan, op een 60 Hz-scherm bij 1920 × 1061. De GeForce RTX 4080 gebruikte driver 32.0.16.2101 en de Intel UHD 770 gebruikte 32.0.101.7085.
+
+- **IJsgrot.** Op `call-2-1-low` en `call-2-1-high` ontnamen de ijszuilen het zicht op de vos. De voet staat nu 1,18 m verder naar de oever. De camera begrenst de zichtlijn tot aan de zuilen. De sleutel, vindplaats en het spoor blijven gelijk. De tweede beeldreeks bevat 72 opnamen met op beide standen de vos in beeld bij alle drie de bezoeken aan het ijs.
+- **Intel.** De eerste K-proef met WASAPI op 48 kHz gaf gemiddeld 47,8 fps op 67%, 28,2 op 83% en 20,7 op 100%. De wandeling van 300 seconden mat op elk eiland signaal op de muziek- en effectenbus. Bij het kiezen van Automatisch viel de snelheid tijdelijk terug doordat Ember opnieuw op 100% begon. In de definitieve proef met Dummy gaf K opnieuw 67% en startte Automatisch op diezelfde schaal. De eerste twee meetvensters in Koperwoud haalden 44,30 en 44,12 fps. De proeven meten de beginstand en de werking van de overgang. Andere tests op deze pc liepen deels tegelijk, dus vergelijk de fps niet als een zuivere voor- en nameting.
+- **Diagnose.** De uitgebreide Vulkan-log op Intel meldde één afwijkend textuurformaat bij de eerste wissel naar 83% en vier meldingen van de Vulkan-loader over laagnamen en het register. Controleer bij een volgende Intel-proef met `--verbose` of de eerste schaalwissel beeldfouten geeft. De log bevatte geen `ERROR:`. Bewaar de ruwe bestanden lokaal.
+- **Herstart.** `node tools/profile-test.mjs` werkt met de uitgepakte Windows-launcher en de Mac-app via `EMBER_APP`. De Windows-proef zonder ontwikkeltools in het zoekpad controleerde de herstart op het Maanmeer en dertig unieke portretten. Op deze pc staan ontwikkeltools geïnstalleerd.
+- **Pakket.** `Ember-Test.cmd` slaagde op de RTX 4080 met 15 meetpunten, 100% als advies, volledig scherm, profielherstart, intro en veldgids. De vijf logbestanden bevatten geen fouten, waarschuwingen of gemelde geheugenlekken. Bij het opnieuw bouwen met `node tools/windows.mjs --locked` waren alle 513 uitgepakte bestanden byte voor byte gelijk aan het geteste pakket. De Windows-zip van GitHub Actions wordt apart op de Mac-runner gemaakt.
+
+### Volgende Mac-proef
+
+Gebruik de [uitgepakte app en dezelfde commit](BUILD-macOS.md#proeven-voor-de-04-kandidaat). Vergelijk de ijsgrot en wisselingen tussen sneeuw en regen via #15 en #18. Houd de M1- en M5-metingen apart in #3 en #6. Volg voor de oversteek, de echo, een echte Xbox-controller en hoorbare overgangen #7. Voor een vrije speelproef blijven #13, #21 en #22 open. De nieuwe wandeling logt verloren focus en speelt met spelcommando’s. De Windows-proef vond een herkende controller. Hij stelt niet vast of een fysieke knop of trilling werkte.
+
 ## 16 december 2026 · Windows · ontwikkelbuild 20261216-1015
 
 ### Samen ademen

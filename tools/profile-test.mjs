@@ -6,19 +6,24 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 process.chdir(fileURLToPath(new URL('../',import.meta.url)));
-const app=path.resolve(process.env.EMBER_APP||'build/Ember.app');
+const windows=process.platform==='win32';
+const app=path.resolve(process.env.EMBER_APP||(windows?'build/Windows-x64/Ember':'build/Ember.app'));
+const executable=path.join(app,windows?'Ember.exe':'Contents/MacOS/Ember');
 const {tag}=JSON.parse(fs.readFileSync('game/Data/release.json','utf8'));
 fs.mkdirSync('artifacts',{recursive:true});
 const dir=fs.mkdtempSync(path.resolve('artifacts/profile-'));
 console.log('Test journal and portraits',dir);
 function launch(mode){
- const proc=spawnSync(path.join(app,'Contents/MacOS/Ember'),
-  ['--resolution','900x720','--audio-driver','Dummy','--','--capture',dir,'--'+mode+'-profile'],
-  {encoding:'utf8',timeout:120000});
- const log=proc.stdout+'\n'+proc.stderr;
- fs.writeFileSync(path.join(dir,mode+'.log'),log);
- console.log(log.split('\n').filter(line=>/Ember (profile|test|encounter \d+):|ERROR:/.test(line)).join('\n'));
+ // The native Windows launcher does not inherit the parent's output handles.
+ const file=path.join(dir,mode+'.log');
+ const proc=spawnSync(executable,
+  ['--resolution','900x720','--audio-driver','Dummy',...(windows?['--log-file',file]:[]),
+   '--','--capture',dir,'--'+mode+'-profile'],
+  {encoding:'utf8',timeout:120000,windowsHide:true,env:windows?{...process.env,APPDATA:dir}:process.env});
  if(proc.error)throw proc.error;
+ const log=windows?fs.readFileSync(file,'utf8'):proc.stdout+'\n'+proc.stderr;
+ if(!windows)fs.writeFileSync(file,log);
+ console.log(log.split('\n').filter(line=>/Ember (profile|test|encounter \d+):|ERROR:/.test(line)).join('\n'));
  assert.equal(proc.status,0);
  assert.doesNotMatch(log,/ERROR:|Leaked instance|WARNING:/);
  const line=log.split('\n').find(l=>l.startsWith('Ember profile: '+tag+' '));

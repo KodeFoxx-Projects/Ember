@@ -1,12 +1,18 @@
-# Ember 0.4 bèta · build 20261215-1416
+# Ember 0.4 bèta · build 20261216-1050
 
-De vos met de gouden vonk is het nieuwe pictogram voor Windows en Mac. Bij het starten neemt de camera je mee door vijf werelden. Met **Esc**, een klik of de Xbox-knop **A** kom je meteen bij de voskeuze.
+Waar kom je uit als je in Bloesemdal onder de bloesems door duikt? Volg de lichtjes tot diep in de kristalgrot. Achter drie klankstenen ligt een doorgang naar het ijs van het Maanmeer. Je kunt ook blijven om je eigen melodie te laten weerklinken.
 
-**Verbeterd in 1416**
+## Probeer dit op Windows en Mac
 
-- Ook bij een trage eerste start zie je de vijf landschappen. De klok van de intro slaat bij een laadpauze geen hele scène meer over.
-- Finder en de draaiende Mac-app gebruiken hetzelfde vosicoon, ook op kleine formaten.
-- Op het bevroren meer vervagen de pootafdrukken geleidelijk. In verse sneeuw blijven ze langer staan. De waterval valt stil zodra je de grot verlaat.
+- **Laat een roodborstje de weg kiezen.** Roep met **T** of **B** op Xbox. Wacht tot het vogeltje je uitnodigt en roep nog eens. Het wacht als je onderweg iets anders wilt bekijken.
+- **Daal twee keer af.** De grotten krijgen bij een volgend bezoek een andere vorm. Onder het Koperwoud kun je de verlaten mijn in. Elders brengt een ondergronds pad je naar een ander eiland. Bij de oversteek bewaart Ember waar je bent aangekomen.
+- **Speel de klankstenen.** Volg de omcirkelde cijfers en raak een steen aan met **E** of **X** op Xbox. Roep voor een hint. Ook als de boog open is, kun je vier tonen spelen en de grot vragen ze terug te zingen.
+- **Neem een adempauze.** Ga zitten met **X** en druk op **F**, of gebruik **Y → RB** op Xbox. Volg de lichtbloem, kies een van drie ritmes en adem één minuut, vijf minuten of zo lang je wilt. **Spatie** of **A** pauzeert. **H** of **R3** toont de uitleg. Na de oefening blijft je vos zitten.
+- **Kijk van dichtbij naar de sneeuw.** Op het Maanmeer zweven de vlokken langs de camera. Tijdens het rusten kan er eentje op de snuit van je vos landen.
+- De camera in de ijsgrot houdt de eerste groep ijszuilen uit de zichtlijn wanneer je naar de waterkant kijkt.
+- **Speel je op geïntegreerde Windows-graphics?** Pas het advies van **K** toe. Als je in dezelfde sessie op dezelfde venstergrootte weer Automatisch kiest, begint de game op de geadviseerde schaal. Bij voldoende ruimte kan de kwaliteit daarna weer stijgen.
+
+Op Windows zijn de uitgepakte game en de beeldkwaliteit gecontroleerd met Vulkan op een RTX 4080 en een Intel UHD 770. De vijf minuten met geluid waren een automatische speelproef. De [meetgegevens en beperkingen](https://github.com/KodeFoxx-Projects/Ember/blob/main/docs/COMMS-DEV.md) staan bij de overdracht.
 
 **Nieuw in 0.4**
 
@@ -53,6 +59,6 @@ Gebruik het pakket voor jouw platform en controleer met **I** dat je de gewenste
 | Windows x64 | Pak de volledige zip uit en open Ember.exe. Bij problemen met Vulkan kun je Ember-D3D12.cmd gebruiken. |
 | WebGL 2 | Open het HTML-bestand in je browser. Deze lichtere versie bevat de vijf werelden, kaart, doorgangen, fruit, 68 natuurkaarten, muziek, roepjes, stapgeluiden en demo. De ondergrondse kamers, uitgebreide dieren, weerscyclus, zenmodus en benchmark horen bij de desktopgame. |
 
-De Mac-proeven op de M5 staan bij [intro en pictogram](https://github.com/KodeFoxx-Projects/Ember/issues/11) en [grotten en ijs](https://github.com/KodeFoxx-Projects/Ember/issues/12). De Windows-test op de RTX 4080 gold voor 1347. De [Windows-proef voor 1416](https://github.com/KodeFoxx-Projects/Ember/issues/1), de [Xbox-proef](https://github.com/KodeFoxx-Projects/Ember/issues/7) en [notarisatie](https://github.com/KodeFoxx-Projects/Ember/issues/2) blijven open.
+Op de Mac testen we nog [beeldkwaliteit op Metal](https://github.com/KodeFoxx-Projects/Ember/issues/6), [Xbox-bediening en geluid](https://github.com/KodeFoxx-Projects/Ember/issues/7) en [prestaties op M1](https://github.com/KodeFoxx-Projects/Ember/issues/3). Voor Windows volgen we de [test op een schone pc](https://github.com/KodeFoxx-Projects/Ember/issues/1).
 
 [Handleiding](https://github.com/KodeFoxx-Projects/Ember/blob/main/docs/MANUAL.md) · [Wijzigingen](https://github.com/KodeFoxx-Projects/Ember/blob/main/CHANGELOG.md) · [Probleem melden](https://github.com/KodeFoxx-Projects/Ember/issues/new/choose)

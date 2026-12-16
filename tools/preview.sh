@@ -3,6 +3,20 @@ set -eu
 cd "$(dirname "$0")/.."
 mkdir -p artifacts
 app="${EMBER_APP:-build/Ember.app}/Contents/MacOS/Ember"
+if [[ "${1:-}" == "--landscape-test" || "${1:-}" == "--walk-test" ]]; then
+    dir="$PWD/artifacts/${1:2}"
+    mkdir -p "$dir"
+    if [[ "$1" == "--landscape-test" ]]; then
+        "$app" --resolution 1440x864 --audio-driver Dummy -- --capture "$dir" "$1" > "$dir/engine.log" 2>&1
+        grep 'Ember test: 30 cave visits, calls, snow and rain by day and night OK' "$dir/engine.log"
+    else
+        "$app" --resolution 1920x1152 -- --capture "$dir" "$1" --measure > "$dir/engine.log" 2>&1
+        grep 'Ember walk: 300 real seconds OK' "$dir/engine.log"
+        node tools/benchmark-report.mjs --current --standard "$dir"
+    fi
+    if grep -Eq 'ERROR:|Leaked instance|WARNING:' "$dir/engine.log"; then exit 1; fi
+    exit 0
+fi
 if [[ "${1:-}" == "--intro-test" ]]; then
     mkdir -p artifacts/opening
     "$app" --resolution 1440x864 --audio-driver Dummy -- --capture "$PWD/artifacts/opening" --intro-test > artifacts/opening/engine.log 2>&1

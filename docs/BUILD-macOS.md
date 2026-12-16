@@ -2,9 +2,22 @@
 
 [Startpagina](../README.md) · [Windows x64](BUILD-Windows.md) · [Spelhandleiding](MANUAL.md) · [Ondertekening](SIGNING.md) · [Releases](RELEASING.md)
 
+## Proeven voor de 0.4-kandidaat
+
+Pak de Mac-zip uit en wijs `EMBER_APP` naar de app. Gebruik de scripts van dezelfde commit. Houd het venster vooraan. De tweede proef speelt geluid en duurt na de benchmark vijf minuten.
+
+```bash
+export EMBER_APP="/pad/naar/Ember.app"
+bash tools/preview.sh --guide-test
+bash tools/preview.sh --landscape-test
+bash tools/preview.sh --walk-test
+```
+
+In `artifacts/landscape-test` horen 60 grotbeelden en 12 beelden van het Maanmeer. Vergelijk per eiland en bezoek de paren `low` en `high` met dezelfde bestandsnamen op Windows. Let bij de overgang van sneeuw naar regen op de voorgrond en de vlok op de snuit. In `artifacts/walk-test/engine.log` staat de gekozen schaal per kwart minuut. Controleer het GPU-model, de resolutie en de teller `unfocused`. De route gebruikt spelcommando’s en meet de niveaus van de muziek en effecten. Test zelf ook de luidsprekers en de fysieke Xbox-knoppen. Bewaar de rapporten lokaal.
+
 Deze gids is voor een **Mac met Apple Silicon**. Het app-pakket richt zich op macOS 14 of hoger en gebruikt Metal. Wil je alleen spelen, pak dan de [Mac-download](https://github.com/KodeFoxx-Projects/Ember/releases/tag/v0.4-beta.20261215-1416) uit. De engine en de .NET-runtime zitten in de app.
 
-Deze gids hoort bij **Ember 0.4 bèta · build `20261215-1416`**. Gebruik voor dezelfde broncode de tag `v0.4-beta.20261215-1416`. Controleer bij een lokale build in **Over Ember** met **I** of je de verwachte versie en het juiste buildnummer ziet.
+Deze gids hoort bij **Ember 0.4 · kandidaat `20261216-1050`**. Gebruik voor de openbare bèta de [gids van 1416](https://github.com/KodeFoxx-Projects/Ember/blob/v0.4-beta.20261215-1416/docs/BUILD-macOS.md). Controleer bij een lokale build in **Over Ember** met **I** of je de verwachte versie en het juiste buildnummer ziet.
 
 Start de uitgepakte app. Controleer onder **O → Beeld → Beeldkwaliteit** het percentage bij Automatisch, eerst in een venster en daarna op volledig scherm. Laat in elke stand minstens een minuut speeltijd voorbijgaan. Noteer de uitkomst in [#6](https://github.com/KodeFoxx-Projects/Ember/issues/6). De Bluetooth- en CoreAudio-proef staat in [#7](https://github.com/KodeFoxx-Projects/Ember/issues/7).
 

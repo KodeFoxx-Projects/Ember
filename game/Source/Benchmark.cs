@@ -123,7 +123,9 @@ public partial class Valley
     private bool BenchmarkKey(Key key){
         if(report){
             if(key is Key.Enter or Key.KpEnter or Key.Space){
-                quality=trialQuality[recommended];Resolution();Save();report=false;
+                quality=trialQuality[recommended];
+                if(sharedWindowsGpu)autoScale.Remember(testSize,(int)Round(QualityScales[quality]*100));
+                Resolution();Save();report=false;
             }
             if(key==Key.Escape)report=false;
             if(key==Key.K)StartBenchmark();

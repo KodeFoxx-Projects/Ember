@@ -37,6 +37,13 @@ public partial class Valley : Node3D
             captureDir=args[1];
             guideTest=args.Length>2&&args[2]=="--guide-test";
             visualTest=args.Length>2&&args[2]=="--visual";
+            landscapeTest=args.Length>2&&args[2]=="--landscape-test";
+            walkTest=args.Length>2&&args[2]=="--walk-test";
+            if(walkTest){
+                measureFirst=Array.IndexOf(args,"--measure")>=0;
+                copperOnly=Array.IndexOf(args,"--copper")>=0;
+                musicLevel=ambientLevel=2;
+            }
             if(args.Length>2&&args[2]=="--benchmark-only"){
                 frame=TestEnd-1;
                 if(Array.IndexOf(args,"--supersample")>=0)quality=SuperQuality;
@@ -262,7 +269,7 @@ public partial class Valley : Node3D
         if(introTest){TestIntroReturn();return;}
         Adapt(delta);
         float dt=Min((float)delta,.05f);
-        if(visualTest)dt=1f/60;
+        if(visualTest||landscapeTest)dt=1f/60;
         if(capturing&&demo&&!benchmark)dt=.05f;
         if(capturing&&frame>=225&&!benchmark)dt=.04f;
         if(reel)dt=1f/25;
@@ -277,10 +284,11 @@ public partial class Valley : Node3D
             else if(demo)Tour(dt);
             else if(zen){
                 // Keep seconds true even when the movement step is capped at 50 ms.
-                if(GuidedBreath&&!capturing)AdvanceBreath(Min((float)delta,.5f));
+                if(GuidedBreath&&(!capturing||walkTest))AdvanceBreath(Min((float)delta,.5f));
                 zenAge+=dt;
                 if(Down(Key.Up)||Down(Key.Down)||Input.IsKeyPressed(Key.W)||Down(Key.S)||Down(Key.A)||Down(Key.D)||Down(Key.Left)||Down(Key.Right))Sit(false);
-            }else if(reel)MoveInput(dt,ReelInput);
+            }else if(walkTest)MoveInput(dt,WalkInput);
+            else if(reel)MoveInput(dt,ReelInput);
             else if(capturing&&frame>=586&&frame<614)MoveInput(dt,k=>k is Key.Up or Key.Shift);
             else Move(dt);
             if(choosing){ShowFox(0);RefreshHud();return;}
@@ -315,7 +323,15 @@ public partial class Valley : Node3D
         matGround.SetShaderParameter(FoxParam,foxAt);
         MixAudio(dt);RefreshHud();
         if(capturing){
-            try{if(guideTest)GuideFrame();else if(visualTest)VisualFrame();else if(profileTest!=null)ProfileFrame();else if(reel)ReelFrame();else Capture();}
+            try{
+                if(walkTest)WalkFrame();
+                else if(landscapeTest)LandscapeFrame();
+                else if(guideTest)GuideFrame();
+                else if(visualTest)VisualFrame();
+                else if(profileTest!=null)ProfileFrame();
+                else if(reel)ReelFrame();
+                else Capture();
+            }
             catch(Exception e){GD.PushError(e.ToString());GetTree().Quit(1);}
         }
     }
