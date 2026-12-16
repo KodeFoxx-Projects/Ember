@@ -25,7 +25,7 @@ public partial class Valley
     private Vector2 approach;
     private float pickSide;
     internal int language;
-    internal string Prompt=>act>0||rest>0?"":DoorPrompt!=""?DoorPrompt:nearest>=0?entries[nearest][1]:nearPlant==null?"":Crop(nearPlant);
+    internal string Prompt=>act>0||rest>0?"":DoorPrompt!=""?DoorPrompt:NearestBell>=0?"Laat klinken":nearest>=0?entries[nearest][1]:nearPlant==null?"":Crop(nearPlant);
     private string Crop(Patch p)=>p.Type switch{
         0=>entries[0][1],1=>world==1?"Pluk een pruim":"Eet bosbessen",
         2=>world==1?"Schud een peer los":"Schud een appel los",
@@ -146,6 +146,7 @@ public partial class Valley
             if(Foundry)mineEcho=1;
             else{
                 CaveCall();
+                if(InChoir&&!SongComplete)HintBell();
                 if(!GreetFish())GreetFauna();
             }
             return;

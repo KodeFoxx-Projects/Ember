@@ -1,5 +1,15 @@
 # Wijzigingen in Ember
 
+## 0.4 · Ontwikkelbuild 20261216-0848
+
+- **Samen ademen** kan vanaf de eerste wandeling. Ga zitten met **X** en druk op **F**, of gebruik **Y → RB** op Xbox. Drie oefeningen volgen de beweging van de vos, een lichtbloem en telpunten. Lees de uitleg op je eigen tempo en kies vrij ademen, één minuut of vijf minuten.
+- **Een andere route door de berg.** De bochten en vindplaatsen variëren per bezoek. Zoek nesten vol lichtjes, hangende wortels, ijsaders, kristalbloemen en golvend zeewier. De onderste regel op de grotkaart brengt je naar een andere uitgang.
+- **De klankkamer** ligt dieper dan de vier vondsten in Bloesemdal. Vind de vier tonen op drie stenen en roep om een aanwijzing. Je kunt altijd terug naar buiten.
+- **Sneeuw** draait met de wind. Nabije vlokken hebben zes takken. Kijk tijdens een rustpauze ook eens naar de snuit van je vos.
+- **Bediening** ondersteunt de nieuwe functies op toetsenbord, muis en controller. Bij focusverlies of ontkoppelen wordt de invoer van de controller losgelaten.
+
+De [spelhandleiding](docs/MANUAL.md) beschrijft de bediening en bronnen. De [gids voor spelplezier](BIBLE.md) en de [praktijkgids](docs/SPELLBOOK.md) helpen bij de volgende speelproef.
+
 ## 0.4 bèta · Mac en grotten · 20261215-1416
 
 - De openingsfilm houdt elk landschap in beeld als het laden of de eerste Metal-render langer duurt. De test simuleert een wachttijd van negen seconden en controleert de voskeuze na Esc, een klik en de A-knop.

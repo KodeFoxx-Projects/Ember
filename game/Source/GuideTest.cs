@@ -151,6 +151,7 @@ public partial class Valley
                 }
                 Select(0);LeaveDen(true);
                 RequireProfile(Known(0,0)&&NoteCount==1,"first fox");
+                CheckBreathing();
                 Command(Key.H);RequireProfile(Reading&&Slot==0&&Chapter==0,"open guide");
                 break;
             case 10:
@@ -326,7 +327,140 @@ public partial class Valley
                 Revisit(guideFrame-384);break;
             case 480:
                 GD.Print("Ember test: eight crystal cave returns by door and map OK.");
+                Enter(0);GamepadButton(JoyButton.Y);GamepadButton(JoyButton.RightShoulder);
+                for(int i=0;i<57;i++){zenAge+=.05f;UpdatePose(.05f);Camera(.05f);}
+                break;
+            case 486:
+                Shot("breath-in");usingGamepad=true;language=1;
+                for(int i=0;i<59;i++){zenAge+=.05f;UpdatePose(.05f);Camera(.05f);}
+                break;
+            case 491:
+                Shot("breath-out");language=2;GamepadButton(JoyButton.RightStick);break;
+            case 497:
+                Shot("breath-info");GamepadButton(JoyButton.B);GamepadButton(JoyButton.Y);
+                language=0;usingGamepad=false;
+                CheckPassages();
+                break;
+            case 508:
+                Shot("choir");
+                CheckBells();
+                break;
+            case 520:
+                Shot("open-pass");
+                CrossAndCheck();
+                forecast=2;WeatherStep(20);
+                break;
+            case 536:
+                Shot("snow-crystals");
+                Command(Key.X);StageRest(Moment.Snowflake,.47f);break;
+            case 550:
+                Shot("crystal-on-nose");
                 Finish();break;
         }
+    }
+
+    private void CheckBreathing(){
+        RequireProfile(Unlocked==0,"fresh breathing profile");
+        GamepadButton(JoyButton.Y);GamepadButton(JoyButton.RightShoulder);
+        RequireProfile(zen&&GuidedBreath&&MeditationIndex==0&&Unlocked==0,"direct breathing before discovery");
+        // An orbit towards the apple tree at the starting point used to
+        // cross the crown even when it cleared the trunk by two metres.
+        bool checkedCrown=false;
+        foreach(var site in sites){
+            if(!site.Tree||site.Plant==null||location.DistanceTo(site.Center)>7)continue;
+            var dir=XZ((site.Center-location).Normalized());
+            float reach=BreathCameraRadius(actor.Position,dir,5.25f);
+            RequireProfile(reach<location.DistanceTo(site.Center)-1.9f,"camera clears orchard");
+            checkedCrown=true;
+        }
+        RequireProfile(checkedCrown,"fruit tree beside first seat");
+        foreach(var b in Patterns){
+            RequireProfile(CurrentBreath==b&&Inhaling,"start rhythm");
+            AdvanceBreath(b.In);RequireProfile(!Inhaling&&Expansion==1,"end inhale");
+            GamepadButton(JoyButton.RightStick);
+            AdvanceBreath(1);RequireProfile(BreathInfo&&PhaseTime==0,"pause to read");
+            GamepadButton(JoyButton.B);AdvanceBreath(b.Out);
+            RequireProfile(Inhaling&&Expansion==0&&!BreathInfo,"no hold");
+            GamepadButton(JoyButton.LeftShoulder);
+        }
+        GamepadButton(JoyButton.LeftStick);AdvanceBreath(59);
+        RequireProfile(GuidedBreath&&ExerciseMinutes==1,"one minute");
+        AdvanceBreath(1);RequireProfile(!GuidedBreath&&zen,"finish seated");
+        Command(Key.F);Command(Key.C);AdvanceBreath(299);
+        RequireProfile(GuidedBreath&&ExerciseMinutes==5,"five minutes");
+        AdvanceBreath(1);Command(Key.X);
+        RequireProfile(!zen&&!GuidedBreath&&!BreathInfo&&ExerciseMinutes==0,"reset breathing");
+        padMove=Vector2.One;usingGamepad=triggerHeld=running=padSprint=true;
+        ReleasePad();
+        RequireProfile(!running&&!triggerHeld&&!padSprint&&padMove==Vector2.Zero,"release controller");
+        usingGamepad=false;
+        GD.Print("Ember test: direct breathing, three patterns, timer, pause, release controller OK.");
+    }
+    private void CrossAndCheck(){
+        int next=otherIsland,bits=memories;
+        SetDoorPose(FarGate+Vector2.Down,0);
+        RequireProfile(AtPassage&&DoorPrompt==PassageName,"marked passage");
+        GamepadButton(JoyButton.X);
+        for(int i=0;i<14;i++)CaveStep(.1f);
+        RequireProfile(world==next&&!Underground&&land.Visible&&Height(location.X,location.Y)>.05f&&
+            !Tracking&&memories==bits&&passageView==null&&wonderMaterial==null&&deepMusic==null,"dry crossing "+next);
+    }
+    private void CheckPassages(){
+        foreach(int island in new[]{0,2,4,1,3}){
+            Enter(island);VisitDoor();
+            CheckVariants();
+            Command(Key.M);GamepadButton(JoyButton.DpadUp);
+            RequireProfile(row==5,"sixth destination");
+            Command(Key.H);RequireProfile(Slot==0,"no sixth card");Command(Key.M);
+            Command(Key.Up);GamepadButton(JoyButton.A);
+            RequireProfile(Tracking&&Waypoint==Passage,"scent to passage");
+            Command(Key.M);Command(Key.Up);GamepadButton(JoyButton.RightStick);
+            for(int i=0;i<9;i++)CaveStep(.1f);
+            if(island==3)break;
+            if(island==1){
+                Command(Key.E);for(int i=0;i<14;i++)CaveStep(.1f);
+                RequireProfile(Foundry,"mine via passage");
+            }
+            CrossAndCheck();
+        }
+        RequireProfile(InChoir&&!SongComplete,"walk down to bells");
+        GD.Print("Ember test: 640 cave plans, six map rows, five routes and dry island arrivals OK.");
+    }
+    private void CheckVariants(){
+        // Sample the exact walkable envelope, without spawning 640 meshes.
+        int original=caveSeed;
+        var plans=new System.Collections.Generic.HashSet<Vector2>();
+        for(int variant=0;variant<128;variant++){
+            PlanChamber(variant*13037+world);
+            plans.Add(Below(3));
+            for(int j=0;j<=144;j++){
+                float z=21-j*(CaveDepth+19)/144f;
+                float x=TunnelX(z);
+                RequireProfile(TunnelRadius(z)>2.6f&&Roof(z)>CavernFloor(x,z)+2.1f&&
+                    Confine(new(x,z),1.42f)==new Vector2(x,z),"clear centreline");
+            }
+            for(int i=1;i<=5;i++){
+                var p=Below(i);
+                RequireProfile(Confine(p,1.42f)==p&&CavernFloor(p.X,p.Y)>.05f,"dry find");
+            }
+            if(EchoChamber)foreach(var p in bellSites)
+                RequireProfile(Confine(p,1.42f)==p&&MathF.Abs(p.X-TunnelX(p.Y))<TunnelRadius(p.Y)-2,"reachable bell");
+        }
+        RequireProfile(plans.Count==128,"varied bank positions");
+        PlanChamber(original);
+    }
+    private void CheckBells(){
+        void Play(int i){
+            SetDoorPose(bellSites[i]+Vector2.Down*1.35f,0);GamepadButton(JoyButton.X);
+        }
+        GamepadButton(JoyButton.B);
+        RequireProfile(Tracking&&Waypoint==bellSites[motif[0]],"visible bell hint");
+        Play(motif[0]);Play((motif[1]+1)%3);
+        RequireProfile(played==1&&Waypoint==bellSites[motif[1]],"wrong note preserves progress");
+        for(int j=1;j<4;j++)Play(motif[j]);
+        RequireProfile(SongComplete&&Tracking&&Waypoint==FarGate,"song opens door");
+        for(int i=0;i<36;i++)BelowStep(.05f);
+        SetDoorPose(new(TunnelX(-33)+2,-33),.23f);
+        GD.Print("Ember test: four-note puzzle, retry, hint and gate OK.");
     }
 }

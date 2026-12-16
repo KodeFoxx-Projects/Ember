@@ -29,7 +29,7 @@ public partial class Valley
         // Godot retains the letterbox drawing. Redraw it once as the overlay
         // fades, and immediately on hover, resizing, settings or movement.
         bool padChanged=lastHudPad!=usingGamepad;lastHudPad=usingGamepad;
-        bool still=!padChanged&&visible&&zen&&!demo&&!settings&&!journal&&crossing<=0&&zenAge>=4.2f&&MeditationLabel<=0&&hud.GetLocalMousePosition().Y>=98;
+        bool still=!padChanged&&visible&&zen&&!GuidedBreath&&!demo&&!settings&&!journal&&crossing<=0&&zenAge>=4.2f&&MeditationLabel<=0&&hud.GetLocalMousePosition().Y>=98;
         if(visible&&!(still&&quietFrame))hud.QueueRedraw();
         quietFrame=still;
     }
@@ -114,6 +114,7 @@ public partial class Hud : Control
         Text(Game.PersonalName.Length>0?Game.PersonalName:Game.worldName,135,81,39,Paper,false,true);
         Text((Game.PersonalName.Length>0?Game.Tr(Game.worldName)+"   ·   ":"")+Game.Tr(Game.SkyLabel).ToUpperInvariant(),137,110,16,Gold);
         Compass();
+        if(Game.InChoir&&!Game.SongComplete)ChoirGuide();
         UtilityButtons();
         Panel(w-387,37,104,54,Fade(Ink,.46f),27);
         Paw(w-358,65,17,Gold);
@@ -177,10 +178,12 @@ public partial class Hud : Control
         float t=Game.zenAge,k=Min(1,t/1.6f);
         DrawRect(new Rect2(0,0,w,h*.068f*k),new Color("071214"));
         DrawRect(new Rect2(0,h*(1-.068f*k),w,h*.068f*k),new Color("071214"));
+        if(Game.GuidedBreath){BreathingHud();return;}
         if(Game.MeditationLabel>0||GetLocalMousePosition().Y<98){
             int index=Game.MeditationIndex;
-            ControlBadge("Z",PadGlyph.DPadUD,Game.MeditationTitle(index),cx-288,h-27);
-            Text(Game.Unlocked>0?Game.MeditationHint(index):"Zoek een stapel stenen.",cx-56,h-27,17,Dim);
+            ControlBadge("F",PadGlyph.RB,"Samen ademen",cx-455,h-27);
+            if(Game.Unlocked>0)ControlBadge("Z",PadGlyph.DPadUD,Game.MeditationTitle(index),cx-193,h-27);
+            Text(Game.Unlocked>0?Game.MeditationHint(index):"Zoek een stapel stenen.",cx+36,h-27,17,Dim);
         }
         if(t<4.2f||GetLocalMousePosition().Y<98){
             Text(Game.worldName,55,48,30,Paper,false,true);
@@ -195,9 +198,15 @@ public partial class Hud : Control
         }
     }
     public bool Click(Vector2 p){
+        if(Game.GuidedBreath&&!Game.settings)return BreathClick(p);
         if(Game.photo&&!Game.settings)return false;
         if(AboutClick(p)||MenuClick(p))return true;
-        if(Game.zen){if(p.Y>h-90&&p.X>w-299)Game.Command(Key.X);else if(p.Y>h-80&&Abs(p.X-cx)<310)Game.Command(Key.Z);return true;}
+        if(Game.zen){
+            if(p.Y>h-90&&p.X>w-299)Game.Command(Key.X);
+            else if(p.Y>h-80&&p.X>=cx-469&&p.X<cx-203)Game.Command(Key.F);
+            else if(p.Y>h-80&&p.X>=cx-203&&p.X<cx+360)Game.Command(Key.Z);
+            return true;
+        }
         if(!Game.journal){
             if(Game.ShowNotice&&p.X>=48&&p.X<=402&&p.Y>=232&&p.Y<=318){Game.Command(Key.H);return true;}
             if(p.Y>h-94&&p.X>w-751&&p.X<w-563){Game.Command(Key.T);return true;}

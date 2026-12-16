@@ -16,8 +16,14 @@ void fragment(){
     float fault=pow(cut,9.);
     float light=.25+.75*smoothstep(-.66,.92,bounce.y);
     vec3 transmitted=mix(base*base,base,light);
+    // Fine growth bands inside the stone. The second layer shifts with
+    // viewing angle while the first stays on the cut surface.
+    float grain=dot(crystal,vec3(-7.3,25.1,14.4))+.81*sin(7.*crystal.z);
+    float band=1.-smoothstep(.0,.11+fwidth(grain)*.27,abs(sin(grain)));
+    float inner=pow(max(0.,cos(grain*.57+4.2*bounce.y)),8.);
+    transmitted*=.93+.13*band+.17*inner;
     ALBEDO=transmitted*(.47+.28*light);
-    ROUGHNESS=.115+.1*fault;
+    ROUGHNESS=.105+.1*fault+.076*band;
     SPECULAR=.83;
     METALLIC=.08;
     EMISSION=brilliance*(transmitted*(.53+light+.18*fault)+sqrt(base)*rim*.61)

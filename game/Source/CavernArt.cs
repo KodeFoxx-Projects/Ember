@@ -87,14 +87,15 @@ public partial class Valley
     private void CarveChamber(Node3D root){
         using var shell=new Stonework();
         using var ice=new Stonework();
-        var rng=new Random(371+world);
+        var rng=new Random(caveSeed);
         float R(float a,float b)=>Smooth(a,b,rng.NextSingle());
         var baseColor=Foundry?new Color("464953"):StoneTint;
-        const int slices=94,columns=20;
+        int slices=2*(CaveDepth+24);
+        const int columns=20;
         var last=new Vector3[columns*2];
         var rim=new Vector3[columns*2];
         for(int row=0;row<=slices;row++){
-            float z=-23.5f+row*.5f;
+            float z=-CaveDepth-.5f+row*.5f;
             float radius=TunnelRadius(z),x=TunnelX(z);
             Vector3 inside=new(x,2.7f,z);
             for(int j=0;j<=columns;j++){
@@ -105,7 +106,8 @@ public partial class Valley
             for(int j=1;j<columns;j++){
                 float a=PI*j/columns;
                 float px=x+(radius+R(-.25f,.31f))*Cos(a);
-                float y=Smooth(CavernFloor(px,z),Roof(z)+R(-.32f,.27f),Pow(Sin(a),.52f));
+                float vault=Foundry?.52f:world switch{0=>.79f,1=>.46f,2=>.31f,3=>.62f,_=>.24f};
+                float y=Smooth(CavernFloor(px,z),Roof(z)+R(-.32f,.27f),Pow(Sin(a),vault));
                 rim[columns+j]=new(px,y,z);
             }
             for(int i=0;i<rim.Length;i++){
@@ -128,17 +130,16 @@ public partial class Valley
                 var foot=new Vector3(x+reach*side,0,z);
                 foot.Y=CavernFloor(foot.X,z)-.15f;
                 shell.Pillar(foot,foot+new Vector3(R(-.18f,.18f),R(.19f,.81f),R(-.22f,.22f)),R(.3f,.78f),R(.09f,.47f),baseColor.Darkened(R(0,.33f)));
-                if(world==2||world==3){
-                    bool down=world==2||row%3!=0;
-                    var p=new Vector3(x+reach*.78f*side,down?Roof(z)-.31f:foot.Y,z);
+                if(world==2){
+                    var p=new Vector3(x+reach*.78f*side,Roof(z)-.31f,z);
                     float length=R(.9f,3.8f);
-                    ice.Pillar(p,p+new Vector3(R(-.17f,.17f),down?-length:length,R(-.12f,.12f)),R(.09f,.47f),.009f,
+                    ice.Pillar(p,p+new Vector3(R(-.17f,.17f),-length,R(-.12f,.12f)),R(.09f,.47f),.009f,
                         GemTint.Lerp(baseColor,R(.21f,.85f)));
-                    if(world==2&&row%3==0){
+                    if(row%3==0){
                         var top=new Vector3(x+R(-2.9f,2.9f),Roof(z)+.18f,z);
                         ice.Pillar(top,top-Vector3.Up*R(.7f,3.6f),R(.08f,.34f),.014f,new Color("bde6f8"));
                     }
-                }else if(world<2&&row%4==0){
+                }else if(world==0&&row%4==0){
                     var tip=new Vector3(x+side*reach*.52f,Roof(z),z);
                     for(int i=0;i<5;i++){
                         var end=tip+new Vector3(R(-.38f,.38f)+.29f*side,-R(.34f,.78f),R(-.4f,.4f));
@@ -186,7 +187,7 @@ public partial class Valley
         var amber=new Color("e6ad65");var pale=new Color("dbebf8");
         var wood=new Color("704331");
         Vector3 V(float x,float y,float z)=>p+new Vector3(x,y,z);
-        int side=i%2==0?1:-1;
+        int side=Sign(p.X-TunnelX(p.Z));
         switch((world,i)){
             case (0,1):
                 for(int j=-2;j<=2;j++)rock.Pillar(V(j*.16f,.08f,.4f),V(.23f*j,.15f,-.61f),.072f,.02f,wood);break;

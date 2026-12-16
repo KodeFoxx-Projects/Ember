@@ -8,7 +8,7 @@ public partial class Valley
 {
     internal int pin=-1,row;
     internal static readonly Vector2 IceLake=new(70,-54);
-    internal int AtlasRows=>Underground?5:world==2?7:6;
+    internal int AtlasRows=>Underground?6:world==2?7:6;
     internal Vector2 AtlasTarget(int index)=>index==6?IceLake:index==5?Cairn(5):Spot(index);
     internal float Heading=>angle;
     internal readonly List<Vector2> forest=[];
@@ -19,8 +19,7 @@ public partial class Valley
         get{
             if(pin!=5)return entries[target][0];
             if(!Underground&&world==2&&destination==IceLake)return Tr("Bevroren meer");
-            if(MineDoor&&destination==MineEntry)return Tr("De verlaten mijn");
-            if(Underground){for(int i=0;i<5;i++)if(Below(i)==destination)return BelowName(i);}
+            if(Underground){for(int i=0;i<AtlasRows;i++)if(Below(i)==destination)return BelowName(i);}
             for(int i=0;i<=secrets.Length;i++)if(Cairn(i)==destination)return CairnName(i);
             return destinationName;
         }

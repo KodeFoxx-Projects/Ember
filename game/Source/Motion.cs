@@ -149,6 +149,7 @@ public partial class Valley
         if(Underground){
             location=Confine(location,1.42f);
             for(int i=1;i<=4;i++)KeepClear(Below(i),1.04f);
+            if(EchoChamber)foreach(var bell in bellSites)KeepClear(bell,.81f);
             location=Confine(location,1.42f);
         }else{
         foreach(var t in groundGrid.Near(location.X,location.Y))KeepClear(new(t.X,t.Y),t.Z+.32f*Featured.Size);
@@ -215,7 +216,7 @@ public partial class Valley
         Greeting(dt);
         float bow=DeerGreeting?Ramp(3.55f-closestRoe!.Greet,.12f,.73f,1.01f,1.77f)*greetingBlend:0;
         var dir=Forward(angle);
-        float ground=Height(location.X,location.Y),breath=Sin(tick*2.7f);
+        float ground=Height(location.X,location.Y),breath=GuidedBreath?2*breathWave-1:Sin(tick*2.7f);
         swim=Smooth(swim,Ease(-.15f,-.79f,ground),Damp(8,dt));
         sprint=Smooth(sprint,Ease(3.41f,5.91f,speed),Damp(7,dt));
         gait=Smooth(gait,Min(speed/2.5f,1),Damp(13,dt));

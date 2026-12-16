@@ -97,12 +97,12 @@ public partial class Valley
     }
     private void MixRest(float dt,float song){
         // Both tracks and the shot clock wait together while inspecting the journal or settings.
-        bool paused=LiveRest&&(settings||journal||photo);
+        bool paused=LiveRest&&(settings||journal||photo||BreathInfo);
         if(strings.StreamPaused!=paused)strings.StreamPaused=paused;
         if(restAccent.StreamPaused!=paused)restAccent.StreamPaused=paused;
         if(song<=-80)strings.VolumeDb=restAccent.VolumeDb=-80;
         if(paused)return;
-        float stringsMix=BreathLight*(4.4f*breathWave-2.3f)-ForestSound*27-Dreaming*10-Soaring*3;
+        float stringsMix=GuidanceLight*(4.4f*breathWave-2.3f)-ForestSound*27-Dreaming*10-Soaring*3;
         strings.VolumeDb=Smooth(strings.VolumeDb,song+(zen?-8+RestDynamics+stringsMix:-69),dt*(zen?1.26f:2.5f));
         if(!zen&&strings.Playing&&strings.VolumeDb< -58)strings.Stop();
         if(!restAccent.Playing)return;

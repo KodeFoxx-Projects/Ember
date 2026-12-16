@@ -214,6 +214,14 @@ public partial class Valley
         foreach(var item in obstacles){
             if(location.DistanceSquaredTo(new(item.X,item.Y))<19*19)seatObstacles.Add(item);
         }
+        // The walking grid contains only the trunk. At eye level the crown
+        // and fruit extend well beyond it, especially on the first orbit.
+        if(!Underground)foreach(var site in sites){
+            if(!site.Tree||site.Plant==null||location.DistanceSquaredTo(site.Center)>19*19)continue;
+            var box=site.Plant.GetAabb();
+            float radius=Max(Max(-box.Position.X,box.End.X),Max(-box.Position.Z,box.End.Z));
+            seatObstacles.Add(new(site.Center.X,site.Center.Y,radius));
+        }
         treeCover=0;
         foreach(var tree in forest)treeCover+=1-Ease(1.5f,6,location.DistanceTo(tree));
         treeCover=Min(1,treeCover*.28f);
@@ -387,13 +395,26 @@ public partial class Valley
             grain.SurfaceBegin(Mesh.PrimitiveType.Triangles,mat);
             void Ray(Vector3 point,Vector3 tip,float width){
                 var edge=(tip-point).Normalized().Cross(Vector3.Back)*width;
-                grain.SurfaceAddVertex(point-edge);grain.SurfaceAddVertex(tip);grain.SurfaceAddVertex(point+edge);
+                var middle=point.Lerp(tip,.42f);
+                foreach(int side in new[]{-1,1}){
+                    grain.SurfaceSetColor(side==1?new Color("d7fcff"):new Color("76bcdc"));
+                    grain.SurfaceAddVertex(point);grain.SurfaceAddVertex(middle+side*edge);grain.SurfaceAddVertex(tip);
+                }
             }
+            mat.VertexColorUseAsAlbedo=true;
             for(int i=0;i<6;i++){
                 var axis=new Vector3(Cos(i*Tau/6),Sin(i*Tau/6),0);
-                Ray(Vector3.Zero,axis,.112f);
-                for(int sign=-1;sign<=1;sign+=2)
-                    Ray(axis*.45f,axis*.72f+axis.Cross(Vector3.Back)*(.24f*sign),.068f);
+                var perp=axis.Cross(Vector3.Back);
+                Ray(Vector3.Zero,axis,.062f);
+                Ray(axis*.22f,(axis*.5f+perp*.8660254f)*.22f,.032f);
+                Ray(axis*.77f,axis*1.04f,.068f);
+                for(int sign=-1;sign<=1;sign+=2){
+                    var branch=axis*.57f+perp*(.82f*sign);
+                    Ray(axis*.32f,axis*.32f+branch*.34f,.049f);
+                    Ray(axis*.55f,axis*.55f+branch*.29f,.055f);
+                    Ray(axis*.74f,axis*.74f+branch*.15f,.037f);
+                    Ray(axis*.32f+branch*.15f,axis*.48f+branch*.15f,.029f);
+                }
             }
             grain.SurfaceEnd();
             iceStar=new MeshInstance3D{Mesh=grain,CastShadow=GeometryInstance3D.ShadowCastingSetting.Off};
@@ -405,7 +426,7 @@ public partial class Valley
         var drift=new Vector3(.26f*Sin(cueAge*2.7f)+.22f*take.Sweep,1.43f,-.19f);
         iceStar.Position=Nose+(new Vector3(0,.036f,-.005f)+drift*hover)*size;
         iceStar.Rotation=new(.29f+.61f*hover,angle-.48f*take.Sweep,cueAge*1.6f*hover+.41f);
-        iceStar.Scale=Vector3.One*(.048f*size*amount);
+        iceStar.Scale=Vector3.One*(.056f*size*amount);
     }
 
     private void RestGestures(float seated){
@@ -633,6 +654,9 @@ public partial class Valley
         var desired=entryAim.Lerp(aim,mix);
         lastAim=lastAim.Lerp(desired,Damp(take.Kind==Moment.Neighbour?3.2f:8.7f,dt));
         var offset=new Vector3(Sin(azimuth)*Cos(elevation),Sin(elevation),Cos(azimuth)*Cos(elevation))*radius;
+        // A clear final angle can still pass through a rock during the orbit.
+        if(GuidedBreath&&!Underground&&radius>1.55f)
+            offset*=BreathCameraRadius(lastAim,offset/radius,radius)/radius;
         var pos=lastAim+offset;
         // Preserve the line of sight across uneven banks, including at the ends of an orbit.
         float liftNeeded=0;
@@ -651,6 +675,19 @@ public partial class Valley
         cinema.DofBlurFarTransition=2.2f+4*middle*(1-blur*2);
         cinema.DofBlurNearDistance=Max(.05f,focusDistance-near);
         cinema.DofBlurAmount=Smooth(entryBlur,blur*(DetailLevel==0?.36f:1),mix);
+    }
+
+    private float BreathCameraRadius(Vector3 aim,Vector3 direction,float radius){
+        var axis=new Vector2(direction.X,direction.Z);
+        float limit=radius;
+        foreach(var item in seatObstacles){
+            var v=new Vector2(item.X-aim.X,item.Y-aim.Z);
+            float depth=axis.Dot(v)/Max(.001f,axis.LengthSquared());
+            if(depth<1.28f||depth>radius+item.Z+.5f)continue;
+            float open=Ease(item.Z+.22f,item.Z+1.04f,(v-axis*depth).Length());
+            limit=Min(limit,Smooth(Max(1.47f,depth-item.Z-.38f),radius,open));
+        }
+        return limit;
     }
 
     private void CheckRestDirection(){

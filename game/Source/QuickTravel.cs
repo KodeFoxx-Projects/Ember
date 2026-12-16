@@ -4,11 +4,6 @@ namespace kf.ember.game;
 
 public partial class Valley
 {
-    internal void GuideMine(){
-        guideOpen=journal=false;pin=-1;chamberGoal=-1;toMine=true;
-        MarkFruit(MineEntry,Tr("De verlaten mijn"));sniff=8;
-    }
-
     // Arrive beside a landmark. Do not trigger an encounter or consume food.
     private void QuickTravel(){
         if(!journal||demo||benchmark)return;
@@ -25,7 +20,7 @@ public partial class Valley
         if(Underground){
             if(slot==0&&!book){ReturnOutside();Save();return;}
             var to=Below(slot);
-            float z=slot==0?17:to.Y+1.66f;
+            float z=slot==0?17:to.Y+(slot==5&&EchoChamber&&!SongComplete?4.7f:1.66f);
             Vector2 start=Confine(new(TunnelX(z),z),1.6f);
             start=start.MoveToward(new Vector2(to.X,start.Y),Max(0,Abs(to.X-start.X)-1.75f));
             SetDoorPose(start,slot==0?0:Atan2(start.X-to.X,start.Y-to.Y));

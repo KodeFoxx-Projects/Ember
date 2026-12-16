@@ -51,18 +51,22 @@ public partial class Valley
         Array.Clear(meditationMix);
         noticedDream=false;
         breathClock=breathWave=dreamFold=0;
-        MeditationLabel=LiveRest&&!demo&&MeditationMask()!=0?5:0;
+        MeditationLabel=LiveRest&&!demo?6:0;
+        ResetBreathing();
         if(breathLights!=null)breathLights.VisibleInstanceCount=0;
     }
     internal void CycleMeditation(){
         if(!LiveRest||demo||settings||journal||photo)return;
         MeditationLabel=5;
         var next=(Meditation)NextMeditation(MeditationIndex,MeditationMask());
+        ChangeMeditation(next);
+    }
+    private void ChangeMeditation(Meditation next){
+        SetBreathing(next==Meditation.Breath);
         if(next==meditation)return;
         Array.Copy(meditationMix,meditationFrom,meditationMix.Length);
         meditation=next;
         meditationFade=0;
-        if(next==Meditation.Breath&&BreathLight==0)breathClock=0;
     }
     private void StepMeditation(float dt){
         MeditationLabel=Max(0,MeditationLabel-dt);
@@ -77,37 +81,35 @@ public partial class Valley
         bool settle=take.Kind is Moment.Nap or Moment.Listen or Moment.Water or
             Moment.Neighbour or Moment.Above or Moment.Twilight or Moment.ValleyView;
         dreamFold=Mathf.MoveToward(dreamFold,settle?Dreaming:0,dt*(settle?.36f:.78f));
-        if(BreathLight>0){
-            breathClock=(breathClock+dt)%10;
-            breathWave=Ease(0,4,breathClock)*(1-Ease(4,10,breathClock));
+        if(GuidedBreath&&capturing)AdvanceBreath(dt);
+        if(BreathLight>0||GuidedBreath){
             DrawBreath();
         }else if(breathLights!=null&&breathLights.VisibleInstanceCount!=0)breathLights.VisibleInstanceCount=0;
     }
 
     private void DrawBreath(){
-        // A single instanced ribbon of pollen. It expands and lifts on the
-        // four-second inhale, then drifts back for six seconds without a hold.
-        const int maximum=32;
+        const int maximum=64;
         breathLights??=Sparks(maximum,new Color(world==2?"a5faff":world==3?"ffbddc":"ffe590"),hollow);
-        int count=16+8*DetailLevel;
+        int count=32+16*DetailLevel;
         breathLights.VisibleInstanceCount=count;
         float size=Featured.Size;
-        float amount=BreathLight*(1-.66f*Max(Wash,Max(Perch,Approach)));
-        float radius=size*(1.16f+.53f*breathWave);
+        float amount=GuidanceLight*(1-.66f*Max(Wash,Max(Perch,Approach)));
+        float radius=size*(.87f+.94f*breathWave);
         for(int i=0;i<count;i++){
-            float phase=Tau*i/count;
+            float phase=Tau*(i/2)/(count/2);
             float azimuth=phase+.115f*zenAge;
             float pulse=.5f+.5f*Sin(3*phase-zenAge*.72f);
-            var p=actor.Position+new Vector3(radius*Sin(azimuth),
-                size*(.34f+.55f*breathWave+.14f*pulse),radius*Cos(azimuth));
-            float scale=size*amount*(.005f+.009f*pulse+.008f*breathWave);
+            float band=i%2==0?1:.79f+.09f*pulse;
+            var p=actor.Position+new Vector3(radius*band*Sin(azimuth),
+                size*(.25f+(.48f+.19f*band)*breathWave+.15f*pulse),radius*band*Cos(azimuth));
+            float scale=size*amount*(.009f+.012f*pulse+.013f*breathWave)*(i%2==0?1:.64f);
             breathLights.SetInstanceTransform(i,new(Basis.FromScale(Vector3.One*Max(.0001f,scale)),p));
         }
     }
     private void MeditationGestures(float seated){
         float calm=seated*(1-Max(Max(Approach,Perch),Max(Wash,FlakeContact)))*(1-alertTime);
-        if(BreathLight>0){
-            float lift=calm*BreathLight*(2*breathWave-1);
+        if(GuidanceLight>0){
+            float lift=calm*GuidanceLight*(2*breathWave-1);
             coat.Position+=Vector3.Up*(.027f*lift);
             head.Rotation+=Vector3.Right*(.062f*lift);
         }

@@ -18,6 +18,7 @@
 
 ## Ontwikkeling en overdracht
 
+- De [gids voor spelplezier](BIBLE.md) bevat de vijfminutenproef en de ontwerpbeslissingen. De [lessen uit het xQc Spellbook](docs/SPELLBOOK.md) geven voorbeelden voor speelproeven, vergelijkingen en overdracht.
 - De primaire game is Godot .NET voor Apple Silicon, daarna Windows x64. Houd gameplay, assets, shaders en audio gedeeld. De lichtere Three.js-client gebruikt dezelfde modellen, werelden en tekstcatalogus.
 - Gebruik voor builds de nieuwste stabiele versies van de .NET SDK, Godot .NET en Three.js. Controleer de officiële feeds met `node tools/versions.mjs check`. Werk via `node tools/versions.mjs update` bij en test zowel de macOS-game als de webversie. Kies geen previews zonder toestemming.
 - Houd de versies, controlesommen en projectbestanden synchroon. Bewaar de toolchains lokaal in .tools en respecteer offline builds. Commit alleen de geselecteerde beelden voor de README in docs/media. Houd overige gegenereerde media, lokale configuratie, certificaten en tokens buiten Git.

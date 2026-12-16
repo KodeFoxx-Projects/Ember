@@ -2,7 +2,7 @@
 
 [Startpagina](../README.md) · [Downloads](https://github.com/KodeFoxx-Projects/Ember/releases/tag/v0.4-beta.20261215-1416) · [Bediening](#bediening) · [Benchmark](#benchmark)
 
-Deze handleiding hoort bij **Ember 0.4 bèta · build 20261215-1416**. Bekijk alle [105 kaarten in 21 hoofdstukken](VELDGIDS.md) met hun bronnen.
+Deze handleiding beschrijft **Ember 0.4 · ontwikkelbuild 20261216-0848**. Speel je de [bèta van 1416](https://github.com/KodeFoxx-Projects/Ember/blob/v0.4-beta.20261215-1416/docs/MANUAL.md), dan ontbreken de nieuwe doorgangen, de klankkamer en de directe ademknop nog. Bekijk alle [105 kaarten in 21 hoofdstukken](VELDGIDS.md) met hun bronnen.
 
 Je staat op een pad in de **Zonvallei**. Druk op **F** en volg het gouden geurspoor naar de bramen. Zodra de actie in beeld komt, druk je op **E**. Daarmee schrijf je de eerste herinnering in je dagboek. Je bepaalt zelf waar je daarna heen gaat. Er is geen tijdslimiet.
 
@@ -34,6 +34,7 @@ Sluit je controller aan voor of tijdens het spelen. Op desktop volgen de knoppen
 | Kijken | Omhoog en omlaag zoomen. Rechts wisselt het weer. Links opent de voskeuze. Druk de rechterstick in voor een foto, druk op **A** om vast te leggen en op **B** om terug te gaan. |
 | Veldgids | **View** opent de kaart. **Y** opent hier de gids. Kies een hoofdstuk met **LB/RB** en een kaart met omhoog of omlaag. **A** volgt het spoor, **R3** reist naar een vindplaats, **X** opent een bron en **B** gaat terug. |
 | Rust | **Y** gaat zitten. Omhoog of omlaag op het richtingspad wisselt van meditatie. **B**, **Y** of bewegen met de linkerstick laat je opstaan. |
+| Samen ademen | Druk tijdens de rust op **RB**. Met **LB** kies je de oefening, met **L3** de duur. **R3** opent de uitleg, **A** opent daar de bron en **B** sluit de uitleg. **RB** geeft je weer vrije rust. |
 | Kaart en opties | **View** opent de kaart. Druk de rechterstick in (**R3**) om meteen naar het gekozen nummer te reizen. Met **LB/RB** reis je naar de vorige of volgende wereld. **Menu** opent de instellingen. Keuzes bevestig je met **A**, teruggaan doe je met **B**. |
 
 De browser ondersteunt standaardcontrollers voor bewegen, de camera, springen, rennen, onderzoeken, ruiken, de kaart en menu’s. Klik eerst in het spel voor geluid. De rustmodus, naamkeuze en trillingen horen bij de desktopgame.
@@ -93,10 +94,24 @@ Je kunt ook vijf vossen kiezen, twaalf soorten fruit proeven en acht ontdekkinge
 Je vindt op elk eiland negen stapels stenen en één verlichte ingang. De lichtblauwe boog op **M** wijst de weg naar die ingang. De gouden bogen leiden naar de buureilanden. Kies in de veldgids een van de hoofdstukken 16 tot en met 20 om gericht naar een grot te gaan. De eerste kaart per hoofdstuk wijst naar drijvend materiaal buiten, de andere vier naar vondsten in de grot.
 
 1. Volg het spoor en druk op **E** bij de ingang. Je vos daalt af. Als je in de veldgids een vondst in de grot koos, gaat het spoor binnen door.
-2. Druk op **M** voor een kaart van de gang. Klik op een nummer of kies met **↑ ↓** en **Enter**. Met **H** lees je over je vondst. Zonder gekozen bestemming brengt **F** je naar een onbekende plek of, als je alles hebt gevonden, terug naar de uitgang.
+2. Druk op **M** voor een kaart van de gang. Klik op een nummer of kies met **↑ ↓** en **Enter**. Met **H** lees je over je vondst. Zonder gekozen bestemming brengt **F** je naar een onbekende plek en na de vier vondsten naar de doorgang verderop.
 3. Druk bij de uitgang op **E**. Met **M → R** ga je meteen terug naar buiten.
 
 Roep met **T** of **B** op je Xbox-controller. De galm trekt als een golf van licht langs de stenen. Ga in de Kristalgrot of de Zeegrot onder de waterval staan. Je ziet de waterdruppels op de vacht en de kringen rond je poten. Loop weg om weer op te drogen.
+
+### Wat ligt er achter de laatste bocht?
+
+Bij een nieuw bezoek kunnen de bochten, de breedte en de plek van een vondst veranderen. De kaart volgt de gang. Je houdt de kaarten die je al vond. Ga met **M → ↑** naar de onderste regel en kies **Enter** voor een geurspoor of **G** om er meteen heen te gaan. Op Xbox gebruik je **View → ↑** en daarna **A** of **R3**.
+
+| Vertrek | Waar je uitkomt |
+| --- | --- |
+| Vossenhol in de Zonvallei | Tussen de bloesems van Bloesemdal |
+| Wortelgewelf in Koperwoud | In de verlaten mijn. De andere kant van de mijn komt uit in Duinbaai. |
+| IJsgrot bij het Maanmeer | In Koperwoud |
+| Kristalgrot in Bloesemdal | In de klankkamer. Achter de boog wacht het Maanmeer. |
+| Zeegrot in Duinbaai | In de Zonvallei |
+
+**De klankkamer.** Daal af voorbij de vierde vondst. De drie klankstenen hebben elk een eigen toon, een nummer en één, twee of drie kristallen. Loop naar de steen die bij het omcirkelde cijfer hoort en druk op **E** of **X** op Xbox. Speel de vier tonen op je eigen tempo. Een vergissing laat je eerdere tonen staan. Roep met **T** of **B** voor een lichtspoor naar de volgende steen. Na de laatste toon opent de boog. Bij een volgend bezoek kun je een andere melodie krijgen.
 
 ### De verlaten mijn
 
@@ -115,6 +130,22 @@ Met **T** of de Xbox-knop **B** roept je vos. Wacht tot hij klaar is en roep opn
 ### In de browser
 
 De webversie bewaart 68 kaarten in je browser. Je kunt reizen tussen de eilanden, de vijf verlichte ingangen vinden en met **T** roepen. De ondergrondse wandelingen, veranderende weersomstandigheden en meditaties speel je op Mac en Windows. Open **M → Stenen** om een steenstapel te volgen. Met **H** lees je gevonden kaarten. Gebruik **← →** om te bladeren. De [volledige veldgids met bronnen](VELDGIDS.md) bevat ook de ontmoetingen en rustscènes van de desktopgame.
+
+## Samen ademen
+
+Ga zitten met **X** en druk op **F**. Op Xbox gebruik je **Y → RB**. Dit kan vanaf de eerste wandeling, ook als je nog geen steenstapels hebt gevonden. De stippen tellen mee. De lichtbloem groeit bij het inademen en krimpt bij het uitademen. Kijk ook naar de lichtjes rond je vos.
+
+- Met **E** of **LB** kies je een oefening. Met **C** of **L3** kies je één minuut, vijf minuten of geen timer. Aan het einde blijft je vos rustig zitten.
+- **H** of **R3** pauzeert de begeleiding en toont de uitleg. Open de bron met **U** of **A**. Gebruik **H** of **B** om verder te gaan.
+- **F** of **RB** brengt je terug naar vrije rust. Met **X** of **Y** op Xbox sta je op.
+
+De seconden zijn een visuele leidraad. Adem zo licht en kort als prettig voelt. Stop bij ongemak of duizeligheid en adem weer op je eigen tempo. Ember meet je ademhaling niet.
+
+| Oefening | Wat je kunt proberen | Achtergrond |
+| --- | --- | --- |
+| Langer uit · 4 in, 6 uit | Adem rustig in door je neus en laat de lucht langzaam wegstromen. De langere uitademing kan helpen je tempo te vertragen. | [Calderdale and Huddersfield NHS](https://www.cht.nhs.uk/services/clinical-services/oncology/information-and-support/prehabilitation/breathlessness-and-relaxation) beschrijft dit ritme met een rechthoek. Hier volg je een lichtbloem. |
+| Gelijk ritme · 5 in, 5 uit | Laat je buik zachtjes opkomen en adem uit door je mond. Het gelijkmatige tellen geeft je iets om je aandacht op te richten. | De [NHS](https://www.nhs.uk/mental-health/self-help/guides-tools-and-activities/breathing-exercises-for-stress/) suggereert tot vijf tellen als dat lukt. In Ember duurt een tel één seconde. Zie ook [uitleg over buikademhaling](https://en.wikipedia.org/wiki/Diaphragmatic_breathing). |
+| Getuite lippen · 2 in, 4 uit | Adem lichtjes in door je neus. Tuit je lippen een beetje en laat de lucht rustig ontsnappen. Zo stroomt de lucht langzamer uit. | [Cleveland Clinic](https://my.clevelandclinic.org/health/treatments/9443-pursed-lip-breathing) beschrijft de techniek en voorzorgen. [Wikipedia](https://en.wikipedia.org/wiki/Pursed-lip_breathing) geeft extra achtergrond. |
 
 ## Vijf meditaties
 

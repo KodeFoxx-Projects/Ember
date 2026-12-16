@@ -6,6 +6,7 @@ uniform vec3 travel;
 uniform float snowfall;
 uniform float active_drops;
 varying float strength;
+varying vec3 flake;
 
 void vertex(){
     // World-space lattice recentered outside the visible volume. No CPU particle updates.
@@ -34,14 +35,52 @@ void vertex(){
     strength=weight*fade*sqrt(weather.z)*(.43+.29*seed.y+.19*snow);
     vec3 down=vec3(.36*weather.x,-1.,.36*weather.y);
     down=mix(down,-INV_VIEW_MATRIX[1].xyz,snow);
-    float size=.78+.38*seed.z;
-    float width=mix(.017+.011*weather.z,.064*size,snow);
-    float span=mix(.16+.16*weather.z+.13*seed.z,.074*size,snow);
-    VERTEX=pos+(UV.x-.5)*width*INV_VIEW_MATRIX[0].xyz+(UV.y-.5)*span*down;
+    vec3 right=INV_VIEW_MATRIX[0].xyz;
+    float width=.017+.011*weather.z;
+    float span=.16+.16*weather.z+.13*seed.z;
+    flake=vec3(0.);
+    if(snow>.5){
+        float twist=id+travel.y*(.041+.099*seed.z)*(seed.y<.5?-1.:1.);
+        float tilt=.81+.19*cos(twist*1.72);
+        float diameter=.05+.086*seed.z*seed.z;
+        width=diameter;
+        span=diameter*tilt;
+        vec3 old=right;
+        right=old*cos(twist)+down*sin(twist);
+        down=down*cos(twist)-old*sin(twist);
+        flake=vec3(1.-smoothstep(3.,7.,d),seed.y,.76+.24*cos(twist*3.));
+    }
+    VERTEX=pos+(UV.x-.5)*width*right+(UV.y-.5)*span*down;
 }
 
+float twig(vec2 p,vec2 a,vec2 b){
+    vec2 v=b-a;
+    return length(p-a-v*clamp(dot(p-a,v)/dot(v,v),0.,1.));
+}
 void fragment(){
     vec2 uv=UV*2.-1.;
+    float soft=1.-smoothstep(.16,1.,dot(uv,uv));
     ALBEDO=mix(vec3(1.29,1.53,1.9),vec3(.66,.93,1.36),weather.w);
-    ALPHA=strength*(1.-smoothstep(.16,1.,dot(uv,uv)));
+    if(flake.z>0.){
+        ALBEDO=mix(vec3(1.63,1.86,2.1),vec3(.88,1.27,1.65),weather.w)*flake.z;
+        if(flake.x>0.){
+            // Fold into a 30 degree sector. Adjacent arms share their
+            // branches. Subpixel arms dissolve into the far-field flurry.
+            vec2 p=abs(uv);
+            vec2 edge=vec2(-.5,.8660254);
+            p-=2.*max(dot(p,edge),0.)*edge;
+            p.y=abs(p.y);
+            float w=clamp(fwidth(uv.x)*.64,.013,.26);
+            float b=.33+.12*flake.y;
+            float d=min(twig(p,vec2(.0),vec2(.91,0.))-.043,
+                        twig(p,vec2(b,0.),vec2(b+.22,.31))-.037);
+            d=min(d,twig(p,vec2(.64,0.),vec2(.81,.196))-.032);
+            float centre=flake.y<.42?.225:.124;
+            d=min(d,dot(p,vec2(.8660254,.5))-centre);
+            if(flake.y>.65)d=min(d,abs(dot(p,vec2(.8660254,.5))-.268)-.025);
+            float sharp=1.-smoothstep(-w,w,d);
+            soft=mix(soft,sharp+.12*soft,flake.x*(1.-smoothstep(.105,.26,w)));
+        }
+    }
+    ALPHA=strength*soft;
 }

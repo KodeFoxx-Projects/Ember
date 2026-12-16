@@ -2,6 +2,24 @@
 
 [Ontwikkelbord](BOARD.md) · [Oorspronkelijke overdracht](OPTIMIZATION-HANDOVER.md) · [Windows](BUILD-Windows.md) · [macOS](BUILD-macOS.md)
 
+## 16 december 2026 · Windows · ontwikkelbuild 20261216-0848
+
+De [speelproef en beslissingen](../BIBLE.md) scheiden spelersfeedback van de geautomatiseerde observatie van 1416. De [praktijkgids](SPELLBOOK.md) verwijst naar de geraadpleegde versie van het Spellbook. De [spelhandleiding](MANUAL.md#samen-ademen) bevat de bronnen en de bediening.
+
+- De desktopgame kiest bij afdalen een nieuwe indeling. De terugweg uit de mijn hergebruikt de indeling van het wortelgewelf. De reproduceerbare test gebruikt een vaste reeks. Elke kaart houdt haar sleutel, ook als de vondst van oever wisselt. De zesde rij op de kaart is een doorgang en telt niet mee bij de 105 kaarten.
+- De ademhulp in vrije rust werkt ook zonder vondsten. De eerste ontdekking in de Zonvallei ontgrendelt de aparte camera van Ademlicht. De timer en de oefeningen gelden voor die zitpauze. De uitleg werkt offline. Alleen de bronknop opent een externe website.
+- De vijf minuten met de oude Windows-bèta en de controles van de nieuwe game draaiden met stille audio. Controleer de echte klanken, de koppeling na slaapstand en de bediening op de Mac met [#7](https://github.com/KodeFoxx-Projects/Ember/issues/7#issuecomment-7763313133). De webversie heeft de bestaande eilandroutes. De ondergrondse kamers en meditaties horen bij Godot.
+
+Gebruik op de Mac `bash tools/preview.sh --guide-test`. Vergelijk `below-0.png` tot en met `below-4.png`, `choir.png`, `open-pass.png`, `breath-in.png`, `breath-out.png`, `breath-info.png`, `snow-crystals.png` en `crystal-on-nose.png`. Bekijk de ademcamera ook aan een bosrand. In een eerdere opname vulde een obstakel het hele beeld tijdens de uitademing.
+
+### Gecontroleerd in de uitgepakte Windows-build
+
+`node tools/windows.mjs --quick` compileerde met nul fouten en nul waarschuwingen. `Ember-Test.cmd` doorliep op de RTX 4080 onder Vulkan de benchmark, profielherstart, vier verzorgingsstanden, dertig portretten, rustscènes, intro en veldgids. De nieuwe proef controleert drie ademritmes, één en vijf minuten, uitleg, 640 berekende grotindelingen, de zes kaartregels, de puzzel en droge aankomst. De 640 indelingen zijn geometrische controles. De visuele proef toont één opname per grot en aparte beelden van de klankkamer. De herhaalde opname van de ademcamera laat de vos in beide fasen zien.
+
+`node tools/check.mjs --ogg` controleerde onder meer de droge paden, de 387 drietalige regels, de geluiden en de vijf webwerelden. De benchmark adviseerde 67% door de trage frames in Koperwoud. De meting en de vergelijking die nog nodig is staan in [#20](https://github.com/KodeFoxx-Projects/Ember/issues/20). Het lokale meetbestand blijft buiten Git.
+
+Bij de herhaling op een leeg profiel kwam tijdens een andere camerabeweging nog kort groen in beeld. De proef bij de startplek rekent nu met de kroon van de fruitboom. Na deze laatste correctie zijn de Windows-zip, de gidsproef en de profielproeven opnieuw uitgevoerd.
+
 ## 15 december 2026 · 0.4 bèta 20261215-1416 op Apple M5
 
 De eerste proef op macOS 27.2.1 met de Mac-download van 1347 miste de eerste twee landschappen. Een volgende start toonde de vijf scènes. De cameraklok in 1416 telt per beeld hoogstens 80 ms mee. Gebruik `bash tools/preview.sh --intro-test` met de uitgepakte app in `EMBER_APP`. De test voert een eerste stap van negen seconden in en bewaart zestien opnamen. Controleer ook een schermvullende start met CoreAudio.

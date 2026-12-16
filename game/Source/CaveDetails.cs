@@ -22,6 +22,7 @@ public partial class Valley
         var front=new Vector3(callSource.X,callSource.Y,echoRadius);
         caveQuartz?.SetShaderParameter(EchoFront,front);
         grottoLight?.SetShaderParameter(EchoFront,front);
+        wonderMaterial?.SetShaderParameter(EchoFront,front);
     }
     private float grottoAge;
     private static readonly StringName GrottoTime="grotto_time";
@@ -41,7 +42,7 @@ public partial class Valley
     // A small cut stone replaces the spherical marker on each find. Keep one
     // material per find so its own warm-up can finish after the fox has passed.
     private void CaveGem(Node3D root,Vector3 mark,Color hue,int id){
-        float side=id%2==0?-1:1,phase=id*2.39f+.85f*world;
+        float side=Sign(TunnelX(mark.Z)-mark.X),phase=id*2.39f+.85f*world;
         using var tool=new SurfaceTool();
         tool.Begin(Mesh.PrimitiveType.Triangles);
         int sides=world switch{0=>8,1=>5,2=>6,3=>10,_=>7};
@@ -111,7 +112,7 @@ public partial class Valley
         """;
 
     private void SetupCaveDetails(Node3D root){
-        var rng=new Random(87311+world);
+        var rng=new Random(caveSeed^87311);
         int detail=DetailLevel;
         float R(float lo,float hi)=>lo+rng.NextSingle()*(hi-lo);
         using var stone=new Stonework();
@@ -329,7 +330,7 @@ public partial class Valley
         }
         // Fine hanging threads catch the light in pockets of the high vault.
         // Attach both the filament and its beads to the same static curve.
-        if(world is 1 or 3 or 4){
+        if(world==1){
             for(int k=0;k<9;k++){
                 float side=k%2==0?1:-1,z=16.7f-4.2f*k;
                 float length=R(.42f,.79f);
@@ -364,6 +365,7 @@ public partial class Valley
             grottoAge+=dt;
             AdvanceEcho(dt);
             grottoLight.SetShaderParameter(GrottoTime,grottoAge);
+            wonderMaterial?.SetShaderParameter(GrottoTime,grottoAge);
             foreach(var (beam,power,phase) in skylights){
                 float slow=.5f+.5f*Sin(.33f*grottoAge+phase);
                 beam.LightEnergy=power*(.74f+.22f*slow+.04f*Cos(.59f*grottoAge-phase));

@@ -20,28 +20,32 @@ public partial class Valley
     private int chamberGoal=-1;
     private float oldRain,oldSnow,oldWind;
     private readonly Vector2[] exhibits=new Vector2[5];
-    internal Vector2 Below(int i)=>exhibits[i];
-    internal string BelowName(int i)=>i==0?(Foundry?"Naar het wortelgewelf":"Naar buiten"):Known(DeepChapter,i)?NoteName(DeepChapter,i):Tr("Vindplaats")+" "+i;
-    internal string DoorPrompt=>Underground?(location.DistanceSquaredTo(Below(0))<10?BelowName(0):MineDoor&&location.DistanceSquaredTo(MineEntry)<11?"De verlaten mijn":""):
+    internal Vector2 Below(int i)=>i==5?Passage:exhibits[i];
+    internal string BelowName(int i)=>i==5?PassageName:i==0?(Foundry?"Naar het wortelgewelf":"Naar buiten"):Known(DeepChapter,i)?NoteName(DeepChapter,i):Tr("Vindplaats")+" "+i;
+    internal string DoorPrompt=>Underground?(location.DistanceSquaredTo(Below(0))<10?BelowName(0):AtPassage?PassageName:""):
         location.DistanceSquaredTo(Cairn(5))<14?"Daal af":"";
     // Each chamber has its own meandering centre line, width and slope. The
     // floor mesh, camera, paws and map sample the same three functions.
-    internal float TunnelX(float z)=>Foundry?.85f*Sin(.16f*z):world switch{
+    internal float TunnelX(float z)=>Foundry?.85f*Sin(.16f*z):Bend(z)+(world switch{
         0=>2.6f*Sin(.23f*z)+1.2f*Sin(.37f*z),
         1=>3.6f*Sin(.20f*z+.48f),
         2=>2.1f*Sin(.15f*z)+z*.14f,
         3=>3.3f*Cos(.18f*z),
-        _=>4.8f*Sin(.13f*z-.6f)};
-    internal float TunnelRadius(float z)=>Foundry?7.3f+.55f*Cos(.32f*z):world switch{
+        _=>4.8f*Sin(.13f*z-.6f)});
+    internal float TunnelRadius(float z)=>Foundry?7.3f+.55f*Cos(.32f*z):WidthChange(z)+(world switch{
         0=>4.9f+1.23f*Cos(.36f*z),
         1=>6.3f+.92f*Sin(.43f*z),
         2=>5.3f+1.55f*Cos(.28f*z),
         3=>6.9f+1.8f*Cos(.25f*z),
-        _=>6.4f+1.6f*Sin(.29f*z+.7f)};
-    private float CavernFloor(float x,float z)=>.93f+.016f*z+.10f*Sin(x*.72f+world)+.16f*Cos(.46f*z)+.045f*Sin(z*1.1f+x*.9f);
-    private float Roof(float z)=>Foundry?8.7f:world switch{0=>4.6f,1=>6.9f,2=>8.7f,3=>9.3f,_=>7.8f}+.43f*Cos(z*.32f);
+        _=>6.4f+1.6f*Sin(.29f*z+.7f)});
+    private float Ridge(float z)=>world==3?2.45f*Ease(5,18,-z)*(1-Ease(19,30,-z)):0;
+    private float CavernFloor(float x,float z)=>.93f+.016f*Max(-23,z)+Ridge(z)+.10f*Sin(x*.72f+world)+.16f*Cos(.46f*z)+.045f*Sin(z*1.1f+x*.9f);
+    private float Roof(float z)=>Foundry?8.7f:(world switch{
+        0=>4.65f+.42f*Cos(z*.62f),1=>7.4f+1.5f*Cos(z*.4f),
+        2=>9.5f+1.9f*Sin(z*.24f),3=>9.3f+Ridge(z)-3.4f*Ease(8,0,Abs(z+20)),
+        _=>8.4f+2.35f*Cos((z-9)*.26f)})+.31f*Cos(z*.32f+branchPhase);
     private Vector2 Confine(Vector2 p,float margin){
-        float z=Math.Clamp(p.Y,-23+margin,23-margin);
+        float z=Math.Clamp(p.Y,-CaveDepth+margin,23-margin);
         float c=TunnelX(z),w=TunnelRadius(z)-margin;
         return new(Math.Clamp(p.X,c-w,c+w),z);
     }
@@ -68,13 +72,14 @@ public partial class Valley
         crossing=Min(1,crossing+dt*2);
         if(crossing<1)return;
         threshold=false;
-        if(Foundry){
+        if(Foundry&&!AtPassage){
             toMine=false;chamberGoal=-1;
-            ReturnOutside();Descend();
+            ReturnOutside();Descend(resumeRoots:true);
             SetDoorPose(MineEntry+Vector2.Down*3.55f,PI);
         }else if(MineDoor&&location.DistanceSquaredTo(MineEntry)<14){
             ReturnOutside();Descend(true);
-        }else if(Underground)ReturnOutside();
+        }else if(AtPassage)CrossPassage();
+        else if(Underground)ReturnOutside();
         else Descend();
         crossing=1;emerging=true;
     }
@@ -85,17 +90,14 @@ public partial class Valley
         nearPlant=picking=null;closestRoe=null;nearest=action=target=pin=-1;
         ResetMotion();UpdatePose(0);Camera(1);
     }
-    private void Descend(bool mine=false){
+    private void Descend(bool mine=false,bool resumeRoots=false){
         ClearGreeting();Foundry=mine;
         oldRain=Rain;oldSnow=Snow;oldWind=Breeze;Rain=Snow=Breeze=0;
         hollow=Group(this);land.Visible=false;
         actor.Reparent(hollow,false);guide.Reparent(hollow,false);
         MoveFoxLights(land,hollow);
         cam.Environment=ChamberEnvironment();
-        for(int i=0;i<5;i++){
-            float z=i==0?21:21-9.6f*i;
-            exhibits[i]=new(TunnelX(z)+(i==0?0:(i%2==0?1:-1)*(TunnelRadius(z)-2.15f)),z);
-        }
+        PlanChamber(resumeRoots?rootSeed:capturing?4121+world+97*trialVisit++:Random.Shared.Next());
         CarveChamber(hollow);
         SetupDeepMusic(hollow);
         if(Foundry)SetupFoundry(hollow);
@@ -104,8 +106,10 @@ public partial class Valley
             SetupCaveDetails(hollow);
             SetupCaveLife(hollow);
             SetupCaveSound(hollow);
+            BuildWonders(hollow);
             if(MineDoor)MineArch(hollow);
         }
+        if(!MineDoor)BuildPassage(hollow);
         SetDoorPose(new(TunnelX(17),17),0);
         Say(CaveTitle,"Volg de lichtjes of open de kaart.",3.8f);
         if(Foundry){DiscoverNote("w1p");toMine=false;}
@@ -121,6 +125,7 @@ public partial class Valley
         ClearDeepMusic();
         if(Foundry)ClearFoundry();
         else{ClearCaveWater();ClearCaveLife();ClearCaveDetails();voice.Bus=SfxBus;}
+        ClearPassage();
         Foundry=false;
         // QueueFree runs at the end of the frame. Silence the spatial sources
         // before restoring outdoor acoustics, even on a same-frame map jump.
@@ -145,11 +150,12 @@ public partial class Valley
         if(pin==5)sniff=8;
     }
     private void SniffBelow(){
+        if(InChoir&&!SongComplete){HintBell();return;}
         if(pin==5){sniff=8;Chime(0);return;}
         int next=0;
         for(int i=1;i<5;i++)if(!Known(DeepChapter,i)&&
             (next==0||location.DistanceSquaredTo(Below(i))<location.DistanceSquaredTo(Below(next))))next=i;
-        if(next==0&&MineDoor&&!Known(20,0)){MarkFruit(MineEntry,Tr("De verlaten mijn"));sniff=8;return;}
+        if(next==0)next=5;
         TrackBelow(next);
     }
     private void BelowStep(float dt=0){
@@ -159,6 +165,7 @@ public partial class Valley
             CaveDetailsStep(dt);
             CaveLifeStep(dt);
         }
+        if(dt>0)StepPassage(dt);
         if(lantern!=null)lantern.Position=actor.Position+new Vector3(.3f,1.95f,.45f);
         if(zen)ObserveRest();
         if(pin==5&&location.DistanceTo(Waypoint)<2.1f){pin=-1;sniff=0;}

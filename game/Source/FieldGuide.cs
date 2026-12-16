@@ -154,7 +154,7 @@ public partial class Valley
         if(!Reading){
             guideFromMap=journal;
             guidePage=guideFromMap?(Underground?DeepChapter:world+1):latest/5;
-            guideSlot=guideFromMap?(Underground?row:0):latest%5;
+            guideSlot=guideFromMap?(Underground?row%5:0):latest%5;
             guideOpen=journal=true;noteTime=0;
             return;
         }

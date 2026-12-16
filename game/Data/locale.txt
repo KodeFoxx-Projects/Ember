@@ -287,6 +287,33 @@ Letter|Letter|Lettre
 Wissen|Erase|Effacer
 Vrije rust|Free rest|Repos libre
 Ademlicht|Breath of light|Souffle de lumière
+Samen ademen|Breathe together|Respirer ensemble
+Adem in|Breathe in|Inspire
+Adem uit|Breathe out|Expire
+Oefening|Exercise|Exercice
+Uitleg|Learn more|Explications
+Zonder timer|No timer|Sans minuteur
+Langer uit|Longer exhale|Expiration longue
+Adem rustig door je neus.|Breathe gently through your nose.|Inspire doucement par le nez.
+Laat je adem zachtjes uitstromen.|Let the air flow out gently.|Laisse l’air sortir doucement.
+Een langere uitademing kan helpen je tempo te vertragen. Volg het licht alleen zolang het prettig voelt.|A longer exhale can help slow your breathing. Follow the light only while it feels comfortable.|Une expiration plus longue peut ralentir ta respiration. Suis la lumière tant que cela te convient.
+Gelijk ritme|Even breathing|Rythme régulier
+Laat je buik zachtjes opkomen.|Let your belly rise gently.|Laisse ton ventre se soulever.
+Adem ontspannen uit door je mond.|Breathe out gently through your mouth.|Expire doucement par la bouche.
+Even lang in en uit tellen geeft je aandacht een rustpunt. Korter ademen mag ook.|Counting evenly in and out gives you something to focus on. Shorter breaths are fine too.|Compter au même rythme à l’inspiration et à l’expiration aide à se concentrer. Tu peux raccourcir les temps.
+Getuite lippen|Pursed lips|Lèvres pincées
+Adem lichtjes in door je neus.|Breathe in lightly through your nose.|Inspire légèrement par le nez.
+Tuit je lippen en blaas zachtjes uit.|Purse your lips and blow out gently.|Pince les lèvres et souffle doucement.
+Met licht getuite lippen ontsnapt de lucht langzamer. Ontspan je schouders en pers de lucht niet naar buiten.|Gently pursing your lips slows the air as it flows out. Relax your shoulders and avoid forcing the breath.|Quand tu pinces légèrement les lèvres, l’air sort plus lentement. Détends les épaules et souffle sans forcer.
+Volg je eigen tempo. Stop bij ongemak of duizeligheid en adem weer zoals vanzelf.|Go at your own pace. If you feel uncomfortable or dizzy, stop and return to your natural breathing.|Garde ton rythme. En cas de gêne ou de vertige, arrête et respire naturellement.
+De klankkamer|The echo chamber|La chambre des échos
+Doorgang naar|Passage to|Passage vers
+Aan de andere kant van de berg.|Beyond the mountain.|De l’autre côté de la montagne.
+Klanksteen|Singing stone|Pierre chantante
+De berg zingt terug|The mountain sings back|La montagne te répond
+Laat klinken|Play a note|Jouer une note
+Hint|Hint|Indice
+Speel de reeks op de drie klankstenen|Play the sequence on the three singing stones|Rejoue la suite sur les trois pierres chantantes
 Bosklanken|Forest sounds|Voix des bois
 Winterdroom|Winter dream|Rêve d’hiver
 Bloesemblik|Petal gaze|Regard en fleurs

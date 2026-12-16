@@ -27,11 +27,16 @@ public partial class Valley
         }
     }
 
+    private void ReleasePad(){
+        padMove=Vector2.Zero;triggerHeld=padSprint=false;
+        lastNavX=lastNavY=0;navRepeatX=navRepeatY=0;
+        if(usingGamepad)running=false;
+    }
+
     private void OnJoyConnectionChanged(long device,bool connected){
         int id=(int)device;
         if(!connected&&id!=activeJoypad)return;
-        padMove=Vector2.Zero;triggerHeld=padSprint=false;
-        lastNavX=lastNavY=0;
+        ReleasePad();
         if(connected){
             activeJoypad=id;
             gamepadConnected=true;
@@ -49,8 +54,6 @@ public partial class Valley
             gamepadConnected=false;
             gamepadName="";
             usingGamepad=false;
-            padMove=Vector2.Zero;
-            padSprint=false;
         }
     }
 
@@ -88,8 +91,10 @@ public partial class Valley
     }
 
     private bool HandleGamepadInput(InputEvent e){
+        if(e is InputEventJoypadMotion or InputEventJoypadButton && !GetWindow().HasFocus())return true;
         if(e is InputEventJoypadMotion jm){
-            if(Abs(jm.AxisValue)>.18f)ActivatePad(jm.Device);
+            bool trigger=jm.Axis is JoyAxis.TriggerLeft or JoyAxis.TriggerRight;
+            if(trigger?jm.AxisValue>.2f:Abs(jm.AxisValue)>.18f)ActivatePad(jm.Device);
             return true;
         }
         if(e is InputEventJoypadButton jb){
@@ -180,7 +185,17 @@ public partial class Valley
             return;
         }
         if(zen){
+            if(BreathInfo){
+                Command(btn switch{
+                    JoyButton.A=>Key.U,JoyButton.LeftShoulder=>Key.E,JoyButton.Y=>Key.X,
+                    JoyButton.RightStick or JoyButton.B or JoyButton.Back=>Key.H,_=>Key.None});
+                return;
+            }
             switch(btn){
+                case JoyButton.RightShoulder:Command(Key.F);break;
+                case JoyButton.LeftShoulder:Command(Key.E);break;
+                case JoyButton.LeftStick:Command(Key.C);break;
+                case JoyButton.RightStick:Command(Key.H);break;
                 case JoyButton.DpadUp:case JoyButton.DpadDown:Command(Key.Z);break;
                 case JoyButton.DpadRight:Command(Key.R);break;
                 case JoyButton.Y:case JoyButton.B:case JoyButton.A:Command(Key.X);break;
@@ -235,7 +250,7 @@ public partial class Valley
             triggerHeld=true;
         }else if(rt<.2f)triggerHeld=false;
 
-        if(Naming)return;
+        if(Naming||BreathInfo)return;
 
         bool inMenu=settings||journal||choosing||report||about;
         if(inMenu){

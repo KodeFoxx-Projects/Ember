@@ -72,6 +72,8 @@ De [nieuwste bèta](https://github.com/KodeFoxx-Projects/Ember/releases/tag/v0.4
 
 **Zelf bouwen** · [Windows](docs/BUILD-Windows.md) · [macOS](docs/BUILD-macOS.md) · [Ondertekening](docs/SIGNING.md) · [Releaseprocedure](docs/RELEASING.md)
 
+**Spelontwerp** · [Vijf minuten op ontdekking](BIBLE.md) · [Praktijkgids voor ontwikkelaars](docs/SPELLBOOK.md)
+
 | Vanuit de projectmap | Windows x64 | macOS op Apple Silicon |
 | --- | --- | --- |
 | Eerste build met de vastgelegde versies | `node tools/windows.mjs --locked` | `bash tools/build.sh --locked` |

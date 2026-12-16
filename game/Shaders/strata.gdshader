@@ -40,6 +40,22 @@ void fragment(){
     AO=arm.x;
     EMISSION=rock*(.037+ice*.16);
     ROUGHNESS=clamp(.19+.71*arm.y-.39*wet-.31*ice,.13,.95);
+    if(region==0){
+        float layer=sin(stone.y*15.+stone.z*.8+stone.x*.5+micro*4.);
+        ALBEDO*=mix(vec3(1.),vec3(1.37,.91,.68)+layer*.12,1.-w.y);
+    }else if(region==1){
+        float moss=smoothstep(.31,.52,broad*.61+arm.x*.22-micro*.36);
+        ALBEDO=mix(ALBEDO,vec3(.039,.104,.028)*(.56+micro*3.),moss*.71);
+    }else if(region==3){
+        float vein=abs(sin(dot(stone,vec3(1.19,2.4,.74))+broad*2.7+micro*.84));
+        float mineral=(1.-smoothstep(.02,.07,vein))*(.36+.64*arm.x);
+        EMISSION+=vec3(.062,.021,.086)*mineral;
+        ROUGHNESS*=1.-mineral*.52;
+    }else if(region==4){
+        float tide=(1.-smoothstep(1.2,1.64,stone.y+.33*micro))*(.47+.53*broad);
+        ALBEDO=mix(ALBEDO,ALBEDO*vec3(.42,.82,.87),tide);
+        ROUGHNESS=mix(ROUGHNESS,.14,tide);
+    }
     SPECULAR=.53+.19*wet;
     if(fine){
         vec2 floorBump=texture(ground_nor_gl,floorUV).rg*2.-1.;

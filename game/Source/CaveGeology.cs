@@ -150,7 +150,7 @@ public partial class Valley
     private void BuildGeology(Node3D root,Stonework rock,Stonework gems){
         RockWalls(root);
         Scree(rock,gems);
-        var random=new Random(7103+world);
+        var random=new Random(caveSeed^7103);
         float R(float min,float max)=>min+(max-min)*random.NextSingle();
         for(int k=0;k<34;k++){
             float side=k%2==0?1:-1,z=-21+k*1.28f;
@@ -200,7 +200,8 @@ public partial class Valley
                     break;
             }
         }
-        // Break up the long centre line with suspended calcite chambers.
+        // Only the glacier and the earthen den have rows of ceiling teeth.
+        if(world is not (0 or 2))return;
         for(int band=0;band<4;band++){
             float z=13.6f-9.4f*band;
             int n=DetailLevel==0?11:21;

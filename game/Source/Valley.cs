@@ -143,6 +143,7 @@ public partial class Valley : Node3D
     }
     private void Interact(){
         if(act>0||lift>0||vy!=0||coil>0||rest>0)return;
+        if(Underground&&PlayBell())return;
         if(!demo&&DoorPrompt!=""){threshold=true;vel=Vector2.Zero;Chime(2);return;}
         if(Underground){SniffBelow();return;}
         if(!demo&&nearPlant!=null&&nearest<0){Pick(nearPlant);return;}
@@ -167,11 +168,19 @@ public partial class Valley : Node3D
     internal void Command(Key key){
         if(choosing&&!settings&&!report&&key==Key.N){EditName();GetViewport().SetInputAsHandled();return;}
         if(doorway>=0||threshold)return;
+        if(BreathInfo&&!settings){
+            if(key is Key.H or Key.Escape or Key.Enter)BreathInfo=false;
+            else if(key==Key.U&&!capturing)OS.ShellOpen(CurrentBreath.Url);
+            else if(key==Key.E)NextBreath();
+            else if(key is Key.Space or Key.X)Sit(false);
+            return;
+        }
         if(AboutKey(key)||OverlayKey(key))return;
         if(!zen&&!photo&&(Reading||key==Key.H)){GuideKey(key);return;}
         if(!journal&&key==Key.R&&!Underground){ChangeForecast(1);Save();return;}
         if(zen){
             if(key is Key.X or Key.Escape or Key.Space){Sit(false);return;}
+            if(BreathCommand(key))return;
             if(key==Key.Z){CycleMeditation();return;}
             if(key==Key.T){Talk();return;}
             if(key is Key.M or Key.Tab)Sit(false);else return;
@@ -253,7 +262,7 @@ public partial class Valley : Node3D
         if(reel)dt=1f/25;
         PollGamepad(dt);
         if(!settings&&choosing)ShowFox(dt);
-        else if(!settings&&!journal){
+        else if(!settings&&!journal&&!BreathInfo){
             if(!photo){
                 tick+=dt;
                 AdvanceTimers(dt);
@@ -261,6 +270,8 @@ public partial class Valley : Node3D
             if(benchmark)BenchmarkFrame(dt);
             else if(demo)Tour(dt);
             else if(zen){
+                // Keep seconds true even when the movement step is capped at 50 ms.
+                if(GuidedBreath&&!capturing)AdvanceBreath(Min((float)delta,.5f));
                 zenAge+=dt;
                 if(Down(Key.Up)||Down(Key.Down)||Input.IsKeyPressed(Key.W)||Down(Key.S)||Down(Key.A)||Down(Key.D)||Down(Key.Left)||Down(Key.Right))Sit(false);
             }else if(reel)MoveInput(dt,ReelInput);
@@ -303,6 +314,7 @@ public partial class Valley : Node3D
         }
     }
     public override void _Notification(int what){
+        if(what==NotificationWMWindowFocusOut)ReleasePad();
         if(what==NotificationWMCloseRequest){Save();Finish();}
     }
     private bool closing;
