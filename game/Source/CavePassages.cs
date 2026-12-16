@@ -54,6 +54,9 @@ public partial class Valley
 
     private readonly Vector2[] bellSites=new Vector2[3];
     private readonly int[] motif=new int[4];
+    private readonly int[] melody=new int[4];
+    private int recorded,echoStep=-1;
+    private float echoDelay;
     private readonly OmniLight3D?[] bellLights=new OmniLight3D?[3];
     private OmniLight3D? passageSun;
     private MeshInstance3D? passageView;
@@ -63,10 +66,12 @@ public partial class Valley
     internal bool SongComplete=>played==motif.Length;
     internal Vector2 BellSite(int i)=>bellSites[i];
     internal int Played=>played;
-    internal int BellNote(int i)=>motif[i];
+    internal bool OwnMelody=>recorded>0;
+    internal int BellNote(int i)=>recorded==0?motif[i]:i<recorded?melody[i]:-1;
+    internal int HighlightedNote=>!SongComplete?played:echoStep>0?echoStep-1:-1;
     internal int NearestBell{
         get{
-            if(InChoir&&!SongComplete)
+            if(InChoir)
                 for(int i=0;i<3;i++)if(location.DistanceSquaredTo(bellSites[i])<4.4f)return i;
             return -1;
         }
@@ -76,11 +81,37 @@ public partial class Valley
         int next=motif[played];
         pin=5;destination=bellSites[next];destinationName=Tr("Klanksteen")+" "+(next+1);sniff=5;
     }
+    private void RingBell(int i){
+        lastBell=i;bellFlash=1;
+        bellVoices[i]!.Play();
+    }
+    // The mountain answers at its own tempo. Only paw strikes change the
+    // phrase, so a call can be repeated or interrupted without overdubbing.
+    private void AnswerSong(){
+        echoStep=0;echoDelay=.66f;
+    }
+    private void StepSong(float dt){
+        if(echoStep<0)return;
+        if(!InChoir){echoStep=-1;return;}
+        echoDelay-=dt;
+        if(echoDelay>0)return;
+        if(echoStep==(recorded==0?motif.Length:recorded)){echoStep=-1;return;}
+        RingBell(BellNote(echoStep++));
+        echoDelay+=.58f;
+    }
     private bool PlayBell(){
         int i=NearestBell;
         if(i<0)return false;
-        lastBell=i;bellFlash=1;
-        Chime(1+i*2);
+        RingBell(i);
+        if(SongComplete){
+            echoStep=-1;
+            if(recorded==melody.Length)Array.Copy(melody,1,melody,0,recorded-1);
+            else recorded++;
+            melody[recorded-1]=i;
+            messageTimer=0;
+            PulsePad(.08f,.06f,.09f);
+            return true;
+        }
         if(motif[played]!=i){
             HintBell();
             return true;
@@ -88,14 +119,17 @@ public partial class Valley
         played++;hintGlow=0;pin=-1;sniff=0;
         PulsePad(.12f,.09f,.14f);
         if(SongComplete){
-            Say("De berg zingt terug",PassageName,3.8f);
-            TrackBelow(5);
+            // A normal map marker would chime over the final stone.
+            pin=row=5;destination=FarGate;sniff=8;
+            Say("De berg zingt terug","Blijf spelen of loop door de boog.",3.5f);
+            AnswerSong();
         }
         return true;
     }
     private void StepPassage(float dt){
         if(!EchoChamber)return;
         bellFlash=Max(0,bellFlash-dt);
+        StepSong(dt);
         hintGlow=Max(0,hintGlow-dt);
         for(int i=0;i<3;i++){
             float lift=SongComplete?1.4f:hintGlow>0&&i==motif[played]?2.1f+1.6f*Sin(grottoAge*4):0;
@@ -109,6 +143,10 @@ public partial class Valley
     private void ClearPassage(){
         passageSun=null;passageView=null;wonderMaterial=null;
         Array.Clear(bellLights);
+        foreach(var player in bellVoices)player?.Stop();
+        Array.Clear(bellVoices);
+        Array.Clear(melody);
+        recorded=0;echoStep=-1;echoDelay=0;
         played=0;lastBell=-1;bellFlash=hintGlow=openingLight=0;
     }
 
@@ -173,13 +211,14 @@ public partial class Hud
 {
     private void ChoirGuide(){
         Panel(cx-288,145,576,98,Fade(Ink,.89f),22);
-        Text("Speel de reeks op de drie klankstenen",cx,172,20,Paper,true);
+        Text(Game.OwnMelody?"Jouw melodie":Game.SongComplete?"De berg zingt terug":"Speel de reeks op de drie klankstenen",cx,172,20,Paper,true);
         for(int j=0;j<4;j++){
-            float x=cx-81+54*j;
-            if(j==Game.Played)DrawArc(new(x,207),21,0,Tau,32,Gold,2,true);
-            Text((Game.BellNote(j)+1).ToString(),x,215,23,j<Game.Played?Dim:Gold,true);
+            float x=cx-206+61*j;
+            int note=Game.BellNote(j);
+            if(j==Game.HighlightedNote)DrawArc(new(x,207),21,0,Tau,32,Gold,2,true);
+            Text(note<0?"·":(note+1).ToString(),x,215,23,!Game.SongComplete&&j<Game.Played?Dim:Gold,true);
         }
-        ControlBadge("T",PadGlyph.B,"Hint",cx+145,215);
+        ControlBadge("T",PadGlyph.B,Game.SongComplete?"Laat terugklinken":"Hint",cx+36,215);
         for(int i=0;i<3;i++){
             var spot=Game.BellSite(i);
             var p=new Vector3(spot.X,3.75f,spot.Y);

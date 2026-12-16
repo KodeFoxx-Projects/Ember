@@ -193,7 +193,7 @@ public partial class Valley
         land.AddChild(lights);
         petals=glints=breathLights=null;
         ResetMeditation();
-        scent=Sparks(68,new Color("ffce63"));
+        scent=Sparks(68+robinTrail.Length,new Color("ffce63"));
     }
     private void Effects(float dt){
         PondStep(photo?0:dt);
@@ -206,7 +206,8 @@ public partial class Valley
         FadePrints();
         lights.Position=actor.Position;
         drift.SetShaderParameter(ClockParam,tick);
-        scent.VisibleInstanceCount=Tracking?68:0;
+        int motes=RobinMotes();
+        scent.VisibleInstanceCount=motes+(Tracking?68:0);
         if(!Tracking)return;
         var to=XZ(Waypoint);
 
@@ -216,7 +217,7 @@ public partial class Valley
             p+=XZ((Waypoint-location).Normalized().Orthogonal()*(.42f*Sin(f*15+tick*.81f)*Sin(PI*f)+.145f*Sin(i*2.39f)));
             p.Y=Max(0,Height(p.X,p.Z))+.53f+.13f*Cos(f*16+tick);
             float size=.054f*(.67f+.33f*Sin(tick*7+i))*(.54f+.46f*f);
-            scent.SetInstanceTransform(i,new Transform3D(Basis.Identity.Scaled(Vector3.One*size),p));
+            scent.SetInstanceTransform(motes+i,new Transform3D(Basis.Identity.Scaled(Vector3.One*size),p));
         }
     }
 }

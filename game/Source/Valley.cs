@@ -138,7 +138,9 @@ public partial class Valley : Node3D
         for(int i=0;i<5;i++)
             if(!Done(i)&&(target<0||DistanceTo(i)<DistanceTo(target)))target=i;
         sniff=8;
-        if(target<0)Say("Alle sporen gevonden","Open je dagboek met M om verder te reizen.");
+        if(target<0){
+            if(!FollowMissingNote())Say("Alle sporen gevonden","Open je dagboek met M om verder te reizen.");
+        }
         else {messageTimer=0;Chime(0);}
     }
     private void Interact(){
@@ -162,7 +164,7 @@ public partial class Valley : Node3D
         PulsePad(.22f,.16f,.18f);
         if(demo)Say(entries[action][0],entries[action][2],action==4?5:3.38f);
         else if(fresh&&memories==AllMemories)Say("Thuis in vijf werelden","Je hebt alle vijfentwintig herinneringen verzameld.",7);
-        else if(fresh&&Score(world)==5)Say(worldName+" verkend","Alle vijf sporen gevonden. Reis verder met M.",6);
+        else if(fresh&&Score(world)==5)Say(worldName+" verkend","Ruik opnieuw om verder te zoeken.",6);
         else Say(entries[action][0],entries[action][2],4.6f);
     }
     internal void Command(Key key){
@@ -378,7 +380,8 @@ public partial class Valley : Node3D
                 Require(Done(goal)&&Score(id)==i+1,"memory");
                 for(int t=0;t<127;t++){AdvanceTimers(.04f);Move(.04f);}
             }
-            Command(Key.F);Require(!Tracking,"completed world");
+            int site=NearestFieldSite();
+            Command(Key.F);Require(site>=0&&Tracking&&pin==5&&Waypoint==Cairn(site),"scent after five memories");
         }
         Require(memories==AllMemories,"all worlds");
         GD.Print("Ember test: 5 worlds, 25 memories, scent, jump, landing and terrain OK.");

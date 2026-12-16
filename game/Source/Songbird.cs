@@ -5,7 +5,7 @@ namespace kf.ember.game;
 
 public partial class Valley
 {
-    private enum Visit { Away, Incoming, Following, Landing, Perched, Departing, Crown }
+    private enum Visit { Away, Incoming, Following, Landing, Perched, Leading, Departing, Crown }
     private Visit visit;
     private AnimalPose songbird=null!;
     private Vector3 landingSpot,legStart,departure,crownEntry;
@@ -13,6 +13,15 @@ public partial class Valley
     private int visits;
     private bool BirdLanded=>visit==Visit.Perched||visit==Visit.Crown&&Perch>.998f;
     private bool BirdFollowing=>visit==Visit.Following;
+    private int robinSite=-1;
+    private readonly Vector3[] robinTrail=new Vector3[8];
+    private float trailAge;
+    private bool CanAskRobin=>!Underground&&!zen&&!demo&&!choosing&&!benchmark&&pin<0&&!Tracking&&
+        (visit==Visit.Perched||visit==Visit.Following&&still>.35f)&&calling<=0&&Shelter<.38f&&
+        nearest<0&&nearPlant==null&&speed<.9f&&lift<=0&&coil<=0&&act<=0&&rest<=0&&!Meeting&&DoorPrompt==""&&
+        location.DistanceSquaredTo(Spot(2))>=25&&Height(location.X,location.Y)>.41f&&!CanGreet()&&
+        NearestFieldSite()>=0;
+    internal string CallHint=>CanAskRobin?"Vraag het roodborstje de weg":DeerHint;
     private readonly SphereMesh robinShape=new(){Radius=1,Height=2,RadialSegments=18,Rings=11};
     private MeshInstance3D upperBill=null!,lowerBill=null!;
 
@@ -43,6 +52,7 @@ public partial class Valley
     }
 
     private void SetupSongbird(){
+        robinSite=-1;
         bird=Group(land);bird.Visible=false;
         visit=Visit.Away;visits=0;fold=reply=chirp=still=wingClock=birdBank=birdSize=0;
         var plumage=new AnimalModel();
@@ -107,6 +117,63 @@ public partial class Valley
         fold=birdBank=still=birdSize=0;
         ChangeVisit(Visit.Incoming);
     }
+    private void LeadToNote(int site){
+        robinSite=site;
+        Array.Fill(robinTrail,bird.Position);
+        trailAge=0;
+        FollowCairn(site);
+        ChangeVisit(Visit.Leading);
+        reply=.45f;
+        Say("Volg het roodborstje","Het wacht als je even stopt.",3.8f);
+    }
+
+    private void LeadFlight(float dt){
+        // Stay just ahead, circling while the fox pauses. Walking off in a
+        // different direction or taking a detour never costs a discovery.
+        var goal=Cairn(robinSite);
+        float distance=location.DistanceTo(goal);
+        if(zen||pin!=5||destination!=goal||distance<.8f||SiteKnown(robinSite)){
+            if(distance<3.8f&&!zen&&Shelter<=.5f)reply=.12f;
+            SendOff();
+            return;
+        }
+        var forward=(goal-location)/distance;
+        float phase=visitAge*1.72f;
+        var mid=location+forward*Min(distance-.8f,3.8f+.38f*speed+.68f*Cos(phase));
+        var side=forward.Orthogonal();
+        var ahead=mid+side*(birdSide*1.12f*Sin(phase));
+        // Slip around trunks. Keep the same side of each obstacle during
+        // the sway so the flight doesn't cut through it on the next beat.
+        foreach(var obstacle in groundGrid.Near(mid.X,mid.Y)){
+            var delta=mid-new Vector2(obstacle.X,obstacle.Y);
+            float radius=obstacle.Z+.53f;
+            if(delta.LengthSquared()>=radius*radius)continue;
+            float gap=radius-Abs(delta.Dot(forward));
+            ahead+=side*(birdSide*radius-delta.Dot(side))*Ease(0,radius,gap);
+        }
+        float ground=Max(actor.Position.Y,Height(ahead.X,ahead.Y));
+        var target=XZ(ahead,ground+1.58f+.23f*Sin(phase*1.6f));
+        var p=bird.Position.MoveToward(target,Min(dt*9.4f,bird.Position.DistanceTo(target)*Damp(5,dt)));
+        p.Y=Max(p.Y,Height(p.X,p.Z)+.65f);
+        bird.Position=p;
+        trailAge+=dt;
+        if(trailAge>=.085f){
+            Array.Copy(robinTrail,0,robinTrail,1,robinTrail.Length-1);
+            robinTrail[0]=p;trailAge-=.085f;
+        }
+    }
+
+    // Keep a few motes visible against dark foliage even after scent fades.
+    private int RobinMotes(){
+        if(visit!=Visit.Leading)return 0;
+        for(int i=0;i<robinTrail.Length;i++){
+            float age=(i+trailAge/.085f)/robinTrail.Length;
+            var p=robinTrail[i]+new Vector3(.13f*Sin(tick*3+i),-.17f-.53f*age,.09f*Cos(tick*3+i));
+            float size=.035f*(1-age)*Ease(0,.35f,visitAge);
+            scent.SetInstanceTransform(i,new Transform3D(Basis.Identity.Scaled(Vector3.One*size),p));
+        }
+        return robinTrail.Length;
+    }
     private void SendOff(){
         if(visit==Visit.Departing)return;
         Vector2 side=new Vector2(Cos(angle),-Sin(angle))*birdSide;
@@ -167,11 +234,12 @@ public partial class Valley
             fade=SceneTime<28?1:Ease(0,.14f,Perch);
         }else{
             if(visit==Visit.Crown&&zen&&SceneTime>=32){visit=Visit.Away;bird.Visible=false;return;}
-            if(visit==Visit.Crown||flight<=0||Shelter>.5f)SendOff();
+            if(visit==Visit.Crown||flight<=0&&visit!=Visit.Leading||Shelter>.5f)SendOff();
             bool canLand=speed<.24f&&!zen&&act<=0&&lift<=0&&swim<.1f;
             still=canLand?still+dt:0;
             if(!canLand&&visit is Visit.Perched or Visit.Landing)ChangeVisit(Visit.Following);
             switch(visit){
+                case Visit.Leading:LeadFlight(dt);break;
                 case Visit.Incoming:
                 case Visit.Following:
                     float direction=speed>.3f||zen?angle:yaw;
@@ -229,7 +297,7 @@ public partial class Valley
         var bones=songbird.Bone;
         float t=tick,fly=1-fold;
         float beat=Sin(wingClock);
-        float glide=visit==Visit.Following?.56f*Ease(.31f,.8f,Sin(t*2.1f)):0;
+        float glide=visit is Visit.Following or Visit.Leading?.56f*Ease(.31f,.8f,Sin(t*2.1f)):0;
         float pitch=Math.Clamp(climb*.12f,-.36f,.42f)*fly+.12f*fold;
         float peck=visit==Visit.Perched?Ramp(visitAge,2,2.23f,2.29f,2.55f):0;
         float song=Sin(PI*chirp/.41f);

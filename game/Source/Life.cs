@@ -54,6 +54,8 @@ public partial class Valley
             float d=location.DistanceTo(p.Center);
             if(d<best){best=d;nearPlant=p;}
         }
+        // The driftwood moves. Keep its bank marked until it is actually seen.
+        if(pin==5&&destination==FloatSite&&!SiteKnown(10))return;
         if(pin>=0&&location.DistanceTo(Waypoint)<(pin==4?3.4f:2.14f)){pin=-1;sniff=0;}
     }
     private float Ripe(Patch p,int i){
@@ -140,13 +142,20 @@ public partial class Valley
     }
     private void Talk(bool yes=true,string? mood=null){
         if(calling>0||picking!=null||rest>0)return;
+        // Voice starts the cooldown, so resolve the invitation first.
+        bool lead=yes&&CanAskRobin;
         Voice(mood??(yes?"call":"no"));
         if(!yes)return;
+        if(lead){LeadToNote(NearestFieldSite());return;}
         if(Underground){
             if(Foundry)mineEcho=1;
             else{
                 CaveCall();
-                if(InChoir&&!SongComplete)HintBell();
+                if(InChoir){
+                    if(SongComplete)AnswerSong();
+                    else HintBell();
+                    return;
+                }
                 if(!GreetFish())GreetFauna();
             }
             return;

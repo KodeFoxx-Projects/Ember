@@ -114,7 +114,7 @@ public partial class Hud : Control
         Text(Game.PersonalName.Length>0?Game.PersonalName:Game.worldName,135,81,39,Paper,false,true);
         Text((Game.PersonalName.Length>0?Game.Tr(Game.worldName)+"   ·   ":"")+Game.Tr(Game.SkyLabel).ToUpperInvariant(),137,110,16,Gold);
         Compass();
-        if(Game.InChoir&&!Game.SongComplete)ChoirGuide();
+        if(Game.InChoir)ChoirGuide();
         UtilityButtons();
         Panel(w-387,37,104,54,Fade(Ink,.46f),27);
         Paw(w-358,65,17,Gold);
@@ -134,9 +134,9 @@ public partial class Hud : Control
             Panel(cx-length/2,h-224,length,104,Fade(Ink,.8f),26);
             Text(Game.message,cx,h-181,32,Gold,true,true);
             Text(Game.line,cx,h-146,20,Paper,true);
-        }else if(Game.Prompt!=""||Game.DeerHint!=""){
+        }else if(Game.Prompt!=""||Game.CallHint!=""){
             bool greet=Game.Prompt=="";
-            string prompt=Game.Tr(greet?Game.DeerHint:Game.Prompt);
+            string prompt=Game.Tr(greet?Game.CallHint:Game.Prompt);
             float width=sans.GetStringSize(prompt,HorizontalAlignment.Left,-1,20).X+93;
             Panel(cx-width/2,h-176,width,60,Fade(Ink,.84f),30);
             ControlBadge(greet?"T":"E",greet?PadGlyph.B:PadGlyph.X,prompt,cx-width/2+14,h-138);
@@ -211,7 +211,8 @@ public partial class Hud : Control
             if(Game.ShowNotice&&p.X>=48&&p.X<=402&&p.Y>=232&&p.Y<=318){Game.Command(Key.H);return true;}
             if(p.Y>h-94&&p.X>w-751&&p.X<w-563){Game.Command(Key.T);return true;}
             if(p.Y>h-94&&p.X>w-549&&p.X<w-391){Game.Command(Key.X);return true;}
-            if(p.Y>h-181&&p.Y<h-111&&Abs(p.X-cx)<206&&(Game.Prompt!=""||Game.DeerHint!="")){Game.Command(Game.Prompt!=""?Key.E:Key.T);return true;}
+            if(Game.InChoir&&p.Y>=184&&p.Y<=235&&p.X>=cx+36&&p.X<cx+270){Game.Command(Key.T);return true;}
+            if(p.Y>h-181&&p.Y<h-111&&Abs(p.X-cx)<206&&(Game.Prompt!=""||Game.CallHint!="")){Game.Command(Game.Prompt!=""?Key.E:Key.T);return true;}
             if(p.DistanceTo(new(w-222,64))<31||(p.Y>h-94&&p.X>w-200)){Game.Command(Key.M);return true;}
             return false;
         }

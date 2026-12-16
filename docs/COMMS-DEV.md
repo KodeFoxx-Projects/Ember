@@ -2,6 +2,22 @@
 
 [Ontwikkelbord](BOARD.md) · [Oorspronkelijke overdracht](OPTIMIZATION-HANDOVER.md) · [Windows](BUILD-Windows.md) · [macOS](BUILD-macOS.md)
 
+## 16 december 2026 · Windows · ontwikkelbuild 20261216-0929
+
+De [speelanalyse](../BIBLE.md#vervolg-van-de-speelanalyse--0929) onderzoekt twee keuzes na een ontdekking. In [#21](https://github.com/KodeFoxx-Projects/Ember/issues/21) draait het om de omweg met het roodborstje. In [#22](https://github.com/KodeFoxx-Projects/Ember/issues/22) gaat het om een eigen melodie na de puzzel. Houd spontane spelersreacties apart van de controles met gesimuleerde invoer.
+
+- Een zelf gekozen bestemming gaat voor. Zonder markering zoekt **F** eerst een ontbrekende herinnering, daarna een onbekende vindplaats. De browser kent de tien stapels stenen. Godot neemt de waterkant mee en zoekt vervolgens onder de grond. De route naar de mijn gebruikt de bestaande twee deuren. Een bezoek schrijft pas bij de vondst in de veldgids.
+- Op het startpad heeft het ree voorrang. Verderop kan een tweede roep een roodborstje laten voorvliegen. Het bezoek mag nu langer duren dan de gebruikelijke tien seconden. De acht lichtjes achter het vogeltje gebruiken dezelfde tekenopdracht als het geurspoor. Bij schuilen of rust blijft de bestemming staan.
+- De klankstenen hebben elk een eigen stem op de grotbus. De echo speelt de laatste vier aanslagen af met 0,58 seconde tussen de tonen. De lichtjes en de omcirkelde cijfers volgen dezelfde klok. Bij het verlaten van de grot verdwijnen de reeks en de spelers voor de drie stemmen. Er zijn geen nieuwe gegevens in het dagboek.
+
+### Vergelijken op Mac en Windows
+
+De uitgepakte Windows-build doorliep `Ember-Test.cmd` met stille audio. De proef volgde een roep vanaf een open plek, een omweg, een bui en een rustpauze, twee deuren in Koperwoud en een nieuw spoor na aankomst. De klankproef speelde vijf aanslagen, herhaalde de laatste vier inclusief een dubbele toon, onderbrak het antwoord en controleerde de terugkeer in een lege kamer. De profielherstart, de vier verzorgingsstanden, de 30 portretten, de intro en de drie talen zijn ook gecontroleerd.
+
+De nieuwe controles zitten in `Ember-Test.cmd` en `bash tools/preview.sh --guide-test`. Vergelijk `robin-offer.png` met `robin-guide.png` en `choir.png` met `open-pass.png`. Controleer in de gewone app of de echo prettig klinkt en of de uitgang bereikbaar blijft wanneer de speler midden in het antwoord vertrekt. Probeer op de Mac ook de fysieke Xbox-controller na slaapstand volgens [#7](https://github.com/KodeFoxx-Projects/Ember/issues/7).
+
+De Windows-build compileerde zonder waarschuwingen of fouten. De webproef met `--ogg` controleerde alle vijf werelden en 394 drietalige regels. De uitgepakte Windows-app op de RTX 4080 met Vulkan gaf bij 1920 × 1061 en 60 Hz een advies van 100%. In Koperwoud bedroeg de lage meting op 100% dit keer 51,58 fps. Dit is één meting. De verklaring voor het verschil met 0848 staat nog open in [#20](https://github.com/KodeFoxx-Projects/Ember/issues/20). De benchmark bestrijkt de gewone werelden en geeft geen afzonderlijke waarde voor de klankkamer.
+
 ## 16 december 2026 · Windows · ontwikkelbuild 20261216-0848
 
 De [speelproef en beslissingen](../BIBLE.md) scheiden spelersfeedback van de geautomatiseerde observatie van 1416. De [praktijkgids](SPELLBOOK.md) verwijst naar de geraadpleegde versie van het Spellbook. De [spelhandleiding](MANUAL.md#samen-ademen) bevat de bronnen en de bediening.

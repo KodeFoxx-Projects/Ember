@@ -392,6 +392,16 @@ for(let k=0;k<lands.length;k++){
   game.command('KeyE');advance(256);game.draw();
   assert.equal(game.inspect().score,i+1)
  }
+ press('KeyF');game.draw();
+ const afterFive=game.inspect();
+ const firstStone=world.sites.length+4+world.passages.length;
+ const nextStone=afterFive.goal-firstStone;
+ assert(nextStone>=0&&nextStone<10&&afterFive.pin===afterFive.goal,'find a field note after five memories');
+ press('KeyF');assert.equal(game.inspect().goal,afterFive.goal,'keep the trail when sniffing again');
+ const [sx,,sz]=world.secrets[nextStone];
+ walkTo(sx,sz,2.4);advance(20);
+ assert.equal(game.inspect().pin,-1,'discovery ends the trail');
+ press('KeyF');assert.notEqual(game.inspect().goal,afterFive.goal,'do not repeat the last discovery');
  press('KeyM','KeyR','KeyM','ArrowLeft','ArrowDown','Enter');
  const [u,v,destination]=world.passages[1];
  walkTo(u,v,1);

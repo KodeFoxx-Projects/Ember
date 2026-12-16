@@ -77,6 +77,8 @@ Dubbelklik op `Ember\Ember-Test.cmd` als je de test nog niet met PowerShell hebt
 
 Na een geslaagde test opent Verkenner een nieuwe map onder `%TEMP%` met een naam als `Ember-test-1234-5678`. Bekijk de schermafbeeldingen en controleer `engine.log`, `benchmark.json`, `write.log` en `read.log`. Bij een fout toont het opdrachtvenster het pad naar het logbestand. De automatische test gebruikt de stille audiodriver `Dummy`. Voor een geluidscontrole gebruik je de gewone starter.
 
+De laatste stap van `Ember-Test.cmd` controleert ook het roodborstje, de route door beide deuren van de mijn en het antwoord op een eigen melodie. Vergelijk `robin-offer.png`, `robin-guide.png`, `choir.png` en `open-pass.png` in de testmap. Speel met echte audio twee keer dezelfde steen en nog twee andere. Roep en controleer of je de vier tonen in de juiste volgorde hoort.
+
 Vanuit de bronmap kun je het rapport met `node tools/benchmark-report.mjs --current --standard "pad-naar-testmap"` controleren. Gebruik `--supersample` in plaats van `--standard` voor de extra proef met 150%. Geef meerdere mappen mee om de resultaten onder elkaar te zien. Laat `--current` weg voor de vergelijking met een oudere build.
 
 ## Checklist op de doelmachine

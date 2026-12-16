@@ -13,6 +13,7 @@ public partial class Valley
     private int greetingNumber;
 
     private void ClearGreeting(){
+        if(visit==Visit.Leading){visit=Visit.Away;bird.Visible=false;reply=0;robinSite=-1;}
         Array.Clear(flowerGuests);
         flowerTime=flowerEnd=0;
         foreach(var h in hares)if(h!=null)h.Welcome=h.Hesitate=0;

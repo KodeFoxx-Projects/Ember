@@ -8,6 +8,7 @@ public partial class Valley
 {
     private static readonly StringName CaveBus=new("Cave");
     private AudioStreamPlayer3D? trickle,drips;
+    private readonly AudioStreamPlayer?[] bellVoices=new AudioStreamPlayer?[3];
     private readonly AudioStreamWav?[] dropsBank=new AudioStreamWav?[5],fallsBank=new AudioStreamWav?[2];
     private int dropIndex;
     private int heardDrops;
@@ -57,6 +58,12 @@ public partial class Valley
         if(AudioServer.GetBusIndex(CaveBus)<0)
             Bus(CaveBus,new AudioEffectReverb{RoomSize=.82f,Damping=.39f,Wet=.34f,Dry=.94f});
         voice.Bus=CaveBus;
+        if(EchoChamber){
+            for(int i=0;i<bellVoices.Length;i++){
+                var bell=new AudioStreamPlayer{Bus=CaveBus,Stream=notes[1+i*2],MaxPolyphony=2,VolumeDb=-80};
+                root.AddChild(bell);bellVoices[i]=bell;
+            }
+        }
         AudioStreamPlayer3D Source(AudioStream sound){
             var player=new AudioStreamPlayer3D{Bus=CaveBus,Position=CaveWaterSource,Stream=sound,VolumeDb=-80,
                 UnitSize=4.5f,MaxDistance=36,MaxDb=-10,MaxPolyphony=3};
@@ -76,6 +83,12 @@ public partial class Valley
         if(drips==null)return;
         bool paused=journal||settings||photo;
         float gain=ambient-(paused?13:zen?4:0);
+        if(EchoChamber){
+            foreach(var bell in bellVoices){
+                bell!.VolumeDb=ambient<=-80?-80:gain-11;
+                if(bell.StreamPaused!=paused)bell.StreamPaused=paused;
+            }
+        }
         if(trickle!=null){
             float target=gain-(world==4?14:21)+4*fallContact+1.35f*Sin(.79f*caveSeconds);
             trickle.VolumeDb=ambient<=-80?-80:Smooth(trickle.VolumeDb,target,Damp(3,dt));

@@ -2,7 +2,7 @@
 
 [Startpagina](../README.md) · [Downloads](https://github.com/KodeFoxx-Projects/Ember/releases/tag/v0.4-beta.20261215-1416) · [Bediening](#bediening) · [Benchmark](#benchmark)
 
-Deze handleiding beschrijft **Ember 0.4 · ontwikkelbuild 20261216-0848**. Speel je de [bèta van 1416](https://github.com/KodeFoxx-Projects/Ember/blob/v0.4-beta.20261215-1416/docs/MANUAL.md), dan ontbreken de nieuwe doorgangen, de klankkamer en de directe ademknop nog. Bekijk alle [105 kaarten in 21 hoofdstukken](VELDGIDS.md) met hun bronnen.
+Deze handleiding beschrijft **Ember 0.4 · ontwikkelbuild 20261216-0929**. Speel je de [bèta van 1416](https://github.com/KodeFoxx-Projects/Ember/blob/v0.4-beta.20261215-1416/docs/MANUAL.md), dan ontbreken de nieuwe doorgangen, de klankkamer en de directe ademknop nog. Bekijk alle [105 kaarten in 21 hoofdstukken](VELDGIDS.md) met hun bronnen.
 
 Je staat op een pad in de **Zonvallei**. Druk op **F** en volg het gouden geurspoor naar de bramen. Zodra de actie in beeld komt, druk je op **E**. Daarmee schrijf je de eerste herinnering in je dagboek. Je bepaalt zelf waar je daarna heen gaat. Er is geen tijdslimiet.
 
@@ -67,6 +67,10 @@ De browser ondersteunt standaardcontrollers voor bewegen, de camera, springen, r
 
 In elke wereld liggen **vijf herinneringen**. Zoek een fruitstruik, een drinkplek, een veldmuis, een plek voor je voorraad en een hol. De vijf werelden zijn van meet af aan bereikbaar.
 
+**Nog een spoor.** Heb je alle vijf herinneringen op dit eiland? Druk dan opnieuw op **F** of **RB**. Je ruikt nu een plek die in je veldgids ontbreekt. In de browser vind je zo ook de stenen boven de grond. Op de desktop kun je tot aan de waterkant of door de deuren van een grot en de mijn in Koperwoud komen. Open deuren zelf met **E** of **X** op Xbox. Je eigen kaartmarkering gaat altijd voor.
+
+**Een roodborstje wijst de weg.** Roep op een rustige plek met **T** of **B** op Xbox. Komt er een roodborstje naar je toe, blijf dan even staan. Als je geen bestemming of actief spoor hebt, kun je bij de uitnodiging nog eens roepen. Het vogeltje vliegt voor je uit naar een onbekende plek, ook als je pas begint. Het wacht als je stopt. Gaat het schuilen of ga je zitten, dan kun je daarna met **F** of **RB** verder op hetzelfde spoor.
+
 1. Druk op **M**. De gouden pijl toont waar je staat en in welke richting je kijkt. De cijfers op de kaart komen overeen met de regels in het dagboek. Een gevulde ruit betekent dat je daar al iets hebt ontdekt.
 2. Klik op een plek of kies met **↑ ↓** een regel en druk op **Enter**. Je ziet nu de richting en de afstand op het kompas. Kies dezelfde bestemming opnieuw om te stoppen met volgen. Druk op **F** voor een gouden geurspoor met lichtzuilen naar je bestemming. Zonder gekozen bestemming wijst het naar de dichtstbijzijnde nieuwe herinnering. De stroom toont de richting. Soms moet je zelf om rotsen heen.
 3. Klik op een **grotboog** bij de rand van de kaart en wandel tot in de grot. Het wordt even donker en je komt in het volgende landschap uit. Elke grot werkt in twee richtingen.
@@ -112,6 +116,8 @@ Bij een nieuw bezoek kunnen de bochten, de breedte en de plek van een vondst ver
 | Zeegrot in Duinbaai | In de Zonvallei |
 
 **De klankkamer.** Daal af voorbij de vierde vondst. De drie klankstenen hebben elk een eigen toon, een nummer en één, twee of drie kristallen. Loop naar de steen die bij het omcirkelde cijfer hoort en druk op **E** of **X** op Xbox. Speel de vier tonen op je eigen tempo. Een vergissing laat je eerdere tonen staan. Roep met **T** of **B** voor een lichtspoor naar de volgende steen. Na de laatste toon opent de boog. Bij een volgend bezoek kun je een andere melodie krijgen.
+
+**Je eigen melodie.** Luister hoe de grot antwoordt en kijk welke steen oplicht. Speel zelf verder met **E** of **X** op Xbox. De grot onthoudt je laatste vier tonen, ook als je twee keer dezelfde steen raakt. Roep met **T** of **B** om ze terug te horen. Je kunt op elk moment invallen of door de open boog vertrekken. De melodie blijft in de grot tot je die verlaat.
 
 ### De verlaten mijn
 

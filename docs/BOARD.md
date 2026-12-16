@@ -6,13 +6,15 @@
 
 ## Stand van 0.4
 
-### Ontwikkelbuild 20261216-0848
+### Ontwikkelbuild 20261216-0929
 
 De functies staan in de desktopcode. De volgende punten blijven open voor een vrije speelproef of een controle op echte hardware.
 
 | Proef | Volgende controle |
 | --- | --- |
 | [#13 · Is het leuk om te verkennen?](https://github.com/KodeFoxx-Projects/Ember/issues/13) | [Vijf minuten spelen](../BIBLE.md). Noteer de eerste verrassing en waar iemand vrijwillig terugkeert. |
+| [#21 · Een nieuw spoor](https://github.com/KodeFoxx-Projects/Ember/issues/21) | Merkt iemand de uitnodiging van het roodborstje op en kiest die speler zelf voor de omweg? Probeer na de vijfde herinnering nog eens te ruiken. |
+| [#22 · Jouw melodie](https://github.com/KodeFoxx-Projects/Ember/issues/22) | Blijft de speler na het opengaan van de boog uit zichzelf nog even spelen? Luister naar de echo met twee dezelfde tonen en let op de lichtjes zonder geluid. |
 | [#14 · Samen ademen](https://github.com/KodeFoxx-Projects/Ember/issues/14) en [#19 · Oefeningen en uitleg](https://github.com/KodeFoxx-Projects/Ember/issues/19) | Probeer de lichtbloem zonder geluid. Controleer het ritme, de leesbaarheid en het pauzeren bij de uitleg. |
 | [#15 · Herkenbare grotten](https://github.com/KodeFoxx-Projects/Ember/issues/15) | Vergelijk drie bezoeken per grot op Windows en Metal. Let op wat een roep verandert. |
 | [#16 · Doorgangen](https://github.com/KodeFoxx-Projects/Ember/issues/16) en [#17 · Klankkamer](https://github.com/KodeFoxx-Projects/Ember/issues/17) | Test de uitgang zonder snelreizen en de klankstenen zonder geluid. Controleer vervolgens het geluid na een eilandwissel. |

@@ -81,6 +81,13 @@ GOUDEN UUR|GOLDEN HOUR|HEURE DORÉE
 OCHTENDMIST|MORNING MIST|BRUME DU MATIN
 POOLNACHT|POLAR NIGHT|NUIT POLAIRE
 Alle sporen gevonden|All trails found|Toutes les pistes découvertes
+Ruik opnieuw om verder te zoeken.|Sniff again to find another trail.|Renifle encore pour trouver une autre piste.
+Vraag het roodborstje de weg|Ask the robin to lead you|Demande le chemin au rouge-gorge
+Volg het roodborstje|Follow the robin|Suis le rouge-gorge
+Het wacht als je even stopt.|It waits when you stop.|Il t’attend si tu t’arrêtes.
+Jouw melodie|Your melody|Ta mélodie
+Laat terugklinken|Play it back|Réécouter
+Blijf spelen of loop door de boog.|Keep playing or walk through the arch.|Continue à jouer ou passe sous l’arche.
 Open je dagboek met M om verder te reizen.|Open the map with M to travel on.|Ouvre la carte avec M pour voyager.
 Thuis in drie werelden|At home in three worlds|Chez toi dans trois mondes
 Je hebt alle vijftien herinneringen verzameld.|You collected all fifteen memories.|Tu as trouvé les quinze souvenirs.

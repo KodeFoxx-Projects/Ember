@@ -605,7 +605,11 @@ function command(key){
  if(key==='Space'&&!lift&&act<=0)vy=5.24;
  if(key==='KeyF'){
   goal=pin>=0?pin:[0,1,2,3,4].filter(i=>!done(i)).sort((a,b)=>dist(a)-dist(b))[0]??-1;
-  trace=8;audio('bell0',.29,false);
+  if(goal<0){
+   const next=cairns.filter(p=>p.key&&!discoveries.has(p.key)).sort((a,b)=>distanceTo(a)-distanceTo(b))[0];
+   if(next)goal=pin=next.id;
+  }
+  until=0;trace=8;audio('bell0',.29,false);
   if(goal<0){say='Alle sporen gevonden. Reis verder met M.';until=4}
  }
  if(key==='KeyE')interact();

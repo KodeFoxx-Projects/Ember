@@ -144,10 +144,35 @@ public partial class Valley
         if(!learned.Contains("fish")&&pond.Visible)foreach(var f in shoal)
             if(f.Point.DistanceSquaredTo(location)<49&&Seen(f.Root)){DiscoverNote("fish");return;}
     }
+    private int NearestFieldSite(){
+        int next=-1;
+        float distance=float.PositiveInfinity;
+        for(int i=0;i<=10;i++){
+            if(SiteKnown(i))continue;
+            float d=location.DistanceSquaredTo(Cairn(i));
+            if(d<distance){distance=d;next=i;}
+        }
+        return next;
+    }
+    // An unmarked scent first leads to the five memories. After that, a
+    // missing field card can take us all the way through two cave doors.
+    private bool FollowMissingNote(){
+        int site=NearestFieldSite();
+        chamberGoal=-1;toMine=false;
+        if(site<0){
+            for(int i=1;i<=4;i++)if(!Known(15+world,i)){chamberGoal=i;break;}
+            if(chamberGoal<0&&world==1){
+                for(int i=0;i<=4;i++)if(!Known(20,i)){chamberGoal=i;toMine=true;break;}
+            }
+            if(chamberGoal<0)return false;
+            site=5;
+        }
+        FollowCairn(site);
+        return true;
+    }
     internal void FollowCairn(int i){
         guideOpen=false;
         MarkFruit(Cairn(i),CairnName(i));
-        if(i!=5){chamberGoal=-1;toMine=false;}
         if(pin==5)sniff=8;
     }
     private void GuideKey(Key key){

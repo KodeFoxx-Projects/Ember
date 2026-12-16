@@ -355,6 +355,17 @@ public partial class Valley
                 Command(Key.X);StageRest(Moment.Snowflake,.47f);break;
             case 550:
                 Shot("crystal-on-nose");
+                Command(Key.X);
+                PrepareRobin();
+                break;
+            case 560:
+                Shot("robin-offer");
+                RequireProfile(CallHint=="Vraag het roodborstje de weg","visible optional invitation");
+                usingGamepad=true;GamepadButton(JoyButton.B);
+                break;
+            case 581:
+                Shot("robin-guide");
+                CheckTrails();
                 Finish();break;
         }
     }
@@ -451,7 +462,7 @@ public partial class Valley
     }
     private void CheckBells(){
         void Play(int i){
-            SetDoorPose(bellSites[i]+Vector2.Down*1.35f,0);GamepadButton(JoyButton.X);
+            location=bellSites[i]+Vector2.Down*1.35f;GamepadButton(JoyButton.X);
         }
         GamepadButton(JoyButton.B);
         RequireProfile(Tracking&&Waypoint==bellSites[motif[0]],"visible bell hint");
@@ -459,8 +470,105 @@ public partial class Valley
         RequireProfile(played==1&&Waypoint==bellSites[motif[1]],"wrong note preserves progress");
         for(int j=1;j<4;j++)Play(motif[j]);
         RequireProfile(SongComplete&&Tracking&&Waypoint==FarGate,"song opens door");
-        for(int i=0;i<36;i++)BelowStep(.05f);
-        SetDoorPose(new(TunnelX(-33)+2,-33),.23f);
-        GD.Print("Ember test: four-note puzzle, retry, hint and gate OK.");
+        for(int i=0;i<70;i++)BelowStep(.05f);
+        RequireProfile(echoStep<0&&lastBell==motif[3]&&openingLight==1,"mountain answers");
+        Play(0);Play(1);Play(1);Play(2);Play(0);
+        RequireProfile(recorded==4&&Tracking&&Waypoint==FarGate&&SongComplete,"improvise without losing exit");
+        calling=0;GamepadButton(JoyButton.B);
+        float delay=echoDelay;
+        Command(Key.P);BelowStep(0);MixCave(.04f,0);
+        RequireProfile(photo&&echoStep==0&&echoDelay==delay&&bellVoices[0]!.StreamPaused,"pause answer");
+        Command(Key.P);MixCave(.04f,-80);
+        RequireProfile(!bellVoices[0]!.StreamPaused&&bellVoices[0]!.VolumeDb<=-80,"mute notes");
+        int[] expected=[1,1,2,0];
+        for(int j=0;j<4;j++){
+            for(int k=0;k<16&&echoStep==j;k++)BelowStep(.05f);
+            RequireProfile(HighlightedNote==j&&lastBell==expected[j]&&bellFlash>0&&bellVoices[lastBell]!.Playing,"echo note "+j);
+        }
+        Play(2);
+        RequireProfile(echoStep<0&&BellNote(0)==1&&BellNote(3)==2,"interrupt answer");
+        SetDoorPose(new(TunnelX(-33),-26),0);
+        Command(Key.T);
+        for(int i=0;i<14;i++)BelowStep(.05f);
+        RequireProfile(HighlightedNote==0&&lastBell==1,"repeat with keyboard");
+        GD.Print("Ember test: puzzle, retry, hint, gate, four-note echo, interruption, pause and mute OK.");
+    }
+    private void PrepareRobin(){
+        Enter(3);VisitDoor();
+        RequireProfile(recorded==0&&echoStep<0&&!SongComplete&&lastBell<0,"fresh chamber after crossing");
+        Command(Key.M);Command(Key.R);
+        foreach(var bell in bellVoices)RequireProfile(bell==null,"release bell voice");
+        Enter(0);forecast=4;WeatherStep(20);Shelter=0;
+        learned.Clear();memories=0;
+        // Keep the opening deer greeting. Invite the robin in a clearing
+        // where no other resident or memory can answer the same call.
+        Proximity();UpdateDeer(0);
+        RequireProfile(CallHint=="Begroet het ree","deer at starting point");
+        bool clear=false;
+        for(int x=6;x<38&&!clear;x+=2){
+            var p=new Vector2(x,14);
+            if(!FreeMeadow(p,1.5f)||Height(p.X,p.Y)<.5f||p.DistanceTo(Spot(2))<5||
+                Array.Exists(deer,d=>d.Point.DistanceTo(p)<9)||Array.Exists(hares,h=>h.Point.DistanceTo(p)<11)||
+                Array.Exists(shoal,f=>f.Point.DistanceTo(p)<9))continue;
+            SetDoorPose(p,0);Proximity();
+            clear=nearest<0&&nearPlant==null;
+        }
+        RequireProfile(clear,"quiet clearing");
+        int site=NearestFieldSite();
+        var goal=Cairn(site);
+        angle=yaw=MathF.Atan2(location.X-goal.X,location.Y-goal.Y);
+        UpdatePose(0);Camera(1);
+        greetingNumber=2;Command(Key.T);
+        for(int j=0;j<72;j++){AdvanceTimers(.05f);UpdateSongbird(.05f);}
+        RequireProfile(CanAskRobin,"robin visits after a call");
+        Mark(0);RequireProfile(!CanAskRobin,"respect a map pin");Mark(0);
+        Command(Key.F);RequireProfile(Tracking&&pin<0&&!CanAskRobin,"memories first");
+        sniff=0;
+    }
+    private void CheckTrails(){
+        int site=NearestFieldSite();
+        var goal=Cairn(site);
+        RequireProfile(visit==Visit.Leading&&Tracking&&Waypoint==goal&&!SiteKnown(site),"follow invitation");
+        location+=Vector2.Left*5;
+        for(int i=0;i<260;i++){AdvanceTimers(.05f);UpdateSongbird(.05f);}
+        RequireProfile(!Tracking&&pin==5&&visit==Visit.Leading&&!SiteKnown(site)&&
+            new Vector2(bird.Position.X,bird.Position.Z).DistanceTo(location)<7,"robin waits through detour");
+        Command(Key.F);RequireProfile(Tracking&&Waypoint==goal,"renew trail");
+        Shelter=1;UpdateSongbird(.05f);
+        RequireProfile(visit==Visit.Departing&&Waypoint==goal,"shelter preserves trail");
+        Shelter=0;location=goal;ObserveNature(.22f);
+        RequireProfile(SiteKnown(site)&&pin<0,"actual discovery clears pin");
+        memories=AllMemories;
+        GamepadButton(JoyButton.RightShoulder);
+        RequireProfile(Tracking&&pin==5&&Waypoint!=goal&&Waypoint==Cairn(NearestFieldSite()),"fresh trail after arrival");
+        FollowCairn(NearestFieldSite());
+        RequireProfile(pin<0,"same marker toggles off");
+        SetDoorPose(new(0,13),0);
+        LeadToNote(NearestFieldSite());
+        var next=Waypoint;
+        Command(Key.X);UpdateSongbird(.05f);
+        RequireProfile(zen&&visit!=Visit.Leading&&pin==5&&Waypoint==next,"rest keeps the destination");
+        Command(Key.X);
+        FollowCairn(NearestFieldSite());
+        LeadToNote(NearestFieldSite());
+        Mark(2);UpdateSongbird(.05f);
+        RequireProfile(visit!=Visit.Leading&&pin==2&&Waypoint==Spot(2),"follow new choice");
+        Enter(1);
+        for(int i=0;i<=10;i++)learned.Add(Notes[SiteChapter(i)*5+i%5]);
+        Command(Key.F);
+        RequireProfile(Tracking&&Waypoint==Cairn(5)&&chamberGoal==1&&!toMine,"surface to roots");
+        VisitDoor();RequireProfile(Tracking&&Waypoint==Below(1),"continue through cave entrance");
+        Command(Key.M);Command(Key.R);
+        for(int i=1;i<=4;i++)learned.Add(Notes[16*5+i]);
+        learned.Add(Notes[20*5]);
+        Command(Key.F);VisitDoor();
+        RequireProfile(Tracking&&Waypoint==MineEntry&&chamberGoal==1&&toMine,"roots to mine");
+        location=MineEntry;Command(Key.E);
+        for(int i=0;i<14;i++)CaveStep(.1f);
+        RequireProfile(Foundry&&Tracking&&Waypoint==Below(1),"continue through mine door");
+        Command(Key.M);Command(Key.R);
+        for(int i=1;i<=4;i++)learned.Add(Notes[20*5+i]);
+        Command(Key.F);RequireProfile(!Tracking&&pin<0,"no remaining field sites");
+        GD.Print("Ember test: invitation, detour, weather, arrival and two-door scent OK.");
     }
 }

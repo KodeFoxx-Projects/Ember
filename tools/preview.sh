@@ -22,6 +22,8 @@ if [[ "${1:-}" == "--guide-test" ]]; then
     grep 'Ember test: waterfalls' artifacts/field/engine.log
     grep 'Ember test: ice footsteps' artifacts/field/engine.log
     grep 'Ember test: eight crystal cave returns' artifacts/field/engine.log
+    grep 'four-note echo, interruption, pause and mute OK' artifacts/field/engine.log
+    grep 'two-door scent OK' artifacts/field/engine.log
     if grep -Eq 'ERROR:|Leaked instance|WARNING:' artifacts/field/engine.log; then exit 1; fi
     exit 0
 fi

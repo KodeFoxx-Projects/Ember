@@ -1,5 +1,11 @@
 # Wijzigingen in Ember
 
+## 0.4 · Ontwikkelbuild 20261216-0929
+
+- **Het roodborstje vliegt voorop.** Blijf even staan wanneer het je bezoekt. Met een tweede roep kun je vragen waar nog iets te ontdekken valt.
+- **Na vijf herinneringen** kun je verder ruiken naar onbekende vindplaatsen. Op de desktop loopt het spoor zo nodig door tot in de mijn. Ook de browser geeft je een volgend spoor naar de stenen.
+- **De berg zingt terug.** Na het raadsel in Bloesemdal kun je de stenen blijven bespelen. Roep om de laatste vier tonen terug te horen en kijk hoe de kristallen oplichten. De doorgang blijft open.
+
 ## 0.4 · Ontwikkelbuild 20261216-0848
 
 - **Samen ademen** kan vanaf de eerste wandeling. Ga zitten met **X** en druk op **F**, of gebruik **Y → RB** op Xbox. Drie oefeningen volgen de beweging van de vos, een lichtbloem en telpunten. Lees de uitleg op je eigen tempo en kies vrij ademen, één minuut of vijf minuten.

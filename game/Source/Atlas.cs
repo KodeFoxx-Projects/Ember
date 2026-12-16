@@ -19,7 +19,10 @@ public partial class Valley
         get{
             if(pin!=5)return entries[target][0];
             if(!Underground&&world==2&&destination==IceLake)return Tr("Bevroren meer");
-            if(Underground){for(int i=0;i<AtlasRows;i++)if(Below(i)==destination)return BelowName(i);}
+            if(Underground){
+                if(EchoChamber)for(int i=0;i<3;i++)if(bellSites[i]==destination)return Tr("Klanksteen")+" "+(i+1);
+                for(int i=0;i<AtlasRows;i++)if(Below(i)==destination)return BelowName(i);
+            }
             for(int i=0;i<=secrets.Length;i++)if(Cairn(i)==destination)return CairnName(i);
             return destinationName;
         }
@@ -27,6 +30,7 @@ public partial class Valley
     internal string destinationName="";
     internal void MarkFruit(Vector2 where,string name){
         pin=pin==5&&where==destination?-1:5;
+        if(!Underground&&(pin<0||where!=Cairn(5))){chamberGoal=-1;toMine=false;}
         destination=where;destinationName=name;sniff=0;messageTimer=0;journal=false;
         if(pin==5)Chime(0);
     }
@@ -39,8 +43,9 @@ public partial class Valley
         }
     }
     internal void Mark(int id){
+        chamberGoal=-1;toMine=false;
         if(id>=5){
-            row=id;chamberGoal=-1;toMine=false;
+            row=id;
             MarkFruit(AtlasTarget(id),id==6?"Bevroren meer":Depths[world]);
             if(pin==5)sniff=8;
             return;
