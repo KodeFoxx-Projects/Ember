@@ -1,5 +1,10 @@
 # Wijzigingen in Ember
 
+## 0.4 · Ontwikkelbuild 20261216-2355
+
+- De beeldproef voor grotten herstelt na elke roep de oorspronkelijke camera-afstand. Voorheen kon de volgende opname van de ingang te ver ingezoomd zijn. De proef vergelijkt nu bij elke ingang en roep de positie, kijkrichting en beeldhoek op Laag en Hoog. De camera tijdens het spelen blijft ongewijzigd.
+- De proeven voor de veldgids, grotten, het weer en de portretten stoppen als twee opnamen exact hetzelfde beeld bevatten. De foutmelding noemt beide opnamen.
+
 ## 0.4 · Releasekandidaat 20261216-1050
 
 - **De vos blijft in beeld bij de eerste vondst in de ijsgrot.** De ijszuilen groeien tegen de oever en de camera blijft ervoor. De vindplaats en het geurspoor liggen nog op dezelfde plek.

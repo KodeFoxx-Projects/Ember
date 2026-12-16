@@ -136,10 +136,6 @@ public partial class Valley
         RequireProfile(!Underground&&land.Visible&&actor.GetParent()==land&&crossing==0,"exit "+world);
     }
     private void GuideFrame(){
-        void Shot(string name){
-            using var image=GetViewport().GetTexture().GetImage();
-            RequireProfile(image.SavePng($"{captureDir}/{name}.png")==Error.Ok,name);
-        }
         switch(++guideFrame){
             case 5:
                 RequireProfile(CommandKey(Key.Z,Key.W,true)==Key.Z&&CommandKey(Key.W,Key.Z,true)==Key.W

@@ -8,11 +8,9 @@ public partial class Valley
 {
     private bool landscapeTest;
     private int landscapeFrame;
+    private float entryDistance;
+    private (Transform3D View,float Fov) lowDoor,lowCall;
     private void LandscapeFrame(){
-        void Shot(string name){
-            using var image=GetViewport().GetTexture().GetImage();
-            RequireProfile(image.SavePng($"{captureDir}/{name}.png")==Error.Ok,name);
-        }
         hud.Visible=shade.Visible=false;
         int n=landscapeFrame++;
         if(n==0){Command(Key.Enter);return;}
@@ -21,6 +19,12 @@ public partial class Valley
         if(visit<RegionCount*6){
             int island=visit/6,variant=visit/2%3;
             string label=$"{island}-{variant}-{(visit%2==0?"low":"high")}";
+            void Pair(string scene,ref (Transform3D View,float Fov) low){
+                if(visit%2==0)low=(cam.Transform,cam.Fov);
+                else RequireProfile(cam.Transform.IsEqualApprox(low.View)&&MathF.Abs(cam.Fov-low.Fov)<.01f,
+                    $"camera mismatch at {scene}-{label}");
+                Shot(scene+"-"+label);
+            }
             switch(step){
                 case 0:
                     quality=visit%2==0?0:2;Resolution();
@@ -30,7 +34,8 @@ public partial class Valley
                     RequireProfile(Underground&&caveSeed==4121+island+97*variant,"paired cave seed");
                     break;
                 case 8:
-                    Shot("door-"+label);
+                    Pair("door",ref lowDoor);
+                    entryDistance=distance;
                     float z=10,x=TunnelX(z);
                     SetDoorPose(new(x,z),MathF.Atan2(x-CaveWaterSource.X,z-CaveWaterSource.Z));
                     distance=3.1f;pitch=.21f;
@@ -45,8 +50,10 @@ public partial class Valley
                         var closest=Geometry2D.GetClosestPointToSegment(IceFan,location,eye);
                         RequireProfile(closest.DistanceTo(IceFan)>=IceFanClearance-.01f,"ice fan blocks camera "+label);
                     }
-                    Shot("call-"+label);break;
+                    Pair("call",ref lowCall);break;
                 case length-1:
+                    // The close view of the call must not change the next entrance.
+                    distance=entryDistance;
                     ReturnOutside();
                     RequireProfile(!Underground&&echoRadius<0&&voice.Bus==SfxBus&&land.Visible,"leave "+label);
                     break;

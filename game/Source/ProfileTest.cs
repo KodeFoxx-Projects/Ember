@@ -13,6 +13,19 @@ public partial class Valley
     private static void RequireProfile(bool ok,string part){
         if(!ok)throw new InvalidOperationException("Release check: "+part);
     }
+    // The simulation can continue while an obscured window keeps its last
+    // rendered frame. Each of these test routes expects distinct pictures.
+    private System.Collections.Generic.Dictionary<string,string>? capturedShots;
+    private void Shot(string name){
+        using var image=GetViewport().GetTexture().GetImage();
+        string path=$"{captureDir}/{name}.png";
+        RequireProfile(image.SavePng(path)==Error.Ok,name);
+        string digest=FileAccess.GetSha256(path);
+        RequireProfile(digest.Length==64,"read "+name);
+        capturedShots??=new();
+        if(!capturedShots.TryAdd(digest,name))
+            throw new InvalidOperationException($"Identical captures: {capturedShots[digest]} and {name}. Keep the game visible and the display awake.");
+    }
     private void ProfileFrame(){
         if(profileFrame++<5)return;
         if(profileTest=="--write-profile"){
@@ -95,9 +108,7 @@ public partial class Valley
         hud.Visible=shade.Visible=false;
         if((profileFrame-6)%5!=4)return;
         RequireProfile(DetailLevel==tier,"tier");
-        using var portrait=GetViewport().GetTexture().GetImage();
-        string path=$"{captureDir}/{Featured.Id}-{tier}-{(shut?"shut":"open")}.png";
-        RequireProfile(portrait.SavePng(path)==Error.Ok,"portrait");
+        Shot($"{Featured.Id}-{tier}-{(shut?"shut":"open")}");
     }
     private void ValidateFavourites(){
         // Start a sunny walk with empty history. No forced scenes, time jumps

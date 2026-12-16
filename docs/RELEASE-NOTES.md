@@ -1,6 +1,8 @@
-# Ember 0.4 bèta · build 20261216-1050
+# Ember 0.4 bèta · ontwikkelbuild 20261216-2355
 
 Waar kom je uit als je in Bloesemdal onder de bloesems door duikt? Volg de lichtjes tot diep in de kristalgrot. Achter drie klankstenen ligt een doorgang naar het ijs van het Maanmeer. Je kunt ook blijven om je eigen melodie te laten weerklinken.
+
+Sinds kandidaat 1050 controleert de beeldproef op beide platforms of alle dertig paren grotbeelden dezelfde camera gebruiken. De proeven voor landschap, veldgids en portretten herkennen nu ook een stilgevallen beeld. De spelbesturing en opgeslagen voortgang blijven gelijk.
 
 ## Probeer dit op Windows en Mac
 

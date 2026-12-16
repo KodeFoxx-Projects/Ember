@@ -6,6 +6,12 @@
 
 ## Stand van 0.4
 
+### Ontwikkelbuild 20261216-2355
+
+Bij [#15](https://github.com/KodeFoxx-Projects/Ember/issues/15) controleert `--landscape-test` de camera voor elk paar beelden van de ingang en de roep. De eerste ingang op Hoog uit 1050 had een andere zoom dan op Laag. Op de M5 met Metal kwamen bij build 2355 alle dertig paren overeen in camerastand en beeldhoek. De vergelijking met Vulkan staat nog open.
+
+De uitgepakte Mac-app leverde 72 verschillende landschapsbeelden, 52 beelden van de veldgidsproef en 30 portretten op. De herstartproef hervatte op het Maanmeer. Zie [de Mac-gids](BUILD-macOS.md) voor de controle op stilgevallen beelden.
+
 ### Releasekandidaat 20261216-1050
 
 Voor de Mac-test hoort bij deze kandidaat een [GitHub-concept](https://github.com/KodeFoxx-Projects/Ember/releases) met de twee desktopbestanden, de webversie en `SHA256SUMS.txt`. Gebruik de [Mac-proeven](BUILD-macOS.md#proeven-voor-de-04-kandidaat) op de uitgepakte app van deze build. Bewaar de ruwe meetgegevens buiten Git.
