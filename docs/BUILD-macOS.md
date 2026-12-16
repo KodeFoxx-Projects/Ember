@@ -8,18 +8,20 @@ Pak de Mac-zip uit en wijs `EMBER_APP` naar de app. Gebruik de scripts van dezel
 
 ```bash
 export EMBER_APP="/pad/naar/Ember.app"
-caffeinate -du bash tools/preview.sh --guide-test
-caffeinate -du bash tools/preview.sh --landscape-test
-caffeinate -du bash tools/preview.sh --walk-test
+bash tools/preview.sh --guide-test
+bash tools/preview.sh --landscape-test
+bash tools/preview.sh --walk-test
 ```
 
-Bij `Identical captures` noemt de proef twee opnamen met exact hetzelfde beeld. Houd het spel zichtbaar en herhaal de betrokken proef. De opdrachten hierboven houden het scherm wakker zolang de proef loopt. Bij `camera mismatch` verschillen de camerastand of de beeldhoek tussen Laag en Hoog.
+`preview.sh` opent de app via macOS met `open -n -W` en houdt het scherm wakker met `caffeinate -d` tot de app sluit. Als je van venster wisselt, bepaal je zelf wanneer je terugkeert naar Ember.
 
-In `artifacts/landscape-test` horen 60 grotbeelden en 12 beelden van het Maanmeer. Vergelijk per eiland en bezoek de paren `low` en `high` met dezelfde bestandsnamen op Windows. Let bij de overgang van sneeuw naar regen op de voorgrond en de vlok op de snuit. In `artifacts/walk-test/engine.log` staat de gekozen schaal per kwart minuut. Controleer het GPU-model, de resolutie en de teller `unfocused`. De route gebruikt spelcommando’s en meet de niveaus van de muziek en effecten. Test zelf ook de luidsprekers en de fysieke Xbox-knoppen. Bewaar de rapporten lokaal.
+In `artifacts/landscape-test` horen 60 grotbeelden en 12 beelden van het Maanmeer. Vergelijk per eiland en bezoek de paren `low` en `high` met dezelfde bestandsnamen op Windows. Let bij de overgang van sneeuw naar regen op de voorgrond en de vlok op de snuit. Bij `camera mismatch` verschillen de camerastand of de beeldhoek tussen Laag en Hoog.
+
+In `artifacts/walk-test/engine.log` staat de gekozen schaal per vijftien seconden speeltijd. Controleer het GPU-model en de resolutie. Onder `excluded unfocused` zie je hoeveel frames Ember tijdens de wandeling buiten de meting liet omdat een ander venster actief was. De route gebruikt spelcommando’s en meet de niveaus van de muziek en effecten. Test zelf ook de luidsprekers en de fysieke Xbox-knoppen. Bewaar de rapporten lokaal.
 
 Deze gids is voor een **Mac met Apple Silicon**. Het app-pakket richt zich op macOS 14 of hoger en gebruikt Metal. Wil je alleen spelen, pak dan de [Mac-download](https://github.com/KodeFoxx-Projects/Ember/releases/tag/v0.4-beta.20261215-1416) uit. De engine en de .NET-runtime zitten in de app.
 
-Deze gids hoort bij **Ember 0.4 · ontwikkelbuild `20261216-2355`**. Gebruik voor de openbare bèta de [gids van 1416](https://github.com/KodeFoxx-Projects/Ember/blob/v0.4-beta.20261215-1416/docs/BUILD-macOS.md). Controleer bij een lokale build in **Over Ember** met **I** of je de verwachte versie en het juiste buildnummer ziet.
+Deze gids hoort bij **Ember 0.4 · ontwikkelbuild `20261217-0023`**. Gebruik voor de openbare bèta de [gids van 1416](https://github.com/KodeFoxx-Projects/Ember/blob/v0.4-beta.20261215-1416/docs/BUILD-macOS.md). Controleer bij een lokale build in **Over Ember** met **I** of je de verwachte versie en het juiste buildnummer ziet.
 
 Start de uitgepakte app. Controleer onder **O → Beeld → Beeldkwaliteit** het percentage bij Automatisch, eerst in een venster en daarna op volledig scherm. Laat in elke stand minstens een minuut speeltijd voorbijgaan. Noteer de uitkomst in [#6](https://github.com/KodeFoxx-Projects/Ember/issues/6). De Bluetooth- en CoreAudio-proef staat in [#7](https://github.com/KodeFoxx-Projects/Ember/issues/7).
 
@@ -93,7 +95,7 @@ Voer ook `node tools/profile-test.mjs` uit. De app start tweemaal en maakt in ee
 
 Om een uitgepakte app te testen zet je voor de testopdrachten `EMBER_APP="/volledig/pad/Ember.app"`. Gebruik de broncode met hetzelfde buildnummer.
 
-Met `bash tools/preview.sh --benchmark-only` herhaal je alleen de vijftien metingen en de controle op volledig scherm. Laat de app zichtbaar tijdens het meten. Als Godot tijdens de test acht seconden geen nieuw beeld tekent, stopt de meting met een foutmelding.
+Met `bash tools/preview.sh --benchmark-only` herhaal je alleen de vijftien metingen en de controle op volledig scherm. Houd de app zichtbaar en actief tijdens het meten.
 
 Bewaar eerst een kopie van `artifacts/benchmark.json` wanneer je de standaardmeting wilt vergelijken met supersampling. Met `bash tools/preview.sh --benchmark-only --supersample` meet je 150%, 100% en 83%. De twee routes controleren de build en alle vijftien combinaties van wereld en schaal. Met `node tools/benchmark-report.mjs --current` lees je het laatste rapport.
 
@@ -109,6 +111,10 @@ build/Ember.app/Contents/MacOS/Ember --resolution 1440x864 --audio-driver Dummy 
 ## Benchmark op de Mac
 
 De gewone benchmark start je met **K** op het startscherm, bij de resolutie waarop je wilt spelen. Een volledige meting schrijft `~/Library/Application Support/Godot/app_userdata/Ember/benchmark.json` naast het dagboek. De volledige automatische test schrijft apart naar `artifacts/benchmark.json`. Beide rapporten blijven lokaal en bevatten de build, het platform, de GPU, de resolutie, vijftien metingen en het advies. Een volgende volledige meting via dezelfde route overschrijft het eerdere rapport.
+
+Wissel tijdens **K** even van app met **⌘ Tab**. Controleer of de route en de voortgangsbalk stilstaan. Keer terug naar Ember. De meting gaat verder zodra het spel weer actief is en een nieuw beeld heeft getekend. De wachttijd telt niet mee in de fps. Het veld `interruptions` in het rapport telt de onderbrekingen. Laat voor een vergelijking tussen machines de benchmark één keer zonder onderbreking lopen.
+
+Controleer bij de volledige proef met `bash tools/preview.sh` de regel `Upscaler` in `artifacts/engine.log`. Bij 83% en 67% gebruikt Ember met Metal en Forward+ **MetalFX Spatial** als de GPU dat ondersteunt. Anders schaalt de Mac het beeld bilineair op. De proef controleert beide percentages en de terugkeer naar 100%. De melding `needs to have the same texture format as the uniform` bij een schaalwissel laat de proef mislukken. Bewaar in dat geval het logbestand met de build en het GPU-model.
 
 Pas het advies toe en speel vijf minuten met de gewone audiodriver. Controleer ogen, vacht, regen, water en de camera bij **X**. Voor [ticket #3](https://github.com/KodeFoxx-Projects/Ember/issues/3) blijft deze vergelijking op een M1-Mac open.
 
@@ -129,7 +135,9 @@ De vier getallen bepalen de breedte, de afstand tussen bronframes, het eerste fr
 
 ## Als de opname stilvalt
 
-De scripts controleren of de rustscènes verschillende beelden opleveren. Houd het venster tijdens een benchmark zichtbaar op de voorgrond. Zie je dezelfde opname in verschillende scènes, gebruik die fps-meting dan niet als referentie. Controleer of je scherm wakker is. Met `caffeinate -du -t 260 bash tools/preview.sh` houd je het tijdens deze test actief, zonder de systeeminstellingen te wijzigen. Voor de films kun je op dezelfde manier `caffeinate -du -t 260 bash tools/reel.sh` en `caffeinate -du -t 260 bash tools/reel.sh --rest` gebruiken.
+Opnamen wachten op een nieuw zichtbaar beeld. De benchmark en de wandeling wachten ook tot Ember het actieve venster is. Bij `Ember measurement paused` haal je het spel weer naar voren. Een automatische proef stopt na 30 seconden onafgebroken wachten met `Capture stalled`. De gewone benchmark via **K** mag zo lang gepauzeerd blijven als je wilt.
+
+Bij `Identical captures` noemt de proef twee opnamen met exact hetzelfde beeld. Controleer of het scherm wakker is en het spel zichtbaar blijft. Herhaal de proef en gebruik alleen het rapport van een geslaagde meting. Voor de films kun je het scherm tijdelijk wakker houden met `caffeinate -du -t 260 bash tools/reel.sh` en `caffeinate -du -t 260 bash tools/reel.sh --rest`.
 
 ## Als de build stopt
 

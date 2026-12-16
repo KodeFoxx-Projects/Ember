@@ -19,6 +19,22 @@
 
 **Ember is een rustig 3D-avontuur voor één speler.** Geef je vos een naam en verken op je eigen tempo vijf eilanden. Volg een ree het bos in of zoek een zonnige plek aan het water. Ook als je gaat zitten en de controller neerlegt, gaat het leven om je heen door.
 
+## Samen ademen
+
+De lichtbloem gaat open in vier tellen en sluit in zes. Adem mee als dat prettig voelt, of kijk gewoon even naar je vos. Zie je het ree op de achtergrond?
+
+<p align="center">
+  <a href="docs/MANUAL.md#samen-ademen"><img src="docs/media/breathe.gif" width="492" alt="De rode vos sluit zijn ogen terwijl de lichtbloem in de Zonvallei open- en dichtgaat. De stippen tellen vier seconden in en zes seconden uit."></a>
+</p>
+
+Ga zitten met **X** en druk op **F** om te beginnen. Op Xbox gebruik je **Y** en dan **RB**. Met **E** kies je een van [drie ademritmes](docs/MANUAL.md#samen-ademen). Met **C** kies je één minuut, vijf minuten of geen timer. **Spatie** pauzeert de oefening. Na afloop blijft je vos rustig zitten.
+
+Een rustige vrouwenstem begeleidt de eerste ademhalingen. Daarna hoor je vooral de muziek en het bos, met af en toe een korte aanwijzing. Ook **Bosklanken**, **Winterdroom**, **Bloesemblik** en **Duinvlucht** hebben elk hun eigen begeleiding. In **Vrije rust** blijft de stem stil.
+
+De [51 aanwijzingen](game/Data/Guide/lines.txt) zijn met een synthetische stem gemaakt en spelen offline in het [Nederlands](game/Data/Guide/nl-nose.ogg), [Engels](game/Data/Guide/en-nose.ogg) en [Frans](game/Data/Guide/fr-nose.ogg). Bij **O → Geluid → Meditatiestem** regel je het volume of kies je **Uit**. De lichtbloem blijft het ritme tonen.
+
+*Deze voorproef komt uit de ontwikkelversie voor [Mac](docs/BUILD-macOS.md) en [Windows](docs/BUILD-Windows.md). De downloads van build 1416 hierboven bevatten nog geen begeleide ademhaling.*
+
 ## Waar brengen je poten je vandaag?
 
 | Het Koperwoud | Het Maanmeer |

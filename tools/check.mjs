@@ -10,6 +10,23 @@ import {REVISION} from '../web/vendor/three.module.js';
 // Exercise the real Three.js scene graph and input state without a browser or graphics driver.
 const elements=new Map();
 const release=JSON.parse(fs.readFileSync('game/Data/release.json','utf8'));
+const guide='game/Data/Guide/';
+const cues=fs.readFileSync(guide+'lines.txt','utf8').trim().split(/\r?\n/);
+assert.equal(cues.length,17);
+const cueNames=new Set();
+for(const line of cues){
+ const fields=line.split('|'),cue=fields[0];
+ assert(fields.length===4&&fields.every(x=>x.trim())&&/^[a-z]+$/.test(cue)&&!cueNames.has(cue),line);
+ cueNames.add(cue);
+ for(const lang of ['nl','en','fr']){
+  const file=guide+lang+'-'+cue+'.ogg',clip=fs.readFileSync(file),last=clip.lastIndexOf('OggS');
+  assert.equal(clip.toString('ascii',29,35),'vorbis',file);
+  assert(clip[39]===1&&clip.readUInt32LE(40)===24000&&last>0&&(clip[last+5]&4),file);
+  const seconds=Number(clip.readBigUInt64LE(last+6))/24000;
+  assert(seconds>.45&&seconds<({nose:4,long:6,rise:5,fall:5,soft:2,lips:4,in:2,out:4}[cue]??8),file);
+ }
+}
+console.log('Verified 51 offline meditation cues across NL, EN and FR.');
 // Verify the portable files Godot loads directly, including glTF sidecars.
 const rock=JSON.parse(fs.readFileSync('game/Data/Geology/rock_face_01_1k.gltf','utf8'));
 for(const buffer of rock.buffers)

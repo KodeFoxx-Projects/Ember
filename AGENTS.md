@@ -18,6 +18,9 @@
 
 ## Ontwikkeling en overdracht
 
+- De 51 opnamen in `game/Data/Guide/` en hun tekst in `lines.txt` horen bij beide desktopversies. Houd de eerste aanwijzing korter dan de bijbehorende ademfase. Controleer `node tools/check.mjs --ogg`, de veldgidsproef en de herstartproef. Laat de vrije rust zonder gesproken begeleiding. De ontwikkelmachine heeft geen spraakmodel nodig voor een build.
+- Laat de benchmark op de voorgrond staan. De meting wacht op een nieuw beeld met focus. De geautomatiseerde proef stopt na 30 seconden zonder geschikt beeld. Controleer op de Mac ook dat de log geen melding over een afwijkend textuurformaat bevat.
+
 - De [gids voor spelplezier](BIBLE.md) bevat de vijfminutenproef en de ontwerpbeslissingen. De [lessen uit het xQc Spellbook](docs/SPELLBOOK.md) geven voorbeelden voor speelproeven, vergelijkingen en overdracht.
 - De primaire game is Godot .NET voor Apple Silicon, daarna Windows x64. Houd gameplay, assets, shaders en audio gedeeld. De lichtere Three.js-client gebruikt dezelfde modellen, werelden en tekstcatalogus.
 - Gebruik voor builds de nieuwste stabiele versies van de .NET SDK, Godot .NET en Three.js. Controleer de officiële feeds met `node tools/versions.mjs check`. Werk via `node tools/versions.mjs update` bij en test zowel de macOS-game als de webversie. Kies geen previews zonder toestemming.

@@ -115,9 +115,6 @@ public partial class Valley
         void Check(bool success,string thing){
             if(!success)throw new InvalidOperationException("Field test: "+thing);
         }
-        void Shot(string name){
-            Check(GetViewport().GetTexture().GetImage().SavePng($"{captureDir}/{name}.png")==Error.Ok,name);
-        }
         var tree=sites[2];
         switch(frame){
             case 459:
@@ -197,14 +194,17 @@ public partial class Valley
                 GD.Print("Ember test: caves, name, scent ribbon, rain, moon, grooming, aerial view and sleep OK.");break;
             case 823:
                 Check(DetailLevel==2,"full coat preset");
+                Check(RenderingServer.GetCurrentRenderingDriverName()!="metal"||upscaler!=Viewport.Scaling3DModeEnum.Fsr,"Metal spatial filter");
                 ApplyRenderScale(.83f);WorldDetail(.016f);
+                Check(GetViewport().Scaling3DMode==upscaler,"83% upscaler");
                 Check(DetailLevel==1&&!guardHairs[3]!.Visible,"lighter coat");
                 ApplyRenderScale(.67f);WorldDetail(.016f);
-                Check(GetViewport().Scaling3DMode==Viewport.Scaling3DModeEnum.Fsr&&!atmosphere.SsilEnabled,"FSR without SSIL");
+                Check(GetViewport().Scaling3DMode==upscaler&&!atmosphere.SsilEnabled,"67% upscaler without SSIL");
                 Check(DetailLevel==0&&!guardHairs[0]!.Visible&&!atmosphere.SsaoEnabled,"reduced geometry");
                 Resolution();WorldDetail(.016f);
                 Check(guardHairs[0]!.Visible&&atmosphere.SsaoEnabled&&atmosphere.SsilEnabled==!sharedWindowsGpu,"restored coat and SSIL");
-                GD.Print("Ember test: adaptive coat and light quality OK.");break;
+                Check(GetViewport().Scaling3DMode==Viewport.Scaling3DModeEnum.Bilinear,"restore native scaling");
+                GD.Print($"Ember test: adaptive coat and light quality OK. Upscaler: {upscaler}.");break;
             case 824:
                 CheckConditionAndGrid();CheckNeeds();
                 Enter(0);CheckClimate();

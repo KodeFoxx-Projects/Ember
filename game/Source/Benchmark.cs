@@ -19,12 +19,17 @@ public partial class Valley
     private const int Trials=RegionCount*3;
     private const float Warmup=1.4f,Measure=4.2f;
     private double stageTime;
-    private ulong stamp,missingSince;
-    private long drawnFrame=-1;
+    private ulong stamp;
+    private FrameGate presentation;
+    internal bool BenchmarkPaused=>benchmark&&presentation.Paused;
+    private int interruptions;
     private static readonly int[] StandardTrials=[0,1,2],SuperTrials=[1,2,SuperQuality];
     private int[] trialQuality=StandardTrials;
     internal string Percent(int i)=>trialQuality[i]==SuperQuality?"150%":QualityLabels[trialQuality[i]];
     private void StartBenchmark(){
+        if(capturing)CheckFrameGate();
+        interruptions=0;
+        presentation=default;
         trialQuality=quality==SuperQuality?SuperTrials:StandardTrials;
         // Borrow the demo controller. The profile and save file are never changed by a trial.
         beforeDemo=(world,memories,location,angle,yaw,pitch,distance);
@@ -43,7 +48,7 @@ public partial class Valley
         weatherClock=fallDistance=0;lightAt=-1;windTravel=Vector2.Zero;
         BeginTour(id,stage%3==0);
         ApplyFox(selection);samples.Clear();
-        pauseAtStop=.35f;stageTime=0;stamp=missingSince=0;drawnFrame=-1;
+        pauseAtStop=.35f;stageTime=0;stamp=0;
         ApplyRenderScale(QualityScales[trialQuality[2-stage%3]]);
         ResetMotion();UpdatePose(0);Camera(1);
     }
@@ -57,21 +62,47 @@ public partial class Valley
         }
         return choice;
     }
+    private void InactiveFrame(){
+        if((!benchmark&&!walkTest)||presentation.Paused)return;
+        // A minimized window can stop receiving callbacks entirely. Break
+        // both clocks on the notification, even if the next frame has focus.
+        presentation.Suspend(Time.GetTicksUsec());
+        PauseMeasurement();
+    }
+    private void PauseMeasurement(){
+        stamp=walkStamp=0;
+        measured=0;frames=0;
+        if(benchmark){interruptions++;hud.QueueRedraw();}
+        if(capturing)GD.Print("Ember measurement paused. Keep the game visible and in focus.");
+    }
+    private bool ReadyToFrame(){
+        var window=GetWindow();
+        bool focused=window.HasFocus();
+        bool visible=window.CanDraw()&&window.Mode!=Window.ModeEnum.Minimized;
+        ulong now=Time.GetTicksUsec();
+        bool waiting=presentation.Paused;
+        if(presentation.Ready(now,Engine.GetFramesDrawn(),visible,focused,benchmark||walkTest))return true;
+        if(!waiting&&(benchmark||walkTest))PauseMeasurement();
+        if(walkTest&&!benchmark&&!focused)unfocusedFrames++;
+        if(benchmark&&waiting&&!presentation.Paused)hud.QueueRedraw();
+        if(capturing&&presentation.Expired(now)){
+            GD.PushError("Capture stalled for 30 seconds. Keep Ember visible and in focus, then run the test again.");
+            Finish(1);
+        }
+        return false;
+    }
+    private static void CheckFrameGate(){
+        FrameGate gate=default;
+        RequireProfile(gate.Ready(1,1,true,true,true),"first drawn frame");
+        RequireProfile(!gate.Ready(2,2,true,false,true)&&!gate.Ready(3,3,true,false,true),"ignore unfocused frames");
+        RequireProfile(!gate.Ready(4,4,true,true,true)&&gate.Ready(5,5,true,true,true),"resume after focus");
+        RequireProfile(!gate.Ready(6,5,true,true,true)&&!gate.Ready(7,6,false,true,false),"ignore stale and hidden frames");
+        RequireProfile(!gate.Expired(30_000_005)&&gate.Expired(30_000_006),"capture timeout");
+        gate.Suspend(30_000_007);
+        RequireProfile(!gate.Ready(30_000_008,7,true,true,true)&&gate.Ready(30_000_009,8,true,true,true),"reprime after minimization");
+    }
     private void BenchmarkFrame(float dt){
         ulong now=Time.GetTicksUsec();
-        // A minimized app may process gameplay without displaying new images.
-        // Never time the gap or count those callbacks as successfully rendered frames.
-        long drawn=Engine.GetFramesDrawn();
-        if(drawn==drawnFrame||!capturing&&!GetWindow().HasFocus()){
-            stamp=0;
-            if(missingSince==0)missingSince=now;
-            if(capturing&&now-missingSince>8_000_000){
-                GD.PushError($"Benchmark stalled at trial {stage+1} and frame {drawn}. Keep the game visible and the screen awake.");
-                Finish(1);
-            }
-            return;
-        }
-        missingSince=0;drawnFrame=drawn;
         if(testSize!=GetWindow().Size){ResetTrials();return;}
         if(stamp==0){stamp=now;return;}
         float interval=(now-stamp)*.000001f;stamp=now;
@@ -92,7 +123,7 @@ public partial class Valley
         fps[i]+=rate/RegionCount;
         worst[i]=Min(worst[i],rate);
         slow[i]=Min(slow[i],trialLow[stage]);
-        if(capturing)GD.Print($"Ember trial {stage+1}: {samples.Count} frames on {Percent(i)}, engine frame {drawn}");
+        if(capturing)GD.Print($"Ember trial {stage+1}: {samples.Count} frames on {Percent(i)}, engine frame {Engine.GetFramesDrawn()}");
         if(++stage<Trials){BeginTrial();return;}
         recommended=Recommend(worst,slow);
         GD.Print($"Ember benchmark {testSize}: {Percent(0)} {fps[0]:F1}, {Percent(1)} {fps[1]:F1}, {Percent(2)} {fps[2]:F1} FPS, recommended {Percent(recommended)}");
@@ -114,7 +145,7 @@ public partial class Valley
         output.StoreString(System.Text.Json.JsonSerializer.Serialize(new {
             build=Build,system=OS.GetName(),version=OS.GetVersion(),
             gpu=RenderingServer.GetVideoAdapterName(),width=testSize.X,height=testSize.Y,
-            sharedWindowsGpu,recommendedScale=Percent(recommended),results
+            sharedWindowsGpu,interruptions,recommendedScale=Percent(recommended),results
         },new System.Text.Json.JsonSerializerOptions{WriteIndented=true}));
     }
     private void StopBenchmark(){
@@ -144,8 +175,11 @@ public partial class Hud
     private void Performance(){
         if(!Game.report){
             Panel(48,39,563,117,Fade(Ink,.89f),21);
-            Text("Benchmark",75,81,27,Paper,false,true);
-            Text((Game.stage+1)+" / "+(Valley.RegionCount*3),272,79,20,Gold);
+            if(Game.BenchmarkPaused)Text("Benchmark gepauzeerd",75,81,25,Paper,false,true);
+            else{
+                Text("Benchmark",75,81,27,Paper,false,true);
+                Text((Game.stage+1)+" / "+(Valley.RegionCount*3),272,79,20,Gold);
+            }
             Text(Game.Percent(2-Game.stage%3),535,79,20,Gold,true);
             Text(Game.worldName,75,111,19,Dim);
             Panel(75,130,505,6,Fade(Paper,.18f),3);

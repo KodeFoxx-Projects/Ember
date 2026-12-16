@@ -1,0 +1,17 @@
+nose|Adem rustig in door je neus.|Breathe in gently through your nose.|Inspire doucement par le nez.
+long|Laat je adem langzaam los.|Let the air flow out, slowly.|Laisse l’air sortir tout doucement.
+rise|Adem in. Voel je buik zachtjes opkomen.|Breathe in. Feel your belly gently rise.|Inspire. Sens ton ventre se soulever.
+fall|Adem uit. Laat je buik weer zakken.|Breathe out. Let your belly soften.|Expire. Laisse ton ventre se relâcher.
+soft|Zachtjes in.|Gently breathe in.|Inspire doucement.
+lips|Maak je lippen rond en blaas zachtjes uit.|Breathe out softly through pursed lips.|Souffle doucement, les lèvres pincées.
+in|Adem in.|Breathe in.|Inspire.
+out|En adem uit.|And breathe out.|Et expire.
+done|Neem je tijd. Je mag nog even blijven zitten.|Take your time. Stay here as long as you like.|Prends ton temps. Tu peux rester encore un peu.
+forest|Luister. Welk geluid hoor je heel dichtbij?|Listen. Which sound feels closest to you?|Écoute. Quel son te semble tout proche ?
+far|Luister nu eens naar de geluiden in de verte.|Now listen for a sound in the distance.|Maintenant, écoute les sons au loin.
+dream|Laat je schouders zakken. Je mag even rusten.|Let your shoulders soften. Rest for a while.|Relâche les épaules. Tu peux te reposer.
+warm|Voel de warmte van je eigen adem.|Notice the warmth of your breath.|Sens la chaleur de ton souffle.
+petal|Kijk eens naar de fijne haartjes op de snuit.|Notice the fine hairs on the muzzle.|Regarde les petits poils sur le museau.
+near|Kijk hoe je vos heel even beweegt.|Follow one tiny movement of your fox.|Suis un tout petit mouvement de ton renard.
+flight|Laat je blik naar de horizon glijden.|Let your gaze drift toward the horizon.|Laisse ton regard glisser vers l’horizon.
+wide|Neem de ruimte om je heen in je op.|Feel the space all around you.|Sens l’espace tout autour de toi.

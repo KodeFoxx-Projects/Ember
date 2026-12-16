@@ -172,6 +172,8 @@ Winternest|Winter nest|Nid d’hiver
 Rol je op|Curl up|Roule-toi en boule
 Het noorderlicht danst boven je hol.|The northern lights dance above your den.|Une aurore boréale danse au-dessus de ton terrier.
 Pauze|Pause|Pause
+Benchmark gepauzeerd|Benchmark paused|Mesure en pause
+Meditatiestem|Meditation voice|Voix de méditation
 Besturing|Controls|Commandes
 Beeld|Display|Affichage
 Geluid aan|Sound on|Activer le son

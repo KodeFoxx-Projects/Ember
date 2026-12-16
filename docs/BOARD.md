@@ -6,6 +6,11 @@
 
 ## Stand van 0.4
 
+### Ontwikkelbuild 20261217-0023
+
+- [#6 · Beeldkwaliteit op de Mac](https://github.com/KodeFoxx-Projects/Ember/issues/6) — De M5 kiest MetalFX Spatial bij 83% en 67%. De beeldproef controleert ook de terugkeer naar de oorspronkelijke resolutie. Onderbrekingen komen in het lokale meetrapport terecht.
+- [#14 · Samen ademen](https://github.com/KodeFoxx-Projects/Ember/issues/14) — De drie oefeningen hebben Nederlandse, Engelse en Franse spraak. De Mac-proef controleert de duur per ademfase, de pauze, stilte en de overgang naar de vier andere meditaties. Probeer ook het volume met een fysieke controller en een hoofdtelefoon.
+
 ### Ontwikkelbuild 20261216-2355
 
 Bij [#15](https://github.com/KodeFoxx-Projects/Ember/issues/15) controleert `--landscape-test` de camera voor elk paar beelden van de ingang en de roep. De eerste ingang op Hoog uit 1050 had een andere zoom dan op Laag. Op de M5 met Metal kwamen bij build 2355 alle dertig paren overeen in camerastand en beeldhoek. De vergelijking met Vulkan staat nog open.

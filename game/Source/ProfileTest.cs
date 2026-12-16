@@ -45,6 +45,7 @@ public partial class Valley
                 RequireProfile(mode.Save(TestProfile+i)==Error.Ok,"write switch settings");
             }
             hungerOn=false;staminaOn=true;
+            Adjust(12,-3);
             Adjust(4,-1);
             RequireProfile(quality==SuperQuality&&GetViewport().Scaling3DScale==1.5f,"select 150%");
             // Use the real autosave at the far arch. A manual write here
@@ -61,6 +62,7 @@ public partial class Valley
             Finish();return;
         }
         if(profileFrame==6){
+            RequireProfile(guideLevel==4,"restore meditation volume");
             RequireProfile(quality==SuperQuality&&GetViewport().Scaling3DScale==1.5f,"restore 150%");
             Adjust(4,1);
             RequireProfile(quality==AutoQuality&&GetViewport().Scaling3DScale==1,"restore automatic");

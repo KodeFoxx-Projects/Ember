@@ -63,6 +63,7 @@ public partial class Valley
     private void Music(){
         if(music==null){
             Bus(MusicBus,tone,hall);Bus(AmbienceBus);Bus(SfxBus);
+            Bus(GuideBus);narrator=Player();narrator.Bus=GuideBus;
             restAccent=Player();
             rumble=Player();rumble.Stream=Sound("Sound/purr",false);
             snore=Player("Sound/snore");rainfall=Player("Sound/rain");steps=Player();strings=Player();voice=Player();foley=Player();music=Player();river=Player();den=Player();air=Player("breeze");water=Player("brook");bells=Player();
@@ -130,7 +131,8 @@ public partial class Valley
         if(Underground)stream=0;
         float hushed=(zen?38:0)+(journal||settings?5:0)+(rest>0?18:home*7);
         float Gain(int level)=>muted||level==0?-80:20*Log10(level/8f);
-        float song=Gain(musicLevel),ambient=Gain(ambientLevel);
+        MixGuide(dt);
+        float song=Gain(musicLevel)-4*guideDuck,ambient=Gain(ambientLevel)-2*guideDuck;
         float altitude=currentFront.Orbit.X;
         float afterglow=1-Ease(.02f,.55f,Abs(altitude));
         // Orbit.X = cos(t), so positive Y is the descending sun.

@@ -112,6 +112,7 @@ public partial class Valley : Node3D
         wasd=file.GetValue("settings","wasd",false).AsBool();
         toggleRun=file.GetValue("settings","toggleRun",false).AsBool();
         musicLevel=Level("music",8,0,10);ambientLevel=Level("ambient",8,0,10);
+        guideLevel=Level("meditationVoice",7,0,10);
         sensitivity=Level("sensitivity",5,1,10);quality=Level("quality",AutoQuality,0,SuperQuality);
         if(file.GetValue("settings","fullscreen",false).AsBool())FullscreenMode(true);
     }
@@ -133,6 +134,7 @@ public partial class Valley : Node3D
         WriteNeeds(file);
         file.SetValue("settings","wasd",wasd);file.SetValue("settings","toggleRun",toggleRun);
         file.SetValue("settings","music",musicLevel);file.SetValue("settings","ambient",ambientLevel);
+        file.SetValue("settings","meditationVoice",guideLevel);
         file.SetValue("settings","quality",quality);file.SetValue("settings","sensitivity",sensitivity);
         file.SetValue("settings","fullscreen",Fullscreen);
         return file;
@@ -262,6 +264,7 @@ public partial class Valley : Node3D
     private static readonly StringName FoxParam=new("fox_pos"),MouseParam=new("mouse_pos"),RestFocus=new("rest_focus");
     private bool partFlowers;
     public override void _Process(double delta){
+        if((capturing||benchmark)&&!ReadyToFrame())return;
         if(Intro){
             IntroStep(delta);
             return;
@@ -336,7 +339,7 @@ public partial class Valley : Node3D
         }
     }
     public override void _Notification(int what){
-        if(what==NotificationWMWindowFocusOut)ReleasePad();
+        if(what==NotificationWMWindowFocusOut){ReleasePad();InactiveFrame();}
         if(what==NotificationWMCloseRequest){Save();Finish();}
     }
     private bool closing;
@@ -346,7 +349,7 @@ public partial class Valley : Node3D
         SetProcess(false);SetProcessInput(false);
         var tree=GetTree();
         Input.Singleton.JoyConnectionChanged-=OnJoyConnectionChanged;
-        foreach(var player in new[]{music,air,water,bells,river,den,strings,restAccent,voice,foley,steps,rainfall,rumble,snore}){
+        foreach(var player in new[]{music,air,water,bells,river,den,strings,restAccent,voice,foley,steps,rainfall,rumble,snore,narrator}){
             player.Stop();player.Stream=null;player.QueueFree();
         }
         // Wait until the stopped players have left the tree before draining the audio mix.

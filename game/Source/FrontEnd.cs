@@ -104,11 +104,11 @@ public partial class Hud
         AboutButton(w-471,40);
         UtilityButtons();
     }
-    private static readonly string[] Labels=["Bewegen","Shift om te rennen","Cameragevoeligheid","Volledig scherm","Beeldkwaliteit","Geluid","Muziek","Omgevingsgeluid","Taal","Weer    ·    R","Vermoeidheid","Honger"];
+    private static readonly string[] Labels=["Bewegen","Shift om te rennen","Cameragevoeligheid","Volledig scherm","Beeldkwaliteit","Geluid","Muziek","Omgevingsgeluid","Taal","Weer    ·    R","Vermoeidheid","Honger","Meditatiestem"];
     private const float RowHeight=39;
     private static float Row(int i)=>i switch{
-        8=>90,0 or 1 or 2=>171+44*i,10 or 11=>340+44*(i-10),
-        3 or 4=>465+44*(i-3),9=>553,_=>634+44*(i-5)
+        8=>90,0 or 1 or 2=>165+42*i,10 or 11=>324+42*(i-10),
+        3 or 4=>441+42*(i-3),9=>525,12=>726,_=>600+42*(i-5)
     };
     private void Preferences(){
         DrawRect(new Rect2(0,0,w,h),Fade(new Color("041617"),.68f));

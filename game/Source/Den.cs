@@ -212,7 +212,7 @@ public partial class Valley
         internal void Remember(Vector2I size,int percent){
             advisedSize=size;advisedScale=percent;
         }
-        // Keep the two FSR steps independent. A light frame at 83% does not
+        // Keep the two upscaling steps independent. A light frame at 83% does not
         // predict the cost of restoring indirect light and the full coat.
         private int nativeWait,mediumWait;
         internal void NewRegion(){
@@ -252,14 +252,23 @@ public partial class Valley
             return Math.Min(percent+10,ceiling);
         }
     }
+    private readonly Viewport.Scaling3DModeEnum upscaler=SelectUpscaler();
+    private static Viewport.Scaling3DModeEnum SelectUpscaler(){
+        // In Godot 4.8 the FSR1 pass on Metal expects RGBA16F but receives
+        // RGBA8 from the SDR viewport. Use the native spatial filter there.
+        if(RenderingServer.GetCurrentRenderingMethod()!="forward_plus")return Viewport.Scaling3DModeEnum.Bilinear;
+        if(RenderingServer.GetCurrentRenderingDriverName()!="metal")return Viewport.Scaling3DModeEnum.Fsr;
+        return RenderingServer.GetRenderingDevice()?.HasFeature(RenderingDevice.Features.MetalfxSpatial)==true
+            ?Viewport.Scaling3DModeEnum.MetalfxSpatial:Viewport.Scaling3DModeEnum.Bilinear;
+    }
     private void ApplyRenderScale(float scale){
         var view=GetViewport();
         bool upscaling=scale<.99f;
         if(!upscaling)view.Scaling3DMode=Viewport.Scaling3DModeEnum.Bilinear;
         view.Scaling3DScale=scale;
         if(upscaling){
-            view.Scaling3DMode=Viewport.Scaling3DModeEnum.Fsr;
-            view.FsrSharpness=.25f;
+            view.Scaling3DMode=upscaler;
+            if(upscaler==Viewport.Scaling3DModeEnum.Fsr)view.FsrSharpness=.25f;
         }
     }
     private void Resolution(){
@@ -271,8 +280,7 @@ public partial class Valley
     private void Adapt(double delta){
         if(benchmark||quality!=AutoQuality||capturing&&!walkTest)return;
         var window=GetWindow();
-        // The unattended walk keeps rendering and logs every frame without focus.
-        if(journal||settings||photo||!walkTest&&!window.HasFocus()){measured=0;frames=0;return;}
+        if(journal||settings||photo||!window.HasFocus()||!window.CanDraw()){measured=0;frames=0;return;}
         if(measuredSize!=window.Size){
             measuredSize=window.Size;frames=0;measured=0;
             int initial=autoScale.Reset(measuredSize,OperatingSystem.IsMacOS(),discrete);
@@ -286,7 +294,7 @@ public partial class Valley
         if(next!=percent)ApplyRenderScale(next/100f);
         measured=0;frames=0;
     }
-    private static readonly int[] Rows=[8,0,1,2,10,11,3,4,9,5,6,7];
+    private static readonly int[] Rows=[8,0,1,2,10,11,3,4,9,5,6,7,12];
     private void SelectSetting(int delta){
         int i=Array.IndexOf(Rows,setting);
         setting=Rows[(i+Rows.Length+delta)%Rows.Length];
@@ -296,7 +304,7 @@ public partial class Valley
         3=>Fullscreen?"Aan":"Uit",4=>quality==AutoQuality&&!benchmark
             ?$"{Tr("Automatisch")} · {Round(GetViewport().Scaling3DScale*100)}%":QualityLabels[quality],
         5=>muted?"Uit":"Aan",6=>musicLevel*10+"%",7=>ambientLevel*10+"%",8=>new[]{"Nederlands","English","Français"}[language],9=>Forecasts[forecast],
-        10=>staminaOn?"Aan":"Uit",11=>hungerOn?"Aan":"Uit",_=>""
+        10=>staminaOn?"Aan":"Uit",11=>hungerOn?"Aan":"Uit",12=>guideLevel==0?"Uit":guideLevel*10+"%",_=>""
     };
     internal void Adjust(int row,int by){
         setting=row;
@@ -316,6 +324,7 @@ public partial class Valley
             case 10:case 11:ToggleNeed(row==11);break;
             case 8:language=(language+by+3)%3;break;
             case 7:ambientLevel=Math.Clamp(ambientLevel+by,0,10);break;
+            case 12:guideLevel=Math.Clamp(guideLevel+by,0,10);break;
         }
         Save();
     }

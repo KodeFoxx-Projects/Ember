@@ -46,11 +46,10 @@ public partial class Valley
         }
 
         ulong now=Time.GetTicksUsec();
-        float dt=(now-walkStamp)*.000001f;
+        float dt=walkStamp==0?0:(now-walkStamp)*.000001f;
         walkStamp=now;
         if(dt<=0)return;
         walkSeconds+=dt;windowSeconds+=dt;walkIntervals.Add(dt);
-        if(!GetWindow().HasFocus())unfocusedFrames++;
         walkMeters+=speed*Min(dt,.05f);
         musicPeak=Max(musicPeak,AudioServer.GetBusPeakVolumeLeftDb(AudioServer.GetBusIndex(MusicBus),0));
         if(voice.Playing){
@@ -69,13 +68,13 @@ public partial class Valley
             RequireProfile(zen&&GuidedBreath,"walk to breathing");walkStep++;
         }
         if(walkStep==5&&walkSeconds>=53){
-            RequireProfile(GuidedBreath&&breathElapsed>=10,"live breathing clock");
+            RequireProfile(GuidedBreath&&breathElapsed is >=10 and <15,"live breathing clock");
             GamepadButton(JoyButton.Y);GamepadButton(JoyButton.B);walkStep++;
         }
         if(walkSeconds<15*(walkWindows+1))return;
         walkIntervals.Sort();
         float low=1/walkIntervals[(int)((walkIntervals.Count-1)*.95f)];
-        GD.Print($"Ember walk: {world} {++walkWindows*15}s {SettingValue(4)}, mean {walkIntervals.Count/windowSeconds:F2}, low {low:F2}, unfocused {unfocusedFrames}");
+        GD.Print($"Ember walk: {world} {++walkWindows*15}s {SettingValue(4)}, mean {walkIntervals.Count/windowSeconds:F2}, low {low:F2}, excluded unfocused {unfocusedFrames}");
         windowSeconds=0;unfocusedFrames=0;walkIntervals.Clear();
         if(walkWindows==1&&quality!=AutoQuality){
             float accepted=QualityScales[quality];

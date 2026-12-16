@@ -1,5 +1,12 @@
 # Wijzigingen in Ember
 
+## 0.4 · Ontwikkelbuild 20261217-0023
+
+- **Samen ademen** en de vier andere ontgrendelde meditaties krijgen 51 korte, offline gesproken aanwijzingen in het Nederlands, Engels en Frans. De stem volgt het ritme, laat stiltes vallen en heeft een eigen volumeregelaar. Vrije rust blijft stil. De README toont één ademcyclus uit het spel.
+- De automatische wandeling laat de ademklok één keer per frame lopen. De oefentijd komt daarmee overeen met een gewone speelsessie.
+- Op Metal gebruikt de game bij 83% en 67% MetalFX Spatial als de GPU dit ondersteunt. De terugvaloptie is bilineaire filtering. Windows met Forward+ behoudt FSR.
+- De benchmark en de meetwandeling pauzeren zodra Ember de focus verliest. De tijd op de achtergrond telt niet mee. De Mac-proeven openen de app via LaunchServices en controleren ook de foutuitvoer en de beelden van de rustscènes.
+
 ## 0.4 · Ontwikkelbuild 20261216-2355
 
 - De beeldproef voor grotten herstelt na elke roep de oorspronkelijke camera-afstand. Voorheen kon de volgende opname van de ingang te ver ingezoomd zijn. De proef vergelijkt nu bij elke ingang en roep de positie, kijkrichting en beeldhoek op Laag en Hoog. De camera tijdens het spelen blijft ongewijzigd.

@@ -2,34 +2,58 @@
 set -eu
 cd "$(dirname "$0")/.."
 mkdir -p artifacts
-app="${EMBER_APP:-build/Ember.app}/Contents/MacOS/Ember"
+app="${EMBER_APP:-build/Ember.app}"
+# Launch the bundle like Finder. A directly spawned engine can stay behind
+# Terminal even on its first frame. Do not reactivate it after a user switches.
+run_ember() {
+    local log="$1"
+    shift
+    # LaunchServices needs new output paths. Truncating a previous log can
+    # make open fail with -10810 even though the app itself is valid.
+    local spool result=0
+    spool=$(mktemp -d "$PWD/artifacts/launch-XXXXXXXX")
+    caffeinate -du open -n -W --stdout "$spool/out" --stderr "$spool/err" "$app" --args "$@" || result=$?
+    if [[ ! -f "$spool/out" || ! -f "$spool/err" ]]; then
+        echo "Ember did not produce both launch logs in $spool" >&2
+        return 1
+    fi
+    cat "$spool/err" >> "$spool/out"
+    mv "$spool/out" "$log"
+    mv "$spool/err" "$log.stderr"
+    rmdir "$spool"
+    if (( result )); then return "$result"; fi
+    # open -W reports LaunchServices errors, not the exit status of the game.
+    # Check the current log as well as the completion markers for each route.
+    if grep -E 'ERROR:|Leaked instance|WARNING:|test failed|needs to have the same texture format as the uniform' "$log"; then
+        exit 1
+    fi
+}
 if [[ "${1:-}" == "--landscape-test" || "${1:-}" == "--walk-test" ]]; then
     dir="$PWD/artifacts/${1:2}"
     mkdir -p "$dir"
     if [[ "$1" == "--landscape-test" ]]; then
-        "$app" --resolution 1440x864 --audio-driver Dummy -- --capture "$dir" "$1" > "$dir/engine.log" 2>&1
+        run_ember "$dir/engine.log" --resolution 1440x864 --audio-driver Dummy -- --capture "$dir" "$1"
         grep 'Ember test: 30 cave visits, calls, snow and rain by day and night OK' "$dir/engine.log"
     else
-        "$app" --resolution 1920x1152 -- --capture "$dir" "$1" --measure > "$dir/engine.log" 2>&1
+        run_ember "$dir/engine.log" --resolution 1920x1152 -- --capture "$dir" "$1" --measure
         grep 'Ember walk: 300 real seconds OK' "$dir/engine.log"
         node tools/benchmark-report.mjs --current --standard "$dir"
     fi
-    if grep -Eq 'ERROR:|Leaked instance|WARNING:' "$dir/engine.log"; then exit 1; fi
     exit 0
 fi
 if [[ "${1:-}" == "--intro-test" ]]; then
     mkdir -p artifacts/opening
-    "$app" --resolution 1440x864 --audio-driver Dummy -- --capture "$PWD/artifacts/opening" --intro-test > artifacts/opening/engine.log 2>&1
+    run_ember "$PWD/artifacts/opening/engine.log" --resolution 1440x864 --audio-driver Dummy -- --capture "$PWD/artifacts/opening" --intro-test
     grep 'Ember test: five camera paths' artifacts/opening/engine.log
     grep 'Ember test: cold start, saved world' artifacts/opening/engine.log
     grep 'Ember test: keyboard, controller and mouse skip to fox selection OK' artifacts/opening/engine.log
-    if grep -Eq 'ERROR:|Leaked instance|WARNING:' artifacts/opening/engine.log; then exit 1; fi
     exit 0
 fi
 if [[ "${1:-}" == "--guide-test" ]]; then
     mkdir -p artifacts/field
-    "$app" --resolution 1600x960 --audio-driver Dummy -- --capture "$PWD/artifacts/field" --guide-test > artifacts/field/engine.log 2>&1
+    run_ember "$PWD/artifacts/field/engine.log" --resolution 1600x960 --audio-driver Dummy -- --capture "$PWD/artifacts/field" --guide-test
     grep 'Ember test: 32 meditation unlock patterns' artifacts/field/engine.log
+    grep 'Ember test: meditation voice, phase fit' artifacts/field/engine.log
     grep 'Ember test: 50 landmarks, 12 fruits' artifacts/field/engine.log
     grep 'Ember test: mine, 5 mineral' artifacts/field/engine.log
     grep 'Ember test: 70 distinct paw sounds' artifacts/field/engine.log
@@ -41,18 +65,16 @@ if [[ "${1:-}" == "--guide-test" ]]; then
     grep 'full timers, pause, resume and exercise selection OK' artifacts/field/engine.log
     grep 'nine exercise screens in NL, EN and FR OK' artifacts/field/engine.log
     grep 'follow scent on foot and quick travel to five passages OK' artifacts/field/engine.log
-    if grep -Eq 'ERROR:|Leaked instance|WARNING:' artifacts/field/engine.log; then exit 1; fi
     exit 0
 fi
 if [[ "${1:-}" == "--reel" ]]; then
     mkdir -p .tools/reel
-    "$app" --resolution 1600x960 --audio-driver Dummy -- --capture "$PWD/.tools/reel" --reel > artifacts/reel.log 2>&1
+    run_ember "$PWD/artifacts/reel.log" --resolution 1600x960 --audio-driver Dummy -- --capture "$PWD/.tools/reel" --reel
     grep 'Ember reel' artifacts/reel.log
     exit 0
 fi
-"$app" --verbose --resolution 1920x1152 --audio-driver Dummy -- --capture "$PWD/artifacts" "$@" > artifacts/engine.log 2>&1
+run_ember "$PWD/artifacts/engine.log" --verbose --resolution 1920x1152 --audio-driver Dummy -- --capture "$PWD/artifacts" "$@"
 grep -E 'FPS |ERROR:|WARNING:|Leaked|Metal [0-9]|Ember test' artifacts/engine.log
-if grep -Eq 'ERROR:|Leaked instance|WARNING:|test failed' artifacts/engine.log; then exit 1; fi
 if [[ "${1:-}" != "--benchmark-only" ]]; then
     grep -q 'Ember test: 5 worlds' artifacts/engine.log
     grep -q 'Ember test: adaptive coat' artifacts/engine.log

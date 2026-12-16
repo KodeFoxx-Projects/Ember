@@ -4,7 +4,7 @@
 
 Mac en Windows gebruiken dezelfde C#-game, shaders, modellen, muziek en vertalingen. Het Windows-pakket bevat de x64-versies van Godot .NET en de .NET-runtime. De pakketstructuur en de uitvoerbare bestanden worden tijdens de build gecontroleerd. Zie het [ontwikkelbord](BOARD.md) voor de automatische Windows-test en de resterende speelproeven.
 
-Deze gids hoort bij **Ember 0.4 · ontwikkelbuild `20261216-2355`**. Gebruik voor de openbare bèta de [gids van 1416](https://github.com/KodeFoxx-Projects/Ember/blob/v0.4-beta.20261215-1416/docs/BUILD-Windows.md).
+Deze gids hoort bij **Ember 0.4 · ontwikkelbuild `20261217-0023`**. Gebruik voor de openbare bèta de [gids van 1416](https://github.com/KodeFoxx-Projects/Ember/blob/v0.4-beta.20261215-1416/docs/BUILD-Windows.md).
 
 Start de uitgepakte 0.4-game met **`Ember.exe`**. Deze gebruikt de meegeleverde .NET-runtime en geeft extra argumenten zoals `--gpu-index 1` door aan Godot. Controleer het GPU-nummer op je eigen pc. De voorkeurssymbolen voor NVIDIA en AMD in de starter garanderen geen adapterkeuze in het aparte Godot-proces. Bij problemen met Vulkan kun je `Ember-D3D12.cmd` proberen. `Ember.cmd` blijft de directe Godot-route.
 
@@ -63,9 +63,9 @@ Expand-Archive -LiteralPath .\build\Ember-Windows-x64.zip -DestinationPath $test
 Start-Process -FilePath (Join-Path $testMap "Ember\Ember-Test.cmd") -Wait
 ```
 
-## Controle op Windows voor 2355
+## Controle op Windows voor 0023
 
-1. Controleer op de pc de SHA-256 van de zip en start de uitgepakte `Ember.exe`. Druk op **I** voor build 20261216-2355. Voer de automatische test hieronder uit. Noteer GPU, driver, beeldscherm, resolutie, Vulkan of D3D12 en de aanbevolen stand bij [#1](https://github.com/KodeFoxx-Projects/Ember/issues/1). Meet zo mogelijk ook een geïntegreerde GPU voor [#3](https://github.com/KodeFoxx-Projects/Ember/issues/3).
+1. Controleer op de pc de SHA-256 van de zip en start de uitgepakte `Ember.exe`. Druk op **I** voor build 20261217-0023. Voer de automatische test hieronder uit. Noteer GPU, driver, beeldscherm, resolutie, Vulkan of D3D12 en de aanbevolen stand bij [#1](https://github.com/KodeFoxx-Projects/Ember/issues/1). Meet zo mogelijk ook een geïntegreerde GPU voor [#3](https://github.com/KodeFoxx-Projects/Ember/issues/3).
 2. Controleer in `field.log` de regels met `70 distinct paw sounds`, `30 varied calls`, `5 cave round trips`, `waterfalls`, `ice footsteps` en `eight crystal cave returns`. Vergelijk `after-rain.png` met `dry-trail.png` en bekijk `spring-4.png`, `below-map.png` en `frozen-lake.png`.
 3. Luister bij een gewone start met geluid. Kies met **R** regen en laat de bui minstens twintig seconden vallen. Schakel naar zon en wandel door de plassen. Vergelijk je voetstappen met sneeuw, ijs, zand en grotsteen. Roep meermaals met **T**, begroet een ree en blijf vervolgens een tijdje rustig staan. Loop de zeegrot in en uit en controleer of de waterval wegvalt.
 4. Test **E** bij de ingang, het geurspoor naar een ondergrondse vondst, **M → R** en de terugweg via **E**. Open via **H** een gevonden kaart en controleer de bron met **U**. Wissel van taal en ga na een herstart na of de ontdekking bewaard is. Test daarna ook de controller en de wissel terug naar toetsenbord en muis.
@@ -84,6 +84,8 @@ Dubbelklik op `Ember\Ember-Test.cmd` als je de test nog niet met PowerShell hebt
 
 Na een geslaagde test opent Verkenner een nieuwe map onder `%TEMP%` met een naam als `Ember-test-1234-5678`. Bekijk de schermafbeeldingen en controleer `engine.log`, `benchmark.json`, `write.log` en `read.log`. Bij een fout toont het opdrachtvenster het pad naar het logbestand. De automatische test gebruikt de stille audiodriver `Dummy`. Voor een geluidscontrole gebruik je de gewone starter.
 
+Zoek in `engine.log` naar `Upscaler`. Op Windows blijft Ember met Forward+ bij 83% en 67% **FSR** gebruiken. De volledige proef controleert de beide schalen en de terugkeer naar 100%. De keuze voor MetalFX Spatial geldt alleen voor Metal op de Mac.
+
 De laatste stap van `Ember-Test.cmd` controleert ook het roodborstje, de route door beide deuren van de mijn en het antwoord op een eigen melodie. Vergelijk `robin-offer.png`, `robin-guide.png`, `choir.png` en `open-pass.png` in de testmap. Speel met echte audio twee keer dezelfde steen en nog twee andere. Roep en controleer of je de vier tonen in de juiste volgorde hoort.
 
 Vanaf ontwikkelbuild 1015 volgt de proef het geurspoor naar de uitgangen ook lopend. Zoek in `read.log` naar `restart at Moon Lake OK`. Bekijk `breath-in.png`, `breath-out.png` en `breath-pause.png`. De negen beelden `exercise-0-0.png` tot en met `exercise-2-2.png` tonen de drie oefeningen in het Nederlands, Engels en Frans. Test de pauzeknop daarna met een fysieke controller tijdens een uitademing.
@@ -99,6 +101,8 @@ Vanuit de bronmap kun je het rapport met `node tools/benchmark-report.mjs --curr
 5. Open `build/Ember.html` in een actuele desktopbrowser met WebGL 2 voor een afzonderlijke visuele controle van de browserversie.
 
 De gewone benchmark met **K** bewaart `%APPDATA%\Godot\app_userdata\Ember\benchmark.json` naast het dagboek. Elke volledige meting via **K** vervangt dit rapport. De tijdelijke testmap van `Ember-Test.cmd` blijft apart. Beide rapporten blijven lokaal en bevatten de build, het platform, de GPU, de resolutie, de vijftien metingen en het advies.
+
+Wissel tijdens **K** met **Alt + Tab** naar een andere app en keer terug. De route en de meting pauzeren zolang Ember op de achtergrond staat. Zodra het venster weer actief is en een nieuw beeld heeft getekend, gaat de proef verder. De wachttijd telt niet mee in de fps. Het veld `interruptions` in het rapport telt de onderbrekingen. Laat voor een vergelijking tussen machines de benchmark één keer zonder onderbreking lopen.
 
 Voor [ticket #1](https://github.com/KodeFoxx-Projects/Ember/issues/1) zijn beide routes op een fysieke Windows-pc nodig. Noteer de buildcode, Windows-versie, GPU, driverversie, resolutie en eventuele reproductiestappen. Gebruik voor [ticket #3](https://github.com/KodeFoxx-Projects/Ember/issues/3) een pc met geïntegreerde GPU en vergelijk het advies met vijf minuten gewoon spelen. Controleer logfragmenten op privégegevens voordat je ze deelt.
 
@@ -135,7 +139,11 @@ $views = (New-Item -ItemType Directory -Path (Join-Path $rapport "landscape-test
 & $godot --path .\Valley --gpu-index $gpu --resolution 1440x864 --audio-driver Dummy --log-file "$views\engine.log" -- --capture $views --landscape-test
 ```
 
-Vergelijk de eerste vijftien seconden op de geadviseerde stand met de volgende 45 seconden op Automatisch. Vanaf eiland twee blijft Automatisch actief. De log toont het gemiddelde, de snelheid op de grens van de traagste 5% en het aantal frames zonder focus. Tijdens deze proef blijft de schaalregeling ook zonder focus actief. Voeg voor een losse minuut in Koperwoud `--copper` toe in plaats van `--measure`. Er is geen toegang tot je dagboek. De gemeten pieken in de muziek en effecten tonen of er signaal is. Beluister zelf de mix en probeer de fysieke knoppen.
+Vergelijk de eerste vijftien seconden op de geadviseerde stand met de volgende 45 seconden op Automatisch. Vanaf eiland twee blijft Automatisch actief. Het logbestand toont het gemiddelde en de snelheid op de grens van de traagste 5%. Onder `excluded unfocused` zie je hoeveel frames Ember tijdens de wandeling buiten de meting liet omdat een ander venster actief was. De wandeling en de automatische schaalregeling pauzeren dan ook.
+
+Haal bij `Ember measurement paused` het spel weer naar voren. Een automatische proef stopt na 30 seconden onafgebroken wachten op een nieuw zichtbaar beeld of op terugkeer naar het spel. De gewone benchmark via **K** mag zo lang gepauzeerd blijven als je wilt.
+
+Gebruik voor een losse minuut in Koperwoud `--copper` in plaats van `--measure`. Er is geen toegang tot je dagboek. De gemeten pieken in de muziek en effecten tonen of er signaal is. Beluister zelf de mix en probeer de fysieke knoppen.
 
 Vergelijk in de beeldproef de 30 paren `door` en `call`. Het eerste cijfer is het eiland van 0 tot 4 en het tweede het bezoek van 0 tot 2. Elke indeling verschijnt op Laag en Hoog. De andere twaalf beelden volgen sneeuw, regen en de landing op de snuit bij dag en nacht. Gebruik op de Mac [dezelfde proeven](BUILD-macOS.md#proeven-voor-de-04-kandidaat).
 

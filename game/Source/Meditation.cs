@@ -81,7 +81,7 @@ public partial class Valley
         bool settle=take.Kind is Moment.Nap or Moment.Listen or Moment.Water or
             Moment.Neighbour or Moment.Above or Moment.Twilight or Moment.ValleyView;
         dreamFold=Mathf.MoveToward(dreamFold,settle?Dreaming:0,dt*(settle?.36f:.78f));
-        if(GuidedBreath&&capturing)AdvanceBreath(dt);
+        if(GuidedBreath&&capturing&&!walkTest)AdvanceBreath(dt);
         if(BreathLight>0||GuidedBreath){
             DrawBreath();
         }else if(breathLights!=null&&breathLights.VisibleInstanceCount!=0)breathLights.VisibleInstanceCount=0;

@@ -388,10 +388,51 @@ public partial class Valley
         }
     }
 
+    private void CheckNarration(){
+        int lang=language,level=guideLevel;
+        RequireProfile(level==7&&narrator.Bus==GuideBus,"default guide volume and bus");
+        for(language=0;language<3;language++){
+            for(int i=0;i<Patterns.Length;i++){
+                ChangeMeditation(Meditation.Free,true);SelectBreath(i);
+                MixGuide(.01f);
+                RequireProfile(narrator.Playing&&GuideMoment().Cue==InCues[i]&&
+                    narrator.Stream is { } inhale&&inhale.GetLength()<CurrentBreath.In,$"inhale cue fits {language}/{i}");
+                Command(Key.Space);MixGuide(.01f);
+                RequireProfile(narrator.StreamPaused,"pause voice");
+                Command(Key.Space);MixGuide(.01f);
+                RequireProfile(!narrator.StreamPaused,"resume voice");
+                AdvanceBreath(CurrentBreath.In);MixGuide(.01f);
+                RequireProfile(narrator.Playing&&GuideMoment().Cue==OutCues[i]&&
+                    narrator.Stream is { } exhale&&exhale.GetLength()<CurrentBreath.Out,$"exhale cue fits {language}/{i}");
+                AdvanceBreath(CurrentBreath.Out);MixGuide(.01f);
+                RequireProfile(GuideMoment().Cue=="in","short reminder");
+                AdvanceBreath(CurrentBreath.Period);MixGuide(.01f);
+                RequireProfile(GuideMoment().Cue==null,"leave quiet cycles");
+            }
+            foreach(var lens in new[]{Meditation.Forest,Meditation.Dream,Meditation.Petal,Meditation.Flight}){
+                ChangeMeditation(lens);MixGuide(1);
+                RequireProfile(!narrator.Playing,"settle quietly");
+                MixGuide(1);var first=narrator.Stream;
+                RequireProfile(narrator.Playing&&lastCue==0,"opening meditation cue");
+                MixGuide(22);
+                RequireProfile(narrator.Playing&&lastCue==1&&narrator.Stream!=first,"second meditation cue");
+            }
+        }
+        language=lang;ChangeMeditation(Meditation.Free,true);SelectBreath(0);
+        guideLevel=0;MixGuide(.01f);
+        RequireProfile(!narrator.Playing,"optional silence");
+        guideLevel=level;SetBreathing(true);MixGuide(.01f);
+        language=(lang+1)%3;MixGuide(.01f);
+        RequireProfile(!narrator.Playing,"no stale language");
+        language=lang;SetBreathing(true);
+        GD.Print("Ember test: meditation voice, phase fit, silence, pause and three languages OK.");
+    }
+
     private void CheckBreathing(){
         RequireProfile(Unlocked==0,"fresh breathing profile");
         GamepadButton(JoyButton.Y);GamepadButton(JoyButton.RightShoulder);
         RequireProfile(zen&&GuidedBreath&&MeditationIndex==0&&Unlocked==0,"direct breathing before discovery");
+        CheckNarration();
         // An orbit towards the apple tree at the starting point used to
         // cross the crown even when it cleared the trunk by two metres.
         bool checkedCrown=false;
@@ -429,9 +470,12 @@ public partial class Valley
         AdvanceBreath(48);
         RequireProfile(GuidedBreath&&ExerciseMinutes==1&&SecondsLeft==1,"one minute");
         AdvanceBreath(1);RequireProfile(!GuidedBreath&&zen&&BreathFinished,"finish seated");
+        MixGuide(.01f);
+        RequireProfile(narrator.Playing&&GuideMoment().Cue=="done","soft close");
         Command(Key.F);AdvanceBreath(3);Command(Key.C);AdvanceBreath(299);
         RequireProfile(GuidedBreath&&ExerciseMinutes==5&&SecondsLeft==1&&!BreathFinished,"five minutes");
         AdvanceBreath(1);Command(Key.X);
+        RequireProfile(!narrator.Playing,"stand stops narration");
         RequireProfile(!zen&&!GuidedBreath&&!BreathInfo&&ExerciseMinutes==0,"reset breathing");
         Command(Key.X);Command(Key.F);Command(Key.C);Command(Key.C);Command(Key.C);
         AdvanceBreath(360);RequireProfile(GuidedBreath&&ExerciseMinutes==0,"untimed after timer");

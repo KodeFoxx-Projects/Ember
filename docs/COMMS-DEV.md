@@ -2,6 +2,14 @@
 
 [Ontwikkelbord](BOARD.md) · [Oorspronkelijke overdracht](OPTIMIZATION-HANDOVER.md) · [Windows](BUILD-Windows.md) · [macOS](BUILD-macOS.md)
 
+## 17 december 2026 · Mac · ontwikkelbuild 20261217-0023
+
+De uitgepakte app draaide op de Apple M5 met macOS 27.2.1 en Metal 4. Bij 1920 × 1152 leverden de vijf eilanden gemiddeld 59,31 fps op 100% en 60,00 fps op 83% en 67%. Het advies was 100%. Het rapport vermeldde drie onderbrekingen. Een aparte proef waarin het spel langer dan dertig seconden op de achtergrond bleef, stopte zonder nieuw advies. De timer van een speler die op **K** drukt heeft die limiet niet.
+
+De waarschuwing over de textuurindeling was ook op te wekken met één verlichte bol en FSR. Met MetalFX Spatial op de M5 verdween de melding bij de lagere resoluties. De proef in Ember controleerde de terugkeer naar de oorspronkelijke resolutie en alle vijftien meetpunten. Houd de vergelijking met oudere Macs en met Windows apart.
+
+De herstartproef controleerde het bewaren van het stemvolume en dertig verschillende portretten. De veldgidsproef doorliep de drie ademritmes in drie talen en de vier andere meditaties. De bestanden in [de spraakmap](../game/Data/Guide) zijn onderdeel van de game. De installatiescripts hoeven geen spraakmodel of microfoon te openen.
+
 ## 16 december 2026 · Kandidaat 20261216-1050
 
 ### Windows x64

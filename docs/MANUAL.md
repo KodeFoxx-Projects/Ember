@@ -62,7 +62,7 @@ De browser ondersteunt standaardcontrollers voor bewegen, de camera, springen, r
 | **O** · **F1** | Instellingen openen of sluiten. Ook beschikbaar in de fotomodus. |
 | **G** | Reis op de kaart of in een eilandhoofdstuk direct naar je keuze. Buiten kaart en gids wissel je met **G** van schermmodus. |
 | **F11** | Volledig scherm aan of uit. |
-| **B** | Geluid aan of uit. Muziek en omgevingsgeluid hebben elk een eigen regelaar. |
+| **B** | Geluid aan of uit. Muziek, omgevingsgeluid en de meditatiestem hebben elk een eigen regelaar. |
 
 ## Kaart en dagboek
 
@@ -140,6 +140,12 @@ De webversie bewaart 68 kaarten in je browser. Je kunt reizen tussen de eilanden
 
 ## Samen ademen
 
+De stem volgt de bloem. Eerst hoor je bij elke beweging een aanwijzing, daarna af en toe een herinnering. De muziek wordt even zachter als de stem begint. De aanwijzingen pauzeren mee als je de oefening onderbreekt of de uitleg opent. Als je van ritme wisselt, volgt de stem de nieuwe inademing.
+
+In **O → Geluid → Meditatiestem** kun je het volume afzonderlijk aanpassen of de stem uitzetten. Ember onthoudt die keuze. Wissel je van taal, dan hoor je de volgende aanwijzing in die taal. Alle opnamen staan op je computer. De game gebruikt geen microfoon.
+
+De andere vier ontgrendelde meditaties geven twee korte aanwijzingen met ruimte ertussen. **Vrije rust** blijft zonder gesproken begeleiding.
+
 Ga zitten met **X** en druk op **F**. Op Xbox gebruik je **Y → RB**. Dit kan vanaf de eerste wandeling, ook als je nog geen steenstapels hebt gevonden. De stippen tellen mee. De lichtbloem groeit bij het inademen en krimpt bij het uitademen. Kijk ook naar de lichtjes rond je vos.
 
 - Met **E** of **LB** kies je het volgende ritme. Met **C** of **L3** kies je één minuut, vijf minuten of geen timer. De tijd gaat in zodra je de duur kiest. Wissel je van ritme, dan behoud je de resterende tijd. Aan het einde blijft je vos rustig zitten.
@@ -199,7 +205,7 @@ Kies op het startscherm een vos en zet **Demomodus** aan met de schakelaar of **
 
 Wil je weten welke beeldkwaliteit past bij je computer? Stel eerst het venster of volledig scherm in zoals je wilt spelen. Druk op het startscherm op **K** of klik op **Benchmark starten**. Je hoeft de demo niet aan te zetten.
 
-Ember speelt vijftien korte stukken van de demoroute af. De metingen gebruiken steeds een regenbui, onafhankelijk van je eigen weerkeuze. Elke wereld komt standaard aan bod op **100%, 83% en 67%** van de 3D-resolutie. Reken op anderhalve tot twee minuten. Laat het spel op de voorgrond staan. Verander je de venstergrootte, dan begint de meting opnieuw. Met **Esc** breek je de test af.
+Ember speelt vijftien korte stukken van de demoroute af. De metingen gebruiken steeds een regenbui, onafhankelijk van je eigen weerkeuze. Elke wereld komt standaard aan bod op **100%, 83% en 67%** van de 3D-resolutie. Reken op anderhalve tot twee minuten. Als je van venster wisselt, pauzeert de meting. Zodra je terugkeert, gaat ze verder zonder de tijd op de achtergrond mee te tellen. Verander je de venstergrootte, dan begint de meting opnieuw. Met **Esc** breek je de test af.
 
 Heb je op een Windows-pc met geïntegreerde graphics het advies 67% of 83% toegepast? Als je daarna **Automatisch** kiest, begint Ember op die schaal en kan de kwaliteit weer stijgen. Dit geldt zolang je het spel openhoudt en op de gemeten venstergrootte speelt.
 

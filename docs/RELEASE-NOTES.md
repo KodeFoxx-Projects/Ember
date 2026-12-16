@@ -1,4 +1,6 @@
-# Ember 0.4 bèta · ontwikkelbuild 20261216-2355
+# Ember 0.4 bèta · ontwikkelbuild 20261217-0023
+
+**Nieuw sinds 2355** — De meditaties hebben nu een eigen stem in drie talen. Stel het volume in met **O → Geluid → Meditatiestem**. De benchmark wacht wanneer je naar een andere app gaat. Op ondersteunde Macs neemt MetalFX Spatial het opschalen over.
 
 Waar kom je uit als je in Bloesemdal onder de bloesems door duikt? Volg de lichtjes tot diep in de kristalgrot. Achter drie klankstenen ligt een doorgang naar het ijs van het Maanmeer. Je kunt ook blijven om je eigen melodie te laten weerklinken.
 
@@ -14,7 +16,7 @@ Sinds kandidaat 1050 controleert de beeldproef op beide platforms of alle dertig
 - De camera in de ijsgrot houdt de eerste groep ijszuilen uit de zichtlijn wanneer je naar de waterkant kijkt.
 - **Speel je op geïntegreerde Windows-graphics?** Pas het advies van **K** toe. Als je in dezelfde sessie op dezelfde venstergrootte weer Automatisch kiest, begint de game op de geadviseerde schaal. Bij voldoende ruimte kan de kwaliteit daarna weer stijgen.
 
-Op Windows zijn de uitgepakte game en de beeldkwaliteit gecontroleerd met Vulkan op een RTX 4080 en een Intel UHD 770. De vijf minuten met geluid waren een automatische speelproef. De [meetgegevens en beperkingen](https://github.com/KodeFoxx-Projects/Ember/blob/main/docs/COMMS-DEV.md) staan bij de overdracht.
+Bij kandidaat 1050 zijn de uitgepakte Windows-game en de beeldkwaliteit gecontroleerd met Vulkan op een RTX 4080 en een Intel UHD 770. De vijf minuten met geluid waren een automatische speelproef. De [meetgegevens en beperkingen](https://github.com/KodeFoxx-Projects/Ember/blob/main/docs/COMMS-DEV.md) staan bij de overdracht.
 
 **Nieuw in 0.4**
 
@@ -41,7 +43,9 @@ Kies een vos en druk tijdens de wandeling op **H**. Wat eet de rode vos? Waarom 
 - De vijf werelden hebben elk vijf muzieklagen en twee arrangementen voor de rustmodus. De lagen volgen de zon en het weer.
 - Het terrein en de vossen delen hoekpunten. Verre esdoorns krijgen een eenvoudiger kroon. Vooral in Bloesemdal scheelt dat tekenwerk.
 - Op hoge kwaliteit valt zonlicht door de nevel tussen de bomen. De vacht heeft meer fijne haartjes en het pad, de boomschors en de bladeren hebben meer structuur.
-- Op 67% en 83% gebruikt de desktopgame FSR. Op de Mac begint **Automatisch** op 100% en past daarna de scherpte aan de gemeten beeldsnelheid en het aantal schermpixels aan. Onder **O → Beeld → Beeldkwaliteit** staat de actuele schaal. Wie zelf **150% · SSAA** kiest, kan op het startscherm met **K** de prestaties vergelijken met 100% en 83%.
+- Wissel je tijdens de benchmark met **K** naar een andere app, dan pauzeren de wandeling en de meting. Zodra je terugkeert en Ember weer beeld geeft, gaat de benchmark verder. De wachttijd telt niet mee in het advies.
+- Op 67% en 83% gebruikt Ember op de Mac **MetalFX Spatial** waar beschikbaar en anders bilineaire filtering. Daarmee vermijdt de game een waarschuwing over het textuurformaat bij de overgang naar een lagere schaal. Windows behoudt FSR met Forward+.
+- Op de Mac begint **Automatisch** op 100% en past daarna de schaal aan de gemeten beeldsnelheid en het aantal schermpixels aan. Onder **O → Beeld → Beeldkwaliteit** staat de actuele schaal. Wie zelf **150% · SSAA** kiest, kan op het startscherm met **K** de prestaties vergelijken met 100% en 83%.
 
 ## Ook uit de ontwikkelreeks 0.3
 

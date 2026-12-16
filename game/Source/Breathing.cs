@@ -44,6 +44,7 @@ public partial class Valley
         SetBreathing(false);
     }
     private void SetBreathing(bool active){
+        ResetGuide();
         GuidedBreath=active;BreathInfo=BreathPaused=BreathFinished=false;
         timerElapsed=breathElapsed=0;
         if(active)breathWave=breathClock=0;
@@ -52,6 +53,7 @@ public partial class Valley
         if(!GuidedBreath)return;
         int next=(index+Patterns.Length)%Patterns.Length;
         if(next==pattern)return;
+        ResetGuide();
         pattern=next;
         breathElapsed=0;breathClock=breathWave=0;
     }
