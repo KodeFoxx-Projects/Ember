@@ -2,6 +2,12 @@
 
 Wie de oren van de haas wil veranderen, werkt in [resident-models.json](../game/Data/resident-models.json). De Windows- en Mac-app lezen dat bestand rechtstreeks. De browser leest dezelfde data via de webserver of uit de offline HTML. Er is geen tweede tekening van de haas om bij te houden.
 
+## Oogst per gebied
+
+In [valley.mjs](../tools/valley.mjs) kiest `cropKind` de vrucht per vindplaats. Het soortnummer van de oude interactie blijft bepalen of de vos plukt of een boom schudt. De lijsten `crops` en `cropLabels` volgen de 37 vindplaatsen in de kaart. Godot leest ze uit de kaartbestanden en de browser uit dezelfde generator. De veldgids gebruikt de bestaande soortnamen als vaste sleutels. De Stadsrand en het Koperwoud gebruiken ieder een eigen oogstklok per vrucht.
+
+Controleer na een wijziging eerst `node tools/geometry.mjs`, `node tools/web.mjs` en `node tools/check.mjs --ogg`. De laatste proef vergelijkt de steeltjes met de takken en de soort en positie met de pakketgegevens. Met `node tools/orchard-visual.mjs` krijg je in `artifacts/orchard` drie vergelijkingsbladen. Controleer ook twee exemplaren van dezelfde soort in hetzelfde gebied. De proef gebruikt de echte modelgegevens en een neutrale belichting.
+
 ## Waar wijzig je iets?
 
 | Onderdeel | Bron | Toepassing |

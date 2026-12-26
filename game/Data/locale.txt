@@ -102,6 +102,7 @@ Alle vijf sporen gevonden. Reis verder met M.|All five trails found. Travel on w
 Foto bewaard|Photo saved|Photo enregistrée
 Opslaan mislukt|Could not save|Échec de l’enregistrement
 Pluk een pruim|Pick a plum|Cueille une prune
+Proef een vossenbes|Taste a lingonberry|Goûte une airelle rouge
 Eet bosbessen|Eat blueberries|Mange des myrtilles
 Schud een peer los|Shake down a pear|Fais tomber une poire
 Schud een appel los|Shake down an apple|Fais tomber une pomme

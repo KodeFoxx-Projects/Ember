@@ -6,6 +6,12 @@
 
 ## Stand van 0.4
 
+**Browserproef 1208** · De drie korte routes in 3840 × 2160 op de RTX 4080 bleven rond 60 fps. De browser deed mediaan 249, 154 en 168 tekenopdrachten voor Zonvallei, Koperwoud en Stadsrand. De modellen hebben meer driehoeken. Het aantal tekenopdrachten bleef gelijk aan [de vorige webproef](WEB-1144.md).
+
+**Bètabuild 20261226-1208** · [Oogst per gebied](VELDGIDS.md#fruit-herkennen). De gedeelde kaart bepaalt nu per plek de soort, het model, de aanwijzing en de veldgidskaart. Vergelijk bij [#36](https://github.com/KodeFoxx-Projects/Ember/issues/36) de silhouetten, hergroei en alle 222 plekken. De Windows- en Mac-app lezen dezelfde zes kaarten als de webgenerator.
+
+**Bèta 1156** is [gepubliceerd met vier bestanden](https://github.com/KodeFoxx-Projects/Ember/releases/tag/v0.4-beta.20261226-1156). De twee uitgepakte desktoparchieven slaagden elk voor alle 63 bronvergelijkingen. De arm64-controle is geslaagd. Test de app nog via Finder op de Mac met de foutmelding. Het [resultaat van de Windows-metingen](https://github.com/KodeFoxx-Projects/Ember/issues/20) onderscheidt het advies van K en de automatische resolutie.
+
 **Bètabuild 20261226-1156** · [Webmeting met de oorspronkelijke en nieuwe HTML](WEB-1144.md). De Xbox-proef slaagde via bestand en HTTP met een gesimuleerde controller. De Windows-zip van 1144 doorliep Ember-Test en de herstartproef. Voor 1156 volgt de rendertest op de installatie van Three.js. De spelcode bleef gelijk. Controleer de [releaseworkflow](https://github.com/KodeFoxx-Projects/Ember/actions/workflows/beta.yml) voor de Mac-zip en de vier bijlagen. De fysieke proeven voor de Mac en telefoon blijven open.
 
 **Stadsrand** · Kies vak 6 met de skyline en daarna stadsontdekking 4 voor het uitzicht. De kaart is 76.270 m² groot tegenover 66.978 m² voor het Koperwoud. De omtrek valt binnen de gedeelde kaart van 400 m. De heuvel bij het bankje is 13,8 m hoog. [Beeld uit de Windows-proef](media/stadsrand.png).

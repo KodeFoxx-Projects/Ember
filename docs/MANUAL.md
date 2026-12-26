@@ -114,7 +114,7 @@ De vijf eilanden beslaan samen **32,13 hectare** inclusief het water. Kies op de
 
 **Ontmoetingen.** Begroet een dier met **T**, **B** op Xbox of de roepknop op het aanraakscherm. Elke soort geeft bij het eerste antwoord een eigen kaart. Zoek ook bij de tweede en vierde stenen. De bron staat op de kaart.
 
-Je kunt ook vijf vossen kiezen, twaalf soorten fruit proeven en acht ontdekkingen doen door dieren te bekijken of te rusten. Een vrucht telt zodra je vos een hap neemt. Een slapende vos laat je ongestoord kijken. Als je opstaat, zie je je nieuwste vondst. Alle 115 kaarten staan los van de 25 dagboekherinneringen en blijven bewaard als je van vos wisselt. De demo en benchmark hebben geen invloed op je verzameling.
+Je kunt ook vijf vossen kiezen, [twaalf soorten fruit proeven](VELDGIDS.md#fruit-herkennen) en acht ontdekkingen doen door dieren te bekijken of te rusten. Een vrucht telt zodra je vos een hap neemt. Een slapende vos laat je ongestoord kijken. Als je opstaat, zie je je nieuwste vondst. Alle 115 kaarten staan los van de 25 dagboekherinneringen en blijven bewaard als je van vos wisselt. De demo en benchmark hebben geen invloed op je verzameling.
 
 ### Onder de grond
 

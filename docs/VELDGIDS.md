@@ -14,6 +14,19 @@ Met een **Xbox-controller** open je de kaart met **View** en daarna de gids met 
 
 De gids bewaart je vondsten als je van vos of taal wisselt. In de demo en de benchmark blijft je eigen verzameling ongewijzigd.
 
+## Fruit herkennen
+
+In elk van de zes gebieden staan 25 fruitstruiken en 12 fruitbomen. Bij de [braam](https://en.wikipedia.org/wiki/Blackberry) en [framboos](https://en.wikipedia.org/wiki/Raspberry) zie je groepjes kleine vruchtjes. Bij een geplukte framboos blijft de bloembodem aan de plant zitten. Daardoor is de binnenkant hol. De braam neemt die kern mee. De veldgids telt de verschillende vormen van één soort op dezelfde kaart.
+
+| Gebied | Waar kun je naar zoeken? |
+| --- | --- |
+| Zonvallei | Wilde bramen, frambozen, rozenbottels, bosbessen, appels en peren |
+| Koperwoud | Pruimen en kornoeljes tussen koperen perenbomen, bramen, frambozen en rozenbottels |
+| Maanmeer | Kruipbramen, rode vossenbessen, bosbessen en besneeuwde appelbomen |
+| Bloesemdal | Kersen, pruimen, frambozen, bramen, bosbessen en fruitbomen met appels of peren |
+| Duinbaai | Duindoorn, rozenbottels, bramen, frambozen, bosbessen en windscheve appel- en perenbomen |
+| Stadsrand | Bramen langs een rek, pruimen, frambozen, kornoeljes, rozenbottels, kersen, appels en peren |
+
 ## Van waterkant tot ondergrond
 
 Elk eiland heeft drie hoofdstukken met vindplaatsen. Het Koperwoud heeft er nog een vierde onder de grond. **Enter** bij zo’n kaart wijst je de weg, ook als je de kaart nog moet ontdekken.

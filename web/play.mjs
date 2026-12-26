@@ -117,20 +117,12 @@ $('fieldToast').onclick=$('readField').onclick=$('closeField').onclick=toggleFie
 $('prevField').onclick=()=>browse(-1);$('nextField').onclick=()=>browse(1);
 $('fromField').onclick=()=>{toggleField();if(!$('menu').open)menu()};
 fieldBook.oncancel=e=>e.preventDefault();
-const regional=['blackberry','rosehip','winterfruit','cherry','seaberry'];
-const fruitKey=kind=>[regional[saved.id],saved.id===1?'plum':'blueberry',saved.id===1?'pear':'apple',
- saved.id===1?'dogwood':saved.id===2?'cloudberry':'raspberry'][kind];
 // IDs 0–4 are memories, then orchard sites 1 onward, two gates and ten landmarks.
 // Site 0 doubles as the first memory and must never be scored twice.
 let pin=-1,selectedPin=0,nearCrop=-1,forage=null,fruitClock=0,orchard=[],gates=[],cairns=[],terrainId=-1;
 const destinations=[...lands,cityLand],cityId=lands.length;
 const harvests=destinations.map(()=>[]);
 const locationId=()=>saved.city?cityId:saved.id;
-const fruitLabel=kind=>[
- area.points[0][3], saved.id===1?'Pluk een pruim':'Eet bosbessen',
- saved.id===1?'Schud een peer los':'Schud een appel los',
- saved.id===1?'Eet een kornoelje':saved.id===2?'Proef een kruipbraam':'Proef een framboos'
-][kind];
 const distanceTo=p=>hypot(x-p.x,z-p.z);
 const tabs=['journalTab','fruitTab','caveTab','cairnTab'];
 const cityPlaces=['Het viaduct','De koperen reiger','De tramhalte','Het uitzichtpunt','De moestuin'];
@@ -449,7 +441,7 @@ function load(id){
   get name(){return saved.city&&i<5?tr(cityPlaces[i]):discoveries.has(this.key)?notes.get(this.key)[2+saved.language]:i===5?tr(depthNames[saved.id]):tr('Stenen')+' · '+String(i+1).padStart(2,'0')}}));
  floatingFindings();
  if(saved.id===2)cairns.push({x:70,z:-54,id:world.sites.length+4+gates.length+cairns.length,ice:true,name:'Bevroren meer'});
- orchard=world.sites.map(([x,z,kind],id)=>({x,z,kind,id,y:floor(x,z),name:fruitLabel(kind)}));
+ orchard=world.sites.map(([x,z,kind],id)=>({x,z,kind,id,y:floor(x,z),name:world.cropLabels[id],fruitKey:world.crops[id]}));
  world.trees=world.groups.filter(g=>g.kind==='tree').flatMap(g=>g.instances).filter(([a,,b])=>inside(a,b));
  for(const g of world.groups)meshData(g);
  wildlife=residents({models,T,scene,saved,world,floor,learn,visitorModels,robinTarget});
@@ -1414,7 +1406,7 @@ function walk(dt){
  }
  if(forage&&!auto){
   const {site,tree,duration,start}=forage,t=duration-act;
-  if(!forage.eaten&&t>(tree?2.41:.84)){forage.eaten=true;learn(fruitKey(site.kind))}
+  if(!forage.eaten&&t>(tree?2.41:.84)){forage.eaten=true;learn(site.fruitKey)}
   const reach=tree?1.12*actor.scale.x:.66+.95*actor.scale.x;
   const d=start+(reach-start)*ramp(t,0,.4)+(tree?.46*actor.scale.x*ramp(t,1.31,1.96):0);
   x=site.x+sin(face)*d;z=site.z+cos(face)*d;

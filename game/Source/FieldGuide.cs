@@ -119,10 +119,6 @@ public partial class Valley
         latest=Array.IndexOf(Notes,id);noteTime=6;
         if(write)Save();
     }
-    private void NoteBite(int kind){
-        var index=kind switch{0=>30+world,1=>world==1?36:35,2=>world==1?38:37,_=>world==1?40:world==2?41:39};
-        DiscoverNote(Notes[index],false);
-    }
     internal Vector2 Cairn(int slot)=>slot==10?FloatSite:new(secrets[slot].X,secrets[slot].Z);
     internal string CairnName(int slot)=>slot==5?Tr(Depths[world]):SiteKnown(slot)?NoteName(SiteChapter(slot),slot%5):
         slot==10?Tr("Aan het water"):Tr("Stenen")+$"  ·  {slot+1:00}";

@@ -1,5 +1,12 @@
 # Wijzigingen in Ember
 
+## 0.4 · Bèta 20261226-1208
+
+- Twaalf soorten fruit met verschillende groeivormen op zes kaarten. De 150 struiken en 72 bomen houden hun vindplaatsen en alle 5.160 oogstposities.
+- Bramen verschillen in lengte, kleur, opbouw van de vrucht en groeiwijze. In de Stadsrand vind je een klimrek en verwilderde fruitbomen. In de Duinbaai volgt de kroon de wind. Aan het Maanmeer hangen sneeuwranden aan de takken.
+- Windows, macOS en web lezen soort, pluktekst en veldgidskaart uit dezelfde kaartgegevens. Plukken in de Stadsrand beïnvloedt de voorraad in het Koperwoud niet meer.
+- De controle vergelijkt de posities en modellen in de desktopbestanden met de webclient en zoekt loshangende steeltjes. De [visuele proef](tools/orchard-visual.mjs) zet struiken, bomen en vruchten op vaste schaal naast elkaar.
+
 ## 0.4 · Bèta 20261226-1156
 
 De GitHub-bundel voert de rendertest uit zodra Three.js geïnstalleerd is. De eerste poging met 1144 stopte vóór publicatie. Beide builds gebruiken dezelfde spelcode.

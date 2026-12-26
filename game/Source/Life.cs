@@ -6,10 +6,11 @@ namespace kf.ember.game;
 
 public partial class Valley
 {
-    private sealed class Patch(Vector2 center,int type,int id)
+    private sealed class Patch(Vector2 center,int type,int id,string fruitKey,string label)
     {
         public readonly Vector2 Center=center;
         public readonly int Type=type,Id=id;
+        public readonly string FruitKey=fruitKey,Label=label;
         public bool Tree=>Type==2;
         public MultiMesh Fruit=null!;
         public Transform3D[] Homes=[];
@@ -26,11 +27,8 @@ public partial class Valley
     private float pickSide;
     internal int language;
     internal string Prompt=>act>0||rest>0?"":DoorPrompt!=""?DoorPrompt:NearestBell>=0?"Laat klinken":nearest>=0?entries[nearest][1]:nearPlant==null?"":Crop(nearPlant);
-    private string Crop(Patch p)=>p.Type switch{
-        0=>entries[0][1],1=>world==1?"Pluk een pruim":"Eet bosbessen",
-        2=>world==1?"Schud een peer los":"Schud een appel los",
-        _=>world switch{1=>"Eet een kornoelje",2=>"Proef een kruipbraam",_=>"Proef een framboos"}
-    };
+    private static string Crop(Patch p)=>p.Label;
+    private int HarvestRegion=>City?RegionCount:world;
     private Vector2 Spot(int id)=>new(places[id].X,places[id].Z);
     private float PickTime=>picking==null?0:pickDuration-act;
     private float TreeRise=>picking?.Tree==true?Ramp(PickTime,.28f,.84f,1.71f,2.14f):0;
@@ -58,8 +56,9 @@ public partial class Valley
         if(pin==5&&destination==FloatSite&&!SiteKnown(10))return;
         if(pin>=0&&location.DistanceTo(Waypoint)<(pin==4?3.4f:2.14f)){pin=-1;sniff=0;}
     }
-    private float Ripe(Patch p,int i){
-        if(demo||!harvests.TryGetValue((world,p.Id,i),out float when))return 1;
+    private float Ripe(Patch p,int i)=>RipeAt(HarvestRegion,p.Id,i);
+    private float RipeAt(int region,int site,int i){
+        if(demo||!harvests.TryGetValue((region,site,i),out float when))return 1;
         return Ease(when-19,when,worldTime);
     }
     private bool Pick(Patch patch){
@@ -99,8 +98,8 @@ public partial class Valley
                 Voice("bite");
                 if(!demo){
                     for(int i=picking.Start;i<picking.Start+picking.Count;i++)
-                        harvests[(world,picking.Id,i)]=worldTime+158+24*picking.Type+18*Sin(tick*2);
-                    EatFruit(picking.Type);NoteBite(picking.Type);
+                        harvests[(HarvestRegion,picking.Id,i)]=worldTime+158+24*picking.Type+18*Sin(tick*2);
+                    EatFruit(picking.Type);DiscoverNote(picking.FruitKey,false);
                     Save();
                 }
             }

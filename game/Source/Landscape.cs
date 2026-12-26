@@ -303,8 +303,10 @@ public partial class Valley
         IndexTrunks();
         route=data.GetProperty("route").EnumerateArray().Select(path=>path.EnumerateArray()
             .Select(p=>new Vector2(p[0].GetSingle(),p[1].GetSingle())).ToArray()).ToArray();
+        var crops=data.GetProperty("crops");
+        var cropLabels=data.GetProperty("cropLabels");
         sites=data.GetProperty("sites").EnumerateArray().Select((p,i)=>new Patch(
-            new Vector2(p[0].GetSingle(),p[1].GetSingle()),p[2].GetInt32(),i)).ToArray();
+            new Vector2(p[0].GetSingle(),p[1].GetSingle()),p[2].GetInt32(),i,crops[i].GetString()!,cropLabels[i].GetString()!)).ToArray();
         Atmosphere(info);
         if(foxParts.Count==0)ReadFoxes();
         int[]? grid=null;

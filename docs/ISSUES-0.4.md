@@ -1,19 +1,20 @@
 # Ember 0.4 · GitHub-issues
 
-**26 december 2026 · 15 van 33 afgesloten (45,5%) · 18 open.** Dit percentage telt afgesloten GitHub-issues. Een geslaagde deelproef telt pas mee als het hele issue is afgerond.
+**26 december 2026 · 16 van 34 afgesloten (47,1%) · 18 open.** Dit percentage telt afgesloten GitHub-issues. Een geslaagde deelproef telt pas mee als het hele issue is afgerond.
 
-GitHub heeft voor deze issues geen mijlpaal. Het team telt #6 t/m #35 voor 0.4, inclusief de releaseworkflow, plus de drie openstaande taken #1 t/m #3 uit eerdere versies. Vóór de meldingen over de tweede Mac, aanraakbediening en platformverschillen was de stand 8 van 20 (40%). De twee oudere, al afgeronde taken [#4](https://github.com/KodeFoxx-Projects/Ember/issues/4) (webkaart en fruit) en [#5](https://github.com/KodeFoxx-Projects/Ember/issues/5) (ontwikkelbord 0.2) vallen buiten de telling.
+GitHub heeft voor deze issues geen mijlpaal. Het team telt #6 t/m #36 voor 0.4, inclusief de releaseworkflow, plus de drie openstaande taken #1 t/m #3 uit eerdere versies. Vóór de meldingen over de tweede Mac, aanraakbediening en platformverschillen was de stand 8 van 20 (40%). De twee oudere, al afgeronde taken [#4](https://github.com/KodeFoxx-Projects/Ember/issues/4) (webkaart en fruit) en [#5](https://github.com/KodeFoxx-Projects/Ember/issues/5) (ontwikkelbord 0.2) vallen buiten de telling.
 
 [Actuele open issues](https://github.com/KodeFoxx-Projects/Ember/issues?q=is%3Aissue%20is%3Aopen) · [Testresultaten per build](BOARD.md) · [Windows](BUILD-Windows.md) · [Mac](BUILD-macOS.md)
 
 ## Open · dezelfde route op elk platform
 
+- [ ] [#36](https://github.com/KodeFoxx-Projects/Ember/issues/36) **Fruitmodellen per gebied.** Controleer de uitgepakte Mac-zip van 1208. [De eerste drie proeven](https://github.com/KodeFoxx-Projects/Ember/issues/36#issuecomment-8091594095) zijn geslaagd.
+
 - [ ] [#33](https://github.com/KodeFoxx-Projects/Ember/issues/33) **Geheimen en ademritmes.** Controleer het hoofdstuk Ontmoetingen, de nieuwe oefeningen en alle bronteksten op Mac en telefoon.
-- [ ] [#32](https://github.com/KodeFoxx-Projects/Ember/issues/32) **Gedeelde assets.** [Vergelijk beide uitgepakte pakketten en de offline pagina](ASSETS.md) met de bron in de releaseworkflow.
 - [ ] [#31](https://github.com/KodeFoxx-Projects/Ember/issues/31) **Dieren per gebied.** Vergelijk de reacties bij naderen, wachten, roepen en opnieuw bezoeken op de vijf eilanden en in de Stadsrand. Controleer droog weer, schuilen, de veldgids en toetsenbord, Xbox en touch.
 - [ ] [#29](https://github.com/KodeFoxx-Projects/Ember/issues/29) **Stadsrand.** Via M → 6 en M → 2 werken de kaart en de vijf vindplaatsen op Windows en web. Vergelijk zicht op de skyline, beeldtijd en route op Apple Silicon en op een telefoon. Beoordeel een eigen oogst en stadsgeluiden.
 
-- [ ] [#23](https://github.com/KodeFoxx-Projects/Ember/issues/23) **Opstarten op de tweede Mac.** Controleer de arm64-starter en de minimale systeemversies in de uitgepakte zip. Start via Finder tot de voskeuze op de Mac met de foutmelding. Noteer chip, macOS en build. Test Sonoma 14 apart als experiment.
+- [ ] [#23](https://github.com/KodeFoxx-Projects/Ember/issues/23) **Opstarten op de tweede Mac.** De arm64-starter en systeemversies zijn gecontroleerd in de uitgepakte zip van 1156. Start via Finder tot de voskeuze op de Mac met de foutmelding. Noteer chip, macOS en build. Test Sonoma 14 apart als experiment.
 - [ ] [#24](https://github.com/KodeFoxx-Projects/Ember/issues/24) **Telefoon.** Test staand en liggend, offline en via een webserver. Stuur en kijk tegelijk, blijf lopen zonder de stick vast te houden en probeer alle acties. Controleer stoppen bij onderbreking, menu en appwissel. Herhaal op iPhone met Safari en Android met Chrome.
 - [ ] [#25](https://github.com/KodeFoxx-Projects/Ember/issues/25) **Web, Windows en Mac.** Speel met nieuw en bestaand profiel. Vergelijk lopen op hellingen, analoge invoer, zitten, ademritme, spraak in drie talen, pauze en hervatten. Doorloop vijf grotten, de mijn, vondsten, terugweg en klankpuzzel met eigen melodie.
 - [ ] [#14](https://github.com/KodeFoxx-Projects/Ember/issues/14) **Ademhaling.** Probeer op Windows en Mac een fysiek AZERTY-toetsenbord en een Xbox-controller. Test vanuit vrije rust **Y → RB**, alle ritmes, pauze, timer, uitleg en stemvolume in NL, EN en FR. Volg ook de lichtkring zonder geluid.
@@ -26,7 +27,7 @@ GitHub heeft voor deze issues geen mijlpaal. Het team telt #6 t/m #35 voor 0.4, 
 - [ ] [#3](https://github.com/KodeFoxx-Projects/Ember/issues/3) **M1 en Intel UHD 770.** Meet op de M1. Vergelijk op beide machines de vijftien metingen met vijf minuten vrij spelen met geluid, vensterwissels en 67%, 83% en 100%.
 - [ ] [#6](https://github.com/KodeFoxx-Projects/Ember/issues/6) **M5.** Herhaal de wandeling op batterij en netvoeding. Vergelijk Automatisch met **K**, venster met Retina en controleer de handmatige schaal na herstart.
 - [ ] [#7](https://github.com/KodeFoxx-Projects/Ember/issues/7) **Xbox en geluid op Mac.** Probeer Bluetooth en waar mogelijk USB. Verbreek de verbinding tijdens het rennen. Controleer stoppen, iconen en trilling. Beluister de vijf werelden, regen, oversteek en echo in stereo.
-- [ ] [#20](https://github.com/KodeFoxx-Projects/Ember/issues/20) **RTX 4080.** Meet drie keer op de voorgrond bij gelijke belasting en verversing. Vergelijk trage frames in Koperwoud en het schaaladvies met vrij spelen. Controleer wijzigingen ook op Intel en Apple Silicon.
+- [ ] [#20](https://github.com/KodeFoxx-Projects/Ember/issues/20) **RTX 4080.** Drie voorgrondmetingen op 60 Hz en de automatische wandelingen op RTX en Intel staan bij het issue. Vergelijk trage frames in Koperwoud en het schaaladvies met vrij spelen. Controleer wijzigingen ook op Intel en Apple Silicon.
 
 ## Open · vrij spelen
 
@@ -37,6 +38,8 @@ Gebruik de [vijfminutenproef](../BIBLE.md). Laat de speler eerst zelf ontdekken 
 - [ ] [#22](https://github.com/KodeFoxx-Projects/Ember/issues/22) Speelt de speler verder zodra de boog opengaat? Luister naar de echo van vier tonen, ook met twee gelijke tonen.
 
 ## Afgesloten voor 0.4
+
+- [x] [#32](https://github.com/KodeFoxx-Projects/Ember/issues/32#issuecomment-8091482375) Gedeelde assets, negatieve proef en 63 bestanden per uitgepakt archief in bèta 1156.
 
 - [x] [#35](https://github.com/KodeFoxx-Projects/Ember/issues/35#issuecomment-8091193181) Xbox in de browser, focusverlies en opnieuw verbinden via bestand en HTTP.
 - [x] [#34](https://github.com/KodeFoxx-Projects/Ember/issues/34#issuecomment-8091220800) Minder tekenwerk, automatische resolutie en kaartvoorbereiding. [Proef en uitkomsten](WEB-1144.md).

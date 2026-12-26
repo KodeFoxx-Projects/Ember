@@ -45,18 +45,66 @@ for(const file of images){
  assert.equal(jpeg.readUInt16BE(0),0xffd8,file);
  assert.equal(jpeg.readUInt16BE(jpeg.length-2),0xffd9,file);
 }
+// Compare the packaged vertices and sockets with the running Three.js client.
+// The stem ends in a tiny ring, so its closest twig vertex can be a few mm off.
+function checkHarvest(orchard,groups){
+ for(const site of orchard){
+  const plant=groups.get(site.id?'orchard'+site.id:'place0');
+  const fruit=groups.get('fruit'+site.id);
+  for(const [packed,mesh] of [[fruit,site.mesh],[plant,site.plant]]){
+   if(!mesh)continue;
+   const pos=mesh.geometry.attributes.position.array;
+   assert.equal(pos.length,packed.g.count*3);
+   for(let i=0;i<pos.length;i++){
+    const p=packed.raw.readFloatLE(Math.floor(i/3)*20+(i%3)*4);
+    assert(Math.abs(pos[i]-p)<.00001,'matching crop geometry');
+   }
+  }
+  const twigs=[],[cx,cy,cz]=[site.x,site.y,site.z];
+  for(let i=0;i<plant.raw.length;i+=20){
+   const a=plant.raw.readFloatLE(i),b=plant.raw.readFloatLE(i+4),c=plant.raw.readFloatLE(i+8);
+   if(a*a+c*c>(site.kind===2?1.42:.53)**2)twigs.push([cx+a,cy+b,cz+c]);
+  }
+  let stem=0;
+  for(let i=0;i<fruit.raw.length;i+=20){
+   const a=fruit.raw.readFloatLE(i),b=fruit.raw.readFloatLE(i+4),c=fruit.raw.readFloatLE(i+8);
+   if(a*a+c*c<.008**2)stem=Math.max(stem,b);
+  }
+  assert(stem>.075&&stem<.26);
+  assert.equal(fruit.g.instances.length,site.homes.length);
+  for(const [i,p] of site.homes.entries()){
+   assert(p.every((v,j)=>Math.abs(v-fruit.g.instances[i][j])<.00006),'shared fruit placement');
+   const [x,y,z,s]=p;
+   assert(twigs.some(([a,b,c])=>(a-x)**2+(b-y-stem*s)**2+(c-z)**2<.018**2),
+    'detached stem '+site.fruitKey+' / '+site.id+' / '+i);
+  }
+ }
+}
 function checkMeshFile(name,live){
  const file=fs.readFileSync('game/Data/'+name+'.bin');
  let offset=4+file.readUInt32LE(0);
  const data=JSON.parse(file.subarray(4,offset));
  assert.equal(data.format,2);
+ if(live){
+  const {world,orchard}=game.inspect();
+  assert.deepEqual(data.crops,world.crops,'shared crop species');
+  assert.deepEqual(data.cropLabels,world.cropLabels,'shared harvest labels');
+  assert.equal(orchard.length,37);
+  for(const [i,site] of orchard.entries()){
+   assert(ids.has(site.fruitKey)&&site.fruitKey===data.crops[i],'field note for '+name+' / '+i);
+   assert(translations.has(site.name)&&site.name===data.cropLabels[i],'translated harvest action');
+   assert.equal(site.kind===2,['apple','pear'].includes(site.fruitKey),'tree vs bush');
+  }
+ }
  function take(size){
   offset+=size;assert(offset<=file.length,name+' truncated');return file.subarray(offset-size,offset);
  }
+ const plants=new Map();
  let grid,triangles=0,trees=0;
  for(const g of data.groups){
   const raw=g.compressedBytes?inflateSync(take(g.compressedBytes)):take(g.count*20);
   assert.equal(raw.length,g.count*20);
+  if(live&&/^(fruit\d+|orchard\d+|place0)$/.test(g.name))plants.set(g.name,{g,raw});
   if(g.indexCount){
    const list=g.sharedGrid?grid:take(g.indexCount*2);
    assert.equal(list.length,g.indexCount*2);
@@ -76,7 +124,11 @@ function checkMeshFile(name,live){
    for(let j=0;j<poses.length;j+=4)assert(Number.isFinite(poses.readFloatLE(j)));
   }
  }
- if(live){assert.equal(triangles,557568);assert.equal(trees,3)}
+ if(live){
+  assert.equal(triangles,557568);assert.equal(trees,3);
+  checkHarvest(game.inspect().orchard,plants);
+  console.log(name+' · 37 shared crop sites and all fruit stems attached');
+ }
  else assert(data.groups.every(g=>g.indexCount>0));
  assert.equal(offset,file.length);
  return data;
@@ -493,7 +545,14 @@ for(let i=0;i<5;i++){
  assert(urban.saved.notes.includes('city_'+'abcde'[i]),'city discovery '+i);
 }
 assert(JSON.parse(localStorage.emberFox).city);
+assert.equal(urban.orchard[0].fruitKey,'blackberry');
+assert.equal(urban.orchard[29].fruitKey,'apple');
+urban.orchard[29].ripe[0]=urban.fruitClock+120;
 press('KeyM','Digit2');assert(!game.inspect().saved.city);
+assert.equal(game.inspect().orchard[29].fruitKey,'pear');
+assert.notEqual(game.inspect().orchard[29].ripe[0],urban.orchard[29].ripe[0]);
+press('KeyM','Digit6');assert.equal(game.inspect().orchard[29].ripe[0],urban.orchard[29].ripe[0]);
+press('KeyM','Digit2');
 assert.equal(game.inspect().saved.bits,(1<<25)-1);
 console.log('Analog, cruise, Y/RB, five rhythms, pause, timer, descent, Stadsrand and return verified.');
 // A 0.1 journal keeps all 15 memories, with the two new pages untouched.

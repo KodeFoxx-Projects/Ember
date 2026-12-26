@@ -202,6 +202,7 @@ public partial class Valley
                         act=pickDuration-.25f;LifeStep(.016f);
                         if(patch.Type==0)RequireProfile(!Known(6,region),"wait for bite");
                         act=.12f;LifeStep(.016f);
+                        RequireProfile(learned.Contains(patch.FruitKey),"guide after eating "+patch.FruitKey);
                         AdvanceTimers(.2f);
                     }
                     RequireProfile(Known(6,region),"local berry");
@@ -435,11 +436,19 @@ public partial class Valley
                     RequireProfile(City&&!Underground&&!journal&&Known(CityChapter,i),"city discovery "+i);
                 }
                 RequireProfile(CityScore==5&&HasMeditation(1)&&memories==cityBits,"five city discoveries, unchanged memory bits");
+                RequireProfile(sites[0].FruitKey=="blackberry"&&sites[29].FruitKey=="apple","city brambles and orchard");
+                var cityApple=(HarvestRegion,29,0);
+                var oldPear=RipeAt(1,29,0);
+                harvests[cityApple]=worldTime+120;
+                RequireProfile(Ripe(sites[29],0)==0,"city apple picked");
                 using(var file=JournalConfig()){
                     var place=location;
                     Command(Key.M);Command(Key.Key2);
                     RequireProfile(world==1&&!City&&SiteChapter(0)==2&&cam.Far==230,"city return with 2");
+                    RequireProfile(sites[29].FruitKey=="pear"&&Ripe(sites[29],0)==oldPear,"copper pear unaffected");
                     ReadConfig(file);EnterSavedMap();
+                    RequireProfile(Ripe(sites[29],0)==0,"city apple stays picked");
+                    harvests.Remove(cityApple);
                     RequireProfile(City&&location.DistanceTo(place)<.001f&&Known(CityChapter,4),"restore city profile");
                 }
                 break;

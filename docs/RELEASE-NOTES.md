@@ -1,4 +1,12 @@
-# Ember 0.4 bèta · 20261226-1156
+# Ember 0.4 bèta · 20261226-1208
+
+## Langs de bramen naar de stad
+
+Begin bij de wilde bramen in de Zonvallei. Reis dan via **M → 6** naar de Stadsrand en zoek er het rek met koperen banden. Bij de heuvel vind je ook appels. Stap terug naar het Koperwoud en kijk hoe de perenbomen daar groeien. Soms splitst een stam zich vlak boven de grond, soms groeit de boom breed en laag.
+
+De zes gebieden hebben samen 150 fruitstruiken en 72 fruitbomen. De vruchten verschillen ook binnen één soort. Zoek een compacte blauwzwarte braam, een langere braam met meer vruchtjes of een framboos in een andere kleur. Proef met **E** of **X** op Xbox. Je veldgids herkent de soort en bewaart je bestaande vondsten.
+
+Op Windows en Mac groeit de oogst van de Stadsrand nu onafhankelijk terug van die in het Koperwoud. De webversie deed dat al.
 
 ## Met je controller op pad in de browser
 
