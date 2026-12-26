@@ -6,6 +6,8 @@
 
 ## Stand van 0.4
 
+**Bètabuild 20261226-1234** · [Bramen plukken op een telefoon](https://github.com/KodeFoxx-Projects/Ember/issues/24#issuecomment-8091983048). De tekst bleef vrij van de aanraakknoppen bij 390 × 844, 320 × 568, 568 × 320 en 844 × 390 in Chromium. De veldgidskaart werd opgeslagen na een wandeling met de virtuele stick via HTTP en in het losse bestand. De fysieke telefoons blijven open. Windows x64 doorliep opnieuw de Stadsrandproef.
+
 **Bètabuild 20261226-1224** · [Webcamera en eerste start](https://github.com/KodeFoxx-Projects/Ember/issues/37). De eerste wereld berekende de beweging van de takken voordat de richting van de vos bekend was. De ongeldige posities bleven in de browser staan. De nieuwe controle onderzoekt de eerste kaart nog vóór de demo en test de camera met gewone en verminderde beweging. De uitgepakte Windows-app doorliep de Stadsrandproef op Vulkan met een RTX 4080. De gekoppelde oogstgegevens en de desktopgame zijn sinds 1208 gelijk gebleven.
 
 **Browserproef 1224** · Drie korte wandelingen in het lokale HTML-bestand op de RTX 4080 met een tekenbuffer van 3840 × 2160. Alle drie kwamen uit op 60 fps en 16,8 ms voor het 95e percentiel. Geen van de bemonsterde stappen duurde langer dan 25 ms. De mediaan bedroeg 157, 154 en 168 tekenopdrachten in de Zonvallei, het Koperwoud en de Stadsrand. De twee wereldwissels duurden afzonderlijk 1.037 en 1.253 ms. De snelle proef meet geen langdurige belasting. De eerder gemelde zware haperingen zijn op deze pc niet gereproduceerd.

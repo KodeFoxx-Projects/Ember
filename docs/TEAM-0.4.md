@@ -2,13 +2,13 @@
 
 **18/35 issues gesloten (51,4%) · 17 open · 67/101 GitHub-vakjes afgevinkt (66,3%)**
 
-Momentopname vóór de pakketcontrole op GitHub op 26 december 2026 voor build **20261226-1224**. [Bekijk de actuele issues op GitHub](https://github.com/KodeFoxx-Projects/Ember/issues) of open de [testlijst per platform](ISSUES-0.4.md) en de [gedeelde assets](ASSETS.md).
+Momentopname vóór de pakketcontrole op GitHub op 26 december 2026 voor build **20261226-1234**. [Bekijk de actuele issues op GitHub](https://github.com/KodeFoxx-Projects/Ember/issues) of open de [testlijst per platform](ISSUES-0.4.md) en de [gedeelde assets](ASSETS.md).
 
 ## Werkverdeling
 
 | Agent | Team | Werk | Status |
 | --- | --- | --- | --- |
-| `root` | Leiding en integratie | #36 en #37 Oogst, webcamera, eerste start, tests en release | Overdracht |
+| `root` | Leiding en integratie | #24, #29, #36 en #37 Oogst, webcamera, schermindeling, tests en release | Overdracht |
 | `team_grotten` | Beeldvergelijking | #36 Vergelijkingsbladen van de modellen uit zes gebieden | Opgeleverd |
 | `team_animatie` | Boomgaard | #36 Verschillende stamvormen, takken en seizoenskronen | Opgeleverd |
 | `team_issues` | Bramen en struiken | #36 Ranken, bloesems en de geleide stadsbraam | Opgeleverd |

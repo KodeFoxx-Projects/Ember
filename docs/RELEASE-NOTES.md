@@ -1,4 +1,8 @@
-# Ember 0.4 bèta · 20261226-1224
+# Ember 0.4 bèta · 20261226-1234
+
+## Bramen plukken met je duim
+
+Open de kaart en tik op **Stadsrand**. Loop iets naar rechts naar het bramenrek. Tik op **Onderzoeken** om te proeven. Op smalle telefoons verschijnt de tekst boven je actieknoppen. Leg je de telefoon op zijn kant, dan past de tekst tussen de knoppen.
 
 ## De eerste appelboom
 

@@ -1,5 +1,9 @@
 # Wijzigingen in Ember
 
+## 0.4 · Bèta 20261226-1234
+
+- Op een telefoon houdt de pluktekst ruimte voor de knoppen. De [aanraakproef](tools/mobile-test.mjs) loopt naar het bramenrek van de Stadsrand en controleert vier schermformaten, zowel via HTTP als in het losse HTML-bestand.
+
 ## 0.4 · Bèta 20261226-1224
 
 - In de browser zie je de fruitbomen, struiken en vruchten al bij de eerste start. Eerder kon de eerste wereld onzichtbare planten bevatten tot je plukte of terugkeerde.

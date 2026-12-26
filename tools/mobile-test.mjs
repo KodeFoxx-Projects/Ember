@@ -92,6 +92,25 @@ try{
   await tap('cruise');await tap('atlas');
   assert.equal(await page.getAttribute('#cruise','aria-pressed'),'false');
   await checkDestinations(1);await shot('map');await tap('destination6');
+  // Walk from the city spawn (0,13) to the trellis (4,8) by touch alone.
+  await event('Start',[x,y]);await event('Move',[x+44,y-55]);
+  try{await page.locator('#use').waitFor({state:'visible',timeout:8000})}
+  finally{await event('End')}
+  await tap('use');
+  await page.waitForFunction(()=>JSON.parse(localStorage.emberFox).notes?.includes('blackberry'));
+  for(const [w,h] of [[390,844],[320,568],[568,320],[844,390]]){
+   await page.setViewportSize({width:w,height:h});
+   const prompt=await page.locator('#prompt').boundingBox();
+   assert(prompt&&prompt.y>0&&prompt.x>=0&&prompt.x+prompt.width<=w,'visible harvest text '+w);
+   for(const id of ['use','stick','stride','actions']){
+    const r=await page.locator('#'+id).boundingBox();
+    assert(r&&(r.x>=prompt.x+prompt.width||r.x+r.width<=prompt.x||
+      r.y>=prompt.y+prompt.height||r.y+r.height<=prompt.y),'harvest text overlaps '+id+' at '+w);
+   }
+   if(w===390||w===844)await shot('bramble-'+w);
+  }
+  await page.setViewportSize({width:390,height:844});
+  console.log(prefix,'city blackberry, four touch layouts OK');
   await tap('atlas');await checkDestinations(6);
   assert.match(await page.textContent('#total'),/Stadsontdekkingen/);
   assert.match(await page.textContent('#entries'),/Het uitzichtpunt/);
