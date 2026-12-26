@@ -1,19 +1,19 @@
 # Ember 0.4 · Team en voortgang
 
-**13/31 issues gesloten (41,9%) · 18 open · 51/88 GitHub-vakjes afgevinkt (58,0%)**
+**15/33 issues gesloten (45,5%) · 18 open · 57/94 GitHub-vakjes afgevinkt (60,6%)**
 
-Momentopname vóór de pakketcontrole op GitHub op 26 december 2026 voor build **20261226-0956**. [Bekijk de actuele issues op GitHub](https://github.com/KodeFoxx-Projects/Ember/issues) of open de [testlijst per platform](ISSUES-0.4.md) en de [gedeelde assets](ASSETS.md).
+Momentopname vóór de pakketcontrole op GitHub op 26 december 2026 voor build **20261226-1144**. [Bekijk de actuele issues op GitHub](https://github.com/KodeFoxx-Projects/Ember/issues) of open de [testlijst per platform](ISSUES-0.4.md) en de [gedeelde assets](ASSETS.md).
 
 ## Werkverdeling
 
 | Agent | Team | Werk | Status |
 | --- | --- | --- | --- |
-| `root` | Leiding en integratie | Gedeelde assets, snellere benchmark, bediening, verpakking, tests en GitHub | Overdracht |
-| `team_grotten` | Dierengedrag op desktop | #31 per gebied, vaste ankers, roepen, reacties, toetsing in Godot | Opgeleverd |
-| `team_animatie` | Webdieren | #31 animaties, reageren en schuilen in de browser | Opgeleverd |
-| `team_issues` | Veldgids en handleiding | Vliegroutes, weer, 115 kaarten en bronnen | Opgeleverd |
+| `root` | Leiding en integratie | WebGL, automatische resolutie, bundeling, prestatiemetingen en publicatie | Overdracht |
+| `team_grotten` | Xbox-proeven | #35 Chromium, lokaal bestand en HTTP, focus en herstel | Opgeleverd |
+| `team_animatie` | Xbox-bediening | #35 aansluitdetectie, schermhints en invoer | Opgeleverd |
+| `team_issues` | Kaart en terrein | #34 Hoogtegegevens, geurspoor en demo | Opgeleverd |
 
-**Eerstvolgende controle** · Herhaal de route van #31 op Mac, controleer de start op de eerder getroffen Mac en speel staand en liggend op echte telefoons.
+**Eerstvolgende controle** · Controleer de uitgepakte Mac-app, Xbox op echte hardware en de beeldtijd op telefoons. Zie [de webmeting](WEB-1144.md).
 
 ## Open werk
 
@@ -38,4 +38,4 @@ Momentopname vóór de pakketcontrole op GitHub op 26 december 2026 voor build *
 | [#2 · macOS · distributie met Developer ID en notarisatie](https://github.com/KodeFoxx-Projects/Ember/issues/2) | 2/5 (40,0%) |
 | [#1 · Windows x64 · speeltest en benchmark op echte hardware](https://github.com/KodeFoxx-Projects/Ember/issues/1) | 4/7 (57,1%) |
 
-De telling voor 0.4 omvat #1 tot en met #3 en #6 tot en met #33. De eerdere tickets #4 en #5 tellen alleen voor de hele repository mee. Een vakje telt zodra het in de GitHub-beschrijving is afgevinkt. Een issue telt pas na sluiting. Tests zonder vakje staan in de reacties. De twee percentages meten dus verschillende dingen.
+De telling voor 0.4 omvat #1 tot en met #3 en #6 tot en met #35. De eerdere tickets #4 en #5 tellen alleen voor de hele repository mee. Een vakje telt zodra het in de GitHub-beschrijving is afgevinkt. Een issue telt pas na sluiting. Tests zonder vakje staan in de reacties. De twee percentages meten dus verschillende dingen.

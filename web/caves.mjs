@@ -581,8 +581,10 @@ export function createCaves({T,cam,canvas,learn,tr,audio,notes,lands,language,ha
    const d=i*zoom/36,z=aim.z+cos(yaw)*cos(pitch)*d,x=aim.x+sin(yaw)*cos(pitch)*d,y=aim.y+sin(pitch)*d;
    // The daylight planes are inside the end caps. Stay in front of both
    // arches even at full zoom or while the resting camera circles the fox.
-   if(z>21.13||z<1.96-p.depth||y<p.floor(x,z)+.22)break;
-   const radius=abs(x-p.center(z))/p.width(z),top=p.floor(x,z)+(p.roof(z)-p.floor(x,z))*Math.sqrt(max(0,1-radius*radius));
+   if(z>21.13||z<1.96-p.depth)break;
+   const ground=p.floor(x,z);
+   if(y<ground+.22)break;
+   const radius=abs(x-p.center(z))/p.width(z),top=ground+(p.roof(z)-ground)*Math.sqrt(max(0,1-radius*radius));
    if(radius>.9||y>top-.44||view.obstructed(x,y,z))break;
    safe.set(x,y,z)
   }

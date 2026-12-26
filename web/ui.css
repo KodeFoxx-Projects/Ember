@@ -1,4 +1,30 @@
 body{overscroll-behavior:none}
+#padPanel{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px 13px;pointer-events:none;color:#fff4d8;background:#102625eb;border:1px solid #f9e5bd42;border-radius:14px;padding:7px 12px;font-size:12px;line-height:1.35;box-shadow:0 3px 14px #02131235}
+body>#padPanel{position:fixed;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:5;max-width:62vw;width:max-content}
+body>#padPanel[data-screen="start"]{left:60%;max-width:50vw}
+body>#padPanel[data-screen="photo"]{top:auto;bottom:var(--foot)}
+dialog>#padPanel{margin:0 auto 10px;width:fit-content;box-shadow:none;background:#172e2c}
+#padStatus{display:inline-flex;align-items:center;gap:6px;font-weight:600;color:#bce5cf;white-space:nowrap}
+#padStatus:before{content:'';display:inline-block;width:7px;height:7px;background:#95dfb1;border-radius:50%}
+#padHints{display:flex;flex-wrap:wrap;gap:4px 10px;justify-content:center}
+#padHints>span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+#padHints kbd,body.pad kbd[data-pad-key]{display:inline-grid;place-items:center;min-width:1.55em;min-height:1.55em;margin:0 .2em 0 0;padding:0 .28em;border-radius:7px;background:#edf0e3;color:#19312b;font-size:.95em;font-weight:700;line-height:1.25}
+body.pad kbd[data-pad-key="A"]{background:#a1e2a8;color:#142c18}
+body.pad kbd[data-pad-key="B"]{background:#ff9892;color:#491910}
+body.pad kbd[data-pad-key="X"]{background:#97cfff;color:#102637}
+body.pad kbd[data-pad-key="Y"]{background:#ffdd7d;color:#402814}
+body.pad #mapTools details,body.pad #settings>p{display:none}
+body.pad #play span{display:inline}
+@media(max-width:850px),(max-height:520px){
+ #padPanel{font-size:11px;padding:5px 8px;gap:4px 9px}
+ #padHints{gap:4px 8px}
+ body>#padPanel{max-width:64vw;top:7px}
+ body>#padPanel[data-screen="start"]{left:54%;max-width:49vw}
+}
+@media(max-width:600px){
+ body>#padPanel{top:calc(var(--top) + 52px);max-width:92vw}
+ body>#padPanel[data-screen="start"]{left:50%;max-width:90vw}
+}
 #worlds{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.45em;margin-top:.7em}
 #worlds button{display:grid;grid-template-columns:auto 1fr;gap:.15em .45em;align-items:center;text-align:left;background:#203533;border-radius:12px;border:1px solid transparent;padding:.45em .54em;font-size:.92em;min-height:44px}
 #worlds kbd{grid-row:span 2;margin:0;color:var(--gold);background:#102422;padding:.25em .42em}

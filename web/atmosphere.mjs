@@ -94,7 +94,7 @@ export function breathScreen(T,canvas,reduced){
   if(!rest.guided||!rest.active)return;
   u.strength.value=rest.blend;
   u.cycle.value=reduced?.5:rest.wave;
-  u.tone.value.setHex([0xffdb88,0x9cffe0,0xffb3d4][rest.pattern],T.LinearSRGBColorSpace);
+  u.tone.value.setHex([0xffdb88,0x9cffe0,0xffb3d4,0x90dfff,0xceadff][rest.pattern],T.LinearSRGBColorSpace);
   const clear=canvas.autoClear;canvas.autoClear=false;
   try{canvas.render(layer,camera)}finally{canvas.autoClear=clear}
  }

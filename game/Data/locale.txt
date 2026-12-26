@@ -295,6 +295,12 @@ Lichte sneeuw|Light snow|Neige légère
 Motregen|Drizzle|Bruine
 C O N T R O L L E R|C O N T R O L L E R|M A N E T T E
 Xbox-controller|Xbox controller|Manette Xbox
+Xbox-controller verbonden|Xbox controller connected|Manette Xbox connectée
+Controller verbonden|Controller connected|Manette connectée
+Ademritme|Breathing rhythm|Rythme respiratoire
+Duur|Duration|Durée
+Foto bewaren|Save photo|Enregistrer la photo
+Bladeren|Browse|Parcourir
 Draaien|Rotate|Tourner
 Verder|Resume|Reprendre
 Wijzigen|Change|Modifier

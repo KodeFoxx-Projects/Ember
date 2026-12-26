@@ -6,6 +6,8 @@
 
 ## Stand van 0.4
 
+**Bètabuild 20261226-1144** · [Webmeting met de oorspronkelijke en nieuwe HTML](WEB-1144.md). De Xbox-proef slaagde via bestand en HTTP met een gesimuleerde controller. De Windows-zip doorliep Ember-Test en de herstartproef. Controleer de [releaseworkflow](https://github.com/KodeFoxx-Projects/Ember/actions/workflows/beta.yml) voor de Mac-zip en de vier bijlagen. De fysieke proeven voor de Mac en telefoon blijven open.
+
 **Stadsrand** · Kies vak 6 met de skyline en daarna stadsontdekking 4 voor het uitzicht. De kaart is 76.270 m² groot tegenover 66.978 m² voor het Koperwoud. De omtrek valt binnen de gedeelde kaart van 400 m. De heuvel bij het bankje is 13,8 m hoog. [Beeld uit de Windows-proef](media/stadsrand.png).
 
 [Gedeelde assets en bewijs per build](ASSETS.md) · [Teamoverzicht met agentnamen en voortgang per ticket](TEAM-0.4.md) · [Testlijst voor de resterende apparaten](ISSUES-0.4.md)

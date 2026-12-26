@@ -1,5 +1,12 @@
 # Wijzigingen in Ember
 
+## 0.4 · Bèta 20261226-1144
+
+- De webversie herkent een standaardcontroller tijdens het spelen. Aanwijzingen wisselen per scherm tussen Xbox, aanraking en toetsenbord. Na loskoppelen of focusverlies blijft de vos staan.
+- Gedeelde vegetatiebuffers en een afzonderlijke selectie voor de schaduw van bomen beperken het tekenwerk. De kaart en het geurspoor gebruiken het hoogteraster van het terrein. De 3D-resolutie kan automatisch mee veranderen met de beeldtijd.
+- De vijf ademritmes hebben elk hun eigen lichtkleur. De grotten pauzeren ook het tekenen als de kaart openstaat.
+- [Meetresultaten en reproduceerbare browserproeven](docs/WEB-1144.md). De releaseworkflow bouwt op macOS 26 voor arm64 en controleert nog steeds de minimale systeemversies in de uitgepakte app.
+
 ## 0.4 · Ontwikkelbuild 20261226-0956
 
 - **K** meet drie schalen op een versnelde route in het Koperwoud. **Shift + K** vergelijkt alle vijf eilanden. Op Windows draait `Ember-Benchmark.cmd` alleen de meting en de schermcontrole.

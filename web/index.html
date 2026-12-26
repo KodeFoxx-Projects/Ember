@@ -168,6 +168,10 @@ dialog{background:#112525f7;color:#fff6df;border:none;border-radius:22px;max-wid
 #fieldToast{position:absolute;top:17%;left:3%;background:#10241fdf;color:#ffe4ad;max-width:31ch;text-align:left}
 </style><link rel="stylesheet" href="ui.css"><link rel="stylesheet" href="caves.css"></head>
 <body>
+<div id="padPanel" hidden>
+ <span id="padStatus" data-connected="false" data-active="false" role="status" aria-live="polite"></span>
+ <span id="padHints" hidden></span>
+</div>
 <div id="boot"><h1>Ember</h1><p>De vallei ontwaakt…</p></div>
 <div id="start" hidden>
  <section>
@@ -178,15 +182,15 @@ dialog{background:#112525f7;color:#fff6df;border:none;border-radius:22px;max-wid
   <button id="play">Spelen</button>
   <button id="startAbout" aria-haspopup="dialog" aria-controls="about" aria-keyshortcuts="I"><kbd>I</kbd>Over Ember</button>
  </section>
- <div id="caption"><h2 id="foxName"></h2><div id="detail"></div><span>Sleep om te draaien</span></div>
+ <div id="caption"><h2 id="foxName"></h2><div id="detail"></div><span id="rotateLabel">Sleep om te draaien</span></div>
 </div>
-<div id="demoHud" hidden><span id="demoLabel"></span><button id="stopDemo">Esc　 Demo stoppen</button><div id="demoStory"></div></div>
+<div id="demoHud" hidden><span id="demoLabel"></span><button id="stopDemo"><kbd>Esc</kbd>Demo stoppen</button><div id="demoStory"></div></div>
 <div id="utilities"><button id="full" aria-label="Volledig scherm" title="Volledig scherm · G">⛶</button><button id="gear" aria-label="Instellingen" title="Instellingen · O">⚙</button></div>
 <dialog id="settings"><button id="back">Klaar ×</button><h2>Instellingen</h2>
 <div id="preferences"></div>
 <p>↑ ↓　Kiezen　　　 ← →　Wijzigen　　　 Esc　Terug</p>
 <div id="settingsActions">
- <button id="goStart">V　 Startscherm</button>
+ <button id="goStart"><kbd>V</kbd>Startscherm</button>
  <button id="settingsAbout" aria-haspopup="dialog" aria-controls="about" aria-keyshortcuts="I"><kbd>I</kbd>Over Ember</button>
 </div>
 </dialog>
@@ -230,7 +234,7 @@ dialog{background:#112525f7;color:#fff6df;border:none;border-radius:22px;max-wid
 <div><h1 id="name"></h1><small id="hour"></small></div>
 <div id="count"></div><button id="pause" aria-label="Pauze">Ⅱ</button></header>
 <button id="fieldToast" hidden></button><div id="bearing"></div><div id="spark" hidden>◈</div><div id="prompt" hidden></div>
-<footer><span><kbd id="moveKeys">←↑↓→</kbd>Stappen</span><span><kbd>Shift</kbd>Rennen</span><span><kbd>Spatie</kbd>Springen</span><span><kbd>F</kbd>Ruiken</span><button id="sitKey"><kbd>X</kbd>Zitten</button><button id="callFox" aria-keyshortcuts="T"><kbd>T</kbd>Roepen</button><button id="changeFox"><kbd>V</kbd>Vos</button><button id="book"><kbd>M</kbd>Kaart</button></footer>
+<footer><span><kbd id="moveKeys">←↑↓→</kbd>Stappen</span><span id="runKey"><kbd>Shift</kbd>Rennen</span><span id="jumpKey"><kbd>Spatie</kbd>Springen</span><span id="scentKey"><kbd>F</kbd>Ruiken</span><button id="sitKey"><kbd>X</kbd>Zitten</button><button id="callFox" aria-keyshortcuts="T"><kbd>T</kbd>Roepen</button><button id="changeFox"><kbd>V</kbd>Vos</button><button id="book"><kbd>M</kbd>Kaart</button></footer>
 <div id="mobile">
  <div id="stick" role="group"><div id="thumb"></div></div>
  <div id="stride"><button id="cruise">Doorlopen</button><button id="sprint">Rennen</button></div>
@@ -267,12 +271,12 @@ dialog{background:#112525f7;color:#fff6df;border:none;border-radius:22px;max-wid
    <div id="entries"></div>
    <div id="note" aria-live="polite"><strong id="noteTitle"></strong><span id="noteBody"></span></div>
    <div id="mapActions"><button id="follow">Volgen</button><button id="fastTravel" aria-keyshortcuts="G"><kbd>G</kbd>Snelreizen</button></div>
-   <div class="guide"><span><kbd>← →</kbd><span>Kaart</span></span><span><kbd>↑ ↓</kbd>Kiezen</span><span><kbd>Enter</kbd>Volgen</span></div>
+   <div class="guide"><span><kbd>← →</kbd><span>Kaart</span></span><span><kbd>↑ ↓</kbd>Kiezen</span><span id="trackKey"><kbd>Enter</kbd>Volgen</span></div>
   </div>
  </div>
  <div id="mapTools">
   <details><summary>Besturing</summary><p id="howTo"></p><small>V · Kies vos of demo　 M · Dagboek　 P · Fotomodus　 Enter · Foto bewaren</small></details>
-  <small id="song"></small><button id="restart"><kbd>R</kbd>Startplek</button><button id="volume"></button><button id="menuGear">O　 Instellingen</button>
+  <small id="song"></small><button id="restart"><kbd>R</kbd>Startplek</button><button id="volume"></button><button id="menuGear"><kbd>O</kbd>Instellingen</button>
  </div>
 </dialog>
 <script>window.addEventListener('error',e=>{document.querySelector('#boot p').textContent=e.message||'Kies een browser met WebGL 2.'});</script>

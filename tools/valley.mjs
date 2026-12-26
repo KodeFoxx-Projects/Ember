@@ -729,6 +729,39 @@ function flora(k,l,urban){
  }
  return trees
 }
+// Sample the rendered triangles for map shading and floating particles. Keep
+// just the heights and one axis per world, independent of the mesh buffers.
+// Physics, placement and foot contact still use the continuous height().
+function visualSurface(xyz,side){
+ const axis=new Float32Array(side),y=new Float32Array(side*side);
+ for(let i=0;i<side;i++)axis[i]=xyz[i*5];
+ for(let i=0;i<y.length;i++)y[i]=xyz[i*5+1];
+ function coordinate(value){
+  // Spacing increases at the foothills and again at the outside skirt.
+  let lo=0,hi=side-1;
+  while(hi-lo>1){
+   const mid=(lo+hi)>>1;
+   if(axis[mid]<=value)lo=mid;else hi=mid;
+  }
+  return lo+clamp((value-axis[lo])/(axis[hi]-axis[lo]));
+ }
+ function sample(u,v){
+  const i=min(side-2,Math.floor(u)),j=min(side-2,Math.floor(v));
+  const a=j*side+i,x=u-i,z=v-j,b=y[a+1],c=y[a+side];
+  // Match the tile index order [a,c,b, b,c,d], including on steep banks.
+  if(x+z<=1)return y[a]*(1-x-z)+b*x+c*z;
+  return y[a+side+1]*(x+z-1)+b*(1-z)+c*(1-x);
+ }
+ return {
+  height:(x,z)=>sample(coordinate(x),coordinate(z)),
+  map(n,extent){
+   // Both map axes use the same positions, including one extra shade sample.
+   const at=new Float64Array(n+1);
+   for(let i=0;i<=n;i++)at[i]=coordinate((i-n/2)*extent/n);
+   return (i,j)=>sample(at[i],at[j]);
+  }
+ };
+}
 function soil(k,l,urban){
  const L=264,side=2*L+1;
  const waterTiles=new Map();
@@ -752,10 +785,12 @@ function soil(k,l,urban){
   if(y>4)c=mix(c,tint(l.stone),clamp((y-4)/8));
   return [[x,y,z],mul(c,range(.94,1.05)),[0,1,0]]
  }
- for(let j=-L;j<=L;j++)for(let i=-L;i<=L;i++)vertex(...sample(axis(i),axis(j)));
+ const positions=Float64Array.from({length:side},(_,i)=>axis(i-L));
+ for(let j=0;j<side;j++)for(let i=0;i<side;i++)vertex(...sample(positions[i],positions[j]));
  // Compute centred normals directly from the shared height samples, so a
  // browser never has to evaluate another four heights per grid point.
  const xyz=new Float32Array(data),grid=new Uint8Array(data);
+ const surface=visualSurface(xyz,side);
  for(let j=1;j<side-1;j++)for(let i=1;i<side-1;i++){
   const v=(j*side+i)*5,dz=side*5;
   const a=(xyz[v-4]-xyz[v+6])/(xyz[v+5]-xyz[v-5]);
@@ -835,7 +870,7 @@ function soil(k,l,urban){
   vertex([x+.124*sin(a),h,z-.124*cos(a)],mul(c,1.19),[.12,.94,.13],1)
  }
  end('grass','grass',blades);
- return [...waterTiles.values()]
+ return {waterTiles:[...waterTiles.values()],surface}
 }
 function dens(k,l,urban){
  const loc=[];
@@ -1187,7 +1222,7 @@ function encounters(k,urban,secrets,obstacles,points){
 export function generate(k,urban=false){
  if(urban&&k!==1)throw Error('Stadsrand requires the Koperwoud survey');
  seed=8704+k;groups=[];begin();const l=urban?cityLand:lands[k];
- const waterTiles=soil(k,l,urban),obstacles=flora(k,l,urban),points=dens(k,l,urban);
+ const {waterTiles,surface}=soil(k,l,urban),obstacles=flora(k,l,urban),points=dens(k,l,urban);
  if(k===2){
   const clearIce=(x,z)=>sq(x-70)+sq(z+54)>13**2;
   for(const g of groups)if(g.name==='boulders'||['tree','plant','grass'].includes(g.kind))
@@ -1199,10 +1234,15 @@ export function generate(k,urban=false){
  const markers=[],secrets=cairns(k,l,obstacles,urban,markers);
  if(urban)city({tri,end,ball,height:(x,z)=>height(x,z,k,urban),obstacles,groups,secrets,sites,points,markers});
  const residents=encounters(k,urban,secrets,obstacles,points);
- return {land:l,passages,obstacles,points,sites,secrets,residents,pool:pools[k],relief:urban?urbanRelief:relief[k],waterTiles,groups,route:tour(k,obstacles,points,urban)}
+ let route;
+ const world={land:l,passages,obstacles,points,sites,secrets,residents,pool:pools[k],relief:urban?urbanRelief:relief[k],waterTiles,groups,
+  get route(){return route??=tour(k,obstacles,points,urban)}
+ };
+ // Keep the visual cache out of the shared desktop .bin header.
+ return Object.defineProperty(world,'surface',{value:surface});
 }
 
-// Route the demo once during world generation. Half-metre cells leave clearance for
+// Route the demo on first use or during desktop packaging. Half-metre cells leave clearance for
 // the fox around stones, trunks and deep water. Shorten straight sections by sight.
 function tour(k,obstacles,points,urban){
  const width=177,mid=88,count=width*width,cell=(x,z)=>round(x*2)+mid+(round(z*2)+mid)*width;

@@ -1,4 +1,10 @@
-# Ember 0.4 bèta · ontwikkelbuild 20261226-0956
+# Ember 0.4 bèta · 20261226-1144
+
+## Met je controller op pad in de browser
+
+Sluit je Xbox-controller aan, open het HTML-bestand en druk op een knop. Gebruik **A** om met je vos te vertrekken, **View** om de kaart te openen en **LB** of **RB** om naar het vorige of volgende gebied te reizen. Ga zitten met **Y** en start **Samen ademen** met **RB**. De knopaanwijzingen volgen je bediening.
+
+De browser tekent bomen, bloemen en schaduwen nu in groepen en bereidt de kaart tijdens het spelen voor. Bij aanhoudend trage beelden past **Automatisch** de 3D-resolutie aan. Kies onder **Instellingen → Beeld** een vaste resolutie als je dat wilt. Bij focusverlies stopt Ember de beweging en het geluid.
 
 ## Een tram tussen de bomen
 

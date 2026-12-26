@@ -1,8 +1,8 @@
 # Ember 0.4 · GitHub-issues
 
-**26 december 2026 · 13 van 31 afgesloten (41,9%) · 18 open.** Dit percentage telt afgesloten GitHub-issues. Een geslaagde deelproef telt pas mee als het hele issue is afgerond.
+**26 december 2026 · 15 van 33 afgesloten (45,5%) · 18 open.** Dit percentage telt afgesloten GitHub-issues. Een geslaagde deelproef telt pas mee als het hele issue is afgerond.
 
-GitHub heeft voor deze issues geen mijlpaal. Het team telt #6 t/m #33 voor 0.4, inclusief de releaseworkflow, plus de drie openstaande taken #1 t/m #3 uit eerdere versies. Vóór de meldingen over de tweede Mac, aanraakbediening en platformverschillen was de stand 8 van 20 (40%). De twee oudere, al afgeronde taken [#4](https://github.com/KodeFoxx-Projects/Ember/issues/4) (webkaart en fruit) en [#5](https://github.com/KodeFoxx-Projects/Ember/issues/5) (ontwikkelbord 0.2) vallen buiten de telling.
+GitHub heeft voor deze issues geen mijlpaal. Het team telt #6 t/m #35 voor 0.4, inclusief de releaseworkflow, plus de drie openstaande taken #1 t/m #3 uit eerdere versies. Vóór de meldingen over de tweede Mac, aanraakbediening en platformverschillen was de stand 8 van 20 (40%). De twee oudere, al afgeronde taken [#4](https://github.com/KodeFoxx-Projects/Ember/issues/4) (webkaart en fruit) en [#5](https://github.com/KodeFoxx-Projects/Ember/issues/5) (ontwikkelbord 0.2) vallen buiten de telling.
 
 [Actuele open issues](https://github.com/KodeFoxx-Projects/Ember/issues?q=is%3Aissue%20is%3Aopen) · [Testresultaten per build](BOARD.md) · [Windows](BUILD-Windows.md) · [Mac](BUILD-macOS.md)
 
@@ -37,6 +37,9 @@ Gebruik de [vijfminutenproef](../BIBLE.md). Laat de speler eerst zelf ontdekken 
 - [ ] [#22](https://github.com/KodeFoxx-Projects/Ember/issues/22) Speelt de speler verder zodra de boog opengaat? Luister naar de echo van vier tonen, ook met twee gelijke tonen.
 
 ## Afgesloten voor 0.4
+
+- [x] [#35](https://github.com/KodeFoxx-Projects/Ember/issues/35#issuecomment-8091193181) Xbox in de browser, focusverlies en opnieuw verbinden via bestand en HTTP.
+- [x] [#34](https://github.com/KodeFoxx-Projects/Ember/issues/34#issuecomment-8091220800) Minder tekenwerk, automatische resolutie en kaartvoorbereiding. [Proef en uitkomsten](WEB-1144.md).
 
 - [x] [#8](https://github.com/KodeFoxx-Projects/Ember/issues/8) Eilanden, voetstappen en vossenstem.
 - [x] [#9](https://github.com/KodeFoxx-Projects/Ember/issues/9) Begroetingen, snelreizen en de verlaten mijn.

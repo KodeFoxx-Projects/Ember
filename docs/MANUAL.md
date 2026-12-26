@@ -45,6 +45,14 @@ Sluit je controller aan voor of tijdens het spelen. Op desktop volgen de knoppen
 | Uitleg bij de oefening | Open met **R3** en vergelijk de ritmes met links en rechts op het richtingspad. **A** opent hier de bron in je browser. **B** sluit de uitleg. |
 | Kaart en opties | **View** opent de kaart. Druk de rechterstick in (**R3**) om meteen naar het gekozen nummer te reizen. Met **LB/RB** reis je naar de vorige of volgende wereld. **Menu** opent de instellingen. Keuzes bevestig je met **A**, teruggaan doe je met **B**. |
 
+### Spelen met een controller in de browser
+
+Open het HTML-bestand, geef het spelvenster focus en druk op een knop. De status verschijnt zodra de browser een standaardcontroller doorgeeft. Je kunt tijdens het spelen aansluiten, wisselen of loskoppelen. Laat na een vensterwissel de sticks en knoppen even los. Tik of klik in het spel als de browser het geluid tegenhoudt.
+
+- **A** kiest je vos. Wandel met de linkerstick, kijk rond met rechts, ren met **RT** of **LB**. **B** roept, **X** onderzoekt en **RB** volgt een spoor.
+- **View** opent de kaart. Met **LB** en **RB** reis je direct naar het vorige of volgende gebied. **Y** opent hier de veldgids. **R3** brengt je naar de geselecteerde plek.
+- **Menu → Beeld → 3D-resolutie** biedt automatisch schalen, 67%, 83% en vast 100%. Bij de automatische stand staat het huidige percentage. Tekst en bediening blijven scherp.
+
 Bij een standaardcontroller in de browser start **Y → RB** de ademhaling. Met **LB** verander je het ritme, met **A** pauzeer of hervat je, met **Y** sta je op. In de uitleg sluit **B** het venster. De knoppen in de tabel beschrijven de desktopversie.
 
 ## Bediening

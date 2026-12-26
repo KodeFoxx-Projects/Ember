@@ -3,12 +3,14 @@ import {foxSounds} from './sound.mjs';
 import {stick,touchInput} from './touch.mjs';
 import {foxMotion} from './motion.mjs';
 import {restVisitors,visitorModels} from './visitors.mjs';
+import {resolution} from './resolution.mjs';
+import {vegetation} from './vegetation.mjs';
 import {residents} from './residents.mjs';
 import {createCaves} from './caves.mjs';
 import {createRest} from './rest.mjs';
 import {precipitation,breathScreen} from './atmosphere.mjs';
 import {generate,lands,cityLand,height,pathX,onIce,boundary,foxes,generateFoxes} from '../tools/valley.mjs';
-export function start(canvas=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true,powerPreference:'high-performance'}),catalog=globalThis.emberCatalog||'',tag=document.querySelector?.('meta[name="version"]')?.content||'',field=globalThis.emberField||'',models=globalThis.emberModels,patterns=globalThis.emberPatterns){
+export function start(canvas=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'}),catalog=globalThis.emberCatalog||'',tag=document.querySelector?.('meta[name="version"]')?.content||'',field=globalThis.emberField||'',models=globalThis.emberModels,patterns=globalThis.emberPatterns){
 const $=id=>document.getElementById(id);
 const {abs,sin,cos,min,max,sqrt,hypot,PI,atan2,round,exp}=Math;
 const clamp=(x,lo,hi)=>min(hi,max(lo,x)),wrap=a=>atan2(sin(a),cos(a));
@@ -27,7 +29,12 @@ function forecastName(){
  return tr(['Automatisch',saved.id===2?'Lichte sneeuw':'Motregen',saved.id===2?'Dichte sneeuw':'Regenbui','Zonlicht'][forecast])
 }
 const reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-function resize(){canvas.setPixelRatio(min(mobile?1.35:2,devicePixelRatio)*[.67,.83,1][saved.quality]);canvas.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
+const quality=resolution();
+function resize(){
+ quality.reset();
+ canvas.setPixelRatio(min(mobile?1.35:2,devicePixelRatio)*quality.scale(saved.quality));
+ canvas.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()
+}
 
 let scene,world,area,actor,body,head,tail,feet,clouds,scent,sky,lake,swish,sunlight;
 let x,z,vx,vz,yaw,pitch,distance,face,lift,vy,step,age,trace,act,action,closest,goal,say,until,photo=false,keys=new Set();
@@ -53,12 +60,14 @@ function refreshLanguage(){
  for(const [id,title,key] of [['gear','Instellingen','O'],['full','Volledig scherm','G'],['pause','Pauze','M']]){
   $(id).title=tr(title)+' · '+key;$(id).setAttribute('aria-label',tr(title))
  }
+ quality.reset();prepareTerrain();
  $('name').textContent=tr(area.name);$('hour').textContent=tr(area.time.toUpperCase());
  if(choosing){select(preview);refreshMenu()}
  if(auto)$('demoLabel').textContent='●   '+tr('DEMO')+'   ·   '+tr(area.name);
  if($('menu').open)menu();
  if($('field').open)renderField();
  if(noteTimer>0)showLatest();
+ updatePadLabels();
 }
 function save(){
  if(!auto&&saved.city&&Number.isFinite(x)&&Number.isFinite(z)&&!caves.active&&!choosing)saved.cityPosition=[x,z];
@@ -79,7 +88,7 @@ function learn(key){
  showLatest();$('fieldToast').hidden=false;noteTimer=5;
 }
 function showLatest(){
- $('fieldToast').textContent=(touch.enabled?'':'H  ·  ')+tr('Veldgids')+'   /   '+notes.get(saved.notes.at(-1))[2+saved.language];
+ $('fieldToast').textContent=(padActive?'→  ·  ':touch.enabled?'':'H  ·  ')+tr('Veldgids')+'   /   '+notes.get(saved.notes.at(-1))[2+saved.language];
 }
 function renderField(){
  const n=discoveries.size;
@@ -145,7 +154,9 @@ function audio(key,level,loop=true,rate=1,offset=0,side=0){
   const el=new Audio(window.tracks?.[key]||'../game/Data/'+key+'.wav');
   el.loop=loop;sounds[slot]=el
  }
- const a=sounds[slot];a.baseLevel=level;a.muted=saved.muted;a.volume=soundVolume(key,level);
+ const a=sounds[slot],volume=soundVolume(key,level);a.baseLevel=level;
+ if(a.muted!==saved.muted)a.muted=saved.muted;
+ if(a.volume!==volume)a.volume=volume;
  if(!loop){a.preservesPitch=false;a.playbackRate=rate;a.currentTime=offset}
  if(a.paused)a.play().catch(()=>{});
 }
@@ -161,11 +172,12 @@ function unlock(){
  unlocked=true;audio('music'+saved.id,.33);audio('breeze',.05);audio('brook',0);audio('river'+saved.id,0);audio('den'+saved.id,0)
 }
 addEventListener('pointerdown',unlock);addEventListener('keydown',unlock);
+const linear=Float32Array.from({length:256},(_,i)=>(i/255)**2.2);
 function geometryData(g){
  const geo=new T.BufferGeometry(),p=new Float32Array(g.count*3),n=new Float32Array(p.length),c=new Float32Array(p.length);
  const f=new Float32Array(g.bytes.buffer,g.bytes.byteOffset,g.count*5);
  for(let i=0;i<g.count;i++)for(let j=0;j<3;j++){
-  const q=i*3+j;p[q]=f[i*5+j];n[q]=(g.bytes[i*20+12+j]-128)/127;c[q]=(g.bytes[i*20+16+j]/255)**2.2;
+  const q=i*3+j;p[q]=f[i*5+j];n[q]=(g.bytes[i*20+12+j]-128)/127;c[q]=linear[g.bytes[i*20+16+j]];
  }
  geo.setAttribute('position',new T.BufferAttribute(p,3));
  geo.setAttribute('normal',new T.BufferAttribute(n,3));
@@ -213,31 +225,13 @@ function meshData(g){
  };
  if(g.instances.length){
   const temp=new T.Object3D();
-  function batch(geometry,items,ox=0,oz=0){
+  function batch(geometry,items){
    const mesh=new T.InstancedMesh(geometry,mat,items.length);
-   items.forEach(([x,y,z,s,r],i)=>{temp.position.set(x-ox,y,z-oz);temp.rotation.y=r;temp.scale.setScalar(s);temp.updateMatrix();mesh.setMatrixAt(i,temp.matrix)});
+   items.forEach(([x,y,z,s,r],i)=>{temp.position.set(x,y,z);temp.rotation.y=r;temp.scale.setScalar(s);temp.updateMatrix();mesh.setMatrixAt(i,temp.matrix)});
    mesh.receiveShadow=true;return mesh;
   }
   if(little||g.far||g.name==='boulders'||g.name.startsWith('tree')){
-   const distant=g.far?geometryData(g.far):null,cells=new Map(),width=little?18:24;
-   for(const p of g.instances){
-    const x=round(p[0]/width)*width,z=round(p[2]/width)*width,key=x+','+z;
-    if(!cells.has(key))cells.set(key,{x,z,items:[]});
-    cells.get(key).items.push(p);
-   }
-   for(const {x,z,items} of cells.values()){
-    const key=width+','+x+','+z;
-    let cell=world.cells.get(key);
-    if(!cell){
-     cell=new T.Group();cell.position.set(x,0,z);cell.userData.range=little?46:116;
-     world.cells.set(key,cell);scene.add(cell);
-    }
-    const near=batch(geo,items,x,z);near.castShadow=!little;
-    if(distant){
-     const lod=new T.LOD();
-     lod.addLevel(near,0);lod.addLevel(batch(distant,items,x,z),36,.08);cell.add(lod);
-    }else cell.add(near);
-   }
+   world.vegetation.add(geo,g.far?geometryData(g.far):null,mat,g.instances,little);
    return;
   }
   const inst=batch(geo,g.instances);
@@ -310,7 +304,7 @@ function environment(){
  float b=h-.27-.14*sin(t*1.52)-.07*sin(t*3.);
  col+=vec3(.09,.5,.36)*smoothstep(-.04,.05,b)*exp(-abs(b)*8.)*(.8+.2*sin(t*64.));}
  gl_FragColor=vec4(col,1.);`,{zenith:{value:tint(area.sky[0])},horizon:{value:tint(area.sky[1])},night:{value:night}});
- scene.add(sky);
+ sky.material.side=T.BackSide;sky.renderOrder=10;scene.add(sky);
  lake=shader(new T.PlaneGeometry(32,32),`
  uniform vec3 water; uniform bool sea; void main(){
  vec3 d=normalize(p-cameraPosition);float a=sin(p.x*3.8+p.z*5.1+time)+sin(p.x*6.2-p.z*8.3-time)+sin(p.x*1.2+p.z*17.3+time*2.);
@@ -363,14 +357,13 @@ function environment(){
  scent=specks(237,0xffdc87);scent.material.size=.143
 }
 function followSun(a,b){
- for(const cell of world.cells.values()){
-  cell.visible=(a-cell.position.x)**2+(b-cell.position.z)**2<=cell.userData.range**2;
- }
  // Keep the 72 m shadow map centred on the player even at the outer ridges.
  const dx=round(a/12)*12-sunlight.target.position.x,dz=round(b/12)*12-sunlight.target.position.z;
- if(!dx&&!dz)return;
- sunlight.target.position.x+=dx;sunlight.target.position.z+=dz;
- sunlight.position.x+=dx;sunlight.position.z+=dz;
+ if(dx||dz){
+  sunlight.target.position.x+=dx;sunlight.target.position.z+=dz;
+  sunlight.position.x+=dx;sunlight.position.z+=dz;
+ }
+ world.vegetation.update(cam,a,b);
 }
 // Match the bank used by Drift.cs, next to the drinking spot. Keep each
 // floating group anchored so it remains reachable when the wind changes.
@@ -437,7 +430,6 @@ function load(id){
  saved.city=id===cityId;if(saved.city)id=1;
  saved.id=id;
  world=generate(id,saved.city);area=world.land;scene=new T.Scene();swish??={value:0};swish.value=0;
- world.cells=new Map();
  // Keep source order and include the entire collision radius in every
  // overlapping eight-metre cell, including the margin around the paws.
  world.collision=new Map();
@@ -450,7 +442,7 @@ function load(id){
     world.collision.get(key).push(obstacle);
    }
  }
- environment();caveMouth();
+ environment();world.vegetation=vegetation(T,scene,sunlight);caveMouth();
  pin=nearCrop=-1;selectedPin=0;forage=null;
  gates=world.passages.map(([x,z,destination],i)=>({x,z,destination,id:world.sites.length+4+i,name:lands[destination].name}));
  cairns=world.secrets.map(([x,,z],i)=>({x,z,id:world.sites.length+4+gates.length+i,key:(saved.city&&i<5?'city_':'w'+saved.id)+'abcdefghij'[i],
@@ -508,13 +500,13 @@ function select(index){
  }))
 }
 function controls(){
- $('moveKeys').textContent=saved.wasd?'WASD':'←↑↓→';
+ $('moveKeys').textContent=padActive?'LS':saved.wasd?'WASD':'←↑↓→';
  $('howTo').textContent=[saved.wasd?'Beweeg met WASD en draai met ← →.':'Beweeg met de pijltjes of WASD.','Kijk rond met de muis of J en L. Zoom met het scrollwiel.',saved.toggleRun?'Druk op Shift om te wisselen tussen stappen en rennen.':'Houd Shift ingedrukt om te rennen.','Spring met spatie. Ruik met F en onderzoek met E.'].map(tr).join(' ');
 }
 function refreshMenu(){
  $('toggleState').textContent=tr(showDemo?'Aan':'Uit');
  $('demoToggle').setAttribute('aria-pressed',String(showDemo));
- $('play').innerHTML='▶　 '+tr(showDemo?'Demo starten':canResume?'Verder spelen':'Spelen')+'<span>'+tr('Enter')+' ↵</span>'
+ $('play').innerHTML='▶　 '+tr(showDemo?'Demo starten':canResume?'Verder spelen':'Spelen')+'<span>'+(padActive?'A':tr('Enter')+' ↵')+'</span>'
 }
 function den(resume=true){
  halt();stand();if(caves.active){caves.close();outside(null)}
@@ -591,7 +583,7 @@ function full(){
 }
 const labels=['Bewegen','Shift om te rennen','Cameragevoeligheid','Volledig scherm','3D-resolutie','Geluid','Muziek','Omgevingsgeluid','Meditatiestem','Weer','Taal'];
 function settings(){
- const values=[saved.wasd?'WASD':'Pijltjes',saved.toggleRun?'Wisselen':'Ingedrukt houden',saved.sensitivity+' / 10',document.fullscreenElement?'Aan':'Uit',['67%','83%','100%'][saved.quality],saved.muted?'Uit':'Aan',saved.music*10+'%',saved.ambient*10+'%',saved.guide*10+'%',['Nederlands','English','Français'][saved.language]];
+ const values=[saved.wasd?'WASD':'Pijltjes',saved.toggleRun?'Wisselen':'Ingedrukt houden',saved.sensitivity+' / 10',document.fullscreenElement?'Aan':'Uit',['67%','83%',tr('Automatisch')+' · '+round(quality.scale(2)*100)+'%','100%'][saved.quality],saved.muted?'Uit':'Aan',saved.music*10+'%',saved.ambient*10+'%',saved.guide*10+'%',['Nederlands','English','Français'][saved.language]];
  values.splice(9,0,forecastName());
  const rows=[];
  labels.forEach((label,i)=>{
@@ -608,10 +600,10 @@ function settings(){
 function adjust(i,d){
  prefRow=i;
  if(i===0)saved.wasd=!saved.wasd;
- if(i===1){saved.toggleRun=!saved.toggleRun;running=false}
+ if(i===1){saved.toggleRun=!saved.toggleRun;running=padToggle=false}
  if(i===2)saved.sensitivity=clamp(saved.sensitivity+d,1,10);
  if(i===3)full();
- if(i===4){saved.quality=(saved.quality+3+d)%3;resize()}
+ if(i===4){saved.quality=(saved.quality+4+d)%4;resize()}
  if(i===5)saved.muted=!saved.muted;
  if(i===6)saved.music=clamp(saved.music+d,0,10);
  if(i===7)saved.ambient=clamp(saved.ambient+d,0,10);
@@ -707,7 +699,7 @@ function command(key){
   return
  }
  if($('menu').open){
-  if((key==='Enter'||key==='Space')&&document.activeElement?.parentElement===$('worlds')){document.activeElement.click();return}
+  if(!padActive&&(key==='Enter'||key==='Space')&&document.activeElement?.parentElement===$('worlds')){document.activeElement.click();return}
   if(/^Digit[1-9]$/.test(key)&&destinations[Number(key.at(-1))-1])travel(Number(key.at(-1))-1);
   if(key==='KeyR')travel(locationId());
   if(key==='Enter'||key==='Space')track(selectedPin);
@@ -720,6 +712,7 @@ function command(key){
  }
  if(key==='KeyP'){halt();photo=!photo;$('hud').hidden=$('utilities').hidden=photo;return}
  if(photo&&key==='Enter'){
+  draw();
   let a=document.createElement('a');a.href=canvas.domElement.toDataURL();a.download='Ember-'+Date.now()+'.png';a.click();return
  }
  if(photo)return;
@@ -828,21 +821,46 @@ function cross(gate){
 // Terrain is static in each world. Draw it once on opening, and keep the interactive
 // pins as focusable HTML controls at the same north-up coordinates as on desktop.
 const extent=400;
+let preparation;
+function prepareTerrain(){
+ if(terrainId===locationId()){preparation=null;return}
+ const task=preparation=paintTerrain();
+ // No timers in headless tests. A user opening the map can finish the job
+ // immediately. Never paint a previous island after a fast travel.
+ if(!globalThis.requestIdleCallback)return;
+ function advance(deadline){
+  if(preparation!==task)return;
+  const end=performance.now()+3;
+  while(deadline.timeRemaining()>1&&performance.now()<end){
+   if(task.next().done){preparation=null;return}
+  }
+  requestIdleCallback(advance);
+ }
+ requestIdleCallback(advance);
+}
 function drawTerrain(){
  if(terrainId===locationId())return;
+ const task=preparation??paintTerrain();preparation=null;
+ while(!task.next().done){}
+}
+function* paintTerrain(){
  const map=$('terrain'),ctx=map.getContext('2d'),n=map.width,unit=extent/n;
  const low=[[98,144,118],[160,121,81],[117,149,159],[113,162,115],[162,152,91]][saved.id];
  const high=[[186,173,108],[220,166,91],[220,235,221],[232,175,177],[244,206,139]][saved.id];
  const deep=saved.id===4?[16,100,116]:[23,72,98],shore=saved.id===4?[94,205,186]:[95,185,180],sand=[245,207,130];
  const image=ctx.createImageData(n,n),pix=image.data;
- const grid=new Float32Array((n+1)*(n+1));
- for(let j=0;j<=n;j++)for(let i=0;i<=n;i++)grid[j*(n+1)+i]=floor((i-n/2)*unit,(j-n/2)*unit);
+ const sample=world.surface.map(n,extent);
+ // Evaluate the analytic shoreline only at the rim. A generous inner/outer
+ // band around each angle bin leaves the exact boundary test at the edge.
+ const bins=8192,edge=new Float32Array(bins);
+ for(let i=0;i<bins;i++)edge[i]=boundary((i+.5)*(2*PI/bins)-PI,saved.id,saved.city);
  for(let j=0;j<n;j++){
   const v=(j-n/2)*unit,path=pathX(v,saved.id);
   for(let i=0;i<n;i++){
    const u=(i-n/2)*unit;
-   if(!inside(u,v))continue;
-   const cell=j*(n+1)+i,h=grid[cell],light=grid[cell+n+2]-h,idx=(j*n+i)*4;
+   const r=edge[min(bins-1,Math.floor((atan2(v,u)+PI)*bins/(2*PI)))],d=u*u+v*v;
+   if(d>(r+1)**2||d>(r-1)**2&&!inside(u,v))continue;
+   const h=sample(i,j),light=sample(i+1,j+1)-h,idx=(j*n+i)*4;
    const a=h<0?deep:low,b=h<0?shore:high,mix=h<0?exp(1.13*h):ramp(h,.6,4.7);
    const trail=abs(h)<.066?.64:h>=0?.72*(1-ramp(abs(u-path),.42,.84)):0;
    const iso=1-ramp(abs(h*1.28-round(h*1.28)),0,.092);
@@ -851,6 +869,7 @@ function drawTerrain(){
    if(onIce(u,v,saved.id))pix.set([148,235,255],idx);
    pix[idx+3]=255;
   }
+  if(j%8===7)yield;
  }
  ctx.putImageData(image,0,0);
  ctx.save();ctx.translate(n/2,n/2);ctx.scale(1/unit,1/unit);
@@ -1054,18 +1073,79 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>keys.delete(e.code));
 canvas.domElement.onwheel=e=>{if(choosing||auto)return;distance=clamp(distance+e.deltaY*.008,photo?1.7:2.6,10)};
 const held=(...codes)=>Number(codes.some(c=>keys.has(c)));
-let padMask=0,padX=0,padY=0,padRun=false,padActive=false;
+let padX=0,padY=0,padRun=false,padToggle=false,padActive=false;
+let currentPad=null,padFrame=0,panelScene='',panelId='',panelActive=false,panelLanguage=-1;
+const padSlots=new Map(),padPanel=$('padPanel'),padStatus=$('padStatus'),padHints=$('padHints');
+function padScene(){
+ return about.open?'about':$('settings').open?'settings':fieldBook.open?'field':$('menu').open?'menu':
+  choosing?'start':auto?'demo':photo?'photo':caves.paused?'caveMap':rest.info?'info':
+  rest.guided?'breath':rest.active?'rest':caves.active?'cave':'play';
+}
+const padHelp={
+ start:[['↔','Vos'],['A','Spelen'],['Y','Demomodus'],['View','Over Ember'],['Menu','Instellingen']],
+ settings:[['↑↓','Kiezen'],['←→','Wijzigen'],['View','Over Ember'],['B','Terug']],
+ about:[['RS','Bladeren'],['B','Terug']],
+ demo:[['B','Demo stoppen']],
+ play:[['RS','Rondkijken'],['X','Onderzoeken'],['→','Veldgids'],['Menu','Instellingen']],
+ cave:[['X','Onderzoeken'],['B','Roepen'],['RB','Ruiken'],['View','Kaart']],
+ caveMap:[['↑↓','Kiezen'],['A','Volgen'],['R3','Snelreizen'],['X','Naar buiten'],['B','Terug']],
+ menu:[['LB / RB','Reizen'],['↑↓','Kiezen'],['A','Volgen'],['Y','Veldgids'],['B','Terug']],
+ field:[['LB / RB','Bladeren'],['View','Kaart'],['B','Terug']],
+ rest:[['RB','Samen ademen'],['Y','Opstaan']],
+ breath:[['A','Pauze'],['LB','Ademritme'],['L3','Duur'],['R3','Uitleg'],['RB','Stoppen']],
+ info:[['RS','Bladeren'],['B','Terug']],
+ photo:[['RS','Rondkijken'],['↑↓','Zoomen'],['A','Foto bewaren'],['B','Terug']]
+};
+function showPad(){
+ const screen=currentPad?padScene():'',id=currentPad?.id??'';
+ if(screen===panelScene&&id===panelId&&panelActive===padActive&&panelLanguage===saved.language)return;
+ panelScene=screen;panelId=id;panelActive=padActive;panelLanguage=saved.language;
+ padStatus.setAttribute('data-connected',String(!!currentPad));
+ padStatus.setAttribute('data-active',String(padActive));
+ padPanel.hidden=!currentPad;padHints.hidden=!padActive;
+ if(!currentPad){padStatus.textContent='';return}
+ const host=['menu','field','settings','about'].includes(screen)?$(screen):document.body;
+ if(padPanel.parentElement!==host)host.prepend?.(padPanel);
+ padPanel.setAttribute('data-screen',screen);
+ const name=tr(/xbox|045e/i.test(id)?'Xbox-controller verbonden':'Controller verbonden');
+ if(padStatus.textContent!==name)padStatus.textContent=name;
+ if(padActive)padHints.replaceChildren(...padHelp[screen].map(([key,label])=>{
+  const badge=document.createElement('kbd'),hint=document.createElement('span');
+  badge.setAttribute('data-pad-key',key);badge.textContent=key;
+  hint.append(badge,tr(label));return hint
+ }));
+}
+function updatePadLabels(){
+ if(noteTimer>0)showLatest();
+ if($('menu').open)destinationKeys();
+ for(const [id,key,pad] of [['demoToggle','D','Y'],['startAbout','I','View'],['stopDemo','Esc','B'],
+   ['goStart','V','Y'],['settingsAbout','I','View'],['aboutBack','Esc','B'],
+   ['runKey','Shift','RT'],['jumpKey','Spatie','A'],['scentKey','F','RB'],
+   ['sitKey','X','Y'],['callFox','T','B'],['changeFox','V','←'],['book','M','View'],
+   ['stand','X','Y'],['cycleRest','Z','↕'],['breathe','F','RB'],['more','H','R3'],
+   ['fromField','M','View'],['readField','H','Y'],['fastTravel','G','R3'],['trackKey','Enter','A'],
+   ['restart','R','X'],['menuGear','O','Menu']]){
+  const badge=$(id).querySelector?.('kbd');
+  if(badge){
+   badge.textContent=padActive?pad:tr(key);
+   if(padActive)badge.setAttribute('data-pad-key',pad);else badge.removeAttribute('data-pad-key');
+  }
+ }
+ $('rotateLabel').textContent=padActive?'RS · '+tr('Draaien'):tr('Sleep om te draaien');
+ controls();if(choosing)refreshMenu();
+ showPad();
+}
 function usePad(active){
  if(padActive===active)return;
- padActive=active;
- if($('menu').open)destinationKeys();
- for(const [id,key,pad] of [['sitKey','X','Y'],['callFox','T','B'],['changeFox','V','←'],['book','M','View'],
-   ['stand','X','Y'],['cycleRest','Z','↑'],['breathe','F','RB'],['more','H','R3']]){
-  const badge=$(id).querySelector?.('kbd');
-  if(badge)badge.textContent=active?pad:key;
- }
+ padActive=active;document.body.classList?.toggle('pad',active);
+ if(!active)padToggle=false;
+ if(caves.active)caves.command('');
+ updatePadLabels();
 }
-addEventListener('keydown',()=>usePad(false));addEventListener('pointerdown',()=>usePad(false));
+addEventListener('keydown',()=>usePad(false),true);
+addEventListener('pointerdown',()=>usePad(false),true);
+addEventListener('pointermove',e=>{if(padActive&&e.pointerType==='mouse'&&(e.movementX||e.movementY))usePad(false)});
+addEventListener('wheel',()=>usePad(false),{passive:true});
 const rest=createRest({patterns,$,tr,saved,command,discoveries});
 rest.weather=weather;
 const renderBreath=breathScreen(T,canvas,reduced);
@@ -1084,16 +1164,20 @@ const touch=touchInput({$,surface:canvas.domElement,tr,command,
  }});
 let entrance,framing,side=Math.random()<.5?1:-1;
 function halt(){
- keys.clear();vx=vz=padX=padY=0;padRun=running=false;
+ keys.clear();vx=vz=padX=padY=0;padToggle=padRun=running=false;
  touch.reset();rest.stopVoice();
 }
+let suspended=false;
 function suspend(){
- save();
+ suspended=true;save();
+ for(const state of padSlots.values())state.waitNeutral=true;
  halt();for(const a of Object.values(sounds))a.pause();
  if(rest.guided){rest.paused=true;rest.labels()}
 }
 addEventListener('blur',suspend);addEventListener('pagehide',suspend);
-addEventListener('visibilitychange',()=>{if(document.hidden)suspend()});
+function resume(){if(!document.hidden&&document.hasFocus?.()!==false)suspended=false}
+for(const event of ['focus','pageshow','pointerdown','keydown'])addEventListener(event,resume);
+addEventListener('visibilitychange',()=>document.hidden?suspend():resume());
 function nearEntrance(){return !caves.active&&distanceTo(cairns[5])<4.2}
 function descend(){
  halt();resetPaws();learn(cairns[5].key);
@@ -1136,40 +1220,153 @@ function frameRest(dt){
  cam.setViewOffset(innerWidth,innerHeight,!narrow&&rest.guided?innerWidth*.13*blend:0,
    innerHeight*(narrow&&rest.guided?-.055:.065)*blend,innerWidth,innerHeight);
 }
-function pollPad(dt,pad){
- padX=padY=0;padRun=false;
- if(!pad){padMask=0;usePad(false);return}
- const axis=i=>pad.axes[i]||0;
- const x=axis(0),y=axis(1);
- const button=i=>!!pad.buttons[i]?.pressed;
- const menu=$('menu').open||fieldBook.open||caves.paused,prefs=$('settings').open;
- let mask=0;
- for(let i=0;i<16;i++)if(button(i))mask|=1<<i;
- if(choosing||prefs||menu){
-  if(abs(y)>.62)mask|=1<<(y<0?12:13);
-  else if(abs(x)>.62)mask|=1<<(x<0?14:15);
+// Standard Gamepad indices. Each screen owns its face buttons, so a press
+// that opens a menu never acts on the newly opened screen in the same frame.
+const padActions={
+ start:['Enter','Escape',null,'KeyD','ArrowLeft','ArrowRight',null,null,'KeyI','KeyO'],
+ settings:['Enter','Escape',null,'KeyV',null,null,null,null,'KeyI','Escape'],
+ about:['Escape','Escape',null,null,null,null,null,null,'Escape','Escape'],
+ field:['ArrowRight','Escape',null,'Escape','ArrowLeft','ArrowRight',null,null,'KeyM','KeyO'],
+ menu:['Enter','Escape','KeyR','KeyH',null,null,null,null,'KeyM','KeyO',null,'KeyG'],
+ caveMap:['Enter','Escape','KeyR',null,null,null,null,null,'KeyM',null,null,'KeyG'],
+ demo:[null,'Escape',null,null,null,null,null,null,'KeyM','KeyO'],
+ photo:['Enter','Escape',null,null,null,null,null,null,'Escape','KeyO',null,'KeyP'],
+ info:['Enter','Escape',null,null,null,null,null,null,null,null,null,'KeyH'],
+ rest:[null,'Escape',null,'KeyX',null,'KeyF',null,null,null,'KeyO'],
+ breath:['Space','Escape',null,'KeyX','KeyE','KeyF',null,null,null,'KeyO','KeyC','KeyH'],
+ play:['Space','KeyT','KeyE','KeyX',null,'KeyF',null,null,'KeyM','KeyO',null,'KeyP']
+};
+const padArrows=['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'];
+function actionFor(screen,i){
+ if(i>=12){
+  if(screen==='rest'||screen==='breath')return i<14?'KeyZ':null;
+  if(screen==='play'||screen==='cave')return i===14?'KeyV':i===15?'KeyH':null;
+  return padArrows[i-12];
  }
- const pressed=mask&~padMask;padMask=mask;
- if(pressed||hypot(x,y)>.18||abs(axis(2))>.18||abs(axis(3))>.18)usePad(true);
+ if(screen==='menu'&&(i===4||i===5)){
+  const n=destinations.length;
+  return 'Digit'+(1+(locationId()+n+(i===4?-1:1))%n);
+ }
+ return (padActions[screen]??padActions.play)[i];
+}
+function releasePad(){
+ padX=padY=0;padRun=padToggle=false;
+}
+function choosePad(slot){
+ if(currentPad===slot)return;
+ currentPad=slot;releasePad();usePad(false);
+}
+function padAxis(pad,i){
+ const n=pad.axes?.[i];return Number.isFinite(n)?clamp(n,-1,1):0;
+}
+// Track previous button states separately for each browser slot, including
+// controllers other than the active one. A quiet pad never steals control.
+function samplePad(pad,index,screen){
+ const id=pad.id||'standard',slot=pad.index??index;
+ let state=padSlots.get(slot);
+ if(!state||state.id!==id){
+  state={id,slot,mask:0,moving:false,stickKey:0};
+  padSlots.set(slot,state);
+ }
+ const x=padAxis(pad,0),y=padAxis(pad,1),rx=padAxis(pad,2),ry=padAxis(pad,3);
+ let mask=0;
+ for(let i=0;i<16;i++){
+  const b=pad.buttons?.[i];
+  if(b?.pressed||b?.value>.56)mask|=1<<i;
+ }
+ const menu=screen==='start'||screen==='field'||screen==='settings'||screen==='menu'||screen==='caveMap';
+ if(!menu||max(abs(x),abs(y))<.4)state.stickKey=0;
+ else if(max(abs(x),abs(y))>.62)state.stickKey=1<<(abs(y)>=abs(x)?y<0?12:13:x<0?14:15);
+ mask|=state.stickKey;
+ const moving=hypot(x,y)>.18||hypot(rx,ry)>.18;
+ // Ignore buttons and sticks held while the user was outside the tab.
+ if(state.waitNeutral){
+  state.waitNeutral=!!mask||moving;
+  state.x=state.y=state.rx=state.ry=state.pressed=state.intent=state.mask=state.stickKey=0;
+  state.moving=false;state.frame=padFrame;
+  return state;
+ }
+ state.pressed=mask&~state.mask;
+ state.intent=state.pressed?3:moving&&!state.moving?2:0;
+ state.mask=mask;state.moving=moving;state.frame=padFrame;
+ state.x=x;state.y=y;state.rx=rx;state.ry=ry;
+ return state;
+}
+function applyPad(dt,state,screen){
+ choosePad(state);
+ padX=padY=0;padRun=false;
+ if(!state){showPad();return}
+ if(state.intent){
+  usePad(true);
+  if(!unlocked&&typeof Audio!=='undefined')unlock();
+ }
+ const {mask,pressed,rx,ry}=state;
  if(pressed){
-  const actions=rest.active&&!modal()?['Space','Escape',null,'KeyX','KeyE','KeyF',null,null,'KeyM','KeyO','KeyC','KeyH','KeyZ','KeyZ',null,null]:
-   [choosing||prefs||menu||photo?'Enter':'Space',menu||choosing||prefs||photo||about.open?'Escape':'KeyT',menu?'KeyR':'KeyE',
-    choosing?'KeyD':menu?'KeyH':'KeyX',menu?'Digit'+(1+(locationId()+destinations.length-1)%destinations.length):'ShiftLeft',
-    menu?'Digit'+(1+(locationId()+1)%destinations.length):'KeyF',null,'ShiftLeft',
-    prefs||choosing?'KeyI':'KeyM','KeyO','ShiftLeft',menu?'KeyG':'KeyP','ArrowUp','ArrowDown',menu||choosing?'ArrowLeft':'KeyV','ArrowRight'];
-  for(let i=0;i<actions.length;i++)if((pressed&(1<<i))&&actions[i]){
-   command(actions[i]);break;
+  for(let i=0;i<16;i++)if(pressed&(1<<i)){
+   const key=actionFor(screen,i);
+   if(key){
+    command(key);
+    if($('settings').open)$('preferences').querySelector?.('.chosen')?.scrollIntoView?.({block:'nearest'});
+    break;
+   }
   }
  }
- if(modal()||caves.paused||auto||rest.info)return;
- const look=i=>abs(axis(i))>.18?axis(i):0;
- if(choosing){spin+=look(2)*dt*2.6;return}
- [padX,padY]=stick(x,y,.18);
- padRun=button(4)||button(7);
- yaw-=look(2)*dt*(1.25+saved.sensitivity*.26);
- pitch=clamp(pitch+look(3)*dt*(.95+saved.sensitivity*.19),-.21,1.15);
- if(!rest.active&&(button(12)||button(13)))distance=clamp(distance+(button(12)?-1:1)*dt*4,photo?1.7:2.6,10);
+ showPad();
+ if(screen!==padScene())return;
+ if(screen==='about'||screen==='info'||screen==='field'){
+  const scroll=abs(ry)>.18?ry:screen==='field'?0:abs(state.y)>.18?state.y:0;
+  if(scroll)$(screen==='info'?'explain':screen).scrollTop+=scroll*dt*510;
+  return;
+ }
+ if(screen==='start'){if(abs(rx)>.18)spin+=rx*dt*2.6;return}
+ if(modal()||caves.paused||auto)return;
+ if(screen==='play'||screen==='cave'||rest.active){
+  [padX,padY]=stick(state.x,state.y,.18);
+  if(padX||padY)touch.stopCruise();
+ }
+ if(screen==='play'||screen==='cave'){
+  const run=(1<<4)|(1<<7);
+  if(saved.toggleRun&&pressed&run)padToggle=!padToggle;
+  padRun=saved.toggleRun?padToggle:!!(mask&run);
+ }
+ if(abs(rx)>.18||abs(ry)>.18){
+  const turn=stick(rx,ry,.18);
+  yaw-=turn[0]*dt*(1.25+saved.sensitivity*.26);
+  pitch=clamp(pitch+turn[1]*dt*(.95+saved.sensitivity*.19),-.21,1.15);
+  if(rest.active)framing.manual=true;
+ }
+ if(!rest.active&&mask&0x3000)distance=clamp(distance+((mask>>12&1)-(mask>>13&1))*dt*4,photo?1.7:2.6,10);
 }
+function recognised(pad){
+ return !!pad&&pad.connected!==false&&pad.mapping==='standard'&&pad.buttons?.length>=12;
+}
+function pollPads(dt,pads,direct=false){
+ if(suspended||document.hidden||document.hasFocus?.()===false){releasePad();return}
+ if(!pads.length&&!padSlots.size)return;
+ padFrame++;
+ const screen=padScene();
+ let best=null,priority=-1;
+ for(let i=0;i<pads.length;i++){
+  const pad=pads[i];if(!pad||!direct&&!recognised(pad))continue;
+  const state=samplePad(pad,i,screen);
+  const score=state.intent*2+Number(state===currentPad);
+  if(score>priority){priority=score;best=state}
+ }
+ for(const [slot,state] of padSlots)if(state.frame!==padFrame)padSlots.delete(slot);
+ applyPad(dt,best,screen);
+}
+// Preserve the direct single-pad path used by the headless checks.
+function pollPad(dt,pad){pollPads(dt,pad?[pad]:[],true)}
+addEventListener('gamepadconnected',e=>{
+ if(suspended||!recognised(e.gamepad)||document.hidden||document.hasFocus?.()===false)return;
+ const screen=padScene(),state=samplePad(e.gamepad,0,screen);
+ if(!currentPad||state.intent)applyPad(0,state,screen);
+});
+addEventListener('gamepaddisconnected',e=>{
+ const slot=e.gamepad.index;
+ padSlots.delete(slot);
+ if(currentPad?.slot===slot){choosePad(null);showPad()}
+});
 function poseFox(dt,speed,ground,flat=false){
  actor.position.set(x,(flat?ground:max(-.44,ground))+lift,z);actor.rotation.y=face;
  step+=motion.stride(dt,speed);
@@ -1198,7 +1395,7 @@ function walk(dt){
  if(rest.info){h=v=0}
  if(h||v){touch.stopCruise();stand()}else if(touch.forward)v=-1;
  if(rest.active)frameRest(dt);
- const run=touch.run||(saved.toggleRun?running:padRun||held('ShiftLeft','ShiftRight'));
+ const run=touch.run||padRun||(saved.toggleRun?running:held('ShiftLeft','ShiftRight'));
  if(caves.active){
   const speed=caves.walk(dt,{h,v,yaw,run,lift:0});
   x=actor.position.x;z=actor.position.z;face=actor.rotation.y;lift=vy=0;
@@ -1252,11 +1449,12 @@ function walk(dt){
  wildlife.step(dt,x,z,weather,rest,age);
  if(unlocked){const shore=clamp(1-ground*.51,0,1);audio('brook',.124*shore);audio('river'+saved.id,.19*shore);audio('den'+saved.id,.22*clamp(1-dist(4)/8,0,1));audio('music'+saved.id,.33-shore*.08-sleep*.13);audio('breeze',saved.id===2?.014:.055)}
 }
+function setLabel(el,value){if(el.textContent!==value)el.textContent=value}
 function draw(){
  if(choosing){portrait(0);return}
  $('use').hidden=caves.active?!caves.canInteract:!nearEntrance()&&closest<0&&nearCrop<0;
  if(caves.active){caves.draw(yaw,pitch,distance,rest.active);renderBreath(rest);return}
- clouds.visible=saved.id!==2;followSun(x,z);
+ clouds.visible=saved.id!==2;
  const focus=actor.position.clone();focus.y+=(photo?.82:rest.active?.88:1.55)*(.3+.7*actor.scale.x);
  let zoom=distance*(.43+.57*actor.scale.x)*(!rest.active&&touch.enabled&&cam.aspect<.8?1.32:1);
  // On emergence the return gate is behind the fox. Keep the camera in front
@@ -1269,6 +1467,7 @@ function draw(){
  cam.position.copy(focus).addScaledVector(vec(sin(yaw)*cos(pitch),sin(pitch),cos(yaw)*cos(pitch)),zoom);
  cam.position.y=max(cam.position.y,max(.1,floor(cam.position.x,cam.position.z))+.27);
  cam.lookAt(focus);sky.position.copy(cam.position);
+ followSun(x,z);
  let points=clouds.geometry.attributes.position;
  const drift=saved.id===3?-.63:saved.id===2?-.97:.21;
  for(let i=0;i<points.count;i++){
@@ -1282,13 +1481,13 @@ function draw(){
   points=scent.geometry.attributes.position;
   for(let i=0;i<points.count;i++){
    const f=(i/points.count+age*.24)%1,u=x+(dest.x-x)*f+.35*sin(f*18-age*1.6)+.19*sin(i*2.39),v=z+(dest.z-z)*f+.19*cos(i*2.39);
-   points.setXYZ(i,u,max(0,floor(u,v))+.53+.13*cos(f*16+age),v)
+   points.setXYZ(i,u,max(0,world.surface.height(u,v))+.53+.13*cos(f*16+age),v)
   }
   points.needsUpdate=true
  }
  canvas.render(scene,cam);renderBreath(rest);
  if(auto){canvas.domElement.style.opacity=String(clamp(auto.stop===5?auto.wait/.8:auto.time/.84,0,1));$('demoStory').hidden=until<=0;$('demoStory').textContent=story()||'';return}
- $('count').textContent='◆  '+score(saved.id)+' / 5';
+ setLabel($('count'),'◆  '+score(saved.id)+' / 5');
  // Show the destination on approach, without directing the player back into
  // the cave they just left when it is behind the camera.
  const nearby=gates.find(g=>distanceTo(g)<10&&(distanceTo(g)<4||abs(direction(g.x,g.z))<PI*.58));
@@ -1301,24 +1500,26 @@ function draw(){
    arrow.textContent='↑';bearing.replaceChildren(arrow,text);bearing.className='tracking';
   }
   bearing.firstChild.style.transform='rotate('+direction(p.x,p.z)+'rad)';
-  bearing.lastChild.textContent=labelOf(focusId)+' · '+meters(focusId);
+  setLabel(bearing.lastChild,labelOf(focusId)+' · '+meters(focusId));
  }else{
-  $('bearing').className='';
-  $('bearing').textContent='·  ──  '+compass()[(round(-yaw*4/PI)%8+8)%8]+'  ──  ·';
+  if($('bearing').className)$('bearing').className='';
+  setLabel($('bearing'),'·  ──  '+compass()[(round(-yaw*4/PI)%8+8)%8]+'  ──  ·');
  }
- const interactKey=touch.enabled?'':'E   ';
+ const interactKey=padActive?'X   ':touch.enabled?'':'E   ';
  const animal=wildlife.hint;
  const prompt=until>0?story():act>0?'':nearEntrance()?interactKey+tr('Daal af'):closest>=0?interactKey+tr(area.points[closest][3]):nearCrop>=0?interactKey+tr(orchard[nearCrop].name):
-  animal?(touch.enabled?'':padActive?'B   ':'T   ')+tr(animal):nearby?tr('Loop de grot in om verder te reizen.'):'';
- $('prompt').hidden=!prompt;$('prompt').textContent=prompt;
+  animal?(padActive?'B   ':touch.enabled?'':'T   ')+tr(animal):nearby?tr('Loop de grot in om verder te reizen.'):'';
+ if($('prompt').hidden!==!prompt)$('prompt').hidden=!prompt;
+ setLabel($('prompt'),prompt);
  let i=focusId>=0?focusId:area.points.findIndex((a,i)=>!done(i)&&dist(i)<12);
- $('spark').hidden=true;
+ let sparkle=false;
  if(i>=0&&closest!==i){
   const p=point(i),pos=vec(p.x,floor(p.x,p.z),p.z);pos.y+=tabOf(i)===2?3.9:i===4?2.45:p.kind===2?3.5:1.55;pos.project(cam);
   if(abs(pos.x)<1&&abs(pos.y)<.69&&abs(pos.z)<1){
-    $('spark').hidden=false;$('spark').style.left=((1+pos.x)*50)+'%';$('spark').style.top=((1-pos.y)*50)+'%'
+    sparkle=true;$('spark').style.left=((1+pos.x)*50)+'%';$('spark').style.top=((1-pos.y)*50)+'%'
   }
  }
+ if($('spark').hidden===sparkle)$('spark').hidden=!sparkle;
 }
 const resumeCity=saved.id===1&&saved.city===true;
 const position=saved.cityPosition;
@@ -1333,15 +1534,18 @@ if(resumeCity&&Array.isArray(position)){
 refreshLanguage();controls();den(false);$('boot').hidden=true;
 let last=clock();
 function animate(){
- let now=clock(),dt=min(.05,now-last);last=now;
+ const now=clock(),interval=now-last,dt=min(.05,interval);last=now;
  const pads=globalThis.navigator?.getGamepads;
  if(pads&&document.hasFocus?.()){
-  try{pollPad(dt,Array.from(pads.call(navigator)).find(p=>p?.mapping==='standard'))}
-  catch(e){if(e.name!=='SecurityError')throw e;pollPad(dt,null)}
- }else pollPad(dt,null);
- if(!document.hidden&&!modal()){if(!caves.paused)walk(dt);if(!choosing)draw()}
+  try{pollPads(dt,pads.call(navigator))}
+  catch(e){if(e.name!=='SecurityError')throw e;pollPads(dt,[])}
+ }else pollPads(dt,[]);
+ if(!suspended&&!document.hidden&&!modal()&&!caves.paused){
+  if(saved.quality===2&&!photo&&quality.step(interval))resize();
+  walk(dt);if(!choosing)draw();
+ }else quality.reset();
  requestAnimationFrame(animate)
 }
 animate();
-return {command,travel,walk,draw,keys,pollPad,inspect:()=>({x,z,world,scene,goal,closest,pin,selectedPin,nearCrop,orchard,fruitClock,score:score(saved.id),lift,choosing,preview,auto,saved,actor,yaw,rest,caves,touch,wildlife})};
+return {command,travel,walk,draw,keys,pollPad,pollPads,inspect:()=>({x,z,world,scene,goal,closest,pin,selectedPin,nearCrop,orchard,fruitClock,score:score(saved.id),lift,choosing,preview,auto,saved,actor,yaw,rest,caves,touch,wildlife})};
 }

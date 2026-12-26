@@ -38,6 +38,7 @@ jobs:
         run: |
           node tools/geometry.mjs
           node tools/check-paths.mjs
+          node tools/renderer-test.mjs
           node tools/mac/deployment-test.mjs
           node tools/score.mjs
           git diff --exit-code
@@ -47,7 +48,7 @@ jobs:
     if: github.event_name != 'pull_request' && (startsWith(github.ref, 'refs/heads/codex/draft/') || startsWith(github.ref, 'refs/heads/codex/release/'))
     permissions:
       contents: write
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 40
     steps:
       - name: Clone using the server object format
