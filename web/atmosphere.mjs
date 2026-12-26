@@ -1,6 +1,69 @@
+// The same six positions as the Godot lights. Bake distance once for
+// nearby static surfaces so six point lights never run per fragment.
+export function lampPools(T,mesh,anchors,dusk){
+ const geo=mesh.geometry,p=geo.attributes.position;
+ if(!geo.boundingBox)geo.computeBoundingBox();
+ const box=geo.boundingBox,near=anchors.filter(([x,,z])=>
+  x>box.min.x-7&&x<box.max.x+7&&z>box.min.z-7&&z<box.max.z+7);
+ if(!near.length)return;
+ const values=new Uint8Array(p.count);
+ let lit=false;
+ for(let i=0;i<p.count;i++){
+  const u=p.getX(i),v=p.getY(i),w=p.getZ(i);
+  let energy=0;
+  for(const [x,y,z] of near){
+   const q=1-((u-x)**2+(w-z)**2+.68*(v-y)**2)/45;
+   if(q>0)energy+=q*q*q;
+  }
+  // Keep the tram's painted side panels darker than its windows.
+  if(energy>.003){values[i]=Math.round((mesh.name.startsWith('park-')?64:204)*Math.min(1,energy));lit=true}
+ }
+ if(!lit)return;
+ geo.setAttribute('lantern',new T.BufferAttribute(values,1,true));
+ mesh.material.onBeforeCompile=shader=>{
+  shader.uniforms.dusk=dusk;
+  shader.vertexShader='attribute float lantern; varying float pool;\n'+shader.vertexShader.replace(
+   '#include <begin_vertex>','#include <begin_vertex>\n pool=lantern;');
+  shader.fragmentShader='uniform float dusk; varying float pool;\n'+shader.fragmentShader.replace(
+   '#include <opaque_fragment>','outgoingLight+=vec3(.39,.152,.036)*pool*(.16+.84*dusk);\n#include <opaque_fragment>');
+ };
+}
+
+// The city keeps one directional light and one emissive window mesh,
+// regardless of how many rooms are lit. Update the palette at 10 Hz.
+function cityEvening(T,scene,key,sky,weather){
+ const u=sky.material.uniforms,water=scene.getObjectByName('pool')?.material.uniforms;
+ const fill=scene.children.find(o=>o.isHemisphereLight);
+ const fades=[];
+ function fade(color,night){if(color)fades.push([color,color.clone(),new T.Color(night)])}
+ fade(u.zenith.value,0x101944);fade(u.horizon.value,0xb45661);
+ fade(scene.fog.color,0x463c68);fade(key.color,0x9ebef8);
+ fade(u.tint.value,0x789ad5);fade(water?.tint.value,0x9fb7d7);
+ fade(fill?.color,0x99b7f5);fade(fill?.groundColor,0x7074b6);
+ const daySun=u.sun.value.clone(),moon=new T.Vector3(daySun.x,.43,daySun.z).normalize();
+ let previous=-1,windows;
+ return (dt,time,forecast)=>{
+  const altitude=Math.cos(2*Math.PI*time/326+1.31);
+  const k=Math.max(0,Math.min(1,(.37-altitude)/.84));
+  const target=forecast===4?1:forecast===3?0:k*k*(3-2*k);
+  weather.dusk=previous<0?target:weather.dusk+(target-weather.dusk)*(1-Math.exp(-.84*dt));
+  if(time-previous<.1&&time>=previous)return;
+  previous=time;
+  const dusk=weather.dusk;
+  for(let i=0;i<fades.length;i++){
+   const [color,start,end]=fades[i];color.lerpColors(start,end,dusk);
+  }
+  u.sun.value.lerpVectors(daySun,moon,dusk).normalize();
+  if(u.dusk)u.dusk.value=dusk;
+  if(fill)fill.intensity=1.65-.49*dusk;
+  windows??=scene.getObjectByName('city-lights')?.material;
+  if(windows)windows.color.setScalar(.91+.72*dusk);
+ };
+}
+
 // A single point cloud in camera space. The flakes keep their world
 // position through an orbit and wrap in a box around the player.
-export function precipitation(T,scene,light,weather,mobile){
+export function precipitation(T,scene,light,weather,mobile,citySky=null){
  const count=mobile?920:2050;
  const vertices=new Float32Array(count*3);
  for(let i=0;i<count;i++){
@@ -53,7 +116,10 @@ export function precipitation(T,scene,light,weather,mobile){
  }));
  points.frustumCulled=false;points.visible=false;scene.add(points);
  const base=light.intensity;
+ weather.dusk=0;
+ const evening=citySky?cityEvening(T,scene,light,citySky,weather):null;
  return (dt,time,id,forecast,ground,cover)=>{
+  if(evening)evening(dt,time,forecast);
   const icy=id===2;
   const auto=.5+.5*Math.sin(.033*time-1.6+id*.74);
   const target=forecast===0?(icy?.38+.59*auto:Math.max(0,auto*1.7-.81)):forecast===1?.36:forecast===2?.99:0;
@@ -63,7 +129,7 @@ export function precipitation(T,scene,light,weather,mobile){
   weather.rain=icy?0:weather.amount*cover;
   weather.snow=icy?weather.amount*cover:0;
   weather.swim=Math.min(1,Math.max(0,(-ground-.17)/.38));
-  light.intensity=ease(light.intensity,base*(1-.59*weather.amount),.9);
+  light.intensity=ease(light.intensity,base*(1-.59*weather.amount)*(1-.5*weather.dusk),.9);
   points.visible=weather.amount>.018;
   if(!points.visible)return;
   u.density.value=Math.min(1,weather.amount*2.7)*cover;

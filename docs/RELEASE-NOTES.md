@@ -1,4 +1,14 @@
-# Ember 0.4 bèta · 20261226-1234
+# Ember 0.4 bèta · 20261226-1339
+
+## Een avond in de Stadsrand
+
+Open **M → 6**. Luister bij het viaduct, volg lijn 8 en neem op heuvel 4 even plaats naast het bankje. Tussen de flatgebouwen zie je nu het reuzenrad. De lantaarns en de ramen van de oude tram geven het bos een warme gloed. Draai je om bij de tram en hoor hoe het geluid meebeweegt. In de browser kies je op deze kaart ook **Sterrennacht** bij het weer.
+
+## Soepeler door het bos in de browser
+
+Op **Automatisch** reageert de webversie nu ook als het spel meerdere beelden na elkaar sterk vertraagt. Het terrein in de verte vraagt minder tekenwerk. Druk tijdens je wandeling op **I** voor je snelheid, resolutie en grafische kaart. Bij softwareweergave verlaagt het spel zo nodig de scherpte van de wereld. De bediening en tekst blijven op schermresolutie.
+
+Een reis naar een ander gebied kan nog even pauzeren. [Bekijk de metingen en meld haperingen bij #34](https://github.com/KodeFoxx-Projects/Ember/issues/34).
 
 ## Bramen plukken met je duim
 

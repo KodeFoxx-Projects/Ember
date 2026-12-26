@@ -7,6 +7,7 @@ import {fileURLToPath} from 'node:url';
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
+import {cityClips} from '../web/sound.mjs';
 process.chdir(fileURLToPath(new URL('../',import.meta.url)));
 const win=process.platform==='win32';
 const run=(exe,...args)=>execFileSync(exe,args,{stdio:'inherit'});
@@ -20,8 +21,8 @@ if(quick){
  assert(win&&!compileOnly,'Use --quick on Windows after a full local build.');
  // Reuse only an up-to-date desktop and browser asset set for C# and shader edits.
  const newest=(...sources)=>Math.max(...['versions.json','tools/desktop-tools.mjs',...sources].map(f=>fs.statSync(f).mtimeMs));
- const geometry=newest('tools/geometry.mjs','tools/valley.mjs'), audio=newest('tools/score.mjs');
- const generated=['foxes.bin'];
+ const geometry=newest('tools/geometry.mjs','tools/valley.mjs'), audio=newest('tools/score.mjs','tools/city-audio.mjs');
+ const generated=['foxes.bin',...cityClips.map(id=>id+'.wav')];
  const cityFile='game/Data/land-city.bin';
  assert(fs.existsSync(cityFile)&&fs.statSync(cityFile).mtimeMs>=Math.max(geometry,fs.statSync('tools/city.mjs').mtimeMs),
   'Missing or stale city. Run node tools/geometry.mjs.');

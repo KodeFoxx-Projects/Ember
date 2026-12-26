@@ -133,6 +133,7 @@ public partial class Valley
         float Gain(int level)=>muted||level==0?-80:20*Log10(level/8f);
         MixGuide(dt);
         float song=Gain(musicLevel)-4*guideDuck,ambient=Gain(ambientLevel)-2*guideDuck;
+        MixStreets(dt,ambient);
         float altitude=currentFront.Orbit.X;
         float afterglow=1-Ease(.02f,.55f,Abs(altitude));
         // Orbit.X = cos(t), so positive Y is the descending sun.

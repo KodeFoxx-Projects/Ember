@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import {desktopTool} from './desktop-tools.mjs';
+import {cityAudio} from './city-audio.mjs';
 const ffmpeg=process.argv.includes('--ogg')?desktopTool('ffmpeg'):null;
 const worldBeats=[.86,.755,1.055,.928,1.12];
 const sr=24000,tau=Math.PI*2,{sin,cos,exp,pow,round,floor,abs,min,max}=Math;
@@ -39,7 +40,7 @@ function save(name,level=.78,space=true,compact=false){
    for(let i=0;i<N;i++){L[i]+=R[(i+N-x)%N]*g;R[i]+=L[(i+N-y)%N]*g}
   }
  }
- // Only the band-limited harp needs the compact mono format. Retain the exact bar length.
+ // The harp and spatial city effects use compact mono. Retain the exact duration.
  const frames=compact?N/2:N,rate=compact?sr/2:sr,channels=compact?1:2,stride=channels*2;
  for(let i=0;i<frames;i++){
   if(compact)L[i]=(L[2*i]+R[2*i]+L[2*i+1]+R[2*i+1])*.25;
@@ -121,6 +122,10 @@ for(let ch of [L,R]){
 }
 for(let i=0;i<142;i++)note(i*.081,76+noise()*13,.15,.014,noise(),2);
 save('brook',.53,false);
+cityAudio(sr,(name,samples,level)=>{
+ begin(samples.length/sr);L.set(samples);R.set(samples);
+ save(name,level,false,true);
+});
 for(let i=0;i<6;i++){
  begin(3.8);
  for(let j=0;j<(i?3:2);j++)note(j*.153,[74,81,86][j]+[0,0,-2,3,5,-5][i],2.2,.25,0,2);

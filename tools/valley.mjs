@@ -1496,8 +1496,8 @@ function caves(k,l,passages,obstacles,urban){
 // A second forest at the city's edge, linked to the Koperwoud survey.
 // The original island indices and 25 journal bits stay stable across releases.
 export const cityLand={...lands[1],
- points:[[...lands[1].points[0].slice(0,2),...lands[0].points[0].slice(2)],...lands[1].points.slice(1)],name:'Stadsrand',time:'Schemering',sky:['253860','ef9077','ffd4a2'],
- sun:[.49,.16,-1],fog:'937e97',meadow:[0x344c47,0x52855c,0xaab565],path:0xbe9b82,
+ points:[[...lands[1].points[0].slice(0,2),...lands[0].points[0].slice(2)],...lands[1].points.slice(1)],name:'Stadsrand',time:'Schemering',sky:['192f68','ee8164','ffcb9c'],
+ sun:[.49,.16,-1],fog:'836c8f',meadow:[0x344c47,0x52855c,0xaab565],path:0xbe9b82,
  bloom:[0xc3b7ff,0xfbcc51,0xfffcf4,0xe68879],leaf:[0x336760,0x799348,0xa9bd65],
  fir:[0x122839,0x213c41,0x3e6154],stone:0x7d7380,water:0x42567a};
 // One plan per region. Desktop reads this from the same generated map
@@ -1534,12 +1534,12 @@ export function generate(k,urban=false){
  const sites=orchard(k,points,obstacles,urban);
  const passages=entrances(k,urban);caves(k,l,passages,obstacles,urban);
  const markers=[],secrets=cairns(k,l,obstacles,urban,markers);
- if(urban)city({tri,end,ball,height:(x,z)=>height(x,z,k,urban),obstacles,groups,secrets,sites,points,markers});
+ const lanterns=urban?city({tri,end,ball,height:(x,z)=>height(x,z,k,urban),obstacles,groups,secrets,sites,points,markers}):undefined;
  const residents=encounters(k,urban,secrets,obstacles,points);
  let route;
  const crops=sites.map(([,,type],i)=>cropKind(k,type,i,urban));
  const cropLabels=crops.map((kind,i)=>i?harvestLabels[kind]:l.points[0][3]);
- const world={land:l,crops,cropLabels,passages,obstacles,points,sites,secrets,residents,pool:pools[k],relief:urban?urbanRelief:relief[k],waterTiles,groups,
+ const world={land:l,crops,cropLabels,passages,obstacles,points,sites,secrets,residents,lanterns,pool:pools[k],relief:urban?urbanRelief:relief[k],waterTiles,groups,
   get route(){return route??=tour(k,obstacles,points,urban)}
  };
  // Keep the visual cache out of the shared desktop .bin header.

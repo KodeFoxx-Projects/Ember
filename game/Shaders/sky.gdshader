@@ -7,6 +7,7 @@ uniform vec3 moon;
 uniform vec4 weather;
 uniform float humidity;
 uniform bool night;
+uniform bool city;
 
 float hash(vec2 p) {
  vec3 q = fract(vec3(p.xyx)*.1031);
@@ -24,6 +25,11 @@ void sky(){
  vec3 day_zenith=night?vec3(.095,.33,.62):zenith;
  vec3 upper=mix(day_zenith,night?zenith*.55:vec3(.004,.012,.066),dusk);
  vec3 lower=mix(day_horizon,night?horizon*.55:vec3(.098,.149,.298),dusk);
+ if(city){
+  // Reflected street light stays low above the northern skyline.
+  float skyline=max(0.,-d.z);
+  lower=mix(lower,vec3(.44,.108,.13),skyline*skyline*dusk*.72);
+ }
  lower=mix(lower,vec3(1.,.26,.15),3.3*dusk*(1.-dusk)*max(.0,dot(d,sun)));
  vec3 col=mix(lower,upper,smoothstep(.02,.69,pow(h,.68)));
  if(!AT_CUBEMAP_PASS){

@@ -68,6 +68,8 @@ jobs:
           esac
           bash tools/build.sh --locked
           node tools/renderer-test.mjs
+          node tools/terrain-lod-test.mjs
+          node tools/city-audio-test.mjs
           node tools/caves-test.mjs
           node tools/motion-test.mjs
           node tools/residents-test.mjs

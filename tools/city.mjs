@@ -5,7 +5,7 @@ export function city({tri,end,ball,height,obstacles,groups,secrets,sites,points,
  let seed=19370918;
  const random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
  const pick=a=>a[floor(random()*a.length)];
- const lights=[],clear=[],added=[],brass=0xc28b47,iron=0x304554,ink=0x1d303e;
+ const lights=[],lanterns=[],clear=[],added=[],brass=0xc28b47,iron=0x304554,ink=0x1d303e;
  let ox=0,oy=0,oz=0,c=1,s=0;
  function frame(x,y,z,angle=0){ox=x;oy=y;oz=z;c=cos(angle);s=sin(angle)}
  const p=(x,y,z)=>[ox+c*x+s*z,oy+y,oz+c*z-s*x];
@@ -163,6 +163,33 @@ export function city({tri,end,ball,height,obstacles,groups,secrets,sites,points,
  rod([0,43,0],[0,54,0],7.65,7.65,0x985e45,16);
  for(const h of [43,48,53])rod([0,h,0],[0,h+.5,0],7.84,7.84,ink,16);
  rod([0,54,0],[0,58,0],8.1,0,0x47566c,16);
+
+ // The old fair on the opposite bank, framed between the clock and the
+ // observation spire. The lit rim and gondolas share the window pass.
+ // At this distance flat ribbons are steadier than thin round tubes.
+ frame(-4,43,-155);
+ function ribbon(a,b,w,z,color,lit=false){
+  const u=b[0]-a[0],v=b[1]-a[1],t=w*.5/hypot(u,v);
+  const pt=(q,s)=>p(q[0]+s*t*v,q[1]-s*t*u,z);
+  quad(pt(a,-1),pt(a,1),pt(b,1),pt(b,-1),color,dir(0,0,1),lit);
+ }
+ for(const side of [-1,1]){
+  rod([side*10,-39,-1],[0,1,-1],1.28,.6,ink,5);
+  ribbon([side*8.6,-34],[0,0],.22,.15,0x70c7ce,true);
+ }
+ const rim=(i,r)=>[r*cos(i*PI/24),r*sin(i*PI/24)];
+ for(let i=0;i<48;i++){
+  ribbon(rim(i,13.8),rim(i+1,13.8),.9,0,ink);
+  ribbon(rim(i,14.01),rim(i+1,14.01),.31,.1,i%3?0xffab5d:0xffe6bc,true);
+  ribbon(rim(i,13.19),rim(i+1,13.19),.17,.1,0x78eee3,true);
+  if(i%3)continue;
+  const [u,v]=rim(i,13.8);
+  ribbon([0,0],[u,v],.215,0,iron);
+  ribbon(rim(i,2.1),rim(i,12.74),.101,.2,i%6?0xff8862:0x9fe0dd,true);
+  box(u,v-.76,.81,1.66,1.66,1.05,i%6?0x902f31:0x215057);
+  face(u,v-.6,1.37,1.35,.67,0xffd692,1,true);
+ }
+ box(0,0,.4,1.9,1.9,.45,0xffcf75,true);
  end('skyline','citysky');
 
  // Three walk-through arches. The piers follow the rising bank, while the
@@ -188,6 +215,12 @@ export function city({tri,end,ball,height,obstacles,groups,secrets,sites,points,
   }
  }
  for(const x of [-6.4,0,6.4]){
+  // Suspended lamps in the vaults, clear of the walking path.
+  rod([x,spring+arch+.04,0],[x,4.52,0],.035,.035,ink,4);
+  rod([x,4.53,0],[x,4.32,0],.099,.39,brass,6);
+  box(x,4.16,0,.32,.34,.32,0xffb956,true);
+  box(x,3.98,0,.34,.05,.34,iron);
+  lanterns.push(p(x,3.82,0));
   for(let i=0;i<26;i++){
    const a=PI*i/26,b=PI*(i+1)/26;
    const arc=(t,r,z)=>p(x+r*cos(t),spring+r*sin(t),z);
@@ -294,7 +327,16 @@ export function city({tri,end,ball,height,obstacles,groups,secrets,sites,points,
   for(let i=-2;i<=2;i++){
    const x=i*.908;
    face(x,3.067,glassZ,.81,.876,wood,side);
-   face(x,3.067,glassZ+side*.009,.727,.789,i===1?0xffba70:glass,side,i===1);
+   const on=i===1||i===0;
+   face(x,3.067,glassZ+side*.009,.727,.789,on?(i===1?0xffba70:0xff934d):glass,side,on);
+   if(on){
+    // Inside the last lit compartment, the silhouettes of empty seats
+    // and a hanging strap are just visible against the amber windows.
+    const pane=glassZ+side*.026;
+    for(const a of [-1,1])face(x+a*.246,2.763,pane,.173,.178,wood,side);
+    face(x,3.208,pane,.024,.185,ink,side);
+    face(x,3.108,pane,.133,.031,ink,side);
+   }
    face(x,3.322,glassZ+side*.019,.744,.042,wood,side);
    face(x,2.033,side*1.081,.83,.681,0x2d7565,side);
    face(x,2.033,side*1.088,.766,.629,green,side);
@@ -318,6 +360,8 @@ export function city({tri,end,ball,height,obstacles,groups,secrets,sites,points,
   for(let j=0;j<3;j++)wall(side*3.679,3.048,(j-1)*.623,.552,.752,glass,side);
   rod([side*3.688,2.107,0],[side*3.831,2.107,0],.245,.23,brass,12);
   rod([side*3.829,2.107,0],[side*3.85,2.107,0],.189,.169,0xffd48d,12);
+  wall(side*3.858,2.107,0,.197,.197,0xffd895,side,true);
+  lanterns.push(p(.42,2.98,side*1.52));
   for(const k of [-1,1])dot(side*3.733,1.88,k*.8,.074,0xb74931);
   box(side*3.774,1.595,0,.13,.177,2.29,iron);
   box(side*3.871,1.418,0,.32,.156,.4,ink);
@@ -354,6 +398,7 @@ export function city({tri,end,ball,height,obstacles,groups,secrets,sites,points,
  }
  box(0,1.16,.345,.46,.136,.049,brass);
  const post=p(-1.98,0,0);lamp(-1.98,0,height(post[0],post[2])-oy,2.72);footprint(-1.98,0,.22);
+ lanterns.push([post[0],height(post[0],post[2])+2.99,post[2]]);
  end('park-overlook');
 
  // Three raised beds run along the slope. A rain barrel collects water
@@ -458,4 +503,5 @@ export function city({tri,end,ball,height,obstacles,groups,secrets,sites,points,
   if(removed.has(key(x,z)))obstacles.splice(i,1);
  }
  obstacles.push(...added);
+ return lanterns;
 }

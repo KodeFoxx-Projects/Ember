@@ -270,6 +270,8 @@ Geef je vos een naam|Name your fox|Nomme ton renard
 Naam|Name|Nom
 Bewaren|Save|Enregistrer
 Beeldkwaliteit|Graphics quality|Qualité graphique
+Softwareweergave|Software rendering|Rendu logiciel
+Je browser tekent via de CPU. Controleer de grafische versnelling in je browserinstellingen.|Your browser is rendering on the CPU. Check graphics acceleration in your browser settings.|Le navigateur utilise le processeur pour le rendu. Vérifiez l’accélération graphique dans ses paramètres.
 Regenbui|Rain shower|Averse
 Sneeuwval|Snowfall|Neige
 Maanlicht|Moonlight|Clair de lune

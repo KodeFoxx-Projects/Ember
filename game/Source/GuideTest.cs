@@ -77,6 +77,17 @@ public partial class Valley
         RequireProfile(!journal&&Tracking&&Waypoint==Cairn(5),"guide to door");
         VisitDoor();
         RequireProfile(Tracking&&Waypoint==Below(4),"continue underground");
+        // Test a silent approach before calling. A call invites this animal
+        // for 5.8–8.7 seconds and can leave it circling or already in cover.
+        var guest=denGuests[0];
+        var entrance=location;
+        var initial=guest.Point;
+        RequireProfile(guest.VisitEnd==0&&guest.Alert<.1f,"uninvited cave guest "+world);
+        location=initial;
+        for(int i=0;i<14;i++)BelowStep(.05f);
+        float retreat=guest.Point.DistanceTo(initial);
+        RequireProfile(guest.Alert>.82f&&retreat>.24f,$"guest reacts to fox {world}, alert={guest.Alert:F2}, distance={retreat:F2}");
+        location=entrance;
         calling=0;Command(Key.T);
         RequireProfile(echoRadius==0&&voice.Bus==CaveBus,"call in cavern");
         BelowStep(.04f);
@@ -90,6 +101,8 @@ public partial class Valley
         for(int i=0;i<118;i++){
             BelowStep(.04f);MixCave(.04f,0);
         }
+        if(world==3)RequireProfile(guest.Response>.8f,"butterfly answers a call in Blossom Vale");
+        GD.Print($"Ember test: cave {world} {guest.Kind} retreat {retreat:F2} m, response after call {guest.Response:F2}.");
         RequireProfile(drips!=null&&heardDrops==CaveDripCount&&CaveWaterSource.IsFinite(),"underground ambience");
         if(world==2)RequireProfile(heardDrops>0,"melting icicles");
         if(world>=3)RequireProfile(trickle!=null&&trickle.Playing,"flowing water");
@@ -107,11 +120,6 @@ public partial class Valley
         }
         if(world==4)CheckTideFish();
         RequireProfile(deepMusic?.Playing==true&&jewels.Count==4&&skylights.Count==3,"cavern score and lights");
-        var guest=denGuests[0];
-        var initial=guest.Point;
-        location=initial;
-        for(int i=0;i<14;i++)BelowStep(.05f);
-        RequireProfile(guest.Alert>.82f&&guest.Point.DistanceTo(initial)>.24f,"guest reacts to fox "+world);
         float at=caveSeconds;
         initial=guest.Point;BelowStep(0);
         RequireProfile(guest.Point==initial&&caveSeconds==at,"pause cave effects");
@@ -460,7 +468,7 @@ public partial class Valley
                 messageTimer=noteTime=hintTimer=0;
                 break;
             case 21:
-                Shot("city-hill");break;
+                Shot("city-hill");VerifyCitySound();break;
             case 22:
                 VisitDoor();Command(Key.M);Command(Key.R);
                 RequireProfile(City&&!Underground&&!journal,"root vault returns to city");
@@ -488,9 +496,30 @@ public partial class Valley
             case 39:
                 Command(Key.M);GamepadButton(JoyButton.DpadRight);
                 RequireProfile(City&&world==1&&!journal,"controller city shortcut");
+                usingGamepad=false;
+                // Skip only the weather transition. Keep the actual night
+                // preset, camera and the player's normal quick-travel path.
+                forecast=3;forecastAge=ForecastBlend;lightAt=-1;WeatherStep(0);
+                RequireProfile(Nightfall>.99f&&cityLanterns.Count==6&&cityLanterns[0].LightEnergy>3,
+                    "night lights in the park");
+                CityArrival(3);break;
+            case 45:
+                Shot("city-hill-night");CityArrival(0);break;
+            case 51:
+                Shot("city-viaduct-night");CityArrival(2);break;
+            case 57:
+                Shot("city-tram-night");
+                GD.Print("Ember test: city at night, six lanterns, lookout, viaduct and tram OK.");
                 GD.Print("Ember test: Stadsrand, five cards, profile, skyline, cave, map, 6, 2 and controller OK.");
                 Finish();break;
         }
+    }
+
+    private void CityArrival(int index){
+        Command(Key.M);row=index;Command(Key.G);
+        RequireProfile(City&&!journal&&location.DistanceTo(Cairn(index))<3,"night stop "+index);
+        crossing=0;emerging=false;
+        messageTimer=noteTime=hintTimer=0;
     }
 
     private void CheckNarration(){

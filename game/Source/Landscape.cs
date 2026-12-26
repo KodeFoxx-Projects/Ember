@@ -20,13 +20,14 @@ public partial class Valley
     // Keep the distant windows in one opaque emissive draw per skyline
     // group. Fog still softens them. No per-window point lights or shadows.
     private ShaderMaterial? cityWindows;
+    private readonly List<OmniLight3D> cityLanterns=[];
     private ShaderMaterial CityWindows=>cityWindows??=new ShaderMaterial{Shader=new Shader{Code="""
         shader_type spatial;
         render_mode unshaded, cull_disabled;
         uniform float darkness;
         varying vec3 window_color;
         void vertex(){window_color = pow(COLOR.rgb, vec3(2.2));}
-        void fragment(){ALBEDO = window_color * mix(1.05, 2.85, darkness);}
+        void fragment(){ALBEDO = window_color * mix(1.16, 2.36, darkness);}
         """}};
     private readonly Dictionary<string,Shader> shaderCache = [];
     private readonly ImageTexture?[] mapCache=new ImageTexture?[RegionCount+1];
@@ -121,6 +122,7 @@ public partial class Valley
         bool night=world==2;
         firstSun=sun=V(info.GetProperty("sun")).Normalized();
         skyMaterial=ShaderFor("sky");
+        skyMaterial.SetShaderParameter("city",City);
         var tones=info.GetProperty("sky");
         firstFog=Hex(info.GetProperty("fog"));
         firstLight=Hex(tones[2]);
@@ -308,6 +310,19 @@ public partial class Valley
         sites=data.GetProperty("sites").EnumerateArray().Select((p,i)=>new Patch(
             new Vector2(p[0].GetSingle(),p[1].GetSingle()),p[2].GetInt32(),i,crops[i].GetString()!,cropLabels[i].GetString()!)).ToArray();
         Atmosphere(info);
+        cityLanterns.Clear();
+        if(City){
+            // Only the nearby park lamps cast light. Buildings, the wheel
+            // and the strings of bulbs stay in the shared emissive pass.
+            foreach(var anchor in data.GetProperty("lanterns").EnumerateArray()){
+                var lamp=new OmniLight3D{Position=V(anchor),LightColor=new Color("ffac60"),
+                    ShadowEnabled=false,OmniRange=6.9f,OmniAttenuation=1.28f,
+                    LightVolumetricFogEnergy=.68f,DistanceFadeEnabled=true,
+                    DistanceFadeBegin=24,DistanceFadeLength=12};
+                cityLanterns.Add(lamp);
+                land.AddChild(lamp);
+            }
+        }
         if(foxParts.Count==0)ReadFoxes();
         int[]? grid=null;
         foreach(var group in data.GetProperty("groups").EnumerateArray()){

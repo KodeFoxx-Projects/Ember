@@ -1,4 +1,4 @@
-import {clips,foxSounds} from '../web/sound.mjs';
+import {clips,foxSounds,cityClips} from '../web/sound.mjs';
 import {checkPaths} from './check-paths.mjs';
 import {start} from '../web/play.mjs';
 import {stick} from '../web/touch.mjs';
@@ -113,9 +113,11 @@ function checkMeshFile(name,live){
    if(g.kind==='ground'){
     grid=list;triangles+=g.indexCount/3;
     const tile=live?.getObjectByName(g.name);
-    assert(tile?.geometry.index?.count===g.indexCount,'indexed Three.js terrain');
-    assert.equal(tile.geometry.attributes.position.count,g.count);
-    assert(Buffer.from(tile.geometry.index.array.buffer).equals(list),'matching tile winding');
+    const full=game.inspect().world.terrain.original(tile);
+    assert(full?.index?.count===g.indexCount,'indexed Three.js terrain');
+    assert.equal(full.attributes.position.count,g.count);
+    assert.equal(tile.geometry.attributes.position,full.attributes.position);
+    assert(Buffer.from(full.index.array.buffer).equals(list),'matching tile winding');
    }
   }else assert.equal(g.count%3,0);
   if(g.farCount){assert(g.farCount<g.count/3);take(g.farCount*20);trees++}
@@ -556,6 +558,8 @@ const urban=game.inspect();
 assert(urban.saved.city&&urban.saved.id===1);
 assert.equal(urban.world.land.name,'Stadsrand');assert.equal(urban.orchard.length,37);
 checkMeshFile('land-city',urban.scene);checkPaths(urban.world,1);
+assert.equal(urban.world.lanterns.length,6);
+assert(urban.world.lanterns.every(([x,y,z])=>y-height(x,z,1,true)>2.6));
 for(let i=0;i<5;i++){
  assert(urban.scene.getObjectByName('park-number-'+(i+1)),'numbered city discovery');
  press('KeyM',...Array(i).fill('ArrowDown'),'KeyG');
@@ -600,7 +604,8 @@ assert(legacy.inspect().orchard[1].ripe.some(t=>t>legacy.inspect().fruitClock));
 assert(cameraOffset(legacy)<.001,'reduced motion keeps the follow camera when picking');
 console.log('First-load crop transforms, side view, manual override and reduced motion verified.');
 const html=fs.readFileSync('build/Ember.html','utf8');
-assert.equal((html.match(/data:audio\/wav;base64,/g)||[]).length,8+lands.length*3+Object.keys(clips).length);
+assert.equal((html.match(/data:audio\/wav;base64,/g)||[]).length,8+lands.length*3+Object.keys(clips).length+cityClips.length);
+for(const id of cityClips)assert(html.includes('"'+id+'":"data:audio/wav;base64,'),id);
 for(const id of Object.keys(clips))assert(html.includes('"Sound/'+id+'":"data:audio/wav;base64,'),id);
 for(let i=0;i<lands.length;i++)for(const type of ['music','den','river'])assert(html.includes('"'+type+i+'":"data:audio/wav;base64,'));
 assert(!html.includes("from './play.mjs'"));assert(html.includes('start();</script>'));

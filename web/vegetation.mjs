@@ -19,16 +19,16 @@ export function vegetation(T,scene,light){
   const previous=[];
   let used=0,dirty=false;
   return {
-   add(cell){
-    if(previous[used]!==cell)dirty=true;
-    previous[used++]=cell;
+   add(items){
+    if(previous[used]!==items)dirty=true;
+    previous[used++]=items;
    },
    flush(){
     if(dirty||previous.length!==used){
      const attr=mesh.instanceMatrix;
      let offset=0;
      for(let i=0;i<used;i++){
-      const src=previous[i].items;
+      const src=previous[i];
       attr.array.set(src,offset);offset+=src.length;
      }
      mesh.count=offset/16;mesh.visible=offset>0;
@@ -41,7 +41,7 @@ export function vegetation(T,scene,light){
    }
   };
  }
- function add(geo,far,material,instances,little){
+ function add(geo,far,material,instances,little,rock=false){
   const grid=new Map(),width=little?18:24,range=little?46:116;
   for(const p of instances){
    const x=Math.round(p[0]/width)*width,z=Math.round(p[2]/width)*width;
@@ -64,26 +64,46 @@ export function vegetation(T,scene,light){
     bounds.union(tmp.copy(model).applyMatrix4(pose.matrix));
    }
    c.items=data;c.bounds=bounds;
+   // A stable subset of each cell. Keep all grass at the fox's feet.
+   if(little&&data.length>=64){
+    c.sparse=data.subarray(0,16*Math.ceil(data.length/32));
+    c.light=data.subarray(0,16*Math.ceil(data.length/128));
+   }
   }
-  groups.push({cells,near:stream(geo,material,cells,false),far:stream(far,material,cells,false),
-   shadow:little?null:stream(geo,material,cells,true)});
+  groups.push({cells,little,rock,near:stream(geo,material,cells,false),far:stream(far,material,cells,false),
+   shadow:little?null:stream(geo,material,cells,true),
+   silhouette:little?null:stream(far,material,cells,true)});
  }
- function update(cam,x,z){
+ function update(cam,x,z,detail=1){
   cam.updateMatrixWorld();
   view.setFromProjectionMatrix(matrix.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));
   light.updateMatrixWorld();light.target.updateMatrixWorld();light.shadow.updateMatrices(light);
   const sun=light.shadow.getFrustum();
+  const farRange=116*detail,plantRange=46*detail;
+  const full=25*detail*cam.zoom,shade=8+23*detail;
+  const p=cam.position;
   for(const group of groups){
+   const range=group.little?plantRange:group.rock?Math.min(farRange,72*detail):farRange;
    for(const c of group.cells){
-    if((x-c.x)**2+(z-c.z)**2>c.range*c.range)continue;
+    const centre=c.bounds.center;
+    const d2=(x-centre.x)**2+(z-centre.z)**2;
+    if(d2>range*range)continue;
     if(group.far){
-     const p=cam.position,d2=(p.x-c.x)**2+p.y*p.y+(p.z-c.z)**2;
-     c.distant=d2>=(36*(c.distant?.92:1)*cam.zoom)**2;
+     const eye2=(p.x-centre.x)**2+(p.y-centre.y)**2+(p.z-centre.z)**2;
+     c.distant=eye2>=(full*(c.distant?.9:1))**2;
     }
-    if(view.intersectsSphere(c.bounds))(c.distant?group.far:group.near).add(c);
-    if(group.shadow&&!c.distant&&sun.intersectsSphere(c.bounds))group.shadow.add(c);
+    if(view.intersectsSphere(c.bounds)){
+     const thin=c.sparse&&d2>(24*detail*(c.thin?.88:1))**2;
+     c.thin=!!thin;
+     const items=c.light&&detail<=.58?(d2<64?c.sparse:c.light):thin?c.sparse:c.items;
+     (c.distant?group.far:group.near).add(items);
+    }
+    if(light.castShadow&&group.shadow&&d2<shade*shade&&sun.intersectsSphere(c.bounds)){
+     const stream=group.silhouette&&d2>(5+8*detail)**2?group.silhouette:group.shadow;
+     stream.add(c.items);
+    }
    }
-   group.near.flush();group.far?.flush();group.shadow?.flush();
+   group.near.flush();group.far?.flush();group.shadow?.flush();group.silhouette?.flush();
   }
  }
  return {add,update};

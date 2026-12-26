@@ -56,7 +56,7 @@ function hide(T,spec,palette,id){
  return geo;
 }
 
-function model(T,kind,worldId,models,floor){
+function model(T,kind,worldId,models,floor,software){
  const mesh=new T.Group(),skeleton=new T.Object3D(),parts=[],temp=new T.Object3D(),skin=[];
  function joint(parent,x=0,y=0,z=0){
   const node=new T.Object3D();node.position.set(x,y,z);node.rotation.order='YXZ';parent.add(node);return node;
@@ -129,7 +129,7 @@ function model(T,kind,worldId,models,floor){
    add(bones[n],'#'+(Array.isArray(value)?value[worldId]:value),...shape);
   }
  }
- const markings=batch(new T.SphereGeometry(1,12,8),new T.MeshLambertMaterial(),parts.length);
+ const markings=batch(new T.SphereGeometry(1,software?7:12,software?5:8),new T.MeshLambertMaterial(),parts.length);
  parts.forEach((v,i)=>markings.setColorAt(i,v.color));
  function localFloor(x,z){
   const c=cos(mesh.rotation.y),s=sin(mesh.rotation.y),p=mesh.position;
@@ -208,7 +208,7 @@ function model(T,kind,worldId,models,floor){
  return {mesh,animate};
 }
 
-export function residents({models,T,scene,saved,world,floor,learn,visitorModels,robinTarget}){
+export function residents({models,T,scene,saved,world,floor,learn,visitorModels,robinTarget,software=false}){
  let visitor,near,foxX=0,foxZ=13;
  const free=(x,z,r,obstacles)=>floor(x,z)>.23&&obstacles.every(([a,b,q])=>(x-a)**2+(z-b)**2>(q+r)**2);
  const animals=world.residents.map(([kind,x,z])=>{
@@ -218,7 +218,7 @@ export function residents({models,T,scene,saved,world,floor,learn,visitorModels,
    visitor??=visitorModels(T);
    mesh=kind==='moth'?visitor.moth:visitor.bird;
    mesh.scale.setScalar(kind==='moth'?1.31:1.16);
-  }else ({mesh,animate}=model(T,kind,saved.id,models,floor));
+  }else ({mesh,animate}=model(T,kind,saved.id,models,floor,software));
   mesh.name='resident-'+kind;mesh.visible=false;
   mesh.position.set(x,floor(x,z),z);mesh.rotation.y=atan2(x,z-13);scene.add(mesh);
   const obstacles=world.obstacles.filter(([a,b])=>hypot(a-x,b-z)<15);

@@ -1,5 +1,11 @@
 # Wijzigingen in Ember
 
+## 0.4 · Bèta 20261226-1339
+
+- In de Stadsrand zie je een verlicht reuzenrad, lampen onder het viaduct en de stoelen van lijn 8. Vier gedeelde omgevingsgeluiden reageren op afstand, kijkrichting, weer en rust.
+- De webversie tekent minder driehoeken in de verte. De automatische resolutie herkent langdurige haperingen en softwareweergave. **I** toont de recente beeldtijd en de grafische kaart.
+- [Testverslag](docs/WEB-1339.md) met de vergelijking op 4K, de proef zonder hardwareversnelling en de resterende pauze bij het reizen.
+
 ## 0.4 · Bèta 20261226-1234
 
 - Op een telefoon houdt de pluktekst ruimte voor de knoppen. De [aanraakproef](tools/mobile-test.mjs) loopt naar het bramenrek van de Stadsrand en controleert vier schermformaten, zowel via HTTP als in het losse HTML-bestand.

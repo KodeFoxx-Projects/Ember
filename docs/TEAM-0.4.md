@@ -1,27 +1,28 @@
 # Ember 0.4 · Team en voortgang
 
-**18/35 issues gesloten (51,4%) · 17 open · 67/101 GitHub-vakjes afgevinkt (66,3%)**
+**17/35 issues gesloten (48,6%) · 18 open · 71/105 GitHub-vakjes afgevinkt (67,6%)**
 
-Momentopname vóór de pakketcontrole op GitHub op 26 december 2026 voor build **20261226-1234**. [Bekijk de actuele issues op GitHub](https://github.com/KodeFoxx-Projects/Ember/issues) of open de [testlijst per platform](ISSUES-0.4.md) en de [gedeelde assets](ASSETS.md).
+Momentopname vóór de pakketcontrole op GitHub op 26 december 2026 voor build **20261226-1339**. [Bekijk de actuele issues op GitHub](https://github.com/KodeFoxx-Projects/Ember/issues) of open de [testlijst per platform](ISSUES-0.4.md) en de [gedeelde assets](ASSETS.md).
 
 ## Werkverdeling
 
 | Agent | Team | Werk | Status |
 | --- | --- | --- | --- |
-| `root` | Leiding en integratie | #24, #29, #36 en #37 Oogst, webcamera, schermindeling, tests en release | Overdracht |
-| `team_grotten` | Beeldvergelijking | #36 Vergelijkingsbladen van de modellen uit zes gebieden | Opgeleverd |
-| `team_animatie` | Boomgaard | #36 Verschillende stamvormen, takken en seizoenskronen | Opgeleverd |
-| `team_issues` | Bramen en struiken | #36 Ranken, bloesems en de geleide stadsbraam | Opgeleverd |
+| `root` | Leiding en webprestaties | #34 Resolutie, trage adapters, meetpaneel, integratie en bèta | Overdracht |
+| `stadsrand_licht` | Stadslicht | #29 Reuzenrad, lampen, tram en sterrennacht | Opgeleverd |
+| `stadsrand_klank` | Stadsgeluiden | #29 Vier gedeelde geluiden met plaatselijke stereomix | Opgeleverd |
+| `web_frametijd` | Terrein en metingen | #34 Minder detail op afstand en meetroute door drie gebieden | Opgeleverd |
 
-**Eerstvolgende controle** · Bekijk de bomen op Metal bij drie kwaliteitsstanden en test de Stadsrand op een echte telefoon. Zie [de proef voor de oogst](ASSETS.md#oogst-per-gebied).
+**Eerstvolgende controle** · Vergelijk [de webmeting](WEB-1339.md) met de browser waarin het spel hapert. Controleer het nachtelijke uitzicht en luister bij het viaduct op Apple Silicon en op een echte telefoon.
 
 ## Open werk
 
 | Issue | Afgevinkt |
 | --- | ---: |
+| [#34 · Webversie hapert tijdens lopen en rondkijken](https://github.com/KodeFoxx-Projects/Ember/issues/34) | 6/7 (85,7%) |
 | [#33 · Diergeheimen in de veldgids en meer begeleide ademritmes](https://github.com/KodeFoxx-Projects/Ember/issues/33) | 3/4 (75,0%) |
 | [#31 · Eigen dieren per gebied en afwisselende begroetingen](https://github.com/KodeFoxx-Projects/Ember/issues/31) | 3/4 (75,0%) |
-| [#29 · Grote bosrand met uitzicht op de stad](https://github.com/KodeFoxx-Projects/Ember/issues/29) | 0/3 (0,0%) |
+| [#29 · Grote bosrand met uitzicht op de stad](https://github.com/KodeFoxx-Projects/Ember/issues/29) | 1/3 (33,3%) |
 | [#25 · Web, Windows en Mac laten aansluiten bij meditatie, beweging en grotten](https://github.com/KodeFoxx-Projects/Ember/issues/25) | 3/4 (75,0%) |
 | [#24 · Aanraakbediening en doorlopen op telefoon](https://github.com/KodeFoxx-Projects/Ember/issues/24) | 2/3 (66,7%) |
 | [#23 · Mac meldt bij het openen dat Ember niet wordt ondersteund](https://github.com/KodeFoxx-Projects/Ember/issues/23) | 2/3 (66,7%) |

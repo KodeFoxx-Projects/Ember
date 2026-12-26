@@ -10,20 +10,22 @@
 </p>
 
 <p align="center">
-  <strong><a href="https://github.com/KodeFoxx-Projects/Ember/releases/download/v0.4-beta.20261226-1234/Ember-0.4-beta-20261226-1234-Windows-x64.zip">Download voor Windows</a></strong>　·　
-  <strong><a href="https://github.com/KodeFoxx-Projects/Ember/releases/download/v0.4-beta.20261226-1234/Ember-0.4-beta-20261226-1234-macOS-arm64.zip">Download voor Mac</a></strong>　·　
-  <strong><a href="https://github.com/KodeFoxx-Projects/Ember/releases/download/v0.4-beta.20261226-1234/Ember-0.4-beta-20261226-1234-Web.html">Download de webversie</a></strong>
+  <strong><a href="https://github.com/KodeFoxx-Projects/Ember/releases/download/v0.4-beta.20261226-1339/Ember-0.4-beta-20261226-1339-Windows-x64.zip">Download voor Windows</a></strong>　·　
+  <strong><a href="https://github.com/KodeFoxx-Projects/Ember/releases/download/v0.4-beta.20261226-1339/Ember-0.4-beta-20261226-1339-macOS-arm64.zip">Download voor Mac</a></strong>　·　
+  <strong><a href="https://github.com/KodeFoxx-Projects/Ember/releases/download/v0.4-beta.20261226-1339/Ember-0.4-beta-20261226-1339-Web.html">Download de webversie</a></strong>
 </p>
 
-[![Een vlinder landt op de neus van de rode vos tussen de bloesems](docs/media/blossom.jpg)](https://github.com/KodeFoxx-Projects/Ember/releases/tag/v0.4-beta.20261226-1234)
+[![Een vlinder landt op de neus van de rode vos tussen de bloesems](docs/media/blossom.jpg)](https://github.com/KodeFoxx-Projects/Ember/releases/tag/v0.4-beta.20261226-1339)
 
 **Ember is een rustig 3D-avontuur voor één speler.** Geef je vos een naam en verken op je eigen tempo vijf eilanden. Volg een ree het bos in of zoek een zonnige plek aan het water. Ook als je gaat zitten en de controller neerlegt, gaat het leven om je heen door.
 
-## Voorproef van 0.4 · Stadsrand
+## Als de stad haar lichten aansteekt
 
-![De vos en een ree naast het bankje op heuvel 4, met de klokkentoren en de verlichte skyline](docs/media/stadsrand.png)
+![De vos en een ree naast het bankje op heuvel 4, met de klokkentoren en het verlichte reuzenrad](docs/media/stadsrand.png)
 
-Open de kaart en kies **6 · Stadsrand**, het vak met de skyline. Tussen de sparren zie je de klok boven de stad. Ergens in dit bos van 7,63 hectare staat de oude tram van lijn 8. Vind je ook de koperen reiger en de moestuin?
+Open de kaart en kies **6 · Stadsrand**. Volg het geluid van de tram tussen de sparren. Bij de bakstenen bogen hoor je de stad boven je hoofd. Klim dan naar het bankje op heuvel 4. In de schemering zie je het reuzenrad oplichten naast de klokkentoren.
+
+In dit stadsbos van 7,63 hectare schuilen vijf ontdekkingen. Vind je de koperen reiger en de moestuin ook?
 
 Voor het uitzicht op de foto kies je na aankomst **4 · Het uitzichtpunt** bij **Stadsontdekkingen**. Volg het geurspoor of gebruik **G**. Tik op je telefoon op **↗** naast het uitzichtpunt. De vijf vondsten hebben elk een eigen kaart in de [veldgids](docs/VELDGIDS.md).
 
@@ -81,13 +83,15 @@ De muziek verandert met het licht en de regen. Op elk eiland kun je een **medita
 
 ## Je eerste wandeling
 
-**In bèta 1234** kun je op Windows, Mac en web de vijf eilanden en de Stadsrand bezoeken. Volg ondergrondse paden, proef twaalf soorten fruit en vul je veldgids met 115 kaarten. Kies Nederlands, Engels of Frans.
+**In bèta 1339** kun je op Windows, Mac en web de vijf eilanden en de Stadsrand bezoeken. Volg ondergrondse paden, proef twaalf soorten fruit en vul je veldgids met 115 kaarten. Kies Nederlands, Engels of Frans.
 
 | Speel Ember 0.4 | Zo begin je |
 | --- | --- |
-| [Windows x64](https://github.com/KodeFoxx-Projects/Ember/releases/download/v0.4-beta.20261226-1234/Ember-0.4-beta-20261226-1234-Windows-x64.zip) | Pak de hele zip uit en open **Ember.exe**. |
-| [Mac met Apple Silicon](https://github.com/KodeFoxx-Projects/Ember/releases/download/v0.4-beta.20261226-1234/Ember-0.4-beta-20261226-1234-macOS-arm64.zip) | Open **Ember.app** op macOS 15 of hoger. De [startproef op een oudere Mac](https://github.com/KodeFoxx-Projects/Ember/issues/23) loopt nog. De app is lokaal ondertekend en nog niet door Apple genotariseerd. |
-| [Browser met WebGL 2](https://github.com/KodeFoxx-Projects/Ember/releases/download/v0.4-beta.20261226-1234/Ember-0.4-beta-20261226-1234-Web.html) | Open het gedownloade HTML-bestand in je desktopbrowser en klik voor geluid. |
+| [Windows x64](https://github.com/KodeFoxx-Projects/Ember/releases/download/v0.4-beta.20261226-1339/Ember-0.4-beta-20261226-1339-Windows-x64.zip) | Pak de hele zip uit en open **Ember.exe**. |
+| [Mac met Apple Silicon](https://github.com/KodeFoxx-Projects/Ember/releases/download/v0.4-beta.20261226-1339/Ember-0.4-beta-20261226-1339-macOS-arm64.zip) | Open **Ember.app** op macOS 15 of hoger. De [startproef op een oudere Mac](https://github.com/KodeFoxx-Projects/Ember/issues/23) loopt nog. De app is lokaal ondertekend en nog niet door Apple genotariseerd. |
+| [Browser met WebGL 2](https://github.com/KodeFoxx-Projects/Ember/releases/download/v0.4-beta.20261226-1339/Ember-0.4-beta-20261226-1339-Web.html) | Open het gedownloade HTML-bestand in je desktopbrowser en klik voor geluid. |
+
+**Hapert de webversie?** Kies de automatische beeldkwaliteit en druk na een stukje rennen op **I**. Je ziet de snelheid, resolutie en grafische kaart. Bij *Softwareweergave* kan het helpen om hardwareversnelling in je browser in te schakelen en de browser opnieuw te starten. [Deel je meting bij #34](https://github.com/KodeFoxx-Projects/Ember/issues/34).
 
 **Met een Xbox-controller in de browser** kun je sinds bèta 1156 vanaf de voskeuze spelen. Geef het spelvenster focus en druk op een knop. **View** opent de kaart. **Y → RB** start een adempauze tijdens je wandeling. [Alle browserknoppen](docs/MANUAL.md#spelen-met-een-controller-in-de-browser).
 
@@ -111,7 +115,7 @@ De [assetgids](docs/ASSETS.md) toont waar je een model één keer wijzigt, hoe d
 <details>
 <summary><strong>Over de release, de broncode en de makers</strong></summary>
 
-De [nieuwste bèta](https://github.com/KodeFoxx-Projects/Ember/releases/tag/v0.4-beta.20261226-1234) is build **20261226-1234**. De [vorige uitgave van 1347](https://github.com/KodeFoxx-Projects/Ember/releases/tag/v0.4-beta.20261215-1347) blijft beschikbaar. Je kunt de downloads controleren met [SHA256SUMS.txt](https://github.com/KodeFoxx-Projects/Ember/releases/download/v0.4-beta.20261226-1234/SHA256SUMS.txt). Met **I** lees je [het verhaal van Yves](docs/media/about.jpg) en zie je je buildnummer. Met **K** vergelijk je op het startscherm de [beeldkwaliteit op je eigen computer](docs/MANUAL.md#benchmark).
+De [nieuwste bèta](https://github.com/KodeFoxx-Projects/Ember/releases/tag/v0.4-beta.20261226-1339) is build **20261226-1339**. De [vorige uitgave van 1347](https://github.com/KodeFoxx-Projects/Ember/releases/tag/v0.4-beta.20261215-1347) blijft beschikbaar. Je kunt de downloads controleren met [SHA256SUMS.txt](https://github.com/KodeFoxx-Projects/Ember/releases/download/v0.4-beta.20261226-1339/SHA256SUMS.txt). Met **I** lees je [het verhaal van Yves](docs/media/about.jpg) en zie je je buildnummer. Met **K** vergelijk je op het startscherm de [beeldkwaliteit op je eigen computer](docs/MANUAL.md#benchmark).
 
 **Zelf bouwen** · [Windows](docs/BUILD-Windows.md) · [macOS](docs/BUILD-macOS.md) · [Ondertekening](docs/SIGNING.md) · [Releaseprocedure](docs/RELEASING.md)
 

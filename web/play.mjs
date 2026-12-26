@@ -1,16 +1,24 @@
 import * as T from './vendor/three.module.js';
-import {foxSounds} from './sound.mjs';
+import {foxSounds,citySounds} from './sound.mjs';
 import {stick,touchInput} from './touch.mjs';
 import {foxMotion} from './motion.mjs';
 import {restVisitors,visitorModels} from './visitors.mjs';
 import {resolution} from './resolution.mjs';
 import {vegetation} from './vegetation.mjs';
+import {terrainLod} from './terrainlod.mjs';
 import {residents} from './residents.mjs';
 import {createCaves} from './caves.mjs';
 import {createRest} from './rest.mjs';
-import {precipitation,breathScreen} from './atmosphere.mjs';
+import {precipitation,breathScreen,lampPools} from './atmosphere.mjs';
 import {generate,lands,cityLand,height,pathX,onIce,boundary,foxes,generateFoxes} from '../tools/valley.mjs';
-export function start(canvas=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'}),catalog=globalThis.emberCatalog||'',tag=document.querySelector?.('meta[name="version"]')?.content||'',field=globalThis.emberField||'',models=globalThis.emberModels,patterns=globalThis.emberPatterns){
+function renderer(){
+ // Prefer hardware MSAA. If the browser can only offer a slow context,
+ // request single-sample rendering before allocating the back buffer.
+ const canvas=document.createElement('canvas'),powerPreference='high-performance';
+ const context=canvas.getContext('webgl2',{alpha:true,antialias:true,powerPreference,failIfMajorPerformanceCaveat:true});
+ return new T.WebGLRenderer({canvas,context,antialias:!!context,powerPreference});
+}
+export function start(canvas=renderer(),catalog=globalThis.emberCatalog||'',tag=document.querySelector?.('meta[name="version"]')?.content||'',field=globalThis.emberField||'',models=globalThis.emberModels,patterns=globalThis.emberPatterns){
 const $=id=>document.getElementById(id);
 const {abs,sin,cos,min,max,sqrt,hypot,PI,atan2,round,exp}=Math;
 const clamp=(x,lo,hi)=>min(hi,max(lo,x)),wrap=a=>atan2(sin(a),cos(a));
@@ -27,13 +35,27 @@ const moisture={value:0},orchardView={value:vec()};
 let pickingCamera=null;
 let forecast=0,updateWeather,wildlife;
 function forecastName(){
- return tr(['Automatisch',saved.id===2?'Lichte sneeuw':'Motregen',saved.id===2?'Dichte sneeuw':'Regenbui','Zonlicht'][forecast])
+ return tr(['Automatisch',saved.id===2?'Lichte sneeuw':'Motregen',saved.id===2?'Dichte sneeuw':'Regenbui','Zonlicht','Sterrennacht'][forecast])
 }
 const reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-const quality=resolution();
+// A browser can provide a WebGL context entirely on the CPU. Don't spend
+// several seconds trying a 4K shadowed frame before the first input.
+const gl=canvas.getContext?.(),gpuInfo=gl?.getExtension('WEBGL_debug_renderer_info');
+const adapter=gpuInfo?gl.getParameter(gpuInfo.UNMASKED_RENDERER_WEBGL):'';
+const software=/swiftshader|llvmpipe|softpipe|microsoft basic render|software rasterizer/i.test(adapter);
+const samples=new Float32Array(180);
+let sampleCount=0;
+const quality=resolution(software);
+let detail=1;
 function resize(){
  quality.reset();
- canvas.setPixelRatio(min(mobile?1.35:2,devicePixelRatio)*quality.scale(saved.quality));
+ detail=quality.scale(saved.quality);
+ canvas.shadowMap.enabled=detail>.5&&!software;
+ if(sunlight)sunlight.castShadow=canvas.shadowMap.enabled;
+ // Budget in physical pixels, also for ultrawide/Retina screens. Fixed
+ // settings remain exact and the HUD always uses native CSS resolution.
+ const ratio=quality.ratio(saved.quality,innerWidth,innerHeight,devicePixelRatio,mobile);
+ if(canvas.getPixelRatio?.()!==ratio)canvas.setPixelRatio(ratio);
  canvas.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()
 }
 
@@ -61,7 +83,7 @@ function refreshLanguage(){
  for(const [id,title,key] of [['gear','Instellingen','O'],['full','Volledig scherm','G'],['pause','Pauze','M']]){
   $(id).title=tr(title)+' · '+key;$(id).setAttribute('aria-label',tr(title))
  }
- quality.reset();prepareTerrain();
+ quality.reset();
  $('name').textContent=tr(area.name);$('hour').textContent=tr(area.time.toUpperCase());
  if(choosing){select(preview);refreshMenu()}
  if(auto)$('demoLabel').textContent='●   '+tr('DEMO')+'   ·   '+tr(area.name);
@@ -153,6 +175,7 @@ function audio(key,level,loop=true,rate=1,offset=0,side=0){
  if(!loop){a.preservesPitch=false;a.playbackRate=rate;a.currentTime=offset}
  if(a.paused)a.play().catch(()=>{});
 }
+const street=citySounds();
 const paws=foxSounds((clip,gain,rate,offset,side)=>{
  if(!saved.muted&&saved.ambient>0)audio('Sound/'+clip,gain,false,rate,offset,side);
 });
@@ -161,6 +184,7 @@ function resetPaws(){
  for(const [key,a] of Object.entries(sounds))if(key.startsWith('Sound/'))a.pause();
 }
 function unlock(){
+ street.resume();
  if(unlocked)return;
  unlocked=true;audio('music'+saved.id,.33);audio('breeze',.05);audio('brook',0);audio('river'+saved.id,0);audio('den'+saved.id,0)
 }
@@ -228,7 +252,7 @@ function meshData(g){
    mesh.receiveShadow=true;return mesh;
   }
   if(little||g.far||g.name==='boulders'||g.name.startsWith('tree')){
-   world.vegetation.add(geo,g.far?geometryData(g.far):null,mat,g.instances,little);
+   world.vegetation.add(geo,g.far?geometryData(g.far):null,mat,g.instances,little,g.name==='boulders');
    return;
   }
   const inst=batch(geo,g.instances);
@@ -244,6 +268,9 @@ function meshData(g){
   inst.castShadow=!little;inst.receiveShadow=true;scene.add(inst);return
  }
  const obj=new T.Mesh(geo,mat);obj.name=g.name;obj.receiveShadow=!g.kind.startsWith('city');
+ if(saved.city&&(g.kind==='ground'||g.name.startsWith('park-')))lampPools(T,obj,world.lanterns,sky.material.uniforms.dusk);
+ if(g.kind==='ground'||g.name==='alps')world.terrain.add(obj);
+ if(g.name==='gate')world.entrances=obj;
  obj.castShadow=obj.receiveShadow&&g.kind!=='mountain'&&g.kind!=='ground';
  if(g.kind==='fox'){
   if(g.name==='fire.tail'){
@@ -288,19 +315,21 @@ function environment(){
   fragmentShader:'varying vec3 p;uniform vec3 sun,tint;uniform float time;\n'+fragmentShader+'\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}'
  }));
  sky=shader(new T.SphereGeometry(saved.city?490:195,48,32),`
- uniform vec3 zenith,horizon;uniform bool night;
+ uniform vec3 zenith,horizon;uniform bool night;uniform float dusk;
  float hash(vec2 p){return fract(sin(dot(p,vec2(123.4,345.6)))*43322.12);}
  void main(){
  vec3 d=normalize(p-cameraPosition);float h=max(0.,d.y),s=length(d-sun);
  vec3 col=mix(horizon,zenith,smoothstep(.03,.65,pow(h,.69)));
  col+=tint*((night?.36:1.55)*exp(-s*5.7)+7.*(1.-smoothstep(.043,.047,s)));
- if(night){
+ if(night||dusk>.02){
  vec2 a=d.xz/(h+.35)*173.;
- col+=smoothstep(.994,1.,hash(floor(a)))*(1.-smoothstep(.05,.3,length(fract(a)-.5)));
+ col+=(night?1.:dusk)*smoothstep(.994,1.,hash(floor(a)))*(1.-smoothstep(.05,.3,length(fract(a)-.5)));
+ }
+ if(night){
  float t=d.x*4.+d.z*3.;
  float b=h-.27-.14*sin(t*1.52)-.07*sin(t*3.);
  col+=vec3(.09,.5,.36)*smoothstep(-.04,.05,b)*exp(-abs(b)*8.)*(.8+.2*sin(t*64.));}
- gl_FragColor=vec4(col,1.);`,{zenith:{value:tint(area.sky[0])},horizon:{value:tint(area.sky[1])},night:{value:night}});
+ gl_FragColor=vec4(col,1.);`,{zenith:{value:tint(area.sky[0])},horizon:{value:tint(area.sky[1])},night:{value:night},dusk:{value:0}});
  sky.material.side=T.BackSide;sky.renderOrder=10;scene.add(sky);
  lake=shader(new T.PlaneGeometry(32,32),`
  uniform vec3 water; uniform bool sea; void main(){
@@ -322,12 +351,12 @@ function environment(){
  }
  scene.add(new T.HemisphereLight(night?0xa2c5ff:0xdfecff,night?0x536da3:0xf8c090,night?1.18:1.77));
  const key=new T.DirectionalLight(tint(area.sky[2]),night?2.16:3.94);
- key.castShadow=true;key.position.set(light.x,.58,light.z).multiplyScalar(59);
+ key.castShadow=canvas.shadowMap.enabled;key.position.set(light.x,.58,light.z).multiplyScalar(59);
  Object.assign(key.shadow.camera,{left:-36,right:36,top:36,bottom:-36,near:1,far:138});
- const shadow=mobile?1024:2048;
+ const shadow=mobile||detail<=.75?1024:2048;
  key.shadow.mapSize.set(shadow,shadow);key.shadow.bias=-.00025;key.shadow.normalBias=.027;key.shadow.camera.updateProjectionMatrix();
  sunlight=key;scene.add(key,key.target);
- updateWeather=precipitation(T,scene,key,weather,mobile);
+ updateWeather=precipitation(T,scene,key,weather,mobile,saved.city?sky:null);
  function specks(n,c){
   const geo=new T.BufferGeometry();geo.setAttribute('position',new T.BufferAttribute(new Float32Array(n*3),3));
   let pts=new T.Points(geo,new T.PointsMaterial({color:c,size:.057,toneMapped:false}));pts.frustumCulled=false;scene.add(pts);return pts
@@ -360,7 +389,22 @@ function followSun(a,b){
   sunlight.target.position.x+=dx;sunlight.target.position.z+=dz;
   sunlight.position.x+=dx;sunlight.position.z+=dz;
  }
- world.vegetation.update(cam,a,b);
+ world.terrain.update(cam,a,b,detail);
+ world.vegetation.update(cam,a,b,detail);
+ if(world.entrances)world.entrances.visible=detail>.58||gates.some(g=>(g.x-a)**2+(g.z-b)**2<45**2);
+ // Keep branches and fruit at picking distance. Individual berries and
+ // their tiny shadows no longer submit hundreds of triangles at the horizon.
+ for(const site of orchard){
+  const d=(site.x-a)**2+(site.z-b)**2;
+  const tree=site.kind===2;
+  const range=detail<=.5?(tree?9:5):(tree?58:38)*detail*detail;
+  site.mesh.visible=d<(range+(site.mesh.visible?1:0))**2;
+  site.mesh.castShadow=d<(14*detail)**2;
+  if(site.plant){
+   site.plant.castShadow=d<((tree?38:24)*detail)**2;
+   site.plant.visible=d<((tree?145:90)*detail*detail+(site.plant.visible?4:0))**2;
+  }
+ }
 }
 // Match the bank used by Drift.cs, next to the drinking spot. Keep each
 // floating group anchored so it remains reachable when the wind changes.
@@ -416,6 +460,7 @@ function load(id){
  halt();stand();caves.close();document.body.classList?.remove('underground');
  resetPaws();
  if(scene){
+  world.terrain.dispose();
   actor.removeFromParent();glow.removeFromParent();glow.dispose();
   const released=new Set();
   scene.traverse(o=>{
@@ -426,6 +471,7 @@ function load(id){
   for(let name of ['music','den','river'])sounds[name+saved.id]?.pause();
  }
  saved.city=id===cityId;if(saved.city)id=1;
+ if(!saved.city&&forecast===4)forecast=0;
  saved.id=id;
  world=generate(id,saved.city);area=world.land;scene=new T.Scene();swish??={value:0};swish.value=0;
  // Keep source order and include the entire collision radius in every
@@ -440,7 +486,7 @@ function load(id){
     world.collision.get(key).push(obstacle);
    }
  }
- environment();world.vegetation=vegetation(T,scene,sunlight);caveMouth();
+ environment();world.terrain=terrainLod(T);world.vegetation=vegetation(T,scene,sunlight);caveMouth();
  pin=nearCrop=-1;selectedPin=0;forage=null;
  gates=world.passages.map(([x,z,destination],i)=>({x,z,destination,id:world.sites.length+4+i,name:lands[destination].name}));
  cairns=world.secrets.map(([x,,z],i)=>({x,z,id:world.sites.length+4+gates.length+i,key:(saved.city&&i<5?'city_':'w'+saved.id)+'abcdefghij'[i],
@@ -449,8 +495,11 @@ function load(id){
  if(saved.id===2)cairns.push({x:70,z:-54,id:world.sites.length+4+gates.length+cairns.length,ice:true,name:'Bevroren meer'});
  orchard=world.sites.map(([x,z,kind],id)=>({x,z,kind,id,y:floor(x,z),name:world.cropLabels[id],fruitKey:world.crops[id]}));
  world.trees=world.groups.filter(g=>g.kind==='tree').flatMap(g=>g.instances).filter(([a,,b])=>inside(a,b));
+ // Schedule the map for every arrival and cancel the previous island's
+ // idle work before it can continue painting from stale samples.
+ quality.reset();prepareTerrain();
  for(const g of world.groups)meshData(g);
- wildlife=residents({models,T,scene,saved,world,floor,learn,visitorModels,robinTarget});
+ wildlife=residents({models,T,scene,saved,world,floor,learn,visitorModels,robinTarget,software});
  if(!parts){
   parts={};
   for(const g of generateFoxes().groups)parts[g.name]=meshData(g);
@@ -610,7 +659,7 @@ function adjust(i,d){
  if(i===6)saved.music=clamp(saved.music+d,0,10);
  if(i===7)saved.ambient=clamp(saved.ambient+d,0,10);
  if(i===8)saved.guide=clamp(saved.guide+d,0,10);
- if(i===9)forecast=(forecast+d+4)%4;
+ if(i===9){const count=saved.city?5:4;forecast=(forecast+d+count)%count}
  if(i===10){
   saved.language=(saved.language+3+d)%3;refreshLanguage();
   if(!choosing&&!$('menu').open)draw()
@@ -630,6 +679,10 @@ function toggleAbout(){
  halt();
  if(about.open){about.close();return}
  // Keep the underlying settings or atlas dialog open so the browser restores focus.
+ const times=samples.slice(0,Math.min(samples.length,sampleCount)).sort();
+ const fps=times.length>4?Math.round(1000*times.length/times.reduce((s,n)=>s+n,0))+' fps · p95 '+Math.round(times[Math.ceil(times.length*.95)-1])+' ms · ':'';
+ $('frameInfo').textContent=fps+canvas.domElement.width+' × '+canvas.domElement.height+' · '+(software?tr('Softwareweergave'):adapter||'WebGL 2');
+ $('softwareHint').hidden=!software;
  about.showModal();about.scrollTop=0
 }
 $('startAbout').onclick=$('settingsAbout').onclick=$('aboutBack').onclick=toggleAbout;
@@ -718,7 +771,7 @@ function command(key){
   let a=document.createElement('a');a.href=canvas.domElement.toDataURL();a.download='Ember-'+Date.now()+'.png';a.click();return
  }
  if(photo)return;
- if(key==='KeyR'&&!caves.active){forecast=(forecast+1)%4;say=forecastName();until=2;return}
+ if(key==='KeyR'&&!caves.active){forecast=(forecast+1)%(saved.city?5:4);say=forecastName();until=2;return}
  if(key==='KeyX'&&lift<=0&&act<=0){sit();return}
  if(key==='KeyE'&&nearEntrance()&&lift<=0&&act<=0){descend();return}
  if(key==='KeyE')touch.stopCruise();
@@ -1195,6 +1248,7 @@ function halt(){
 }
 let suspended=false;
 function suspend(){
+ street.stop();
  suspended=true;save();
  for(const state of padSlots.values())state.waitNeutral=true;
  halt();for(const a of Object.values(sounds))a.pause();
@@ -1580,12 +1634,14 @@ refreshLanguage();controls();den(false);$('boot').hidden=true;
 let last=clock();
 function animate(){
  const now=clock(),interval=now-last,dt=min(.05,interval);last=now;
+ if(unlocked&&!suspended)street.mix(dt,saved.city&&!choosing&&!auto,x,z,yaw,cairns,rest.active,caves.active,weather.rain,saved.muted?0:saved.ambient/8,weather.dusk??0);
  const pads=globalThis.navigator?.getGamepads;
  if(pads&&document.hasFocus?.()){
   try{pollPads(dt,pads.call(navigator))}
   catch(e){if(e.name!=='SecurityError')throw e;pollPads(dt,[])}
  }else pollPads(dt,[]);
  if(!suspended&&!document.hidden&&!modal()&&!caves.paused){
+  if(!choosing&&interval>0)samples[sampleCount++%samples.length]=1000*interval;
   if(saved.quality===2&&!photo&&quality.step(interval))resize();
   walk(dt);if(!choosing)draw();
  }else quality.reset();

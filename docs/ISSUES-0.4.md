@@ -1,6 +1,6 @@
 # Ember 0.4 · GitHub-issues
 
-**26 december 2026 · 18 van 35 afgesloten (51,4%) · 17 open.** Dit percentage telt afgesloten GitHub-issues. Een geslaagde deelproef telt pas mee als het hele issue is afgerond.
+**26 december 2026 · 17 van 35 afgesloten (48,6%) · 18 open.** Dit percentage telt afgesloten GitHub-issues. Een geslaagde deelproef telt pas mee als het hele issue is afgerond.
 
 GitHub heeft voor deze issues geen mijlpaal. Het team telt #6 t/m #37 voor 0.4, inclusief de releaseworkflow, plus de drie openstaande taken #1 t/m #3 uit eerdere versies. Vóór de meldingen over de tweede Mac, aanraakbediening en platformverschillen was de stand 8 van 20 (40%). De twee oudere, al afgeronde taken [#4](https://github.com/KodeFoxx-Projects/Ember/issues/4) (webkaart en fruit) en [#5](https://github.com/KodeFoxx-Projects/Ember/issues/5) (ontwikkelbord 0.2) vallen buiten de telling.
 
@@ -9,8 +9,9 @@ GitHub heeft voor deze issues geen mijlpaal. Het team telt #6 t/m #37 voor 0.4, 
 ## Open · dezelfde route op elk platform
 
 - [ ] [#33](https://github.com/KodeFoxx-Projects/Ember/issues/33) **Geheimen en ademritmes.** Controleer het hoofdstuk Ontmoetingen, de nieuwe oefeningen en alle bronteksten op Mac en telefoon.
-- [ ] [#31](https://github.com/KodeFoxx-Projects/Ember/issues/31) **Dieren per gebied.** Vergelijk de reacties bij naderen, wachten, roepen en opnieuw bezoeken op de vijf eilanden en in de Stadsrand. Controleer droog weer, schuilen, de veldgids en toetsenbord, Xbox en touch.
-- [ ] [#29](https://github.com/KodeFoxx-Projects/Ember/issues/29) **Stadsrand.** Via M → 6 en M → 2 werken de kaart en de vijf vindplaatsen op Windows en web. Vergelijk zicht op de skyline, beeldtijd en route op Apple Silicon en op een telefoon. [De oogst en herstart zijn apart gecontroleerd](https://github.com/KodeFoxx-Projects/Ember/issues/29#issuecomment-8091967633). Test nog een wandeling in het donker met geluid.
+- [ ] [#31](https://github.com/KodeFoxx-Projects/Ember/issues/31) **Dieren per gebied.** [In de vijf grotten zijn naderen en roepen apart getest](https://github.com/KodeFoxx-Projects/Ember/issues/31#issuecomment-8093788105). Vergelijk de reacties bij naderen, wachten, roepen en opnieuw bezoeken op de vijf eilanden en in de Stadsrand. Controleer droog weer, schuilen, de veldgids en toetsenbord, Xbox en touch.
+- [ ] [#29](https://github.com/KodeFoxx-Projects/Ember/issues/29) **Stadsrand.** [Vijf vindplaatsen, nachtlicht, stereo en terugreis](https://github.com/KodeFoxx-Projects/Ember/issues/29#issuecomment-8093508222) zijn op Windows en web gecontroleerd. Vergelijk het uitzicht en het geluid op Apple Silicon en een echte telefoon. [Oogst en herstart](https://github.com/KodeFoxx-Projects/Ember/issues/29#issuecomment-8091967633).
+- [ ] [#34](https://github.com/KodeFoxx-Projects/Ember/issues/34) **Webprestaties.** Heropend na de melding van sterke haperingen. [De eerste vergelijking](https://github.com/KodeFoxx-Projects/Ember/issues/34#issuecomment-8093528695) en [het meetverslag van 1339](WEB-1339.md) tonen de resultaten met en zonder GPU. Controleer nog de browser waarin de haperingen optraden.
 
 - [ ] [#23](https://github.com/KodeFoxx-Projects/Ember/issues/23) **Opstarten op de tweede Mac.** De arm64-starter en systeemversies zijn gecontroleerd in de uitgepakte zip van 1156. Start via Finder tot de voskeuze op de Mac met de foutmelding. Noteer chip, macOS en build. Test Sonoma 14 apart als experiment.
 - [ ] [#24](https://github.com/KodeFoxx-Projects/Ember/issues/24) **Telefoon.** Test staand en liggend, offline en via een webserver. Stuur en kijk tegelijk, blijf lopen zonder de stick vast te houden en probeer alle acties. Controleer stoppen bij onderbreking, menu en appwissel. [Vier schermformaten zijn met de stadsbraam getest](https://github.com/KodeFoxx-Projects/Ember/issues/24#issuecomment-8091983048). Herhaal op iPhone met Safari en Android met Chrome.
@@ -43,7 +44,6 @@ Gebruik de [vijfminutenproef](../BIBLE.md). Laat de speler eerst zelf ontdekken 
 - [x] [#32](https://github.com/KodeFoxx-Projects/Ember/issues/32#issuecomment-8091482375) Gedeelde assets, negatieve proef en 63 bestanden per uitgepakt archief in bèta 1156.
 
 - [x] [#35](https://github.com/KodeFoxx-Projects/Ember/issues/35#issuecomment-8091193181) Xbox in de browser, focusverlies en opnieuw verbinden via bestand en HTTP.
-- [x] [#34](https://github.com/KodeFoxx-Projects/Ember/issues/34#issuecomment-8091220800) Minder tekenwerk, automatische resolutie en kaartvoorbereiding. [Proef en uitkomsten](WEB-1144.md).
 
 - [x] [#8](https://github.com/KodeFoxx-Projects/Ember/issues/8) Eilanden, voetstappen en vossenstem.
 - [x] [#9](https://github.com/KodeFoxx-Projects/Ember/issues/9) Begroetingen, snelreizen en de verlaten mijn.

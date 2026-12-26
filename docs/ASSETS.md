@@ -2,6 +2,12 @@
 
 Wie de oren van de haas wil veranderen, werkt in [resident-models.json](../game/Data/resident-models.json). De Windows- en Mac-app lezen dat bestand rechtstreeks. De browser leest dezelfde data via de webserver of uit de offline HTML. Er is geen tweede tekening van de haas om bij te houden.
 
+## De Stadsrand horen en zien
+
+[De stadsgenerator](../tools/city.mjs) plaatst het reuzenrad, de lampen van het viaduct en het interieur van lijn 8. Windows en Mac krijgen de geometrie in `land-city.bin`. De webversie draait dezelfde generator. Godot gebruikt zes plaatselijke lichtbronnen. Three.js berekent de belichting op de grond vooraf en past die met de schemering aan.
+
+[De geluidsgenerator](../tools/city-audio.mjs) maakt het verkeer, het avondgeluid, de tram en het viaduct. Na `node tools/score.mjs --ogg` gebruiken de twee apps en het HTML-bestand dezelfde vier mono-WAV's. De richting ontstaat tijdens het spelen. Test met `node tools/city-audio-test.mjs --web` en `node tools/city-web-test.mjs` na het bouwen van de webversie. Draai ter plekke een halve slag, ga zitten, loop de grot in en verlaat het gebied. Controleer met een hoofdtelefoon ook de balans en of de stad stilvalt bij het verlaten.
+
 ## Oogst per gebied
 
 In [valley.mjs](../tools/valley.mjs) kiest `cropKind` de vrucht per vindplaats. Het soortnummer van de oude interactie blijft bepalen of de vos plukt of een boom schudt. De lijsten `crops` en `cropLabels` volgen de 37 vindplaatsen in de kaart. Godot leest ze uit de kaartbestanden en de browser uit dezelfde generator. De veldgids gebruikt de bestaande soortnamen als vaste sleutels. De Stadsrand en het Koperwoud gebruiken ieder een eigen oogstklok per vrucht.
@@ -38,7 +44,7 @@ node tools/assets-test.mjs
 
 Geef voor een pakketcontrole een of meer uitgepakte mappen mee aan `node tools/assets-test.mjs`. Gebruik op Windows de map `Ember/Valley/Data` uit de zip en op macOS `Ember.app/Contents/Resources/Valley/Data`. De [releaseworkflow](../.github/workflows/beta.yml) voert dit na het uitpakken uit.
 
-De controle vergelijkt per desktoppakket 63 bestanden met SHA-256. De offline pagina wordt gecontroleerd op twee generatoren, de diermodellen, vijf ademritmes, twee tekstcatalogi en 51 opnamen. Een opzettelijk veranderde byte in een kopie in het geheugen moet worden afgekeurd. De originele bestanden blijven intact. De ontmoetingsproef vergelijkt de posities en soorten van alle zes kaarten en test de reacties in Three.js. Controleer in het spel ook de animaties, belichting en leesbaarheid.
+De controle vergelijkt per desktoppakket 67 bestanden met SHA-256. De offline pagina wordt gecontroleerd op twee generatoren, de diermodellen, vijf ademritmes, twee tekstcatalogi, 51 opnamen en vier stadsgeluiden. Een opzettelijk veranderde byte in een kopie in het geheugen moet worden afgekeurd. De originele bestanden blijven intact. De ontmoetingsproef vergelijkt de posities en soorten van alle zes kaarten en test de reacties in Three.js. Controleer in het spel ook de animaties, belichting en leesbaarheid.
 
 ## Bewijs bij sluiten
 

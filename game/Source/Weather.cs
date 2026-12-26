@@ -91,7 +91,7 @@ public partial class Valley
 
     private WeatherFront ForecastAt(float t){
         int mode=ActiveForecast;
-        var orbit=Vector2.FromAngle(Tau*t/SolarDay+(world==2?PI:0));
+        var orbit=Vector2.FromAngle(Tau*t/SolarDay+(world==2?PI:City?1.31f:0));
         if(benchmark)return new(.94f,0,1,orbit);
         if(mode==3)return new(0,0,0,Vector2.Left);
         if(mode==4)return new(0,0,0,Vector2.Right);
@@ -198,7 +198,7 @@ public partial class Valley
         lake.SetShaderParameter("tree_line",ImageTexture.CreateFromImage(img));
         lake.SetShaderParameter("lake_center",center);
         lake.SetShaderParameter("canopy",new Color(world switch{
-            1=>"cb6430",2=>"8bbed4",3=>"e1879f",4=>"be9a4f",_=>"839642"}));
+            1=>City?"416765":"cb6430",2=>"8bbed4",3=>"e1879f",4=>"be9a4f",_=>"839642"}));
     }
 
     private void WeatherStep(float dt){
@@ -263,7 +263,7 @@ public partial class Valley
         if(Abs(t-lightAt)<interval)return;
         lightAt=t;
         float heading=Atan2(firstSun.X,-firstSun.Z);
-        float sweep=.68f*currentFront.Orbit.Y;
+        float sweep=(City?.19f:.68f)*currentFront.Orbit.Y;
         float rise=firstSun.Y/Sqrt(1-firstSun.Y*firstSun.Y);
         Vector3 Orb(float azimuth,float y)=>new Vector3(Sin(azimuth),y,-Cos(azimuth)).Normalized();
         sunDisk=Orb(heading+sweep,(world==2?.235f:rise)*altitude);
@@ -278,14 +278,18 @@ public partial class Valley
         keyLight.LightColor=tint;
         keyLight.LightEnergy=(2.03f-1.26f*Nightfall)*(1-.42f*afterglow)*(1-.54f*squall);
         var dayFog=world==2?new Color("c2d8e6"):firstFog;
-        var nightFog=world==2?firstFog:new Color("4a608e");
+        var nightFog=world==2?firstFog:new Color(City?"584672":"4a608e");
         var fog=dayFog.Lerp(new Color("ec9b88"),afterglow*.83f).Lerp(nightFog,Nightfall);
         atmosphere.FogLightColor=fog.Lerp(new Color("94abc4"),squall*.44f);
         atmosphere.FogLightEnergy=.95f-.66f*Nightfall;
         atmosphere.VolumetricFogDensity=(.0021f+.0017f*afterglow+.0035f*squall)*(1-.32f*Nightfall);
         atmosphere.VolumetricFogAlbedo=new Color("ffeddb").Lerp(new Color("b0cdf7"),Nightfall);
         atmosphere.FogDepthEnd=(City?425:world==1?108:168)*(1-.34f*squall);
-        if(City)cityWindows?.SetShaderParameter(DarknessParam,Nightfall);
+        if(City){
+            cityWindows?.SetShaderParameter(DarknessParam,Nightfall);
+            float lampEnergy=.24f+.7f*afterglow+3.45f*Nightfall;
+            foreach(var lamp in cityLanterns)lamp.LightEnergy=lampEnergy;
+        }
         atmosphere.AmbientLightColor=new Color("b2cced").Lerp(new Color("91b5fe"),Nightfall);
         atmosphere.AmbientLightEnergy=.54f-.11f*Nightfall+.08f*squall;
         skyMaterial.SetShaderParameter(WeatherParam,new Vector4(windTravel.X,windTravel.Y,squall,Nightfall));

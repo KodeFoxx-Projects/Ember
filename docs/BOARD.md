@@ -6,6 +6,8 @@
 
 ## Stand van 0.4
 
+**Bètabuild 20261226-1339** · [Stadsrand](https://github.com/KodeFoxx-Projects/Ember/issues/29#issuecomment-8093508222) kreeg een verlicht reuzenrad, een nieuwe avondsfeer en vier gedeelde geluiden. De Windows-app doorliep de herstartproef met 30 portretten en de stadsroute. De veldgidsproef meet [de schrikreactie nu vóór de begroeting](https://github.com/KodeFoxx-Projects/Ember/issues/31#issuecomment-8093788105). Chrome herkende de vijf ontdekkingen en de terugweg. Voor [webprestaties](WEB-1339.md) is [#34](https://github.com/KodeFoxx-Projects/Ember/issues/34) heropend. Vergelijk de kaart, beeldtijd en softwareweergave via **I**. De controles op Mac en telefoon blijven open.
+
 **Bètabuild 20261226-1234** · [Bramen plukken op een telefoon](https://github.com/KodeFoxx-Projects/Ember/issues/24#issuecomment-8091983048). De tekst bleef vrij van de aanraakknoppen bij 390 × 844, 320 × 568, 568 × 320 en 844 × 390 in Chromium. De veldgidskaart werd opgeslagen na een wandeling met de virtuele stick via HTTP en in het losse bestand. De fysieke telefoons blijven open. Windows x64 doorliep opnieuw de Stadsrandproef.
 
 **Bètabuild 20261226-1224** · [Webcamera en eerste start](https://github.com/KodeFoxx-Projects/Ember/issues/37). De eerste wereld berekende de beweging van de takken voordat de richting van de vos bekend was. De ongeldige posities bleven in de browser staan. De nieuwe controle onderzoekt de eerste kaart nog vóór de demo en test de camera met gewone en verminderde beweging. De uitgepakte Windows-app doorliep de Stadsrandproef op Vulkan met een RTX 4080. De gekoppelde oogstgegevens en de desktopgame zijn sinds 1208 gelijk gebleven.
