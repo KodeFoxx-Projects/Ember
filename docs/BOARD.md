@@ -6,10 +6,18 @@
 
 ## Stand van 0.4
 
+**Stadsrand** · Kies vak 6 met de skyline en daarna stadsontdekking 4 voor het uitzicht. De kaart is 76.270 m² groot tegenover 66.978 m² voor het Koperwoud. De omtrek valt binnen de gedeelde kaart van 400 m. De heuvel bij het bankje is 13,8 m hoog. [Beeld uit de Windows-proef](media/stadsrand.png).
+
+[Gedeelde assets en bewijs per build](ASSETS.md) · [Teamoverzicht met agentnamen en voortgang per ticket](TEAM-0.4.md) · [Testlijst voor de resterende apparaten](ISSUES-0.4.md)
+
+**Benchmark** · **K** meet drie schalen in het Koperwoud. De eerste snelle proef op Windows met de RTX 4080 op 1920 × 1061 duurde 5,53 seconden en adviseerde 100%, net als de lange proef met vijftien metingen. Voor de vergelijking tussen GPU’s blijft **Shift + K** beschikbaar. Vergelijk bij #20 alleen rapporten met dezelfde meetmodus en venstergrootte.
+
+**Ontwikkelbuild 20261226-0956** · [Volledige issuelijst met testcriteria en percentages](ISSUES-0.4.md). De Stadsrand hoort bij 0.4 en gebruikt een aparte kaart binnen de regio Koperwoud. De vijf oude eilanden en hun 25 herinneringen behouden hun volgorde. Gebruik **M → 6** en **M → 2** voor de heen- en terugweg. De controles voor de webversie, de nieuwe rustanimaties, regen en het Mac-pakket staan bij de bijbehorende tickets.
+
 ### Ontwikkelbuild 20261217-0023
 
 - [#6 · Beeldkwaliteit op de Mac](https://github.com/KodeFoxx-Projects/Ember/issues/6) — De M5 kiest MetalFX Spatial bij 83% en 67%. De beeldproef controleert ook de terugkeer naar de oorspronkelijke resolutie. Onderbrekingen komen in het lokale meetrapport terecht.
-- [#14 · Samen ademen](https://github.com/KodeFoxx-Projects/Ember/issues/14) — De drie oefeningen hebben Nederlandse, Engelse en Franse spraak. De Mac-proef controleert de duur per ademfase, de pauze, stilte en de overgang naar de vier andere meditaties. Probeer ook het volume met een fysieke controller en een hoofdtelefoon.
+- [#14 · Samen ademen](https://github.com/KodeFoxx-Projects/Ember/issues/14) — De vijf oefeningen hebben Nederlandse, Engelse en Franse spraak. De Mac-proef controleert de duur per ademfase, de pauze, stilte en de overgang naar de vier andere meditaties. Probeer ook het volume met een fysieke controller en een hoofdtelefoon.
 
 ### Ontwikkelbuild 20261216-2355
 
@@ -43,7 +51,7 @@ De functies staan in de desktopcode. De volgende punten blijven open voor een vr
 
 ### Gecontroleerd in 1015
 
-- [#19 · Oefeningen en uitleg](https://github.com/KodeFoxx-Projects/Ember/issues/19) · De drie ritmes en de [bronnen](MANUAL.md#samen-ademen) zijn nagekeken. De Windows-proef toont alle negen combinaties van taal en oefening. De timer loopt onafhankelijk van het gekozen ritme en wacht tijdens pauze en uitleg.
+- [#19 · Oefeningen en uitleg](https://github.com/KodeFoxx-Projects/Ember/issues/19) · De vijf ritmes en de [bronnen](MANUAL.md#samen-ademen) zijn nagekeken. De Windows-proef toont alle negen combinaties van taal en oefening. De timer loopt onafhankelijk van het gekozen ritme en wacht tijdens pauze en uitleg.
 - [#16 · Doorgangen](https://github.com/KodeFoxx-Projects/Ember/issues/16) · De Windows-proef volgt de geur lopend op alle vijf routes en controleert ook snelreizen. Een tweede proces leest de automatische opslag van de oversteek van Bloesemdal naar het Maanmeer.
 
 ### Uitgebrachte bèta’s

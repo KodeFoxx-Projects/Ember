@@ -1,11 +1,11 @@
 # De veldgids van Ember
 
-Wat hoort een poolvos onder de sneeuw? En wat voelt een vlinder met de pootjes die op je neus landen? In Ember 0.4 voor macOS en Windows verzamel je **105 kaarten in 21 hoofdstukken** door de wereld te verkennen, fruit te proeven en af en toe gewoon te blijven zitten.
+Wat hoort een poolvos onder de sneeuw? En wat voelt een vlinder met de pootjes die op je neus landen? In de nieuwe 0.4-build van Ember verzamel je **115 kaarten in 23 hoofdstukken** door de wereld te verkennen, dieren te begroeten, fruit te proeven en af en toe gewoon te blijven zitten.
 
 ## Je eerste wandeling
 
 1. Kies een vos op het startscherm. Druk tijdens je wandeling op **H** om je recentste vondst te lezen. Via **M** en daarna **H** kom je meteen bij het huidige eiland.
-2. Blader met **← →** door de 21 hoofdstukken en met **↑ ↓** door de vijf kaarten van elk hoofdstuk. Of klik op een van de 21 streepjes boven de hoofdstuktitel. Een gesloten kaart geeft een aanwijzing.
+2. Blader met **← →** door de 23 hoofdstukken en met **↑ ↓** door de vijf kaarten van elk hoofdstuk. Of klik op een streepje boven de hoofdstuktitel. Een gesloten kaart geeft een aanwijzing.
 3. Kies in een eilandhoofdstuk een stapel stenen en druk op **Enter**. Als je een ander eiland koos, reis je daar meteen naartoe. Volg het geurspoor naar het gouden blad. Met **F** vernieuw je het spoor. Wil je direct naar een vindplaats of ingang? Druk dan in het eilandhoofdstuk op **G**.
 4. De eerste stapel stenen of verlichte ingang die je op een eiland vindt, geeft je een nieuwe meditatie. Ga met **X** zitten. Wissel met **Z** tussen vrije rust en de ontdekte meditaties. Probeer een meditatie ook eens op een ander eiland.
 5. Druk op **U** bij een ontdekte kaart om de bron in je browser te openen. De kaarten zelf lees je offline in het Nederlands, Engels of Frans.
@@ -29,6 +29,10 @@ Elk eiland heeft drie hoofdstukken met vindplaatsen. Het Koperwoud heeft er nog 
 Kies bijvoorbeeld **De ijsgrot**. De eerste kaart leidt naar het drijfijs buiten. De volgende vier liggen in de grot. Kies er een en volg het spoor naar de verlichte ingang. Druk daar op **E** om af te dalen. Volg beneden het licht of open **M** om de plattegrond van de grot te bekijken. Druk bij de uitgang weer op **E** om naar boven te gaan.
 
 Aan het blauw verlichte uiteinde van **Het wortelgewelf** in het **Koperwoud** begint hoofdstuk 21. Druk er op **E** om de verlaten mijn in te gaan. Roep eens met **T** tussen de rails. Met **E** bij de deur keer je terug naar het gewelf. Met **M → R** sta je meteen buiten.
+
+### Naar de Stadsrand
+
+Open de kaart met **M** en kies **6** of **Naar Stadsrand**. Op de controller wissel je met **LB/RB** tussen de zes bestemmingen. Kies in hoofdstuk 22 een plek en druk op **Enter** voor een geurspoor of op **G** om er meteen heen te reizen. Via **M → 2** of **Terug naar Koperwoud** kom je weer op het eiland. Je eerdere vondsten behouden hun plek in de eerste 21 hoofdstukken.
 
 ## Vondsten en bronnen
 
@@ -348,6 +352,36 @@ Volg de rails vanaf de ingang. Waar zie je golvende banden in het gesteente? En 
 | 2 · malachiet | [Groene golven](https://en.wikipedia.org/wiki/Malachite) | Wikipedia |
 | 3 · kwarts | [Zes kanten om te tellen](https://en.wikipedia.org/wiki/Quartz) | Wikipedia |
 | 4 · fluoriet | [Blauw in het donker](https://en.wikipedia.org/wiki/Fluorite) | Wikipedia |
+
+</details>
+
+<details>
+<summary><strong>22 · Stadsrand</strong></summary>
+
+Loop onder de bogen van het viaduct door en zoek de reiger met gespreide vleugels. Kom na zonsondergang terug bij het bankje voor het uitzicht op de stad.
+
+| Waar let je op? | Veldkaart | Bron |
+| --- | --- | --- |
+| Bakstenen spoorviaduct | [De kracht van een boog](https://www.pbs.org/wgbh/nova/bridge/meetarch.html) | NOVA · PBS |
+| Koperen reiger | [Groene veren van koper](https://openstax.org/books/chemistry-atoms-first-2e/pages/16-6-corrosion) | OpenStax |
+| Groen-crème tram | [De laatste halte van lijn 8](https://www.trammuseum.com.au/papers/electrictrams.htm) | Melbourne Tram Museum |
+| Bankje met uitzicht | [Waar zijn de sterren?](https://www.nps.gov/subjects/nightskies/lightpollution.htm) | National Park Service |
+| Regenton bij de moestuin | [Een bui voor later](https://www.epa.gov/soakuptherain/soak-rain-rain-barrels) | US EPA |
+
+</details>
+
+<details>
+<summary><strong>23 · Ontmoetingen</strong></summary>
+
+Wandel rustig naar een dier en wacht op de aanwijzing om te roepen. Begroet het met **T**, **B** op Xbox of **Roepen** op een aanraakscherm. Elke soort geeft bij de eerste begroeting één kaart. Probeer het bij de bosrand, tussen de bloemen en aan de kust.
+
+| Wie heb je begroet? | Veldkaart | Bron |
+| --- | --- | --- |
+| Ree | [Wie blaft daar?](https://en.wikipedia.org/wiki/Roe_deer) | Wikipedia |
+| Haas | [Melk in de schemering](https://en.wikipedia.org/wiki/European_hare) | Wikipedia |
+| Dagvlinder | [Blauw zonder verf](https://en.wikipedia.org/wiki/Butterfly) | Wikipedia |
+| Roodborstje | [Het eerste oranje veertje](https://en.wikipedia.org/wiki/European_robin) | Wikipedia |
+| Zilvermeeuw | [Een dans voor wormen](https://en.wikipedia.org/wiki/European_herring_gull) | Wikipedia |
 
 </details>
 

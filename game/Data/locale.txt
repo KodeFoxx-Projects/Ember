@@ -76,6 +76,10 @@ Buikje|Belly|Ventre
 Energie|Energy|Énergie
 Zonvallei|Sun Valley|Val doré
 Koperwoud|Copperwood|Bois cuivré
+Stadsrand|City fringe|Orée de la ville
+Naar Stadsrand|Visit the city fringe|Vers l’orée de la ville
+Terug naar Koperwoud|Back to Copperwood|Retour au Bois cuivré
+SCHEMERING|TWILIGHT|CRÉPUSCULE
 Maanmeer|Moon Lake|Lac lunaire
 GOUDEN UUR|GOLDEN HOUR|HEURE DORÉE
 OCHTENDMIST|MORNING MIST|BRUME DU MATIN
@@ -200,6 +204,7 @@ volgende|next|suivant
 vorige|previous|précédent
 Benchmark starten|Start benchmark|Lancer le test
 Benchmark|Benchmark|Performances
+Snelle meting in het Koperwoud. Druk op Shift + K om alle vijf eilanden te vergelijken.|Quick test in Copperwood. Press Shift + K to compare all five islands.|Test rapide dans le Bois cuivré. Maj + K compare les cinq îles.
 Esc    Stoppen|Esc    Stop|Échap    Arrêter
 Gemiddeld|Average|Moyenne
 Trage frames|Slow frames|Images lentes
@@ -207,6 +212,10 @@ Aanbevolen|Recommended|Recommandé
 Het advies houdt rekening met de zwaarste wereld. Trage frames toont de laagste snelheid op de grens van de traagste 5%.|The recommendation includes the most demanding world. Slow frames shows the lowest rate at the slowest 5% threshold.|Le conseil tient compte du monde le plus exigeant. Images lentes indique la cadence minimale au seuil des 5 % les plus lentes.
 Advies toepassen|Apply recommendation|Appliquer le conseil
 Begroet het ree|Greet the roe deer|Saluer le chevreuil
+Roep de haas|Call the hare|Appeler le lièvre
+Lok de vlinder|Attract the butterfly|Attirer le papillon
+Roep de meeuw|Call the gull|Appeler la mouette
+Roep het roodborstje|Call the robin|Appeler le rouge-gorge
 Ree begroet|Roe deer greeted|Chevreuil salué
 Neus aan neus|Nose to nose|Museau contre museau
 Een nieuwe ontmoeting in je dagboek.|A new encounter in your journal.|Une nouvelle rencontre dans ton journal.
@@ -292,6 +301,7 @@ Wijzigen|Change|Modifier
 Startscherm|Start screen|Accueil
 Demo stoppen|Stop demo|Quitter
 Stoppen|Stop|Arrêter
+Doorlopen|Keep walking|Marche auto
 Letter|Letter|Lettre
 Wissen|Erase|Effacer
 Vrije rust|Free rest|Repos libre
@@ -397,4 +407,20 @@ Onder de grond|Underground|Sous terre
 De verlaten mijn|The abandoned mine|La mine abandonnée
 Naar het wortelgewelf|To the root vault|Vers la voûte des racines
 Snelreizen|Fast travel|Voyage rapide
+Ontmoetingen|Encounters|Rencontres
+Het viaduct|The viaduct|Le viaduc
+De koperen reiger|The copper heron|Le héron de cuivre
+De tramhalte|The tram stop|L’arrêt du tram
+Het uitzichtpunt|The lookout|Le belvédère
+De moestuin|The vegetable garden|Le potager
+Stadsontdekkingen|City discoveries|Découvertes urbaines
+Roep een dier als het dichtbij komt. Kijk ook bij de stenen verderop.|Call to an animal when it comes close. Look by the stones farther along too.|Appelle un animal quand il approche. Regarde aussi près des pierres plus loin.
+Buikadem|Belly breath|Ventre
+Voel je buik onder je hand opkomen.|Feel your belly rise under your hand.|Sens ton ventre soulever ta main.
+Laat je hand rustig zakken.|Let your hand gently fall.|Laisse ta main redescendre.
+Leg een hand onder je ribben. Volg de beweging van je buik. Laat de lucht zachtjes door getuite lippen ontsnappen.|Rest a hand just below your ribs. Follow the movement of your belly. Let the air out gently through pursed lips.|Pose une main sous tes côtes. Suis le mouvement de ton ventre. Laisse l’air sortir doucement entre tes lèvres pincées.
+Adem tellen|Counting|Compter
+Merk op hoe de lucht binnenkomt.|Notice the air coming in.|Sens l’air entrer.
+Tel één uitademing.|Count one breath out.|Compte une expiration.
+Tel bij elke uitademing verder tot tien. Dwaal je af, begin dan rustig weer bij één. De telling helpt je aandacht terug te brengen.|Count each breath out up to ten. If your mind wanders, gently start again at one. Counting helps you bring your attention back.|Compte chaque expiration jusqu’à dix. Si ton esprit s’égare, reprends doucement à un. Compter t’aide à retrouver le fil.
 Achter in het wortelgewelf gaat een tweede deur open. Zoek het blauwe licht.|A second door opens at the back of the root vault. Look for the blue light.|Une seconde porte s’ouvre au fond de la voûte des racines. Cherche la lumière bleue.

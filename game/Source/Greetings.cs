@@ -5,8 +5,7 @@ namespace kf.ember.game;
 
 public partial class Valley
 {
-    // Invite residents already in the scene. The second visitor hears the first
-    // one with a small delay. No model is spawned or moved by the call itself.
+    // Calling invites an animal already in the scene.
     private readonly Random helloRandom=new();
     private readonly int[] flowerGuests=new int[Blooms];
     private float flowerTime,flowerEnd,flowerTurn;
@@ -15,53 +14,76 @@ public partial class Valley
     private void ClearGreeting(){
         if(visit==Visit.Leading){visit=Visit.Away;bird.Visible=false;reply=0;robinSite=-1;}
         Array.Clear(flowerGuests);
-        flowerTime=flowerEnd=0;
+        flowerTime=flowerEnd=gullTime=0;
         foreach(var h in hares)if(h!=null)h.Welcome=h.Hesitate=0;
         foreach(var g in denGuests)g.VisitTime=g.VisitEnd=g.Response=0;
     }
 
-    private bool GreetFauna(){
-        if(Underground)return InviteBelow();
-        if(zen||demo||Shelter>.38f||speed>1.55f||CanGreet()||Meeting||greetingTime>0)return false;
-        Hare? leader=null;
-        float nearestRange=9.8f;
-        foreach(var h in hares){
-            float range=h.Point.DistanceTo(location);
-            if(h.Cover.Active||h.Running||range>nearestRange||range<1.6f)continue;
-            nearestRange=range;leader=h;
+    // One resident at the trailhead, the others beside field sites 2 and
+    // 4. Flocks, flower patches and grazing animals are scenery, not extra
+    // encounters. The resident borrows a real rig from its own species.
+    private enum Resident { None, Doe, Hare, Butterfly, Robin, Gull }
+    private Resident[] LocalResidents=[];
+    private readonly Vector2[] residentHomes=new Vector2[6];
+    private bool HasResident(Resident kind)=>Array.IndexOf(LocalResidents,kind)>=0;
+    private Vector2 ResidentHome(Resident kind)=>residentHomes[(int)kind];
+    private float gullTime,gullTurn;
+    private Vector2 gullPoint;
+
+    private void PlanResidents(System.Text.Json.JsonElement plan){
+        Array.Clear(residentHomes);
+        LocalResidents=new Resident[plan.GetArrayLength()];
+        int index=0;
+        foreach(var entry in plan.EnumerateArray()){
+            var kind=entry[0].GetString() switch {
+                "deer"=>Resident.Doe,"hare"=>Resident.Hare,"moth"=>Resident.Butterfly,
+                "robin"=>Resident.Robin,"gull"=>Resident.Gull,
+                _=>throw new FormatException("Unknown resident in map")
+            };
+            LocalResidents[index++]=kind;
+            residentHomes[(int)kind]=new(entry[1].GetSingle(),entry[2].GetSingle());
         }
-        if(leader!=null){
-            float side=++greetingNumber%2==0?1:-1;
-            InviteHare(leader,side,.37f+.53f*helloRandom.NextSingle());
-            Hare? other=null;
-            float limit=14.5f;
-            foreach(var h in hares){
-                if(h==leader||h.Cover.Active||h.Running)continue;
-                float d=h.Point.DistanceTo(location);
-                if(d<limit&&d>2){other=h;limit=d;}
+        gullTime=0;gullPoint=ResidentHome(Resident.Gull);
+    }
+
+    private Resident NearbyResident(){
+        if(Underground||zen||demo||benchmark||choosing||photo||calling>0||picking!=null||rest>0||
+            act>0||lift>0||coil>0||speed>=.9f||Shelter>=.38f||Meeting||greetingTime>0||
+            nearest>=0||nearPlant!=null||DoorPrompt!=""||location.DistanceSquaredTo(Spot(2))<25||
+            Height(location.X,location.Y)<.41f)return Resident.None;
+        foreach(var kind in LocalResidents){
+            switch(kind){
+                case Resident.Doe when CanGreet():return kind;
+                case Resident.Hare:
+                    var h=hares[0];
+                    float distance=location.DistanceTo(h.Point);
+                    if(h.Root.Visible&&!h.Cover.Active&&!h.Running&&h.Welcome<=0&&distance is >=1.6f and <7.5f)return kind;
+                    break;
+                case Resident.Butterfly when flowerEnd<=0&&lastFlight[0].DistanceSquaredTo(location)<42:return kind;
+                case Resident.Robin when visit==Visit.Watching&&bird.Visible&&
+                    ResidentHome(kind).DistanceSquaredTo(location)<42:return kind;
+                case Resident.Gull when gullTime<=0&&gullPoint.DistanceSquaredTo(location)<49:return kind;
             }
-            if(other!=null&&helloRandom.Next(3)!=0)InviteHare(other,-side,1.42f+.57f*helloRandom.NextSingle());
-            return true;
         }
-        // Give the robin a turn between butterfly encounters, even in a meadow.
-        if(world==2||flowerEnd>0||++greetingNumber%3==0)return false;
-        int invited=0;
-        int count=1+helloRandom.Next(3);
-        for(int j=1;j<=count;j++){
-            float distance=j==1?7.2f:10.4f;
-            int best=-1;
-            for(int i=0;i<Blooms;i++){
-                if(flowerGuests[i]!=0)continue;
-                float d=meadow[i].DistanceTo(location);
-                if(d<distance){distance=d;best=i;}
-            }
-            if(best<0)break;
-            flowerGuests[best]=++invited;
+        return Resident.None;
+    }
+    private void AnswerResident(Resident kind){
+        DiscoverNote(Notes[EncounterChapter*5+(int)kind-1]);
+        float turn=++greetingNumber%2==0?1:-1;
+        switch(kind){
+            case Resident.Doe:CallDeer();return;
+            case Resident.Hare:
+                InviteHare(hares[0],turn,.37f+.53f*helloRandom.NextSingle());break;
+            case Resident.Butterfly:
+                flowerGuests[0]=1;flowerTime=0;flowerEnd=7.6f+helloRandom.NextSingle()*3.4f;flowerTurn=turn;
+                break;
+            case Resident.Robin:
+                birdSide=turn;flight=10.4f;reply=.37f;ChangeVisit(Visit.Following);
+                break;
+            case Resident.Gull:
+                gullTime=6.4f;gullTurn=turn;break;
         }
-        if(invited==0)return false;
-        flowerTime=0;flowerEnd=7.6f+helloRandom.NextSingle()*3.4f;
-        flowerTurn=greetingNumber%2==0?1:-1;
-        return true;
+        PulsePad(.08f,.055f,.1f);
     }
 
     private void GreetingStep(float dt){

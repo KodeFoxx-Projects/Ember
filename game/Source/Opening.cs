@@ -9,6 +9,8 @@ public partial class Valley
     internal float IntroTime{get;private set;}
     private bool introTest;
     private int introWorld,openingShot,openingShots,earlyShots,lateShots;
+    private bool introCity;
+    private Vector2 introCityPosition;
     private float introWeather,introTick;
     private int introForecast;
     private readonly record struct Flight(int Region,Vector3 From,Vector3 Through,Vector3 Toward,Vector3 To,
@@ -24,6 +26,7 @@ public partial class Valley
     ];
 
     private void StartIntro(){
+        introCity=City;introCityPosition=location;
         introWorld=world;introWeather=weatherClock;introForecast=forecast;introTick=tick;
         Intro=true;IntroTime=0;openingShot=-1;openingShots=earlyShots=lateShots=0;
         forecast=0;
@@ -42,7 +45,8 @@ public partial class Valley
     private void EndIntro(){
         Intro=false;weatherClock=introWeather;forecast=introForecast;tick=introTick;
         cam.Far=230;
-        Enter(introWorld);
+        Enter(introWorld,introCity);
+        if(City)RestoreCityPosition(introCityPosition);
         OpenDen(false);
         frames=0;measured=0;navRepeatX=navRepeatY=0;
         lastNavX=lastNavY=0;RefreshHud();

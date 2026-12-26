@@ -4,14 +4,22 @@ instance uniform int rig=0;
 instance uniform vec4 bend=vec4(0.);
 instance uniform vec4 paw_pose=vec4(0.);
 uniform vec4 air;
+uniform float coat_snow;
 uniform float clock;
 uniform vec3 source_dir;
 uniform float dusk;
 varying vec3 coat_normal;
 varying vec3 v_color;
+varying float powder;
 
 void vertex(){
     v_color=pow(COLOR.rgb,vec3(2.2));
+    powder=0.;
+    if(coat_snow>.01&&(rig==4||rig==2||rig==3&&VERTEX.y>.11&&VERTEX.z>-.30)){
+        float top=normalize(MODEL_NORMAL_MATRIX*NORMAL).y;
+        // Vary the load per hair, so the tips dust over before the undercoat.
+        powder=smoothstep(.81,1.21,top+.47*(UV.y-.5)+.72*coat_snow)*smoothstep(.01,.39,coat_snow);
+    }
     // Keep roots in the skin. UV.x stores the free tip height in model metres.
     float z=VERTEX.z;
     if((rig==1||rig==5)&&bend.x<-.001){
@@ -58,7 +66,7 @@ void vertex(){
 
 void fragment(){
     NORMAL=normalize(coat_normal);
-    vec3 tint=v_color*(1.-.35*air.w);
+    vec3 tint=mix(v_color*(1.-.44*air.w),vec3(.79,.9,1.),powder);
     float rim=pow(1.-clamp(dot(NORMAL,VIEW),0.,1.),3.);
     float glow=pow(max(0.,dot(-VIEW,mat3(VIEW_MATRIX)*source_dir)),3.);
     vec3 halo=mix(vec3(1.,.51,.19),vec3(.46,.69,1.),dusk);
@@ -66,8 +74,8 @@ void fragment(){
     float scatter=smoothstep(-.45,.78,NORMAL.y);
     float fiber=mix(.72,1.12,UV.y)*mix(.81,1.,scatter);
     ALBEDO=tint*fiber*(.81+.19*edge);
-    ROUGHNESS=.93-.38*air.w;
-    SPECULAR=.15+.19*air.w;
+    ROUGHNESS=.93-.53*air.w;
+    SPECULAR=.15+.32*air.w;
     EMISSION=tint*(.121-.04*air.w)+halo*rim*mix(.57,.16,dusk)*(.2+glow)*fiber;
     if(rig==6){
         float warmth=.32+.58*COLOR.g+.1*sin(clock*4.+UV.y*TAU);

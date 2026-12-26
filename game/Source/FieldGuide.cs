@@ -25,10 +25,13 @@ public partial class Valley
         "w2k","w2l","w2m","w2n","w2o",
         "w3k","w3l","w3m","w3n","w3o",
         "w4k","w4l","w4m","w4n","w4o",
-        "w1p","w1q","w1r","w1s","w1t"];
+        "w1p","w1q","w1r","w1s","w1t",
+        "city_a","city_b","city_c","city_d","city_e",
+        "meet_deer","meet_hare","meet_moth","meet_robin","meet_gull"];
+    private const int CityChapter=21,EncounterChapter=22;
     private static readonly string[] Chapters=["Vossen","Zonvallei","Koperwoud","Maanmeer","Bloesemdal","Duinbaai","Eilandfruit","In de boomgaard","Langs het pad","Van dichtbij",
         "Bij de bron","Langs de rivier","Het gletsjerdal","De eilandjes","Aan de kust",
-        "Het vossenhol","Het wortelgewelf","De ijsgrot","De kristalgrot","De zeegrot","De verlaten mijn"];
+        "Het vossenhol","Het wortelgewelf","De ijsgrot","De kristalgrot","De zeegrot","De verlaten mijn","Stadsrand","Ontmoetingen"];
     private static readonly string[] Clues=[
         "Proef de eerste vrucht op de kaart.","Proef de eerste vrucht op de kaart.","Proef de eerste vrucht op de kaart.","Proef de eerste vrucht op de kaart.","Proef de eerste vrucht op de kaart.",
         "Zoek de blauwe bessen aan een struik.","Zoek paarse pruimen in het Koperwoud.","Schud een appel uit een boom.","Schud een peer los in het Koperwoud.","Zoek frambozen in de Zonvallei.",
@@ -52,17 +55,21 @@ public partial class Valley
     internal bool guideOpen;
     internal bool Reading=>journal&&guideOpen;
     internal int NoteCount=>learned.Count;
+    internal int TotalNotes=>Notes.Length;
     internal int Chapter=>guidePage;
     internal int Slot=>guideSlot;
-    internal bool IslandPage=>guidePage is >=1 and <=5 or >=10;
-    internal int PageWorld=>guidePage==20?1:guidePage>=10?guidePage%5:guidePage-1;
-    internal int SiteChapter(int index)=>index<5?world+1:index<10?10+world:15+world;
+    internal bool IslandPage=>guidePage is >=1 and <=5 or >=10 and <=CityChapter;
+    internal int PageWorld=>guidePage is 20 or CityChapter?1:guidePage>=10?guidePage%5:guidePage-1;
+    // Both maps reach the same root vault, mine and waterside cards.
+    private bool PageCity=>guidePage==CityChapter||City&&guidePage is 11 or 16 or 20;
+    internal bool PageHere=>PageWorld==world&&PageCity==City;
+    internal int SiteChapter(int index)=>index<5?(City?CityChapter:world+1):index<10?10+world:15+world;
     internal bool SiteKnown(int index)=>Known(SiteChapter(index),index%5);
     internal string ChapterName(int page)=>Chapters[page];
     internal int ChapterCount=>Chapters.Length;
     internal bool Known(int page,int slot)=>learned.Contains(Notes[page*5+slot]);
     internal bool HasMeditation(int region){
-        for(int i=0;i<5;i++)if(Known(region+1,i)||Known(10+region,i))return true;
+        for(int i=0;i<5;i++)if(Known(region+1,i)||Known(10+region,i)||region==1&&Known(CityChapter,i))return true;
         return false;
     }
     internal int Unlocked{get{
@@ -76,6 +83,8 @@ public partial class Valley
     internal string NoteName(int page,int slot)=>Pages[Notes[page*5+slot]][2+language];
     internal string NoteClue=>guidePage switch{
         0=>Tr("Kies deze vos op het startscherm."),
+        EncounterChapter=>Tr("Roep een dier als het dichtbij komt. Kijk ook bij de stenen verderop."),
+        CityChapter=>Tr("Zoek het gouden blad aan de rand van het eiland."),
         <=5=>Tr("Volg de geur naar de stapel stenen met het gouden blad. Bij de eerste vondst op dit eiland leer je een nieuwe manier om te rusten."),
         20=>Tr("Achter in het wortelgewelf gaat een tweede deur open. Zoek het blauwe licht."),
         >=15 when guideSlot==0=>Tr("Kijk aan het water naar wat er voorbijdrijft."),
@@ -85,7 +94,8 @@ public partial class Valley
         _=>Tr(Clues[(guidePage-6)*5+guideSlot])};
     internal string LockedLabel(int slot)=>guidePage switch{
         0=>Tr(foxes[slot].Name),
-        <=5=>Tr("Stenen")+$"  ·  0{slot+1}",
+        EncounterChapter=>Tr("Nog te ontdekken")+$"  ·  0{slot+1}",
+        <=5 or CityChapter=>Tr("Stenen")+$"  ·  0{slot+1}",
         6=>Tr(Regions[slot]),
         20=>slot==0?Tr("De verlaten mijn"):Tr("Vindplaats")+" "+slot,
         >=15=>slot==0?Tr("Aan het water"):Tr("Vindplaats")+" "+slot,
@@ -103,7 +113,7 @@ public partial class Valley
         file.SetValue("field","known",string.Join(',',learned));
         file.SetValue("field","last",Notes[latest]);
     }
-    private bool CanDiscover=>!demo&&!benchmark&&!choosing&&!photo&&(!capturing||guideTest||profileTest!=null);
+    private bool CanDiscover=>!demo&&!benchmark&&!choosing&&!photo&&(!capturing||guideTest||encounterTest||profileTest!=null);
     private void DiscoverNote(string id,bool write=true){
         if(!CanDiscover||!learned.Add(id))return;
         latest=Array.IndexOf(Notes,id);noteTime=6;
@@ -178,7 +188,7 @@ public partial class Valley
     private void GuideKey(Key key){
         if(!Reading){
             guideFromMap=journal;
-            guidePage=guideFromMap?(Underground?DeepChapter:world+1):latest/5;
+            guidePage=guideFromMap?(Underground?DeepChapter:SiteChapter(0)):latest/5;
             guideSlot=guideFromMap?(Underground?row%5:0):latest%5;
             guideOpen=journal=true;noteTime=0;
             return;
@@ -196,7 +206,11 @@ public partial class Valley
             case Key.Enter:case Key.KpEnter:
                 if(IslandPage){
                     int region=PageWorld;
-                    if(world!=region){Enter(region);Save();}
+                    if(!PageHere){Enter(region,PageCity);Save();}
+                    if(guidePage==CityChapter){
+                        if(Underground)ReturnOutside();
+                        chamberGoal=-1;toMine=false;FollowCairn(guideSlot);break;
+                    }
                     toMine=guidePage==20;
                     if(toMine){
                         guideOpen=journal=false;

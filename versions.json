@@ -12,10 +12,10 @@
     "algorithm": "sha256"
   },
   "three": {
-    "version": "0.187.0",
-    "url": "https://registry.npmjs.org/three/-/three-0.187.0.tgz",
+    "version": "0.188.0",
+    "url": "https://registry.npmjs.org/three/-/three-0.188.0.tgz",
     "algorithm": "sha512",
-    "hash": "422bbb47e0a687c0acb59b18d6e24e4969d595fa3b66d34b57b985f0996d9372c1dc0b43bbd71166572744a90093c638cfa28ac37e73ed8ed4addee3598f1eb4"
+    "hash": "19a8af9aa8006a772177925cc37a95d8163a1f05a3909b180c8b86ecc1c534089516aac9263814b5947ec1f08d3487e859bee9146708e67cb0cdf7b2bc26a662"
   },
   "windows": {
     "runtime": {

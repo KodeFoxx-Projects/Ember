@@ -48,6 +48,13 @@ public partial class Valley
             Adjust(12,-3);
             Adjust(4,-1);
             RequireProfile(quality==SuperQuality&&GetViewport().Scaling3DScale==1.5f,"select 150%");
+            // Write a second map into its own file. The Moon Lake arrival
+            // below must remain the last writer of the ordinary test profile.
+            Enter(1,true);
+            SetDoorPose(FindLanding(Cairn(3),1.9f),0);
+            RequireProfile(location.DistanceTo(Cairn(3))<3,"dry city profile position");
+            using(var city=JournalConfig())
+                RequireProfile(city.Save(TestProfile+"-city")==Error.Ok,"write city profile");
             // Use the real autosave at the far arch. A manual write here
             // would mask a missing save on arrival at the next island.
             Enter(3);VisitDoor();
@@ -89,6 +96,7 @@ public partial class Valley
             Command(Key.X);
             ValidateLongRest();
             ValidateFavourites();
+            ValidateVisitorFlight();
             OpenDen(true);
         }
         // Capture every head on every tier, with both eyes open and then shut.
@@ -97,6 +105,12 @@ public partial class Valley
         bool shut=(index&1)==1;
         if(index==30){
             GD.Print("Ember test: fresh process and 30 portraits OK.");
+            using var city=new ConfigFile();
+            RequireProfile(city.Load(TestProfile+"-city")==Error.Ok,"reload city profile");
+            ReadConfig(city);EnterSavedMap();
+            RequireProfile(City&&world==1&&SiteChapter(3)==CityChapter&&location.DistanceTo(Cairn(3))<3&&
+                location.DistanceTo(savedCityPosition)<.002f,"city position after restart");
+            GD.Print("Ember test: Stadsrand journal and position across a restart OK.");
             Finish();return;
         }
         if((profileFrame-6)%5==0){
@@ -142,6 +156,60 @@ public partial class Valley
         RequireProfile(!zen&&cam.Attributes==null,"return from encounters");
         foreach(var note in new[]{"wash","nap","moth","robin"})RequireProfile(learned.Contains(note),"rest field guide "+note);
         GD.Print("Ember test: live paw washing, sleep, butterfly on nose and robin on head OK.");
+    }
+    // Sample all skulls after the unscripted test. The last two extra passes
+    // interrupt a real landing to exercise the escape instead of rewinding it.
+    private void ValidateVisitorFlight(){
+        const float dt=.1f;
+        int saved=fox;
+        Command(Key.X);
+        for(int pass=0;pass<foxes.Length*8+2;pass++){
+            bool robin=(pass&1)!=0,escape=pass>=foxes.Length*8;
+            fox=pass/8%foxes.Length;ApplyFox(fox);
+            int shape=pass/2%4;
+            var arc=new VisitorArc(shape,shape%2==0?1:-1,.72f*shape);
+            mothArc=robinArc=arc;
+            take=new Take(robin?Moment.Robin:Moment.Moth,13,.75f,1);
+            arranged=false;rhythm=cueAge=0;retreatAt=-1;
+            ChangeMeditation(shape%2==0?Meditation.Free:Meditation.Breath);
+            var guest=robin?bird:moth;
+            bool arrival=false,landed=false,departureSeen=false,gone=false;
+            Vector3 anchor=Vector3.Zero;
+            for(int frame=0;frame<(escape?90:126);frame++){
+                if(escape&&frame==63){retreatAt=cueAge;retreatClock=visitorClock;}
+                var previous=guest.Position;bool visible=guest.Visible;
+                tick+=dt;zenAge+=dt;
+                UpdatePose(dt);UpdateSongbird(dt);UpdateMoth(dt);
+                if(!guest.Visible){if(landed)gone=true;continue;}
+                // Remove the displacement of the animated head, then measure
+                // in fox lengths. The fennec follows a 28% shorter path.
+                var plane=Brow();
+                var at=robin?plane.Origin+plane.Basis.Y*(.18f*.84f*Featured.Size):
+                    Nose+head.GlobalBasis.Orthonormalized().Y*(.019f*Featured.Size);
+                var move=guest.Position-previous;
+                if(!VisitorStartled)move-=at-anchor;
+                anchor=at;move.Y=0;
+                if(visible&&move.Length()>.25f*dt*Featured.Size){
+                    RequireProfile((-guest.Basis.Z).Normalized().Dot(move.Normalized())>.15f,"forward flight");
+                    if(!landed)arrival=true;else departureSeen=true;
+                }
+                if(VisitorStartled||(robin?Perch:Approach)<1)continue;
+                landed=true;
+                if(robin){
+                    for(int i=0;i<2;i++){
+                        var toe=bird.ToGlobal(songbird.Bone[10+i]*new Vector3(0,-.096f,-.014f));
+                        RequireProfile(Abs((toe-plane.Origin).Dot(plane.Basis.Y))<.007f,"both feet on brow");
+                    }
+                }else{
+                    float gap=moth.Position.DistanceTo(Nose)/Featured.Size;
+                    RequireProfile(gap is >.015f and <.024f&&mothWings[0].Rotation.Z>.8f,"butterfly clearance");
+                }
+            }
+            RequireProfile(arrival&&landed&&departureSeen&&(escape?guest.Position.DistanceTo(Nose)>1:gone),
+                $"flight phases, {Featured.Id} {take.Kind} path {shape}, arrival={arrival}, contact={landed}, departure={departureSeen}, gone={gone}, escape={escape}");
+        }
+        fox=saved;ApplyFox(fox);Command(Key.X);
+        GD.Print("Ember test: 5 foxes, 4 paths per visitor, rest, breathing, contact and escape OK.");
     }
     private void ValidateLongRest(){
         const float dt=.05f;

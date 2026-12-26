@@ -161,8 +161,12 @@ public partial class Valley
                 break;
             case 26:
                 Shot("cairn");
+                // A hare can be spotted on the approach. Count the new stone
+                // independently from wildlife that was already recorded.
+                int beforeStone=NoteCount;
+                RequireProfile(!Known(1,1)&&!HasMeditation(0),"approach before stone");
                 location=Cairn(1);ObserveNature(.2f);ObserveNature(.2f);
-                RequireProfile(HasMeditation(0)&&NoteCount==2&&!Tracking,"first cairn once");
+                RequireProfile(Known(1,1)&&HasMeditation(0)&&NoteCount==beforeStone+1&&!Tracking,"first cairn once");
                 Command(Key.H);RequireProfile(Reading&&Chapter==1&&Slot==1,"recent note");
                 break;
             case 34:
@@ -180,8 +184,9 @@ public partial class Valley
             case 55:
                 Shot("island-map");GamepadButton(JoyButton.Y);Command(Key.Right);Command(Key.Enter);
                 RequireProfile(!journal&&world==1&&Waypoint==Cairn(0)&&Tracking,"cross-island scent");
+                int beforeDemo=NoteCount;
                 demo=true;location=Cairn(0);ObserveNature(.2f);DiscoverNote("deer");demo=false;
-                RequireProfile(NoteCount==2,"demo isolation");
+                RequireProfile(NoteCount==beforeDemo&&!Known(2,0)&&!learned.Contains("deer"),"demo isolation");
                 for(int region=0;region<RegionCount;region++){
                     Enter(region);
                     for(int i=0;i<10;i++){
@@ -370,21 +375,112 @@ public partial class Valley
                 CheckTrails();
                 Enter(0);Command(Key.X);Command(Key.F);Command(Key.H);
                 break;
-            case >=582 and <=609:
+            case >=582 and <=627:
                 // Render each translation of each rhythm. Leave two draws
                 // between switching tabs and capturing the viewport.
                 int n=(guideFrame-582)/3;
-                if(n==9){
-                    GD.Print("Ember test: nine exercise screens in NL, EN and FR OK.");
-                    Command(Key.H);Command(Key.X);Finish();break;
+                if(n==15){
+                    GD.Print("Ember test: fifteen exercise screens in NL, EN and FR OK.");
+                    Command(Key.H);Command(Key.X);break;
                 }
                 if((guideFrame-582)%3==0){
-                    language=n/3;usingGamepad=language==1;
+                    language=n/5;usingGamepad=language==1;
                     var center=hud.Size*.5f;
-                    ClickHud(center+new Vector2(308*(n%3-1),-170));
-                    RequireProfile(BreathInfo&&CurrentBreath==Patterns[n%3],"pick breath by mouse");
+                    ClickHud(center+new Vector2(190*(n%5-2),-170));
+                    RequireProfile(BreathInfo&&CurrentBreath==Patterns[n%5],"pick breath by mouse");
                 }else if((guideFrame-582)%3==2)Shot($"exercise-{language}-{pattern}");
                 break;
+            case >=628:
+                CityFrame(guideFrame-628);break;
+        }
+    }
+
+    // Also runs alone with --city-test. Use actual map, controller and
+    // guide commands so a shared region number cannot mask a wrong map.
+    private int cityBits;
+    private void CityFrame(int step){
+        switch(step){
+            case 0:
+                if(choosing)LeaveDen(true);
+                if(zen)Sit(false);
+                language=0;usingGamepad=false;forecast=4;cityBits=memories;
+                Command(Key.M);Command(Key.Key6);
+                RequireProfile(City&&world==1&&worldName=="Stadsrand"&&!journal&&sites.Length==37&&secrets.Length==10,"city destination");
+                RequireProfile(cam.Far>=470&&atmosphere.FogDepthBegin>=120&&cityWindows!=null,"city horizon and windows");
+                RequireProfile(SiteChapter(0)==CityChapter&&SiteChapter(5)==11&&SiteChapter(10)==16&&TotalNotes==115,"city survey");
+                break;
+            case 4:
+                Shot("city-edge");break;
+            case 5:case 6:case 7:
+                cam.LookAtFromPosition(new Vector3(0,Height(0,13)+2.6f,13),new Vector3(0,36,-168));
+                break;
+            case 8:
+                Shot("city-vista");Camera(1);Command(Key.M);break;
+            case 11:
+                Shot("city-map");Command(Key.H);
+                RequireProfile(Reading&&Chapter==CityChapter&&PageHere,"city atlas opens the right chapter");
+                break;
+            case 15:
+                Shot("city-guide");Command(Key.Enter);
+                RequireProfile(Tracking&&Waypoint==Cairn(0)&&!Underground,"city scent");
+                for(int i=0;i<5;i++){
+                    if(i==4){
+                        Command(Key.M);
+                        for(int j=0;j<4;j++)Command(Key.Down);
+                        RequireProfile(row==4&&AtlasTarget(4)==Cairn(4),"fifth city landmark on map");
+                    }else{
+                        Command(Key.H);SelectChapter(CityChapter);SelectNote(i);
+                    }
+                    Command(Key.G);
+                    RequireProfile(City&&!Underground&&!journal&&Known(CityChapter,i),"city discovery "+i);
+                }
+                RequireProfile(CityScore==5&&HasMeditation(1)&&memories==cityBits,"five city discoveries, unchanged memory bits");
+                using(var file=JournalConfig()){
+                    var place=location;
+                    Command(Key.M);Command(Key.Key2);
+                    RequireProfile(world==1&&!City&&SiteChapter(0)==2&&cam.Far==230,"city return with 2");
+                    ReadConfig(file);EnterSavedMap();
+                    RequireProfile(City&&location.DistanceTo(place)<.001f&&Known(CityChapter,4),"restore city profile");
+                }
+                break;
+            case 16:
+                // Use exactly the player's landing and camera at the lookout.
+                Command(Key.M);row=3;Command(Key.G);
+                RequireProfile(!journal&&City&&Height(location.X,location.Y)>13&&location.DistanceTo(Cairn(3))<3,"city hill arrival");
+                crossing=0;emerging=false;
+                messageTimer=noteTime=hintTimer=0;
+                break;
+            case 21:
+                Shot("city-hill");break;
+            case 22:
+                VisitDoor();Command(Key.M);Command(Key.R);
+                RequireProfile(City&&!Underground&&!journal,"root vault returns to city");
+                Command(Key.M);ClickHud(hud.Size*.5f+new Vector2(317,249));
+                RequireProfile(!City&&world==1&&!journal,"city return button");
+                break;
+            case 23:
+                Command(Key.M);break;
+            case 25:
+                Shot("atlas-six");Command(Key.M);break;
+            case 26:
+                Command(Key.H);SelectChapter(CityChapter);SelectNote(3);Command(Key.Enter);
+                RequireProfile(City&&!Underground&&Tracking&&Waypoint==Cairn(3),"guide from Koperwoud to city");
+                Command(Key.H);SelectChapter(2);SelectNote(3);Command(Key.G);
+                RequireProfile(!City&&world==1&&!Underground&&!journal,"guide from city to Koperwoud");
+                break;
+            case 31:
+                Command(Key.M);ClickHud(hud.Size*.5f+new Vector2(475,304));
+                RequireProfile(City&&!journal,"city entry button");
+                break;
+            case 35:
+                usingGamepad=true;Command(Key.M);GamepadButton(JoyButton.RightShoulder);
+                RequireProfile(!City&&world==0&&!journal&&memories==cityBits,"city to another island");
+                break;
+            case 39:
+                Command(Key.M);GamepadButton(JoyButton.DpadRight);
+                RequireProfile(City&&world==1&&!journal,"controller city shortcut");
+                GD.Print("Ember test: Stadsrand, five cards, profile, skyline, cave, map, 6, 2 and controller OK.");
+                Finish();break;
         }
     }
 
@@ -395,14 +491,14 @@ public partial class Valley
             for(int i=0;i<Patterns.Length;i++){
                 ChangeMeditation(Meditation.Free,true);SelectBreath(i);
                 MixGuide(.01f);
-                RequireProfile(narrator.Playing&&GuideMoment().Cue==InCues[i]&&
+                RequireProfile(narrator.Playing&&GuideMoment().Cue==Patterns[i].InVoice&&
                     narrator.Stream is { } inhale&&inhale.GetLength()<CurrentBreath.In,$"inhale cue fits {language}/{i}");
                 Command(Key.Space);MixGuide(.01f);
                 RequireProfile(narrator.StreamPaused,"pause voice");
                 Command(Key.Space);MixGuide(.01f);
                 RequireProfile(!narrator.StreamPaused,"resume voice");
                 AdvanceBreath(CurrentBreath.In);MixGuide(.01f);
-                RequireProfile(narrator.Playing&&GuideMoment().Cue==OutCues[i]&&
+                RequireProfile(narrator.Playing&&GuideMoment().Cue==Patterns[i].OutVoice&&
                     narrator.Stream is { } exhale&&exhale.GetLength()<CurrentBreath.Out,$"exhale cue fits {language}/{i}");
                 AdvanceBreath(CurrentBreath.Out);MixGuide(.01f);
                 RequireProfile(GuideMoment().Cue=="in","short reminder");
@@ -485,7 +581,7 @@ public partial class Valley
         ReleasePad();
         RequireProfile(!running&&!triggerHeld&&!padSprint&&padMove==Vector2.Zero,"release controller");
         usingGamepad=false;
-        GD.Print("Ember test: direct breathing, three patterns, timer, pause, release controller OK.");
+        GD.Print("Ember test: direct breathing, five patterns, timer, pause, release controller OK.");
         GD.Print("Ember test: full timers, pause, resume and exercise selection OK.");
     }
     private void WalkPassage(){

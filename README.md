@@ -19,6 +19,18 @@
 
 **Ember is een rustig 3D-avontuur voor één speler.** Geef je vos een naam en verken op je eigen tempo vijf eilanden. Volg een ree het bos in of zoek een zonnige plek aan het water. Ook als je gaat zitten en de controller neerlegt, gaat het leven om je heen door.
 
+## Voorproef van 0.4 · Stadsrand
+
+![De vos en een ree naast het bankje op heuvel 4, met de klokkentoren en de verlichte skyline](docs/media/stadsrand.png)
+
+Open de kaart en kies **6 · Stadsrand**, het vak met de skyline. Tussen de sparren zie je de klok boven de stad. Ergens in dit bos van 7,63 hectare staat de oude tram van lijn 8. Vind je ook de koperen reiger en de moestuin?
+
+Voor het uitzicht op de foto kies je na aankomst **4 · Het uitzichtpunt** bij **Stadsontdekkingen**. Volg het geurspoor of gebruik **G**. Tik op je telefoon op **↗** naast het uitzichtpunt. De vijf vondsten hebben elk een eigen kaart in de [veldgids](docs/VELDGIDS.md).
+
+Op je telefoon stuur je met links en kijk je met rechts rond. Tik op **Doorlopen** om je duim los te laten. Tik op **Stoppen** of stuur zelf om weer stil te staan. Via **Zitten → Samen ademen** ga je vanuit de wandeling naar de oefening.
+
+Roep eens bij de duinen en kijk omhoog. Een meeuw buigt af naar je toe. Aan het Maanmeer is het een haas die even stilvalt om te luisteren. Wie er nog meer op je afkomt, ontdek je door verder van het pad te gaan.
+
 ## Samen ademen
 
 De lichtbloem gaat open in vier tellen en sluit in zes. Adem mee als dat prettig voelt, of kijk gewoon even naar je vos. Zie je het ree op de achtergrond?
@@ -27,13 +39,13 @@ De lichtbloem gaat open in vier tellen en sluit in zes. Adem mee als dat prettig
   <a href="docs/MANUAL.md#samen-ademen"><img src="docs/media/breathe.gif" width="492" alt="De rode vos sluit zijn ogen terwijl de lichtbloem in de Zonvallei open- en dichtgaat. De stippen tellen vier seconden in en zes seconden uit."></a>
 </p>
 
-Ga zitten met **X** en druk op **F** om te beginnen. Op Xbox gebruik je **Y** en dan **RB**. Met **E** kies je een van [drie ademritmes](docs/MANUAL.md#samen-ademen). Met **C** kies je één minuut, vijf minuten of geen timer. **Spatie** pauzeert de oefening. Na afloop blijft je vos rustig zitten.
+Ga zitten met **X** en druk op **F** om te beginnen. Op Xbox gebruik je **Y** en dan **RB**. Met **E** kies je een van [vijf ademritmes](docs/MANUAL.md#samen-ademen). Met **C** kies je één minuut, vijf minuten of geen timer. **Spatie** pauzeert de oefening. Na afloop blijft je vos rustig zitten.
 
 Een rustige vrouwenstem begeleidt de eerste ademhalingen. Daarna hoor je vooral de muziek en het bos, met af en toe een korte aanwijzing. Ook **Bosklanken**, **Winterdroom**, **Bloesemblik** en **Duinvlucht** hebben elk hun eigen begeleiding. In **Vrije rust** blijft de stem stil.
 
 De [51 aanwijzingen](game/Data/Guide/lines.txt) zijn met een synthetische stem gemaakt en spelen offline in het [Nederlands](game/Data/Guide/nl-nose.ogg), [Engels](game/Data/Guide/en-nose.ogg) en [Frans](game/Data/Guide/fr-nose.ogg). Bij **O → Geluid → Meditatiestem** regel je het volume of kies je **Uit**. De lichtbloem blijft het ritme tonen.
 
-*Deze voorproef komt uit de ontwikkelversie voor [Mac](docs/BUILD-macOS.md) en [Windows](docs/BUILD-Windows.md). De downloads van build 1416 hierboven bevatten nog geen begeleide ademhaling.*
+*De Stadsrand, mobiele bediening en begeleide ademhaling zitten in de [ontwikkelversie](docs/ISSUES-0.4.md). De openbare downloads bovenaan zijn van build 1416.*
 
 ## Waar brengen je poten je vandaag?
 
@@ -69,17 +81,30 @@ De muziek verandert met het licht en de regen. Op elk eiland kun je een **medita
 
 ## Je eerste wandeling
 
-**Speel op Windows of Mac voor de volledige ervaring** met de grotten, rustscènes, meditaties en 105 kaarten in je veldgids. De lichtere webversie bevat alle vijf eilanden en 68 kaarten. Je kunt in alle versies kiezen voor Nederlands, Engels of Frans.
+**In de openbare build 1416** vind je op Windows en Mac de grotten, rustscènes, meditaties en 105 kaarten. De lichtere webversie van die build bevat alle vijf eilanden en 68 kaarten. Je kunt in alle versies kiezen voor Nederlands, Engels of Frans. De ontwikkelbuild heeft 115 kaarten op desktop en voegt ook op web de grotten, de mijn, de Stadsrand, rustbezoekers en gesproken oefeningen toe.
 
 | Speel Ember 0.4 | Zo begin je |
 | --- | --- |
 | [Windows x64 · 228 MB](https://github.com/KodeFoxx-Projects/Ember/releases/download/v0.4-beta.20261215-1416/Ember-0.4-beta-20261215-1416-Windows-x64.zip) | Pak de hele zip uit en open **Ember.exe**. |
-| [Mac met Apple Silicon · 223 MB](https://github.com/KodeFoxx-Projects/Ember/releases/download/v0.4-beta.20261215-1416/Ember-0.4-beta-20261215-1416-macOS-arm64.zip) | Pak de zip uit en open **Ember.app** op macOS 14 of hoger. De app is lokaal ondertekend en nog niet door Apple genotariseerd. |
+| [Mac met Apple Silicon · 223 MB](https://github.com/KodeFoxx-Projects/Ember/releases/download/v0.4-beta.20261215-1416/Ember-0.4-beta-20261215-1416-macOS-arm64.zip) | Open **Ember.app** op macOS 15 of hoger. De [starter van 1416](https://github.com/KodeFoxx-Projects/Ember/issues/23) vereist dit ook al vermeldt de app macOS 14. De app is lokaal ondertekend en nog niet door Apple genotariseerd. |
 | [Browser met WebGL 2 · 71 MB](https://github.com/KodeFoxx-Projects/Ember/releases/download/v0.4-beta.20261215-1416/Ember-0.4-beta-20261215-1416-Web.html) | Open het gedownloade HTML-bestand in je desktopbrowser en klik voor geluid. |
 
 **Een eerste spoor.** Kies je vos en druk op **Enter** of **A**. Druk in de Zonvallei op **F** of **RB** om de bramen te ruiken. Volg het gouden spoor en pluk een bes met **E** of de Xbox-knop **X**. Je eerste herinnering staat nu in je dagboek.
 
 [Spelhandleiding](docs/MANUAL.md) · [Xbox-bediening](docs/MANUAL.md#xbox-controller) · [Veldgids](docs/VELDGIDS.md) · [Meditaties](docs/MANUAL.md#vijf-meditaties) · [Een probleem melden](https://github.com/KodeFoxx-Projects/Ember/issues/new/choose)
+
+## Eén wereld op Windows, Mac en web
+
+De vos die je op je telefoon kiest, komt uit dezelfde [modelgenerator](tools/valley.mjs) als op je computer. De [haas en het ree](game/Data/resident-models.json) delen hun vormen, gewrichten en vachtkleuren. Na een begroeting kun je vijf nieuwe dierengeheimen vinden in de [veldgids](docs/VELDGIDS.md).
+
+| Gedeelde bron in 0.4 | Windows en macOS | Web en offline HTML |
+| --- | --- | --- |
+| [Vossen en eilanden](tools/valley.mjs) en [Stadsrand](tools/city.mjs) | Godot leest de vooraf opgebouwde modellen en 14 ontmoetingsplekken | Three.js gebruikt dezelfde generator en plaatsing |
+| [Haas en ree](game/Data/resident-models.json) | Godot bouwt de vacht en bewegende delen op | Three.js leest dezelfde modelgegevens |
+| [Vijf ademritmes](game/Data/breathing.json) en [51 aanwijzingen](game/Data/Guide/) | Licht en stem in drie talen | Dezelfde tijden, uitleg en opnamen |
+| [115 kaarten](game/Data/fieldnotes.txt) en [speltaal](game/Data/locale.txt) | Hoofdstukken met hints en bronnen | Bladeren door je eigen vondsten met bronlinks |
+
+De [assetgids](docs/ASSETS.md) toont waar je een model één keer wijzigt, hoe de builds dat controleren en welke effecten per engine verschillen.
 
 <details>
 <summary><strong>Over de release, de broncode en de makers</strong></summary>

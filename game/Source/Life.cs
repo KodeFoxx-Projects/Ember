@@ -144,6 +144,7 @@ public partial class Valley
         if(calling>0||picking!=null||rest>0)return;
         // Voice starts the cooldown, so resolve the invitation first.
         bool lead=yes&&CanAskRobin;
+        var resident=yes&&!lead?NearbyResident():Resident.None;
         Voice(mood??(yes?"call":"no"));
         if(!yes)return;
         if(lead){LeadToNote(NearestFieldSite());return;}
@@ -156,23 +157,21 @@ public partial class Valley
                     else HintBell();
                     return;
                 }
-                if(!GreetFish())GreetFauna();
+                if(!GreetFish())InviteBelow();
             }
             return;
         }
+        if(resident!=Resident.None){AnswerResident(resident);return;}
         if(location.DistanceTo(Spot(2))<5){Flee();return;}
         if(!CanGreet()&&GreetFish())return;
         if(Height(location.X,location.Y)<.41f||nearest==1){
             Droplets(nearest==1?places[1]:Nose);Foley("splash");return;
         }
-        if(!zen&&GreetFauna())return;
-        if(!zen&&CallDeer()){
-            greetingTime=.001f;messageTimer=sniff=orbit=0;return;
-        }
         foreach(var tree in forest){
             if(tree.DistanceTo(location)>2.6f)continue;
             Scatter(GroundAt(tree,1.54f));break;
         }
-        CallBird();
+        // Keep the optional trail invitation in the valley's quiet glades.
+        if(zen||world==0&&NearestFieldSite()>=0&&!CanGreet())CallBird();
     }
 }

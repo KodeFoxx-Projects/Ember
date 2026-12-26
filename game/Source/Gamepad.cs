@@ -178,8 +178,14 @@ public partial class Valley
                 case JoyButton.A:Command(Key.Enter);break;
                 case JoyButton.B:case JoyButton.Back:Command(Key.M);break;
                 case JoyButton.X:Command(Key.R);break;
-                case JoyButton.LeftShoulder:Enter((world+RegionCount-1)%RegionCount);Save();break;
-                case JoyButton.RightShoulder:Enter((world+1)%RegionCount);Save();break;
+                case JoyButton.DpadLeft:case JoyButton.DpadRight:
+                    if(!Underground)Command(City?Key.Key2:Key.Key6);
+                    break;
+                case JoyButton.LeftShoulder:case JoyButton.RightShoulder:
+                    int steps=RegionCount+1,current=City?RegionCount:world;
+                    int next=(current+steps+(btn==JoyButton.LeftShoulder?-1:1))%steps;
+                    Command((Key)((int)Key.Key1+next));
+                    break;
                 case JoyButton.Start:Command(Key.O);break;
             }
             return;

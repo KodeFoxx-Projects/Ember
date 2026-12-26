@@ -35,8 +35,10 @@ public partial class Valley : Node3D
         capturing=args.Length>=2&&args[0]=="--capture";
         if(capturing){
             captureDir=args[1];
-            guideTest=args.Length>2&&args[2]=="--guide-test";
+            guideTest=args.Length>2&&args[2] is "--guide-test" or "--city-test";
+            if(guideTest&&args[2]=="--city-test")guideFrame=627;
             visualTest=args.Length>2&&args[2]=="--visual";
+            encounterTest=args.Length>2&&args[2]=="--encounter-test";
             landscapeTest=args.Length>2&&args[2]=="--landscape-test";
             walkTest=args.Length>2&&args[2]=="--walk-test";
             if(walkTest){
@@ -65,7 +67,7 @@ public partial class Valley : Node3D
         Resolution();
         cam=new Camera3D{Fov=54,Near=.045f,Far=230,Current=true};
         AddChild(cam);
-        Enter(world);
+        EnterSavedMap();
         fox=Math.Max(0,Array.FindIndex(foxes,p=>p.Id==chosenId));
         SetupUi();
         OpenDen(false);
@@ -73,16 +75,32 @@ public partial class Valley : Node3D
         if(!capturing||introTest)StartIntro();
         if(reel)StartReel();
     }
-    private void Enter(int id){
+    // Stadsrand is a separate map in region 1. Its memory bits, weather,
+    // wildlife and music stay in the original five-region namespace.
+    internal bool City{get;private set;}
+    private Vector2 savedCityPosition;
+    private void EnterSavedMap(){
+        Enter(world,City);
+        if(City)RestoreCityPosition(savedCityPosition);
+    }
+    private void RestoreCityPosition(Vector2 point){
+        if(!point.IsFinite()||point.Length()>Boundary(Atan2(point.Y,point.X))||Height(point.X,point.Y)<-.44f)return;
+        foreach(var p in groundGrid.Near(point.X,point.Y))
+            if(point.DistanceSquaredTo(new(p.X,p.Y))<Square(p.Z))return;
+        SetDoorPose(point,0);
+    }
+    private void Enter(int id,bool city=false){
         ClearGreeting();ClearCavern();
         arrival=crossing=0;doorway=-1;
-        if(id!=world){
+        if(id!=world||City!=city){
             autoScale.NewRegion();
             frames=0;measured=0;
         }
+        City=id==1&&city;
+        cam.Far=City?510:230;
         LoadLand(id);
         location=new(0,13);vel=Vector2.Zero;
-        angle=-.95f;pitch=.09f;yaw=0;distance=5.24f;
+        angle=-.95f;pitch=City?-.095f:.09f;yaw=0;distance=5.24f;
         orbit=lift=vy=stride=sniff=rest=act=speed=idle=messageTimer=0;
         nearest=target=action=-1;
         journal=photo=guideOpen=false;noteTime=0;hintTimer=12;cam.Attributes=null;
@@ -102,6 +120,8 @@ public partial class Valley : Node3D
         friends=file.GetValue("fox","friends",0).AsInt32()&31;
         memories=file.GetValue("fox","memories",0).AsInt32()&AllMemories;
         world=Math.Clamp(file.GetValue("fox","world",0).AsInt32(),0,RegionCount-1);
+        City=world==1&&file.GetValue("fox","city",false).AsBool();
+        savedCityPosition=file.GetValue("fox","city_position",new Vector2(0,13)).AsVector2();
         muted=file.GetValue("fox","muted",false).AsBool();
         int Level(string key,int fallback,int low,int high)=>Math.Clamp(file.GetValue("settings",key,fallback).AsInt32(),low,high);
         ReadRest(file);ReadGuide(file);
@@ -125,6 +145,9 @@ public partial class Valley : Node3D
     private ConfigFile JournalConfig(){
         var file=new ConfigFile();file.SetValue("fox","memories",demo?beforeDemo.Memories:memories);
         file.SetValue("fox","world",demo?beforeDemo.World:world);file.SetValue("fox","muted",muted);
+        bool city=demo?beforeDemo.City:City;
+        file.SetValue("fox","city",city);
+        if(city)file.SetValue("fox","city_position",demo?beforeDemo.Place:Underground?Cairn(5):location);
         file.SetValue("fox","id",foxes[fox].Id);
         file.SetValue("fox","friends",friends);
         SaveRest(file);SaveGuide(file);
@@ -176,7 +199,7 @@ public partial class Valley : Node3D
         PulsePad(.22f,.16f,.18f);
         if(demo)Say(entries[action][0],entries[action][2],action==4?5:3.38f);
         else if(fresh&&memories==AllMemories)Say("Thuis in vijf werelden","Je hebt alle vijfentwintig herinneringen verzameld.",7);
-        else if(fresh&&Score(world)==5)Say(worldName+" verkend","Ruik opnieuw om verder te zoeken.",6);
+        else if(fresh&&Score(world)==5)Say(Regions[world]+" verkend","Ruik opnieuw om verder te zoeken.",6);
         else Say(entries[action][0],entries[action][2],4.6f);
     }
     internal void Command(Key key){
@@ -210,7 +233,8 @@ public partial class Valley : Node3D
         }
         if(journal){
             if(key is Key.Key1 or Key.Key2 or Key.Key3 or Key.Key4 or Key.Key5){Enter((int)key-(int)Key.Key1);Save();}
-            if(key==Key.R){if(Underground){journal=false;ReturnOutside();}else Enter(world);Save();}
+            if(key==Key.Key6){Enter(1,true);Save();}
+            if(key==Key.R){if(Underground){journal=false;ReturnOutside();}else Enter(world,City);Save();}
             if(key==Key.Up)row=(row+AtlasRows-1)%AtlasRows;
             if(key==Key.Down)row=(row+1)%AtlasRows;
             if(key==Key.G){QuickTravel();return;}
@@ -273,6 +297,7 @@ public partial class Valley : Node3D
         Adapt(delta);
         float dt=Min((float)delta,.05f);
         if(visualTest||landscapeTest)dt=1f/60;
+        if(encounterTest)dt=.04f;
         if(capturing&&demo&&!benchmark)dt=.05f;
         if(capturing&&frame>=225&&!benchmark)dt=.04f;
         if(reel)dt=1f/25;
@@ -327,7 +352,8 @@ public partial class Valley : Node3D
         MixAudio(dt);RefreshHud();
         if(capturing){
             try{
-                if(walkTest)WalkFrame();
+                if(encounterTest)EncounterFrame();
+                else if(walkTest)WalkFrame();
                 else if(landscapeTest)LandscapeFrame();
                 else if(guideTest)GuideFrame();
                 else if(visualTest)VisualFrame();

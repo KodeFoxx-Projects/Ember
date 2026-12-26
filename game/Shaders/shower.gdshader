@@ -5,6 +5,7 @@ uniform vec4 weather;
 uniform vec3 travel;
 uniform float snowfall;
 uniform float active_drops;
+uniform float puff=-1.;
 varying float strength;
 varying vec3 flake;
 
@@ -33,6 +34,21 @@ void vertex(){
     float fade=smoothstep(1.2,2.7,d)*(1.-smoothstep(8.,12.8,d));
     fade*=smoothstep(0.,.26,pos.y)*(1.-smoothstep(6.5,7.9,abs(near_eye.y)));
     strength=weight*fade*sqrt(weather.z)*(.43+.29*seed.y+.19*snow);
+    if(puff>=0.){
+        // Release the two sides of the ruff a beat apart. MODEL_MATRIX is
+        // frozen at take-off, so the fox can run out from under the snow.
+        snow=1.;
+        float side=seed.x<.5?-1.:1.;
+        float t=clamp(puff-.19*seed.z-(side>0.?.08:0.),0.,1.05);
+        float span=.21+t*(.63+seed.y*1.72);
+        vec3 local=vec3(side*span,1.08+seed.z*.19+t*(1.6+1.74*seed.x-4.39*t),
+            mix(-.49,.31,seed.y)+t*(seed.z-.44)*1.48);
+        pos=(MODEL_MATRIX*vec4(local,1.)).xyz;
+        pos.xz+=weather.xy*t*t*.87;
+        d=length(pos-CAMERA_POSITION_WORLD);
+        strength=weather.z*smoothstep(0.,.07,t)*(1.-smoothstep(.59,1.04,t))*
+            smoothstep(-.86,-.11,local.y)*smoothstep(.23,.71,d);
+    }
     vec3 down=vec3(.36*weather.x,-1.,.36*weather.y);
     down=mix(down,-INV_VIEW_MATRIX[1].xyz,snow);
     vec3 right=INV_VIEW_MATRIX[0].xyz;
@@ -40,9 +56,9 @@ void vertex(){
     float span=.16+.16*weather.z+.13*seed.z;
     flake=vec3(0.);
     if(snow>.5){
-        float twist=id+travel.y*(.041+.099*seed.z)*(seed.y<.5?-1.:1.);
+        float twist=id+(puff>=0.?puff*42.:travel.y)*(.041+.099*seed.z)*(seed.y<.5?-1.:1.);
         float tilt=.81+.19*cos(twist*1.72);
-        float diameter=.05+.086*seed.z*seed.z;
+        float diameter=(.05+.086*seed.z*seed.z)*(puff>=0.?.73:1.);
         width=diameter;
         span=diameter*tilt;
         vec3 old=right;

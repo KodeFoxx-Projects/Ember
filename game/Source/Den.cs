@@ -27,7 +27,7 @@ public partial class Valley
     private bool running,fromJournal,canResume;
     private float spin;
     private Vector2[][] route=[];
-    private (int World, int Memories, Vector2 Place, float Angle, float Yaw, float Pitch, float Distance) beforeDemo;
+    private (int World, int Memories, Vector2 Place, float Angle, float Yaw, float Pitch, float Distance, bool City) beforeDemo;
     private int stop,waypoint;
     private float pauseAtStop,demoTime,legTime;
     private readonly CameraAttributesPractical portraitLens=new(){
@@ -128,7 +128,7 @@ public partial class Valley
         if(confirm){guideOpen=false;if(!showDemo)DiscoverNote(Featured.Id,false);Save();}
         hintTimer=12;
         if(confirm&&showDemo){
-            beforeDemo=(world,memories,location,angle,yaw,pitch,distance);
+            beforeDemo=(world,memories,location,angle,yaw,pitch,distance,City);
             savedSky=weatherClock;demo=true;BeginTour(world);
         }
         UpdatePose(0);Camera(1);
@@ -144,7 +144,7 @@ public partial class Valley
     }
     private void EndDemo(){
         demo=showDemo=false;weatherClock=savedSky;
-        Enter(beforeDemo.World);
+        Enter(beforeDemo.World,beforeDemo.City);
         location=beforeDemo.Place;memories=beforeDemo.Memories;angle=beforeDemo.Angle;
         yaw=beforeDemo.Yaw;pitch=beforeDemo.Pitch;distance=beforeDemo.Distance;
         vel=Vector2.Zero;speed=vy=lift=sniff=act=rest=messageTimer=0;

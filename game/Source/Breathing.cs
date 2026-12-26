@@ -6,20 +6,20 @@ namespace kf.ember.game;
 public partial class Valley
 {
     internal readonly record struct BreathPattern(string Title,int In,int Out,string InCue,string OutCue,
-        string Effect,string Source,string Url){
+        string Effect,string Source,string Url,string InVoice,string OutVoice){
         internal int Period=>In+Out;
     }
-    private static readonly BreathPattern[] Patterns=[
-        new("Langer uit",4,6,"Adem rustig door je neus.","Laat je adem zachtjes uitstromen.",
-            "Een langere uitademing kan helpen je tempo te vertragen. Volg het licht alleen zolang het prettig voelt.",
-            "Calderdale and Huddersfield NHS","https://www.cht.nhs.uk/services/clinical-services/oncology/information-and-support/prehabilitation/breathlessness-and-relaxation"),
-        new("Gelijk ritme",5,5,"Laat je buik zachtjes opkomen.","Adem ontspannen uit door je mond.",
-            "Even lang in en uit tellen geeft je aandacht een rustpunt. Korter ademen mag ook.",
-            "NHS · Breathing exercises for stress","https://www.nhs.uk/mental-health/self-help/guides-tools-and-activities/breathing-exercises-for-stress/"),
-        new("Getuite lippen",2,4,"Adem lichtjes in door je neus.","Tuit je lippen en blaas zachtjes uit.",
-            "Met licht getuite lippen ontsnapt de lucht langzamer. Ontspan je schouders en pers de lucht niet naar buiten.",
-            "Cleveland Clinic · Pursed-lip breathing","https://my.clevelandclinic.org/health/treatments/9443-pursed-lip-breathing")
-    ];
+    private static readonly BreathPattern[] Patterns=LoadBreathing();
+    private static BreathPattern[] LoadBreathing(){
+        using var data=System.Text.Json.JsonDocument.Parse(FileAccess.GetFileAsString("res://Data/breathing.json"));
+        var result=new BreathPattern[data.RootElement.GetArrayLength()];
+        int index=0;
+        foreach(var p in data.RootElement.EnumerateArray()){
+            string S(int i)=>p[i].GetString()!;
+            result[index++]=new(S(0),p[1].GetInt32(),p[2].GetInt32(),S(5),S(6),S(7),S(9),S(8),S(3),S(4));
+        }
+        return result;
+    }
     private int pattern,breathMinutes;
     // The animation and the optional timer have different starting points.
     // Editing one must never skip part of a breath or erase time on the other.
@@ -94,7 +94,7 @@ public partial class Valley
 
 public partial class Hud
 {
-    private Rect2 ExerciseTab(int i)=>new(cx-456+i*308,cy-219,296,88);
+    private Rect2 ExerciseTab(int i)=>new(cx-470+i*190,cy-219,180,88);
     private void ExerciseGuide(){
         var b=Game.CurrentBreath;
         DrawRect(new Rect2(0,0,w,h),Fade(Ink,.75f));
@@ -109,7 +109,7 @@ public partial class Hud
             Panel(tab.Position.X,tab.Position.Y,tab.Size.X,tab.Size.Y,
                 selected?new Color("33524a"):Fade(Paper,hover?.14f:.055f),17);
             float x=tab.GetCenter().X;
-            Text(option.Title,x,cy-180,23,selected?Gold:Paper,true);
+            Text(option.Title,x,cy-180,19,selected?Gold:Paper,true);
             Text($"{option.In} s   /   {option.Out} s",x,cy-151,18,selected?Paper:Dim,true);
             if(selected)Line(new(x-38,cy-133),new(x+38,cy-133),Gold,3);
         }

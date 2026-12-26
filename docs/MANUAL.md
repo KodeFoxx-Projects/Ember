@@ -1,8 +1,8 @@
 # Ember · Spelhandleiding
 
-[Startpagina](../README.md) · [Downloads](https://github.com/KodeFoxx-Projects/Ember/releases/tag/v0.4-beta.20261215-1416) · [Bediening](#bediening) · [Benchmark](#benchmark)
+[Startpagina](../README.md) · [Downloads](https://github.com/KodeFoxx-Projects/Ember/releases/latest) · [Telefoon](#op-je-telefoon) · [Bediening](#bediening) · [Benchmark](#benchmark)
 
-Deze handleiding beschrijft **Ember 0.4 · kandidaat 20261216-1050**. Speel je de [bèta van 1416](https://github.com/KodeFoxx-Projects/Ember/blob/v0.4-beta.20261215-1416/docs/MANUAL.md), dan ontbreken de nieuwe doorgangen, de klankkamer en de directe ademknop nog. Bekijk alle [105 kaarten in 21 hoofdstukken](VELDGIDS.md) met hun bronnen.
+Deze handleiding beschrijft de ontwikkelversie van **Ember 0.4**. Je ontdekt vijf eilanden en de Stadsrand. De [veldgids](VELDGIDS.md) bevat op Windows en Mac **115 kaarten in 23 hoofdstukken**. Voor een oudere download is er de [handleiding van 1416](https://github.com/KodeFoxx-Projects/Ember/blob/v0.4-beta.20261215-1416/docs/MANUAL.md).
 
 Je staat op een pad in de **Zonvallei**. Druk op **F** en volg het gouden geurspoor naar de bramen. Zodra de actie in beeld komt, druk je op **E**. Daarmee schrijf je de eerste herinnering in je dagboek. Je bepaalt zelf waar je daarna heen gaat. Er is geen tijdslimiet.
 
@@ -12,15 +12,22 @@ Bij het starten op Windows en Mac vlieg je in twintig seconden door de vijf land
 
 | Platform | Starten |
 | --- | --- |
-| Mac met Apple Silicon | Pak de Mac-download uit en dubbelklik op `Ember.app`. De bèta is lokaal ondertekend. Apple heeft deze build nog niet genotariseerd. |
+| Mac met Apple Silicon | Gebruik bij voorkeur macOS 15 of nieuwer. Sonoma 14 is experimenteel. Pak de zip uit en open `Ember.app` in Finder. Zie [Mac-compatibiliteit](BUILD-macOS.md#mac-compatibiliteit) als starten niet lukt. |
 | Windows x64 | Pak de hele zip uit. Open de map `Ember` en start `Ember.exe` of `Ember.cmd`. Bij problemen met Vulkan kun je `Ember-D3D12.cmd` proberen. Laat de mappen ernaast staan. |
-| Browser | Open `Ember.html` in een recente desktopbrowser met WebGL 2. Klik of druk op een toets voor geluid. |
+| Browser | Open de webversie in een browser met WebGL 2 of open `Ember.html` lokaal op je computer. Tik of klik op **Spelen** om geluid toe te staan. |
 
-Deze gids beschrijft de Mac- en Windows-game. In de browser kun je ook alle vijf werelden bezoeken, grotten volgen, fruit plukken en het dagboek en de demo gebruiken. Kies op de webkaart met **← →** tussen dagboek, fruit, grotten en stenen. Kies een regel met **↑ ↓**. Druk op **Enter** om het spoor te volgen of op **G** om er meteen heen te reizen. De verzorging, persoonsnamen, uitgebreide dierenontmoetingen, het weer, de zenmodus en de benchmark horen bij de desktopgame.
+Je kunt ook in de browser de Stadsrand verkennen, grotten en de mijn in gaan, een klankpuzzel oplossen, fruit plukken en meedoen met de meditaties. De persoonlijke vosnaam, verzorging en benchmark horen bij Windows en Mac.
 
 Op het startscherm kies je met de pijltjes, de muis of **1–5** een rode vos, vuurvos, poolvos, fennek of grijze vos. Sleep over het model om het te draaien. Druk op **N** of klik op **Naam** en geef je vos een naam van maximaal 16 tekens. Met **Enter** bewaar je de naam voor die vos. Bewaar een leeg veld om de soortnaam terug te zetten. Klik op **Spelen** of druk op **Enter**. Met **V** wissel je later van vos. Je houdt je herinneringen.
 
 **Taal wijzigen** kan ook midden in een sessie. Open met **O** of **F1** de instellingen en kies bij **Taal** voor Nederlands, English of Français. Nederlands is de standaard. Elke wijziging is meteen zichtbaar en wordt bewaard.
+
+## Op je telefoon
+
+- Sleep linksonder om te lopen. Hoe verder je duim van het midden gaat, hoe sneller je loopt. Sleep tegelijk rechts met je andere duim om rond te kijken.
+- Tik op **Doorlopen** om je duim los te laten. Kijk rond om de richting te veranderen. Tik op **Stoppen** of neem de stick weer over. **Rennen** schakelt de sprint aan en uit.
+- Gebruik **Ruiken**, **Roepen** en **Springen**. Bij een vondst verschijnt de actieknop. Met **Kaart** kies je een bestemming. Doorlopen stopt ook als je de kaart opent of naar een andere app wisselt.
+- Tik op **Zitten → Samen ademen**. Kies een ritme en tik op **∞** voor de timer. Met **Pauze** en **Hervatten** onderbreek je de oefening. **Uitleg** toont het gekozen ritme en een link naar de bron. Met **Opstaan** wandel je verder.
 
 ## Xbox-controller
 
@@ -38,7 +45,7 @@ Sluit je controller aan voor of tijdens het spelen. Op desktop volgen de knoppen
 | Uitleg bij de oefening | Open met **R3** en vergelijk de ritmes met links en rechts op het richtingspad. **A** opent hier de bron in je browser. **B** sluit de uitleg. |
 | Kaart en opties | **View** opent de kaart. Druk de rechterstick in (**R3**) om meteen naar het gekozen nummer te reizen. Met **LB/RB** reis je naar de vorige of volgende wereld. **Menu** opent de instellingen. Keuzes bevestig je met **A**, teruggaan doe je met **B**. |
 
-De browser ondersteunt standaardcontrollers voor bewegen, de camera, springen, rennen, onderzoeken, ruiken, de kaart en menu’s. Klik eerst in het spel voor geluid. De rustmodus, naamkeuze en trillingen horen bij de desktopgame.
+Bij een standaardcontroller in de browser start **Y → RB** de ademhaling. Met **LB** verander je het ritme, met **A** pauzeer of hervat je, met **Y** sta je op. In de uitleg sluit **B** het venster. De knoppen in de tabel beschrijven de desktopversie.
 
 ## Bediening
 
@@ -76,23 +83,30 @@ In elke wereld liggen **vijf herinneringen**. Zoek een fruitstruik, een drinkple
 2. Klik op een plek of kies met **↑ ↓** een regel en druk op **Enter**. Je ziet nu de richting en de afstand op het kompas. Kies dezelfde bestemming opnieuw om te stoppen met volgen. Druk op **F** voor een gouden geurspoor met lichtzuilen naar je bestemming. Zonder gekozen bestemming wijst het naar de dichtstbijzijnde nieuwe herinnering. De stroom toont de richting. Soms moet je zelf om rotsen heen.
 3. Klik op een **grotboog** bij de rand van de kaart en wandel tot in de grot. Het wordt even donker en je komt in het volgende landschap uit. Elke grot werkt in twee richtingen.
 4. Kies met **↑ ↓** een genummerde bestemming op de lijst. Met **G** sta je er meteen vlakbij. Dit kan ook onder de grond.
-5. Met **1–5** op de kaart reis je direct naar een wereld. **R** brengt je terug naar het begin van de huidige wereld.
+5. Met **1–5** op de kaart reis je naar een eiland. **M → 6** brengt je vanuit de buitenwereld naar de **Stadsrand**, een extra gebied van het Koperwoud. Met **M → 2** keer je terug. Op een aanraakscherm kies je de bestemming op de kaart. **R** op de kaart brengt je terug naar het begin van het huidige gebied.
 
-| Toets | Landschap | De twee grotten leiden naar |
+| Toets | Landschap | Verbindingen |
 | --- | --- | --- |
 | 1 | Zonvallei | Duinbaai en Koperwoud |
 | 2 | Koperwoud | Zonvallei en Maanmeer |
 | 3 | Maanmeer | Koperwoud en Bloesemdal |
 | 4 | Bloesemdal | Maanmeer en Duinbaai |
 | 5 | Duinbaai | Bloesemdal en Zonvallei |
+| 6 | Stadsrand | Met **M → 2** terug naar Koperwoud |
+
+**Naar het bankje boven de stad.** Open de kaart en kies **6 · Stadsrand**, herkenbaar aan de drie torentjes. Op Xbox kun je op de desktopkaart ook meteen links of rechts op het richtingspad drukken. Open na aankomst opnieuw de kaart. Kies in **Stadsontdekkingen** nummer **4 · Het uitzichtpunt** en druk op **G** of **R3**. Op je telefoon tik je op **↗** naast de bestemming. Stap nog even naar het genummerde bord. Wil je liever lopen, kies dan de naam om het geurspoor te volgen.
+
+De Stadsrand beslaat 7,63 hectare binnen de kaart. Zoek het spoorviaduct, de koperen reiger, tram 8, het bankje op de heuvel en de moestuin. Hun borden hebben dezelfde nummers als op de kaart. Ze hebben vijf eigen veldgidskaarten. De dagboekherinneringen deel je met het Koperwoud.
 
 ## Veldgids
 
-Tijdens je wandeling opent **H** de meest recente kaart. Via **M** en daarna **H** kom je meteen in het hoofdstuk van je eiland. Gebruik **← →** om door de 21 hoofdstukken te bladeren. In elk eilandhoofdstuk brengt **G** je direct naar de gekozen vindplaats of ingang. Kies met **↑ ↓** een van de vijf kaarten. Op een gesloten kaart lees je een aanwijzing. In de veldgids werkt de taalkeuze onder **O** meteen door.
+Op Windows en Mac opent **H** de meest recente kaart. Via **M** en daarna **H** kom je meteen in het hoofdstuk van je eiland. Gebruik **← →** om door de 23 hoofdstukken te bladeren. In elk eilandhoofdstuk brengt **G** je direct naar de gekozen vindplaats of ingang. Kies met **↑ ↓** een van de vijf kaarten. Op een gesloten kaart lees je een aanwijzing. In de veldgids werkt de taalkeuze onder **O** meteen door.
 
 De vijf eilanden beslaan samen **32,13 hectare** inclusief het water. Kies op de kaart een open ruit of druk in een eilandhoofdstuk op **Enter** bij een stapel stenen. Als je een andere wereld kiest, reis je daar meteen naartoe. Het kompas wijst de weg. Gebruik onderweg **F** om het geurspoor te vernieuwen. Loop tot bij het gouden blad. Een gevulde ruit betekent dat je die plek kent.
 
-Je kunt ook vijf vossen kiezen, twaalf soorten fruit proeven en acht ontdekkingen doen door dieren te bekijken of te rusten. Een vrucht telt zodra je vos een hap neemt. Een slapende vos laat je ongestoord kijken. Als je opstaat, zie je je nieuwste vondst. Alle 105 kaarten staan los van de 25 dagboekherinneringen en blijven bewaard als je van vos wisselt. De demo en benchmark hebben geen invloed op je verzameling.
+**Ontmoetingen.** Begroet een dier met **T**, **B** op Xbox of de roepknop op het aanraakscherm. Elke soort geeft bij het eerste antwoord een eigen kaart. Zoek ook bij de tweede en vierde stenen. De bron staat op de kaart.
+
+Je kunt ook vijf vossen kiezen, twaalf soorten fruit proeven en acht ontdekkingen doen door dieren te bekijken of te rusten. Een vrucht telt zodra je vos een hap neemt. Een slapende vos laat je ongestoord kijken. Als je opstaat, zie je je nieuwste vondst. Alle 115 kaarten staan los van de 25 dagboekherinneringen en blijven bewaard als je van vos wisselt. De demo en benchmark hebben geen invloed op je verzameling.
 
 ### Onder de grond
 
@@ -136,7 +150,9 @@ Met **T** of de Xbox-knop **B** roept je vos. Wacht tot hij klaar is en roep opn
 
 ### In de browser
 
-De webversie bewaart 68 kaarten in je browser. Je kunt reizen tussen de eilanden, de vijf verlichte ingangen vinden en met **T** roepen. De ondergrondse wandelingen, veranderende weersomstandigheden en meditaties speel je op Mac en Windows. Open **M → Stenen** om een steenstapel te volgen. Met **H** lees je gevonden kaarten. Gebruik **← →** om te bladeren. De [volledige veldgids met bronnen](VELDGIDS.md) bevat ook de ontmoetingen en rustscènes van de desktopgame.
+In de browser toont **H** de gevonden kaarten in volgorde van ontdekking. Blader met **← →** en open een bron via de link. In de webkaart kies je met **← →** tussen dagboek, fruit, grotten en stenen. Kies een regel met **↑ ↓**, volg het spoor met **Enter** of reis erheen met **G**. Bij de verlichte ingang ga je met **E** naar beneden. Onder de grond brengt **M → R** je terug naar buiten.
+
+Buiten wissel je met **R** tussen automatisch weer, lichte en zware neerslag en zonlicht. Aan het Maanmeer valt sneeuw. In de andere gebieden regent het. Je kunt het weer ook in de instellingen kiezen.
 
 ## Samen ademen
 
@@ -150,7 +166,7 @@ Ga zitten met **X** en druk op **F**. Op Xbox gebruik je **Y → RB**. Dit kan v
 
 - Met **E** of **LB** kies je het volgende ritme. Met **C** of **L3** kies je één minuut, vijf minuten of geen timer. De tijd gaat in zodra je de duur kiest. Wissel je van ritme, dan behoud je de resterende tijd. Aan het einde blijft je vos rustig zitten.
 - **Spatie** of **A** pauzeert de oefening. Druk nog eens om op hetzelfde punt verder te gaan. Je kunt ook linksboven op de pauzeknop klikken.
-- **H** of **R3** zet de tijd stil en toont de drie oefeningen met uitleg. Kies met **← →**, het richtingspad of de muis. De tekst staat in de game. Alleen **U** of **A** opent de bron in je browser. Sluit de uitleg met **H** of **B**. Had je de oefening zelf al gepauzeerd, dan blijft die pauze staan.
+- **H** of **R3** zet de tijd stil en toont de uitleg. Op de desktop kies je hier met **← →**, het richtingspad of de muis een oefening. **U** of **A** opent de bron. In de browser zie je de uitleg bij het actieve ritme en kun je op de bron tikken. Sluit de uitleg met **H** of **B**. Had je de oefening zelf al gepauzeerd, dan blijft die pauze staan.
 - **F** of **RB** brengt je terug naar vrije rust. Met **X** of **Y** op Xbox sta je op.
 
 De seconden zijn een visuele leidraad. Adem zo licht en kort als prettig voelt. Stop bij ongemak of duizeligheid en adem weer op je eigen tempo. Ember meet je ademhaling niet.
@@ -160,10 +176,14 @@ De seconden zijn een visuele leidraad. Adem zo licht en kort als prettig voelt. 
 | Langer uit · 4 in, 6 uit | Adem rustig in door je neus en laat de lucht langzaam wegstromen. De langere uitademing kan helpen je tempo te vertragen. | [Calderdale and Huddersfield NHS](https://www.cht.nhs.uk/services/clinical-services/oncology/information-and-support/prehabilitation/breathlessness-and-relaxation) beschrijft dit ritme met een rechthoek. Hier volg je een lichtbloem. |
 | Gelijk ritme · 5 in, 5 uit | Laat je buik zachtjes opkomen en adem uit door je mond. Het gelijkmatige tellen geeft je iets om je aandacht op te richten. | De [NHS](https://www.nhs.uk/mental-health/self-help/guides-tools-and-activities/breathing-exercises-for-stress/) suggereert tot vijf tellen als dat lukt. In Ember duurt een tel één seconde. Zie ook [uitleg over buikademhaling](https://en.wikipedia.org/wiki/Diaphragmatic_breathing). |
 | Getuite lippen · 2 in, 4 uit | Adem lichtjes in door je neus. Tuit je lippen een beetje en laat de lucht rustig ontsnappen. Zo stroomt de lucht langzamer uit. | [Cleveland Clinic](https://my.clevelandclinic.org/health/treatments/9443-pursed-lip-breathing) beschrijft de techniek en voorzorgen. [Wikipedia](https://en.wikipedia.org/wiki/Pursed-lip_breathing) geeft extra achtergrond. |
+| Buikadem · 4 in, 5 uit | Leg een hand net onder je ribben en voel hoe die zachtjes opkomt en zakt. | [Cleveland Clinic](https://my.clevelandclinic.org/health/articles/9445-diaphragmatic-breathing) legt de handpositie uit. |
+| Adem tellen · 3 in, 4 uit | Tel per uitademing van één tot tien. Raak je de tel kwijt, begin dan rustig opnieuw. | [Wikipedia over aandacht voor de adem](https://en.wikipedia.org/wiki/Anapanasati) beschrijft tellen als aandachtsoefening. |
+
+De tijden voor deze twee oefeningen zijn gekozen voor het licht in Ember. Je mag je eigen tempo volgen.
 
 ## Vijf meditaties
 
-De eerste verlichte ingang of steenstapel op elk eiland ontgrendelt een meditatie. Alle ontdekte meditaties zijn daarna op elk eiland beschikbaar op Mac en Windows. Ga op een droge plek zitten met **X**. Je begint altijd in **Vrije rust**. Druk op **Z** en geef het beeld en de muziek een paar seconden om over te gaan. Blijf zitten zolang je wilt. De vos kiest intussen zelf wat hij doet.
+De eerste verlichte ingang of steenstapel op elk eiland ontgrendelt een meditatie. Alle ontdekte meditaties zijn daarna op elk eiland beschikbaar in de browser en op beide desktops. Ga op een droge plek zitten met **X**. Je begint altijd in **Vrije rust**. Druk op **Z** en geef het beeld en de muziek een paar seconden om over te gaan. Blijf zitten zolang je wilt. De vos kiest intussen zelf wat hij doet.
 
 | Eiland | Meditatie | Wat kun je doen? |
 | --- | --- | --- |
@@ -183,13 +203,24 @@ Stilstaan maakt je vos niet hongerig. Rustig wandelen kost ongeveer vier punten 
 
 **Vrij rondwandelen.** Kies bij **O → Verzorging** of je **Honger** en **Vermoeidheid** wilt voelen. Beide staan standaard aan. Zet je er een uit, dan verdwijnt die balk, blijft de huidige waarde bewaard en heeft de vos er geen last meer van. Je kunt ook dan nog fruit plukken en uitrusten. Je keuzes gelden voor alle vossen en blijven bewaard.
 
-**Dieren ontmoeten.** Blijf bij een ree staan en druk op **T** zodra je het ree kunt begroeten. Laat het zelf dichterbij komen. Het loopt even mee en de begroeting krijgt per wereld een eigen teken in je dagboek. Ren je op het ree af, dan schrikt het. Probeer **T** ook op een open plek. Een vogel kan aan komen vliegen, landen en met je meereizen.
+**Dieren ontmoeten.** Blijf even staan en roep met **T**, **B** op Xbox of **Roepen** op je telefoon. Het eerste dier woont vlak bij het begin van de wandeling. Zoek andere dieren verderop. Een ree komt voorzichtig dichterbij en loopt even mee. Ren je erop af, dan schrikt het.
+
+| Gebied | Eerste ontmoeting | Verderop |
+| --- | --- | --- |
+| Zonvallei | Ree | Haas en vlinder |
+| Koperwoud | Haas | Roodborstje |
+| Maanmeer | Haas | Zoek de haas opnieuw als de sneeuwbui voorbij is |
+| Bloesemdal | Vlinder | Roodborstje en haas |
+| Duinbaai | Meeuw | Haas |
+| Stadsrand | Roodborstje | Vlinder en ree |
 
 Sta na je roep even stil. Een haas kan aarzelen voor hij dichterbij komt. Soms volgt een tweede. Tussen de bloemen kunnen één tot drie vlinders reageren. Probeer **T** ook aan het water of bij de getijdenpoel in de zeegrot. Een nieuwsgierige vis kan de hele school meenemen. Rennen of springen jaagt ze weg. Onder de grond kun je afhankelijk van de grot een veldmuis, een dagpauwoog of een krab begroeten.
 
 **Schuilen.** Bij een stevige bui zoeken reeën en hazen dekking. De veldmuis duikt haar hol in. De vlinders sluiten hun vleugels laag bij de grond en het roodborstje kan vanuit de beschutting antwoorden. Geef de dieren even tijd om weer tevoorschijn te komen. In het Koperwoud zie je bladeren loskomen als het waait. Bij het Maanmeer valt automatisch lichte tot dichte sneeuw.
 
 **Weer en water.** In een gewone wandeling verschillen het begin, de duur en de kracht van de buien per sessie, gebied en speldag. In de demo volgt het weer een vaste route. De lucht verandert verder als je door een grot loopt. Druk buiten de kaart op **R** voor achtereenvolgens een regenbui, sneeuwval, sterrennacht, zonlicht en opnieuw automatisch weer. Je kunt ook met **O → Beeld → Weer** meteen een sfeer kiezen. Ember onthoudt die keuze. Geef de hemel ongeveer vijf seconden om van sfeer te veranderen. Wandel het ondiepe water in en kijk naar de belletjes en de kringetjes. Als je in de buurt komt, springt er soms een visje boven het water uit.
+
+Op Windows en Mac drogen bladeren na de regen sneller dan stammen. Onder een boom blijft je vos droger. Bij sneeuw krijgt hij een wit laagje op zijn rug. Zodra hij het rustig aan doet, kan hij de vlokken van zich afschudden.
 
 **Zenmodus.** Ga op een droge plek zitten met **X**. De game kiest een van vijftien scènes op basis van de omgeving, het daglicht, vermoeidheid en het weer. Ga eens bij het water zitten of wacht in een open veld tot de camera boven de boomkruinen komt. Soms kijkt de vos naar een bezoeker, poetst hij een poot of dommelt hij in. Bij het opnieuw gaan zitten slaat Ember de laatste drie openingen over, ook na een herstart. Terwijl je blijft zitten komen de vier recentste scènes niet meteen terug.
 
@@ -205,13 +236,13 @@ Kies op het startscherm een vos en zet **Demomodus** aan met de schakelaar of **
 
 Wil je weten welke beeldkwaliteit past bij je computer? Stel eerst het venster of volledig scherm in zoals je wilt spelen. Druk op het startscherm op **K** of klik op **Benchmark starten**. Je hoeft de demo niet aan te zetten.
 
-Ember speelt vijftien korte stukken van de demoroute af. De metingen gebruiken steeds een regenbui, onafhankelijk van je eigen weerkeuze. Elke wereld komt standaard aan bod op **100%, 83% en 67%** van de 3D-resolutie. Reken op anderhalve tot twee minuten. Als je van venster wisselt, pauzeert de meting. Zodra je terugkeert, gaat ze verder zonder de tijd op de achtergrond mee te tellen. Verander je de venstergrootte, dan begint de meting opnieuw. Met **Esc** breek je de test af.
+**K** meet drie schalen op een versnelde route in de regen in het Koperwoud. De drie meetvensters duren samen ongeveer vijf seconden, plus de laadtijd. **Shift + K** vergelijkt alle vijf eilanden met vijftien metingen. Gebruik de lange proef om een verschil tussen eilanden te onderzoeken. Als je van venster wisselt, pauzeert de meting. Zodra je terugkeert, gaat ze verder zonder de tijd op de achtergrond mee te tellen. Verander je de venstergrootte, dan begint de meting opnieuw. Met **Esc** breek je de test af.
 
 Heb je op een Windows-pc met geïntegreerde graphics het advies 67% of 83% toegepast? Als je daarna **Automatisch** kiest, begint Ember op die schaal en kan de kwaliteit weer stijgen. Dit geldt zolang je het spel openhoudt en op de gemeten venstergrootte speelt.
 
 Heb je een krachtige videokaart? Kies met **O → Beeld → Beeldkwaliteit** de stand **150% · SSAA**. Ember tekent dan 2,25 keer zoveel pixels en verkleint het beeld om fijne randen in gras en vacht gladder te maken. Dit kost extra videogeheugen. Druk met deze stand actief op het startscherm op **K** om **150%, 100% en 83%** te vergelijken. Bij haperingen kun je terug naar **Automatisch** en opnieuw meten.
 
-**Gemiddeld** toont per resolutie het gemiddelde aantal beelden per seconde over de vijf werelden. **Trage frames** toont hoe snel de zwaarste scènes draaien, gemeten op de grens van de traagste 5% van de beelden. Het advies houdt ook rekening met de wereld die op jouw computer het traagst draait.
+**Gemiddeld** toont de gemeten beelden per seconde per resolutie. **Trage frames** toont de snelheid op de grens van de traagste 5% van de beelden. De uitgebreide proef houdt rekening met de wereld die op jouw computer het traagst draait.
 
 - **Advies toepassen** of **Enter** bewaart de aanbevolen **vaste** beeldkwaliteit.
 - **Terug** of **Esc** behoudt je vorige keuze. **K** herhaalt de test.
@@ -219,7 +250,7 @@ Heb je een krachtige videokaart? Kies met **O → Beeld → Beeldkwaliteit** de 
 
 De beeldkwaliteit bepaalt ook de vacht, de veren, de schaduwafstand en de waterreflecties. Op 83% blijft een dunnere vacht over. Op 67% schakelt Ember de extra haren en veren uit. Menu’s behouden in elke stand hun eigen resolutie.
 
-Na een voltooide test vind je `benchmark.json` naast het dagboek. Hierin staan het platform, het GPU-model, de resolutie, de build, de vijftien metingen en het advies. Een volgende volledige test vervangt het vorige bestand. Het spel verstuurt het rapport nergens heen.
+Na een voltooide test vind je `benchmark.json` naast het dagboek. Hierin staan het platform, het GPU-model, de resolutie, de build, de drie of vijftien metingen en het advies. Een volgende volledige test vervangt het vorige bestand. Het spel verstuurt het rapport nergens heen.
 
 ## Voortgang en foto’s
 

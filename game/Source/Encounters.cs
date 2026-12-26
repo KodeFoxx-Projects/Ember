@@ -31,37 +31,35 @@ public partial class Valley
     internal Vector3 NearestDeer=>closestRoe is { } d?GroundAt(d.Point,.96f*d.Size):Vector3.Zero;
     internal bool DeerGreeting=>closestRoe is { Greet:>0 };
     private bool DeerFollowing=>closestRoe is { Companion:>0,Greet:<=0 };
-    internal string DeerHint=>CanGreet()&&nearest<0&&nearPlant==null&&
-        location.DistanceSquaredTo(Spot(2))>=25&&Height(location.X,location.Y)>=.41f?"Begroet het ree":"";
-
     private bool CanGreet()=>Shelter<.42f&&!demo&&!choosing&&!zen&&act<=0&&rest<=0&&coil<=0&&lift<=0&&speed<.9f&&
-        closestRoe is { Escape:<=0, Invite:<=0, Greet:<=0, Companion:<=0 } d&&
+        closestRoe is { Escape:<=0, Invite:<=0, Greet:<=0, Companion:<=0 } d&&!d.Cover.Active&&d.Root.Visible&&
         d.Point.DistanceSquaredTo(location)<HearRange*HearRange;
 
-    private bool CallDeer(){
-        if(!CanGreet())return false;
+    private int familiarVisits;
+    private void CallDeer(){
         orbit=0;
-        closestRoe!.Invite=8;
-        return true;
+        var d=closestRoe!;
+        // A familiar doe can join the walk at once, without replaying the
+        // close-up every time. The first meeting still records the greeting.
+        if(FriendHere&&++familiarVisits%2==1){
+            d.Companion=10.4f+2.2f*Sin(d.Clock);
+            d.Side=(d.Point-location).Dot(new(Cos(angle),-Sin(angle)))<0?-1:1;
+            PulsePad(.08f,.055f,.1f);return;
+        }
+        d.Invite=8;
+        greetingTime=.001f;messageTimer=sniff=0;
     }
 
     private void SetupDeer(){
-        // Clearings along the path, beyond the lake and on the way back to the den.
-        Vector2 lakeSide=world switch{
-            0 or 3=>new(-5,-31),1 or 4=>new(24,-5),_=>new(-13,-20)
-        };
-        Vector2 denSide=world switch{0 or 3=>new(2,24),1 or 4=>new(1,29),_=>new(1,28)};
-        Vector2[] anchors=[new(-2.7f,10),lakeSide,denSide,new(-45,10),new(45,10)];
+        closestRoe=null;
+        if(!HasResident(Resident.Doe)){deer=[];DressAnimals();return;}
+        Vector2[] anchors=[ResidentHome(Resident.Doe)];
         var material=new StandardMaterial3D{VertexColorUseAsAlbedo=true,VertexColorIsSrgb=true,Roughness=.86f};
-        markings=RoePelt(world);
+        markings=ModelParts("roe",Legs+4*4);
         ShapeRoe();
         deer=new Roe[anchors.Length];
         for(int i=0;i<anchors.Length;i++){
-            Vector2 anchor=anchors[i];
-            if(world>=3)anchor.X=-anchor.X;
-            Vector2 start=anchor;
-            for(int j=0;j<52&&!FreeMeadow(start,1.42f);j++)
-                start=anchor+Vector2.FromAngle(j*2.39f)*(.6f+.13f*j);
+            Vector2 start=anchors[i];
             var d=deer[i]=new Roe{
                 Root=Group(land),Home=start,Point=start,Goal=start,Size=i==1?.88f:i==2?1.06f:1,
                 Yaw=i==0?(world>=3?1.98f:-1.98f):i*1.71f,Offset=i*2.7f,Pause=6+i,
@@ -83,33 +81,15 @@ public partial class Valley
                 int s=2*j-1;
                 var eye=d.Eyes[j]=Group(d.EyeLine,new(s*.144f,.035f,-.135f));
                 eye.Rotation=new(0,s*.49f,-s*.081f);
-                Shape(eye,"21151d",Vector3.Zero,new(.030f,.043f,.057f));
-                Shape(eye,"975035",new(s*.014f,-.004f,-.003f),new(.022f,.035f,.047f));
-                Shape(eye,"1d1422",new(s*.022f,.003f,-.007f),new(.018f,.024f,.039f));
-                Shape(eye,"fffbee",new(s*.036f,.013f,-.019f),Vector3.One*.0095f);
-                Shape(eye,"ffdfaf",new(s*.036f,-.011f,.009f),Vector3.One*.0048f);
+                foreach(var detail in ResidentModels.GetProperty("roe").GetProperty("eyes").EnumerateArray()){
+                    var centre=ModelVector(detail,1);centre.X*=s;
+                    Shape(eye,detail[0].GetString()!,centre,ModelVector(detail,4));
+                }
             }
         }
         UpdateDeer(0);
     }
 
-    // Small mobile accents. The main skin and its pigmentation live in RoeHide.
-    private static Marking[] RoePelt(int season){
-        var pieces=new List<Marking>();
-        void Patch(int joint,string color,Vector3 position,Vector3 radii,float pitch=0){
-            var basis=Basis.FromEuler(new(pitch,0,0))*Basis.FromScale(radii);
-            pieces.Add(new Marking(joint,new Transform3D(basis,position),new Color(color)));
-        }
-        Patch(Brush,"fff0ce",new(0,0,.088f),new(.065f,.052f,.129f));
-        Patch(Brush,season==2?"807873":"935127",new(0,.03f,.084f),new(.061f,.037f,.117f));
-        Patch(Face,"251a20",new(0,-.074f,-.364f),new(.072f,.051f,.048f));
-        Patch(Face,"8c7271",new(0,-.047f,-.401f),new(.031f,.008f,.009f));
-        Patch(Jaw,"442723",new(0,-.127f,-.313f),new(.065f,.009f,.064f),-.093f);
-        Patch(Jaw,"ffe5c7",new(0,-.14f,-.284f),new(.073f,.032f,.086f));
-        for(int i=0;i<4;i++)
-            Patch(Legs+4*i+3,"36272a",new(0,.041f,-.019f),new(.049f,.047f,.077f),.18f);
-        return pieces.ToArray();
-    }
 
     private void UpdateDeer(float dt){
         float best=float.PositiveInfinity;

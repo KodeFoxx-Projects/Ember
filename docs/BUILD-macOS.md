@@ -2,26 +2,40 @@
 
 [Startpagina](../README.md) · [Windows x64](BUILD-Windows.md) · [Spelhandleiding](MANUAL.md) · [Ondertekening](SIGNING.md) · [Releases](RELEASING.md)
 
+## Mac-compatibiliteit
+
+Deze 0.4-build is voor **Apple Silicon** en gebruikt Metal. Kies voor bouwen en spelen bij voorkeur **macOS 15 of nieuwer**. Volgens de [ondersteuningstabel van Microsoft](https://learn.microsoft.com/en-us/dotnet/core/install/macos) ondersteunt .NET 11 macOS 15 en hoger. **Sonoma 14 is experimenteel.** De app bevat Godot en de .NET-runtime.
+
+De arm64-starter krijgt bij het compileren dezelfde ondergrens als `LSMinimumSystemVersion` in [Info.plist](../tools/mac/Info.plist), momenteel 14.0. In [#23](https://github.com/KodeFoxx-Projects/Ember/issues/23) volgen we de melding ‘De app wordt niet ondersteund op deze Mac’. De starter van 1416 vereiste macOS 15 terwijl de app 14 vermeldde.
+
 ## Proeven voor de 0.4-kandidaat
 
 Pak de Mac-zip uit en wijs `EMBER_APP` naar de app. Gebruik de scripts van dezelfde commit. Houd het venster vooraan. De laatste proef speelt geluid en duurt na de benchmark vijf minuten.
 
 ```bash
 export EMBER_APP="/pad/naar/Ember.app"
+sw_vers -productVersion
+uname -m
+node tools/mac/deployment-test.mjs "$EMBER_APP"
+bash tools/preview.sh --city-test
 bash tools/preview.sh --guide-test
 bash tools/preview.sh --landscape-test
 bash tools/preview.sh --walk-test
 ```
 
-`preview.sh` opent de app via macOS met `open -n -W` en houdt het scherm wakker met `caffeinate -d` tot de app sluit. Als je van venster wisselt, bepaal je zelf wanneer je terugkeert naar Ember.
+`deployment-test.mjs` vergelijkt de systeemvereisten van beide appbundels en controleert de arm64-code van de starter, Godot, .NET en de meegeleverde dynamische bibliotheken. Zonder app-pad draait alleen de proef met voorbeeldbestanden. Open de uitgepakte app ook via Finder op de getroffen Mac. Controleer of je na de intro een vos kunt kiezen en een wereld kunt starten. Noteer chip, macOS-versie, buildnummer en eventuele foutmelding bij [#23](https://github.com/KodeFoxx-Projects/Ember/issues/23). Controleer ondertekening en notarisatie [afzonderlijk](SIGNING.md).
+
+`preview.sh` opent de app via macOS met `open -n -W` en houdt het scherm wakker met `caffeinate -du` tot de app sluit. Als je van venster wisselt, bepaal je zelf wanneer je terugkeert naar Ember.
+
+Met `--city-test` controleer je de Stadsrand los van de volledige veldgidsproef. Vergelijk in `artifacts/city-test/` de beelden `city-edge.png`, `city-vista.png`, `city-map.png` en `city-guide.png`. Test **M → 6** naar dit extra gebied van Koperwoud, **M → 2** terug en **M → R** in de grot. Controleer de vijf vondsten in hoofdstuk 22 en hervat een bewaard profiel.
 
 In `artifacts/landscape-test` horen 60 grotbeelden en 12 beelden van het Maanmeer. Vergelijk per eiland en bezoek de paren `low` en `high` met dezelfde bestandsnamen op Windows. Let bij de overgang van sneeuw naar regen op de voorgrond en de vlok op de snuit. Bij `camera mismatch` verschillen de camerastand of de beeldhoek tussen Laag en Hoog.
 
 In `artifacts/walk-test/engine.log` staat de gekozen schaal per vijftien seconden speeltijd. Controleer het GPU-model en de resolutie. Onder `excluded unfocused` zie je hoeveel frames Ember tijdens de wandeling buiten de meting liet omdat een ander venster actief was. De route gebruikt spelcommando’s en meet de niveaus van de muziek en effecten. Test zelf ook de luidsprekers en de fysieke Xbox-knoppen. Bewaar de rapporten lokaal.
 
-Deze gids is voor een **Mac met Apple Silicon**. Het app-pakket richt zich op macOS 14 of hoger en gebruikt Metal. Wil je alleen spelen, pak dan de [Mac-download](https://github.com/KodeFoxx-Projects/Ember/releases/tag/v0.4-beta.20261215-1416) uit. De engine en de .NET-runtime zitten in de app.
+Wil je alleen spelen, pak dan de [Mac-download](https://github.com/KodeFoxx-Projects/Ember/releases/latest) uit en dubbelklik op `Ember.app` in Finder.
 
-Deze gids hoort bij **Ember 0.4 · ontwikkelbuild `20261217-0023`**. Gebruik voor de openbare bèta de [gids van 1416](https://github.com/KodeFoxx-Projects/Ember/blob/v0.4-beta.20261215-1416/docs/BUILD-macOS.md). Controleer bij een lokale build in **Over Ember** met **I** of je de verwachte versie en het juiste buildnummer ziet.
+Controleer met **I** de versie en het buildnummer. Voor een oudere download is er de [gids van 1416](https://github.com/KodeFoxx-Projects/Ember/blob/v0.4-beta.20261215-1416/docs/BUILD-macOS.md).
 
 Start de uitgepakte app. Controleer onder **O → Beeld → Beeldkwaliteit** het percentage bij Automatisch, eerst in een venster en daarna op volledig scherm. Laat in elke stand minstens een minuut speeltijd voorbijgaan. Noteer de uitkomst in [#6](https://github.com/KodeFoxx-Projects/Ember/issues/6). De Bluetooth- en CoreAudio-proef staat in [#7](https://github.com/KodeFoxx-Projects/Ember/issues/7).
 
@@ -70,7 +84,7 @@ Voer de opdrachten uit vanuit de hoofdmap. Sluit de vorige spelversie voordat je
 | Opnieuw bouwen met de al geïnstalleerde tools en modules | `bash tools/build.sh --offline` |
 | Na een C#-wijziging alleen compileren en de app opnieuw bundelen | `bash tools/compile.sh && bash tools/package.sh` |
 | Na een wijziging in shaders of vertalingen de app opnieuw bundelen | `bash tools/package.sh` |
-| Browserpakket vernieuwen en testen met bestaande assets | `node tools/web.mjs && node tools/check.mjs` |
+| Browserpakket vernieuwen en testen met bestaande assets | `node tools/web.mjs && node tools/check.mjs --ogg` |
 | Alle lokale handtekeningen in de app controleren | `node tools/mac/sign.mjs audit build/Ember.app` |
 | Na een volledige Mac-build ook het Windows-pakket maken | `node tools/windows.mjs` |
 
@@ -87,15 +101,15 @@ Draai `bash tools/preview.sh --guide-test`. De proef controleert ook acht terugt
 
 Vergelijk in dezelfde map `robin-offer.png` en `robin-guide.png` op Metal. Blijven de vogel en het lichtspoor herkenbaar tegen de bomen? Vergelijk daarna `choir.png` en `open-pass.png`. Start de gewone app met geluid en een [gekoppelde Xbox-controller](#xbox-op-een-macbook). Gebruik **X** bij een klanksteen en **B** om de melodie terug te horen. Test na het verlaten van de kamer ook opnieuw binnenkomen.
 
-Vanaf ontwikkelbuild 1015 staan hier ook `breath-pause.png` en negen beelden van de uitleg, van `exercise-0-0.png` tot en met `exercise-2-2.png`. Vergelijk op Retina de drie ritmes in elke taal. Pauzeer eerst met **A**, open de uitleg met **R3** en keer terug met **B**. De begeleiding mag pas verderlopen als je opnieuw op **A** drukt. Controleer na de profielproef in `read.log` of de regel `restart at Moon Lake OK` verschijnt.
+In de veldgidsmap staan ook `breath-pause.png` en vijftien beelden van de uitleg, van `exercise-0-0.png` tot en met `exercise-2-4.png`. Vergelijk op Retina de vijf ritmes in elke taal. Pauzeer eerst met **A**, open de uitleg met **R3** en keer terug met **B**. De begeleiding mag pas verderlopen als je opnieuw op **A** drukt. Controleer na de profielproef in `read.log` of de regel `restart at Moon Lake OK` verschijnt.
 
-Controleer in een gewone sessie met geluid of de [veldgids](VELDGIDS.md) 21 hoofdstukken met samen 105 kaarten telt. Reis via **G** of **R3** naar een genummerde bestemming op de kaart en daarna via de gids naar een vondst in het wortelgewelf. Ga met **E** bij het blauwe licht de mijn in. Roep met **T** en controleer de lichtreactie en de muzikale echo. Probeer **G** op de mijnkaart, **E** bij de deur terug naar het gewelf en **M → R** naar buiten.
+Controleer in een gewone sessie met geluid of de [veldgids](VELDGIDS.md) 23 hoofdstukken met samen 115 kaarten telt. Reis via **G** of **R3** naar een genummerde bestemming op de kaart en daarna via de gids naar een vondst in het wortelgewelf. Ga met **E** bij het blauwe licht de mijn in. Roep met **T** en controleer de lichtreactie en de muzikale echo. Probeer **G** op de mijnkaart, **E** bij de deur terug naar het gewelf en **M → R** naar buiten.
 
 Voer ook `node tools/profile-test.mjs` uit. De app start tweemaal en maakt in een nieuwe map onder `artifacts/` een eigen testdagboek. De tweede start controleert naam, taal, herinneringen, de drie vorige openingen, de muziek en de vier combinaties van honger en vermoeidheid. Daarna volgen drie versnelde rustproeven van elk vijf spelminuten, een zonnige rustpauze zonder vaste scènevolgorde en dertig portretten. Bekijk de [verhoudingen, oogleden en modelkeuzes](REFERENCE-REVIEW.md). Deze versnelde proef meet geen fps.
 
 Om een uitgepakte app te testen zet je voor de testopdrachten `EMBER_APP="/volledig/pad/Ember.app"`. Gebruik de broncode met hetzelfde buildnummer.
 
-Met `bash tools/preview.sh --benchmark-only` herhaal je alleen de vijftien metingen en de controle op volledig scherm. Houd de app zichtbaar en actief tijdens het meten.
+Met `bash tools/preview.sh --benchmark-only` herhaal je de snelle meting in het Koperwoud en de controle op volledig scherm. Gebruik `bash tools/preview.sh --benchmark-only --full-benchmark` of **Shift + K** voor alle vijftien metingen. Houd de app zichtbaar en actief tijdens het meten.
 
 Bewaar eerst een kopie van `artifacts/benchmark.json` wanneer je de standaardmeting wilt vergelijken met supersampling. Met `bash tools/preview.sh --benchmark-only --supersample` meet je 150%, 100% en 83%. De twee routes controleren de build en alle vijftien combinaties van wereld en schaal. Met `node tools/benchmark-report.mjs --current` lees je het laatste rapport.
 
@@ -108,9 +122,15 @@ mkdir -p artifacts/visual
 build/Ember.app/Contents/MacOS/Ember --resolution 1440x864 --audio-driver Dummy -- --capture "$PWD/artifacts/visual" --visual
 ```
 
+### Web en telefoon
+
+Voer na een volledige build vanuit de projectmap `node tools/web.mjs` en `node tools/check.mjs --ogg` uit. Voor de browserproef gebruikt `node tools/mobile-test.mjs` het pakket `playwright-core` in `.tools/webtest/node_modules` en de bijbehorende Chromium-versie. De proef start een lokale webserver en opent ook `build/Ember.html` offline. Bekijk de staande en liggende beelden in `artifacts/mobile/`.
+
+Test op een echte telefoon met Safari op iOS en Chrome op Android. Stuur links en draai de camera rechts. Probeer **Doorlopen**, onderbreek met de kaart of een appwissel en controleer of de vos stopt. Tik op **Zitten → Samen ademen**. Luister in NL, EN en FR en controleer ritme, timer, pauze en hervatting. De automatische proef dempt het geluid. Noteer de uitkomst bij [#24](https://github.com/KodeFoxx-Projects/Ember/issues/24).
+
 ## Benchmark op de Mac
 
-De gewone benchmark start je met **K** op het startscherm, bij de resolutie waarop je wilt spelen. Een volledige meting schrijft `~/Library/Application Support/Godot/app_userdata/Ember/benchmark.json` naast het dagboek. De volledige automatische test schrijft apart naar `artifacts/benchmark.json`. Beide rapporten blijven lokaal en bevatten de build, het platform, de GPU, de resolutie, vijftien metingen en het advies. Een volgende volledige meting via dezelfde route overschrijft het eerdere rapport.
+De gewone benchmark start je met **K** op het startscherm, bij de resolutie waarop je wilt spelen. Een volledige meting schrijft `~/Library/Application Support/Godot/app_userdata/Ember/benchmark.json` naast het dagboek. De volledige automatische test schrijft apart naar `artifacts/benchmark.json`. Beide rapporten blijven lokaal en bevatten de build, het platform, de GPU, de resolutie, drie of vijftien metingen en het advies. Een volgende volledige meting via dezelfde route overschrijft het eerdere rapport.
 
 Wissel tijdens **K** even van app met **⌘ Tab**. Controleer of de route en de voortgangsbalk stilstaan. Keer terug naar Ember. De meting gaat verder zodra het spel weer actief is en een nieuw beeld heeft getekend. De wachttijd telt niet mee in de fps. Het veld `interruptions` in het rapport telt de onderbrekingen. Laat voor een vergelijking tussen machines de benchmark één keer zonder onderbreking lopen.
 

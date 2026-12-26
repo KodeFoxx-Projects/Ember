@@ -148,6 +148,7 @@ public partial class Valley
         Shelter=hideUntil=0;
         windTravel=Vector2.Zero;
         ReadSoil();
+        SetupCoatWeather();
         SetupShoreline();
         if(stormDrops==null){
             // The same world-space particle lattice works in every region. Upload
@@ -235,6 +236,7 @@ public partial class Valley
         WindDir=Vector2.FromAngle(.36f+world*.85f+.53f*Sin(.041f*windTime)+.21f*Sin(.17f*windTime)+.12f*Gust);
         // Integrate speed rather than multiplying a changing wind by elapsed time.
         SoilStep(dt);
+        WetPlants(dt);
         windTravel+=WindDir*((.17f+Breeze)*dt);
         leafTime+=dt*(.68f+.61f*Breeze+.28f*Gust);
         float litter=world switch{1=>.46f,3=>.36f,_=>.09f};
@@ -282,7 +284,8 @@ public partial class Valley
         atmosphere.FogLightEnergy=.95f-.66f*Nightfall;
         atmosphere.VolumetricFogDensity=(.0021f+.0017f*afterglow+.0035f*squall)*(1-.32f*Nightfall);
         atmosphere.VolumetricFogAlbedo=new Color("ffeddb").Lerp(new Color("b0cdf7"),Nightfall);
-        atmosphere.FogDepthEnd=(world==1?108:168)*(1-.34f*squall);
+        atmosphere.FogDepthEnd=(City?425:world==1?108:168)*(1-.34f*squall);
+        if(City)cityWindows?.SetShaderParameter(DarknessParam,Nightfall);
         atmosphere.AmbientLightColor=new Color("b2cced").Lerp(new Color("91b5fe"),Nightfall);
         atmosphere.AmbientLightEnergy=.54f-.11f*Nightfall+.08f*squall;
         skyMaterial.SetShaderParameter(WeatherParam,new Vector4(windTravel.X,windTravel.Y,squall,Nightfall));

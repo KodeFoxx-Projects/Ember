@@ -143,6 +143,7 @@ public partial class Valley
         if(!closeEnough)return;
         fibers.SetShaderParameter(FurClock,choosing?menuTime:tick);
         fibers.SetShaderParameter(FurAir,new Vector4(WindDir.X*Breeze,WindDir.Y*Breeze,Rain,wetFur));
+        fibers.SetShaderParameter(PowderParam,choosing?0f:coatSnow);
         fibers.SetShaderParameter(FurLight,sun);
         fibers.SetShaderParameter(FurDusk,Nightfall);
         for(int i=0;i<guardHairs.Length;i++){

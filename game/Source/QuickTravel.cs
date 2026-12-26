@@ -10,10 +10,10 @@ public partial class Valley
         bool book=Reading;
         int page=guidePage,slot=book?guideSlot:row;
         bool mine=book?page==20:Foundry;
-        bool below=book?mine||page>=15&&slot>0:Underground;
+        bool below=book?mine||page is >=15 and <20&&slot>0:Underground;
         int region=book?PageWorld:world;
         guideOpen=journal=false;
-        if(region!=world)Enter(region);
+        if(book&&!PageHere)Enter(region,PageCity);
         toMine=false;chamberGoal=-1;
         if(Underground&&(!below||mine!=Foundry))ReturnOutside();
         if(below&&!Underground)Descend(mine);
@@ -26,17 +26,20 @@ public partial class Valley
             SetDoorPose(start,slot==0?0:Atan2(start.X-to.X,start.Y-to.Y));
             CaveCamera();BelowStep();
         }else{
-            int id=page>=15?10:page>=10?slot+5:slot;
+            int id=page==CityChapter?slot:page>=15?10:page>=10?slot+5:slot;
             var targetPoint=book?Cairn(id):AtlasTarget(slot);
-            var arrivalPoint=FindLanding(targetPoint,!book&&slot==6?6f:(book?id:slot)==5?2.9f:!book&&slot==4?3.2f:1.9f);
+            var arrivalPoint=FindLanding(targetPoint,!book&&slot==6?6f:(book?id:slot)==5?2.9f:!book&&!City&&slot==4?3.2f:1.9f);
             SetDoorPose(arrivalPoint,Atan2(arrivalPoint.X-targetPoint.X,arrivalPoint.Y-targetPoint.Y));
+            if(City&&targetPoint==Cairn(3)){
+                yaw=angle=.34f;pitch=-.075f;UpdatePose(0);Camera(1);
+            }
             Proximity();ObserveNature(.2f);
         }
         crossing=1;emerging=true;threshold=false;
         Chime(1);PulsePad(.17f,.15f,.12f);Save();
     }
     private Vector2 FindLanding(Vector2 goal,float radius){
-        float heading=Atan2(-goal.Y,-goal.X);
+        float heading=City&&goal==Cairn(3)?.88f:Atan2(-goal.Y,-goal.X);
         for(int ring=0;ring<14;ring++){
             for(int i=0;i<24;i++){
                 var p=goal+Vector2.FromAngle(heading+i*2.399963f)*(radius+.55f*ring);

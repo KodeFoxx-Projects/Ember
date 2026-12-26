@@ -1,5 +1,18 @@
 # Wijzigingen in Ember
 
+## 0.4 · Ontwikkelbuild 20261226-0956
+
+- **K** meet drie schalen op een versnelde route in het Koperwoud. **Shift + K** vergelijkt alle vijf eilanden. Op Windows draait `Ember-Benchmark.cmd` alleen de meting en de schermcontrole.
+- Elk gebied heeft één tot drie ontmoetingsplekken. Volg het roodborstje in de Stadsrand, lok de vlinder in Bloesemdal of roep de meeuw in Duinbaai.
+
+- **Stadsrand** krijgt een eigen kaart naast het Koperwoud. Bezoek de tram, het spoorviaduct, de reiger, het bankje en de moestuin. Met de vijf nieuwe vindplaatsen en vijf dierbegroetingen telt de veldgids 115 kaarten. Bestaande herinneringen blijven behouden.
+- **Buikadem en Adem tellen** brengen de keuze op vijf ritmes. Windows, Mac en web gebruiken dezelfde [bronbestanden](docs/ASSETS.md) voor de oefeningen, haas, ree en ontmoetingsplekken.
+- De kaart heeft zes reisvakken. De Stadsrand krijgt 7,63 hectare, vijf genummerde borden en een uitkijkheuvel. Bij nummer 4 kijkt de vos vanaf het bankje uit over de stad.
+- De vlinder en het roodborstje hebben elk vier vliegroutes. Ze draaien en remmen af vóór de landing. De rustcamera biedt meer ruimte. Bij een ademoefening volgen de beeldrand en de lens de lichtbloem.
+- Regen trekt in de vacht en bomen. Sneeuw blijft liggen en de vos schudt de vlokken los. Fruitbomen en struiken hebben gevarieerde takken en vruchten op de vertrouwde plekken.
+- Three.js 0.188.0 ondersteunt hier ook aanraakbediening, doorlopen, de ondergrondse kamers, de mijn, de klankstenen, drijvende vondsten, de rustbezoekers en de 51 gesproken aanwijzingen. Xbox gebruikt **Y** voor zitten en **RB** om te starten.
+- De Mac-starter gebruikt de minimale systeemversie uit het appbestand. De bouwcontrole vergelijkt alle ingepakte Mach-O-bestanden met die versie. [Controle op een tweede Mac](https://github.com/KodeFoxx-Projects/Ember/issues/23) staat open.
+
 ## 0.4 · Ontwikkelbuild 20261217-0023
 
 - **Samen ademen** en de vier andere ontgrendelde meditaties krijgen 51 korte, offline gesproken aanwijzingen in het Nederlands, Engels en Frans. De stem volgt het ritme, laat stiltes vallen en heeft een eigen volumeregelaar. Vrije rust blijft stil. De README toont één ademcyclus uit het spel.

@@ -1,0 +1,35 @@
+/* Cave overlays stay clear of both thumbs. The atlas scrolls in compact landscape. */
+.caveHud[hidden],.caveAtlas[hidden],.caveHud [hidden]{display:none}
+.caveHud{position:fixed;inset:0;pointer-events:none;z-index:3;display:flex;flex-direction:column;align-items:center;padding-top:max(66px,calc(env(safe-area-inset-top) + 52px));gap:3px}
+.caveHud button{pointer-events:auto;font-size:clamp(12px,1.05vw,16px);min-height:29px;max-width:94vw;background:#081d20c9;padding:5px 13px;border:1px solid #ffe4a52e;text-shadow:0 1px 3px #081716}
+.caveHud button:focus-visible,.caveAtlas button:focus-visible{outline:2px solid #ffcd73}
+.caveActions{display:flex;justify-content:center;gap:4px;max-width:95vw}
+.caveHud button:hover{background:#153231}
+.caveHud .caveTitle{color:#ffdc99;letter-spacing:.045em}
+.caveHud .caveNotes{order:1;border-radius:20px;letter-spacing:.08em;background:#110d208f;padding:3px 13px;font-weight:bold}
+.caveHud .caveStone{position:absolute;background:#231f36db;transform:translate(-50%,-50%);border-radius:50%;border:2px solid #fff2c2;min-width:30px;text-align:center;line-height:26px;font-weight:bold;box-shadow:0 0 15px #fdce96a8}
+.caveHud .caveStone.highlight{color:#221c35;background:#ffdd8f;box-shadow:0 0 20px #ffcf84}
+.caveAtlas{position:fixed;inset:0;display:grid;place-items:center;z-index:24;background:#07191db5;overflow:auto;overscroll-behavior:contain}
+.caveSheet{width:min(94vw,610px);max-height:93dvh;padding:clamp(12px,2.1vw,25px);border:1px solid #fbe0ad47;border-radius:23px;background:#102625;overflow:auto;font-size:clamp(13px,1.35vw,17px)}
+.caveAtlas .caveTop,.caveAtlas .caveNav{position:static;display:flex;gap:8px;align-items:center;justify-content:space-between}
+.caveSheet .caveName{font:normal clamp(20px,3vw,31px) Georgia,serif;color:#ffdd99}
+.caveContents{display:grid;grid-template-columns:31% 1fr;gap:9px;align-items:center;margin:15px 0}
+.caveContents svg{width:100%;height:auto;max-height:52dvh}
+.caveRows{display:grid;gap:5px}
+.caveSheet button{min-height:42px;padding:7px 10px;touch-action:manipulation;white-space:normal;overflow-wrap:anywhere}
+.caveRows button{text-align:left;border-radius:10px}
+.caveRows [aria-pressed=true],.caveNav .caveTrack{color:#102625;background:#ffd386;border-color:#ffe4a8}
+.caveNav button{flex:1}
+@media(max-width:500px){
+ .caveSheet{padding:10px;width:97vw}
+ .caveSheet button{padding:6px}
+ .caveSheet .caveNav{gap:4px}
+ .caveContents{grid-template-columns:27% 1fr;gap:5px}
+}
+@media(max-height:500px) and (orientation:landscape){
+ .caveContents{margin:5px 0;grid-template-columns:22% 1fr}
+ .caveRows{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .caveSheet{max-height:97dvh;padding:7px}
+ .caveContents svg{max-height:45dvh}
+ .caveHud{padding-top:63px}
+}

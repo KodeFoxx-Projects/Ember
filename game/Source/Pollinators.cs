@@ -78,8 +78,9 @@ public partial class Valley
     }
 
     private readonly Node3D[] mothWings=new Node3D[2];
-    private float flutterTime,mothEscape;
-    private Vector3 mothStart,mothDrift;
+    private float flutterTime,mothEscape,mothYaw,mothBank,mothFade;
+    private Vector3 mothStart,mothDrift,mothOffset;
+    private Basis mothLaunch;
     private bool visitingMoth;
     private void SetupMoth(){
         moth=Group(land);moth.Visible=false;mothEscape=flutterTime=0;visitingMoth=false;
@@ -112,32 +113,56 @@ public partial class Valley
     }
     private void UpdateMoth(float dt){
         float approach=Approach;
-        float settle=Ease(.9f,.996f,approach);
-        float fade;
-        if(approach>0){
-            visitingMoth=true;mothEscape=0;
-            float t=SceneTime;
-            var offset=new Vector3(-1.68f+1.23f*Sin(t*1.52f),.93f+.47f*Cos(t*3),-1.42f-.67f*Cos(t*2));
-            if(t>13)offset.X*=-1;
-            moth.Position=Nose+Vector3.Up*(.017f*Featured.Size)+actor.GlobalBasis*offset*(1-approach);
-            fade=Ease(0,.13f,approach);
+        float fade,settle,phase;
+        Vector3 velocity;
+        Basis resting;
+        float size=Featured.Size;
+        if(approach>0&&!VisitorStartled){
+            var arc=RouteFor(false);
+            phase=arc.Phase;
+            float open=1-approach;
+            settle=1-Ease(.003f,.126f,open);
+            var offset=new Basis(Vector3.Up,angle+.32f)*arc.Offset(open,SceneTime>=13.4f,false)*size;
+            velocity=visitingMoth&&dt>0?(offset-mothOffset)/dt:Vector3.Zero;
+            if(!visitingMoth){
+                mothYaw=angle+.32f+arc.Side*PI*.5f;
+                mothBank=0;
+            }
+            visitingMoth=true;mothEscape=0;mothOffset=offset;
+            var face=head.GlobalBasis.Orthonormalized();
+            resting=face*new Basis(Vector3.Up,arc.Side*PI*.5f);
+            moth.Position=Nose+face.Y*(.019f*size)+offset;
+            fade=mothFade=Ease(0,.13f,approach);
         }else{
-            if(visitingMoth&&!zen){
+            if(visitingMoth&&(!zen||VisitorStartled)){
                 mothEscape=2.27f;mothStart=moth.Position;
-                mothDrift=XZ(new Vector2(1.63f,-1.47f).Rotated(-angle)+WindDir*Breeze,1.08f);
+                mothLaunch=moth.Basis.Orthonormalized();
+                mothYaw=Atan2(mothLaunch.Z.X,mothLaunch.Z.Z);
+                mothDrift=XZ(Forward(mothYaw)*1.85f+WindDir*Breeze*.34f,.96f);
             }
             visitingMoth=false;
             mothEscape=Max(0,mothEscape-dt);
             if(mothEscape<=0){moth.Visible=false;return;}
             float t=2.27f-mothEscape;
-            moth.Position=mothStart+mothDrift*t+new Vector3(.14f*Sin(7*t),.17f*Sin(9*t),-.08f*Sin(5*t));
-            fade=Ease(0,.85f,mothEscape);
+            float lift=1-Exp(-6*t);
+            resting=mothLaunch;phase=0;settle=1-Ease(0,.27f,t);
+            var p=mothStart+mothDrift*(t-.11f*lift)+
+                (Vector3.Up*(.33f+.09f*Sin(8*t))+mothDrift.Cross(Vector3.Up)*(.045f*Sin(4*t)))*lift;
+            velocity=dt>0?(p-moth.Position)/dt:Vector3.Zero;
+            moth.Position=p;
+            fade=mothFade*Ease(0,.85f,mothEscape);
         }
         moth.Visible=fade>.002f;
-        flutterTime+=dt*Smooth(19+2*Sin(tick*2.7f),2.6f,settle);
-        moth.Rotation=new(.13f*Sin(tick*6)*(1-settle),angle+.75f+.16f*Sin(tick),.17f*Cos(tick*4)*(1-settle));
-        moth.Scale=Vector3.One*(1.07f*Featured.Size*Max(.002f,fade));
-        float extension=.69f+.09f*settle+(.63f-.31f*settle)*Sin(flutterTime);
+        float last=mothYaw;
+        mothYaw=FlightYaw(last,velocity,dt);
+        float turn=Math.Clamp(Mathf.AngleDifference(last,mothYaw),-.33f,.33f);
+        mothBank=Smooth(mothBank,turn,Damp(8,dt));
+        float pitch=.12f*Sin(tick*6+phase)+Math.Clamp(velocity.Y*.29f,-.21f,.31f);
+        var flying=Basis.FromEuler(new(pitch,mothYaw,mothBank+.11f*Cos(tick*4+phase)));
+        var basis=flying.Slerp(resting,settle);
+        moth.Transform=new(basis*Basis.FromScale(Vector3.One*(1.07f*size*Max(.002f,fade))),moth.Position);
+        flutterTime+=dt*Smooth(21+3*Sin(tick*2.7f+phase),2.3f+.55f*Sin(phase+tick),settle);
+        float extension=Smooth(.58f,1.13f,settle)+Smooth(.72f,.24f,settle)*Sin(flutterTime);
         mothWings[0].Rotation=new(0,0,extension);
         mothWings[1].Rotation=new(0,0,PI-extension);
     }

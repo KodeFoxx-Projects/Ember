@@ -32,3 +32,4 @@ function pack(name,scene){
 
 pack('foxes',generateFoxes());
 for(let k=0;k<lands.length;k++)pack('land'+k,generate(k));
+pack('land-city',generate(1,true));

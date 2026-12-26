@@ -17,8 +17,19 @@ public partial class Valley
     internal string[][] entries = [];
     internal string worldName = "", hour = "", track = "";
     private readonly Dictionary<string,ShaderMaterial> materials = [];
+    // Keep the distant windows in one opaque emissive draw per skyline
+    // group. Fog still softens them. No per-window point lights or shadows.
+    private ShaderMaterial? cityWindows;
+    private ShaderMaterial CityWindows=>cityWindows??=new ShaderMaterial{Shader=new Shader{Code="""
+        shader_type spatial;
+        render_mode unshaded, cull_disabled;
+        uniform float darkness;
+        varying vec3 window_color;
+        void vertex(){window_color = pow(COLOR.rgb, vec3(2.2));}
+        void fragment(){ALBEDO = window_color * mix(1.05, 2.85, darkness);}
+        """}};
     private readonly Dictionary<string,Shader> shaderCache = [];
-    private readonly ImageTexture?[] mapCache=new ImageTexture?[RegionCount];
+    private readonly ImageTexture?[] mapCache=new ImageTexture?[RegionCount+1];
     private ShaderMaterial matPlant=null!,matGrass=null!,matTree=null!,matGround=null!,matFox=null!;
     private ShaderMaterial? fireTailMat;
     private Vector3 sun;
@@ -123,7 +134,7 @@ public partial class Valley
             AmbientLightColor=new Color(night?"91b5fe":"b2cced"),AmbientLightEnergy=night?.43f:.54f,
             TonemapMode=Env.ToneMapper.Aces,TonemapExposure=1.09f,TonemapWhite=5,
             FogEnabled=true,FogLightColor=firstFog,FogLightEnergy=night?.29f:.95f,
-            FogSkyAffect=0,FogMode=Env.FogModeEnum.Depth,FogDepthBegin=6,FogDepthEnd=world==1?108:168,FogDepthCurve=.78f,FogDensity=.91f,FogSunScatter=.065f,
+            FogSkyAffect=0,FogMode=Env.FogModeEnum.Depth,FogDepthBegin=City?125:6,FogDepthEnd=City?425:world==1?108:168,FogDepthCurve=.78f,FogDensity=.91f,FogSunScatter=.065f,
             VolumetricFogLength=48,VolumetricFogDensity=.0021f,VolumetricFogSkyAffect=.12f,
             VolumetricFogAlbedo=new Color("ffeddb"),VolumetricFogAnisotropy=.61f,VolumetricFogAmbientInject=.18f,
             VolumetricFogTemporalReprojectionEnabled=true,VolumetricFogTemporalReprojectionAmount=.74f,
@@ -206,7 +217,7 @@ public partial class Valley
         arr[(int)Mesh.ArrayType.Vertex]=xyz;arr[(int)Mesh.ArrayType.Normal]=normal;arr[(int)Mesh.ArrayType.Color]=color;
         var mesh=new ArrayMesh();
         mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles,arr);
-        mesh.SurfaceSetMaterial(0,materials[kind]);
+        mesh.SurfaceSetMaterial(0,kind=="citylight"?CityWindows:materials[kind=="citysky"?"solid":kind]);
         return mesh;
     }
     private void Populate(JsonElement group,ArrayMesh mesh,ArrayMesh? far,FileAccess file){
@@ -229,7 +240,7 @@ public partial class Valley
         }
         int packed=group.TryGetProperty("instanceCount",out var number)?number.GetInt32():0;
         if(packed==0&&instances.GetArrayLength()==0){
-            land.AddChild(new MeshInstance3D{Mesh=mesh,Name=name,CastShadow=kind is "ground" or "mountain"?GeometryInstance3D.ShadowCastingSetting.Off:GeometryInstance3D.ShadowCastingSetting.On});return;
+            land.AddChild(new MeshInstance3D{Mesh=mesh,Name=name,CastShadow=kind is "ground" or "mountain" or "citysky" or "citylight"?GeometryInstance3D.ShadowCastingSetting.Off:GeometryInstance3D.ShadowCastingSetting.On});return;
         }
         // Split vegetation into cells so distant grass and off-camera trees can be culled.
         bool small=kind is "grass" or "plant";
@@ -250,7 +261,8 @@ public partial class Valley
         foreach(var batch in cells.Values){
             var geo=new MultiMesh{TransformFormat=MultiMesh.TransformFormatEnum.Transform3D,Mesh=mesh,InstanceCount=batch.Count};
             for(int i=0;i<batch.Count;i++)geo.SetInstanceTransform(i,batch[i]);
-            var near=new MultiMeshInstance3D{Multimesh=geo,VisibilityRangeEnd=small?30:kind=="tree"?94:68,CastShadow=small?GeometryInstance3D.ShadowCastingSetting.Off:GeometryInstance3D.ShadowCastingSetting.On};
+            bool skyline=kind is "citysky" or "citylight";
+            var near=new MultiMeshInstance3D{Multimesh=geo,VisibilityRangeEnd=skyline?510:small?30:kind=="tree"?94:68,CastShadow=small||skyline?GeometryInstance3D.ShadowCastingSetting.Off:GeometryInstance3D.ShadowCastingSetting.On};
             land.AddChild(near);
             if(far!=null){
                 var distant=new MultiMesh{TransformFormat=MultiMesh.TransformFormatEnum.Transform3D,Mesh=far,InstanceCount=batch.Count};
@@ -271,15 +283,16 @@ public partial class Valley
         if(land!=null){RemoveChild(land);land.QueueFree();}
         world=id;land=new Node3D();AddChild(land);
         forest.Clear();atlas=null;obstacles.Clear();
-        using var file=FileAccess.Open($"res://Data/land{id}.bin",FileAccess.ModeFlags.Read);
+        using var file=FileAccess.Open(City?"res://Data/land-city.bin":$"res://Data/land{id}.bin",FileAccess.ModeFlags.Read);
         using var document=JsonDocument.Parse(file.GetBuffer(file.Get32()));
         var data=document.RootElement;
         var info=data.GetProperty("land");
-        worldName=info.GetProperty("name").GetString()!;
+        worldName=City?"Stadsrand":info.GetProperty("name").GetString()!;
         hour=info.GetProperty("time").GetString()!;
         track=info.GetProperty("track").GetString()!;
         passages=data.GetProperty("passages").EnumerateArray().Select(V).ToArray();
         secrets=data.GetProperty("secrets").EnumerateArray().Select(V).ToArray();
+        PlanResidents(data.GetProperty("residents"));
         relief=data.GetProperty("relief").EnumerateArray().Select(p=>new Stroke(p)).ToArray();
         waterTiles=data.GetProperty("waterTiles").EnumerateArray().Select(p=>new Vector2(p[0].GetSingle(),p[1].GetSingle())).ToArray();
         var pool=data.GetProperty("pool");

@@ -37,6 +37,8 @@ jobs:
       - name: Check generated assets
         run: |
           node tools/geometry.mjs
+          node tools/check-paths.mjs
+          node tools/mac/deployment-test.mjs
           node tools/score.mjs
           git diff --exit-code
 
@@ -65,9 +67,17 @@ jobs:
             *) exit 1 ;;
           esac
           bash tools/build.sh --locked
+          node tools/caves-test.mjs
+          node tools/motion-test.mjs
+          node tools/residents-test.mjs
           node tools/mac/sign.mjs audit build/Ember.app
           node tools/windows.mjs --locked
           node tools/release.mjs pack
+          ditto -x -k build/releases/"$(node tools/release.mjs tag)"/*-macOS-arm64.zip "$RUNNER_TEMP/ember-unpacked"
+          node tools/mac/deployment-test.mjs "$RUNNER_TEMP/ember-unpacked/Ember.app"
+          unzip -q build/Ember-Windows-x64.zip 'Ember/Valley/Data/*' -d "$RUNNER_TEMP/ember-unpacked"
+          node tools/assets-test.mjs "$RUNNER_TEMP/ember-unpacked/Ember.app/Contents/Resources/Valley/Data" "$RUNNER_TEMP/ember-unpacked/Ember/Valley/Data"
+          node tools/mac/sign.mjs audit "$RUNNER_TEMP/ember-unpacked/Ember.app"
           (cd "build/releases/$(node tools/release.mjs tag)" && shasum -a 256 -c SHA256SUMS.txt)
           git diff --exit-code
       - name: Prepare private GitHub draft for testing

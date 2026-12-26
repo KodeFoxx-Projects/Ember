@@ -7,7 +7,6 @@ public partial class Valley
 {
     private static readonly StringName GuideBus="Meditation";
     private static readonly string[] GuideLanguages=["nl","en","fr"];
-    private static readonly string[] InCues=["nose","rise","soft"],OutCues=["long","fall","lips"];
     private AudioStreamPlayer narrator=null!;
     private int guideLevel=7,spokenLanguage=-1,lastCue=-1;
     private double listeningTime;
@@ -32,7 +31,7 @@ public partial class Valley
             // Follow actual phase crossings, even when a timer starts mid-breath.
             // Leave progressively longer stretches for the music and the fox.
             if(PhaseTime>.45f||breathMinutes>0&&SecondsLeft<=4)return (id,null);
-            if(cycle==0)return (id,Inhaling?InCues[pattern]:OutCues[pattern]);
+            if(cycle==0)return (id,Inhaling?CurrentBreath.InVoice:CurrentBreath.OutVoice);
             if(cycle==1||cycle%5==4)return (id,Inhaling?"in":"out");
             return (id,null);
         }

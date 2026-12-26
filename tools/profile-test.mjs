@@ -35,6 +35,8 @@ function launch(mode){
   assert.match(log,/cave crossing, autosave and restart at Moon Lake OK/);
   assert.match(log,/live paw washing, sleep, butterfly on nose and robin on head OK/);
   assert.match(log,/fresh process and 30 portraits OK/);
+  assert.match(log,/Stadsrand journal and position across a restart OK/);
+  assert.match(log,/5 foxes, 4 paths per visitor/);
  }
  return line;
 }

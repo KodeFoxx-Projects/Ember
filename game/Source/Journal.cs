@@ -21,11 +21,18 @@ public partial class Valley
     private bool ClickHud(Vector2 p)=>hud!=null&&hud.Click(p);
     private bool quietFrame,lastHudPad;
     private bool? menuShader;
+    private static readonly StringName BreathFrameParam="breath_frame";
+    private float breathFrame,frameWave;
     private void RefreshHud(){
         bool visible=!photo||settings;
         if(hud.Visible!=visible)hud.Visible=shade.Visible=visible;
         bool menu=choosing&&!Intro;
         if(menuShader!=menu){gradient.SetShaderParameter(ChoosingParam,menu);menuShader=menu;}
+        if(!zen||choosing)breathFrame=0;
+        if(breathFrame>0||frameLit){
+            gradient.SetShaderParameter(BreathFrameParam,new Vector3(breathFrame,frameWave,pattern));
+            frameLit=breathFrame>0;
+        }
         // Godot retains the letterbox drawing. Redraw it once as the overlay
         // fades, and immediately on hover, resizing, settings or movement.
         bool padChanged=lastHudPad!=usingGamepad;lastHudPad=usingGamepad;
@@ -33,6 +40,7 @@ public partial class Valley
         if(visible&&!(still&&quietFrame))hud.QueueRedraw();
         quietFrame=still;
     }
+    private bool frameLit;
 }
 
 public partial class Hud : Control

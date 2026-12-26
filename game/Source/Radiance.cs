@@ -77,10 +77,8 @@ public partial class Valley
             lights.Multimesh.VisibleInstanceCount=lights.Multimesh.InstanceCount*(level+2)/4;
             lastDetail=level;
         }
-        if(!choosing&&!photo&&!settings&&!journal){
-            float wetTarget=Max(Max(Rain*(.88f-.48f*Snow),swim),fallContact);
-            wetFur=Smooth(wetFur,wetTarget,Damp(wetTarget>wetFur?2.8f:shake>0?1.54f:.095f,dt));
-        }
+        if(!choosing&&!photo&&!settings&&!journal&&!PauseGuidance)CoatWeather(dt);
+        matFox.SetShaderParameter(PowderParam,choosing?0f:coatSnow);
         var wind=new Vector4(WindDir.X,WindDir.Y,Breeze,wetFur);
         foreach(var mat in materials.Values)mat.SetShaderParameter(WeatherParam,wind);
         if(fireTailMat!=null){

@@ -13,7 +13,7 @@ public partial class Hud
         Text(Game.worldName,x+228,y+72,31,Gold,false,true);
         Panel(x+853,y+34,230,54,Over(x+853,y+34,230,54)?Moss:new Color("27463e"),17);
         ControlBadge("H",PadGlyph.Y,"Veldgids",x+864,y+69);
-        Text(Game.NoteCount+"/105",x+1040,y+68,15,Gold,true);
+        Text(Game.NoteCount+"/"+Game.TotalNotes,x+1040,y+68,15,Gold,true);
         Text("×",x+1162,y+61,34,Paper,true);
         Panel(x+54,y+113,556,626,new Color("0d1d21"),22);
         var glow=new Color("a6effa");

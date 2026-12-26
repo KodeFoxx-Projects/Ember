@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ember · Het leven van een vos</title>
 <style>
 *{box-sizing:border-box}body{margin:0;overflow:hidden;font:500 clamp(13px,1.3vw,20px) 'Avenir Next','Helvetica Neue',sans-serif;color:#fff6df;background:#122322}canvas{display:block;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
@@ -66,12 +66,6 @@ dialog{background:#112525f7;color:#fff6df;border:none;border-radius:22px;max-wid
 #menu #follow:disabled{background:#708a81}
 .guide{color:var(--sage);justify-content:center;font-size:.81em;gap:1.4em}
 .guide kbd{font-size:1em;color:#fff4d1;background:#37594c}
-#worlds{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.6em}
-#worlds button{display:grid;grid-template-columns:auto 1fr;gap:.15em .55em;align-items:center;text-align:left;background:#203533;border-radius:12px;border:1px solid transparent;padding:.53em .65em;font-size:.94em}
-#worlds kbd{grid-row:span 2;margin:0;color:var(--gold);background:#102422;padding:.25em .48em}
-#worlds span:last-child{font-size:.77em;color:var(--sage)}
-#worlds button:hover,#worlds button.active{background:#36534a;border-color:#ffc77a}
-#worlds button.active span:last-child{color:var(--gold)}
 #veil{position:absolute;inset:0;background:#0b1417;opacity:0;pointer-events:none}
 #mapTools{border-top:var(--edge);margin-top:1em;padding-top:1em;font-size:.85em;gap:.6em;flex-wrap:wrap}
 #mapTools button{border-radius:10px;padding:.5em .9em}
@@ -93,8 +87,6 @@ dialog{background:#112525f7;color:#fff6df;border:none;border-radius:22px;max-wid
  #mapTop h2{font-size:1.42em}
  #mapName{font-size:1.12em}
  #mapTop #close{padding:5px 9px}
- #worlds{gap:.35em;grid-template-columns:repeat(auto-fit,minmax(min(130px,100%),1fr))}
- #worlds button{font-size:.88em}
  #song{display:none}
  #bearing.tracking{top:17%;max-width:92vw;width:max-content}
 }
@@ -174,7 +166,7 @@ dialog{background:#112525f7;color:#fff6df;border:none;border-radius:22px;max-wid
 #field #progress{color:#cee1d6}
 #mapTabs button{font-size:.92em}
 #fieldToast{position:absolute;top:17%;left:3%;background:#10241fdf;color:#ffe4ad;max-width:31ch;text-align:left}
-</style></head>
+</style><link rel="stylesheet" href="ui.css"><link rel="stylesheet" href="caves.css"></head>
 <body>
 <div id="boot"><h1>Ember</h1><p>De vallei ontwaakt…</p></div>
 <div id="start" hidden>
@@ -238,11 +230,27 @@ dialog{background:#112525f7;color:#fff6df;border:none;border-radius:22px;max-wid
 <div><h1 id="name"></h1><small id="hour"></small></div>
 <div id="count"></div><button id="pause" aria-label="Pauze">Ⅱ</button></header>
 <button id="fieldToast" hidden></button><div id="bearing"></div><div id="spark" hidden>◈</div><div id="prompt" hidden></div>
-<footer><span><kbd id="moveKeys">←↑↓→</kbd>Stappen</span><span><kbd>Shift</kbd>Rennen</span><span><kbd>Spatie</kbd>Springen</span><span><kbd>F</kbd>Ruiken</span><button id="callFox" aria-keyshortcuts="T"><kbd>T</kbd>Roepen</button><button id="changeFox"><kbd>V</kbd>Vos</button><button id="book"><kbd>M</kbd>Kaart</button></footer>
+<footer><span><kbd id="moveKeys">←↑↓→</kbd>Stappen</span><span><kbd>Shift</kbd>Rennen</span><span><kbd>Spatie</kbd>Springen</span><span><kbd>F</kbd>Ruiken</span><button id="sitKey"><kbd>X</kbd>Zitten</button><button id="callFox" aria-keyshortcuts="T"><kbd>T</kbd>Roepen</button><button id="changeFox"><kbd>V</kbd>Vos</button><button id="book"><kbd>M</kbd>Kaart</button></footer>
+<div id="mobile">
+ <div id="stick" role="group"><div id="thumb"></div></div>
+ <div id="stride"><button id="cruise">Doorlopen</button><button id="sprint">Rennen</button></div>
+ <div id="actions"><button id="use" hidden>Onderzoeken</button><button id="sniff">Ruiken</button><button id="jump">Springen</button><button id="speak">Roepen</button><button id="sit">Zitten</button></div>
+ <button id="atlas">Kaart</button>
+</div>
+<section id="rest" hidden>
+ <div id="quiet"><button id="stand"><kbd>X</kbd>Opstaan</button><button id="cycleRest"><kbd>Z</kbd><span id="modeName"></span> ›</button><button id="breathe"><kbd>F</kbd><span id="invite"></span></button></div>
+ <div id="pace" hidden>
+  <div id="flower"><div id="petals" aria-hidden="true"></div><strong id="phase" aria-live="polite"></strong><span id="seconds"></span></div>
+  <div id="cue"></div>
+ </div>
+ <nav id="session" hidden><button id="cycleBreath"></button><button id="duration"></button><button id="hold"></button><button id="more"><kbd>H</kbd>Uitleg</button></nav>
+ <div id="explain" hidden><h2 id="routine"></h2><p id="benefit"></p><a id="moreLink" target="_blank" rel="noopener noreferrer">Bron</a><button id="dismiss">Terug</button></div>
+</section>
 </div>
 <dialog id="field" aria-labelledby="fieldTitle"><nav><button id="prevField">←</button><span id="progress"></span><button id="nextField">→</button><button id="closeField">×</button></nav><h2 id="fieldTitle"></h2><p id="fieldBody" aria-live="polite"></p><section><a id="fieldSource" rel="noopener noreferrer" target="_blank"></a><button id="fromField"><kbd>M</kbd>Kaart</button></section></dialog>
 <dialog id="menu" aria-labelledby="mapTitle">
  <div id="mapTop"><h2 id="mapTitle">Kaart</h2><span id="mapName"></span><small id="total"></small><button id="readField"><kbd>H</kbd>Veldgids</button><button id="close">Verder ×</button></div>
+ <nav id="worlds"></nav>
  <div id="mapGrid">
   <div>
    <div id="mapDisc">
@@ -262,7 +270,6 @@ dialog{background:#112525f7;color:#fff6df;border:none;border-radius:22px;max-wid
    <div class="guide"><span><kbd>← →</kbd><span>Kaart</span></span><span><kbd>↑ ↓</kbd>Kiezen</span><span><kbd>Enter</kbd>Volgen</span></div>
   </div>
  </div>
- <div id="worlds"></div>
  <div id="mapTools">
   <details><summary>Besturing</summary><p id="howTo"></p><small>V · Kies vos of demo　 M · Dagboek　 P · Fotomodus　 Enter · Foto bewaren</small></details>
   <small id="song"></small><button id="restart"><kbd>R</kbd>Startplek</button><button id="volume"></button><button id="menuGear">O　 Instellingen</button>
@@ -270,5 +277,5 @@ dialog{background:#112525f7;color:#fff6df;border:none;border-radius:22px;max-wid
 </dialog>
 <script>window.addEventListener('error',e=>{document.querySelector('#boot p').textContent=e.message||'Kies een browser met WebGL 2.'});</script>
 <!-- importmap -->
-<script type="module">import {start} from './play.mjs';const [field,catalog,release]=await Promise.all([fetch('../game/Data/fieldnotes.txt').then(r=>r.text()),fetch('../game/Data/locale.txt').then(r=>r.text()),fetch('../game/Data/release.json').then(r=>r.json())]);start(undefined,catalog,release.tag,field)</script>
+<script type="module">import {start} from './play.mjs';const [field,catalog,release,models,patterns]=await Promise.all([fetch('../game/Data/fieldnotes.txt').then(r=>r.text()),fetch('../game/Data/locale.txt').then(r=>r.text()),fetch('../game/Data/release.json').then(r=>r.json()),fetch('../game/Data/resident-models.json').then(r=>r.json()),fetch('../game/Data/breathing.json').then(r=>r.json())]);start(undefined,catalog,release.tag,field,models,patterns)</script>
 </body></html>

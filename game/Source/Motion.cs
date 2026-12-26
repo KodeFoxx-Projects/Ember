@@ -227,6 +227,7 @@ public partial class Valley
         if(dt>0&&drenched>0&&ground>.12f&&lift<=0&&act==0&&!zen){
             drenched=0;shake=.89f;Droplets(actor.Position+Vector3.Up*.72f*Featured.Size,true);Foley("splash");
         }
+        ShakePowder(dt);
         shake=Max(0,shake-dt);
         float drying=Ramp(.89f-shake,0,.1f,.58f,.89f);
         float twist=Sin(shake*33)*drying;
@@ -283,6 +284,13 @@ public partial class Valley
             .19f*(1-g)-(fire?.33f:0)+.12f*Sin(tick*1.91f)+.17f*run*g-.32f*brush+.097f*breeze+curl*(fire?1.64f:1.31f)+.3f*greetingBlend*Sin(tick*9)+.16f*twist,0);
         Bend(tail,new(.15f*Sin(tick*1.46f)+.31f*g*Sin(stride-1)-brush*.39f+curl*1.67f+.48f*greetingBlend*Sin(tick*9-1.25f),.042f+.036f*g,tick*3.8f+stride*.27f,.071f*airPose+.05f*g*Sin(stride-1)));
         if(LiveRest){RestGestures(sit);FloatSnowflake();}
+        // The fox eases both ears apart as the robin flares above the brow.
+        // Keep the longest ears clear of the primaries during the launch too.
+        if(Perch>.72f){
+            float room=Ease(.72f,.96f,Perch);
+            float spread=Featured.Id=="fennec"?.34f:.19f;
+            for(int i=0;i<2;i++)ears[i].Rotation+=new Vector3(.28f,0,(1-2*i)*spread)*room;
+        }
         PlacePaws(sleep,sit,rise,push,lower,airPose,bow,dt);
     }
 }

@@ -49,8 +49,11 @@ public partial class Valley
     private void ShapeRoe(){
         if(roeSkinCache.TryGetValue(world,out var cached)){roeSkin=cached;return;}
         roeSkin=roeSkinCache[world]=[];
-        Color coat=new(world switch{0=>"b66c36",1=>"a55430",2=>"8f817c",3=>"bc764e",_=>"c88a50"});
-        Color white=new("fce4c1"),warm=coat.Lightened(.19f),dark=coat.Darkened(.32f);
+        var model=ResidentModels.GetProperty("roe");
+        var palette=model.GetProperty("palette");
+        Color coat=new(palette.GetProperty("coat")[world].GetString()!);
+        Color white=new(palette.GetProperty("white").GetString()!),inner=new(palette.GetProperty("inner").GetString()!);
+        Color warm=coat.Lightened(.19f),dark=coat.Darkened(.32f);
         Color Flank(Vector3 p){
             float z=p.Z,y=p.Y;
             var baseColor=warm.Lerp(coat,Ease(-.16f,.18f,y));
@@ -68,44 +71,36 @@ public partial class Valley
             }
             return baseColor;
         }
-        roeSkin[Trunk]=RoeLoft([
-            new(-.659f,.036f,0,0),new(-.603f,.026f,.135f,.182f),new(-.472f,.009f,.221f,.287f),
-            new(-.316f,-.012f,.233f,.304f),new(-.094f,-.031f,.243f,.296f),new(.114f,-.017f,.224f,.266f),
-            new(.237f,.011f,.2f,.246f),new(.416f,.018f,.231f,.263f),new(.555f,.023f,.189f,.21f),
-            new(.642f,.032f,.104f,.132f),new(.685f,.044f,0,0)],72,40,Flank);
-        roeSkin[Neck]=RoeLoft([
-            new(-.758f,0,0,0),new(-.656f,0,.129f,.141f),new(-.52f,.008f,.137f,.141f),
-            new(-.324f,.018f,.14f,.155f),new(-.12f,-.007f,.186f,.208f),
-            new(.02f,-.021f,.207f,.219f),new(.169f,0,0,0)],28,22,
-            p=>coat.Lerp(warm,.45f).Lerp(white,Ease(-.093f,-.15f,p.Y)*.88f));
-        roeSkin[Face]=RoeLoft([
-            new(-.386f,-.081f,0,0),new(-.34f,-.089f,.077f,.064f),new(-.265f,-.065f,.092f,.094f),
-            new(-.196f,-.023f,.12f,.135f),new(-.116f,.004f,.161f,.174f),
-            new(-.033f,.009f,.179f,.19f),new(.061f,.016f,.155f,.165f),
-            new(.126f,.029f,.101f,.116f),new(.162f,.035f,0,0)],40,30,p=>{
-                float y=p.Y,z=p.Z;
-                var tint=warm.Lerp(coat,Ease(-.06f,.15f,y));
-                tint=tint.Lerp(white,.84f*Ease(-.066f,-.13f,y));
-                var cheek=Square((z+.22f)/.079f)+Square((y+.03f)/.033f);
-                tint=tint.Lerp(dark,.46f*Ease(1.38f,.04f,cheek));
-                float brow=Square((z+.111f)/.077f)+Square((y-.094f)/.024f);
-                return tint.Lerp(white,.61f*Ease(1.55f,.39f,brow));
-            });
-        roeSkin[Ear]=roeSkin[Ear+1]=RoeLoft([
-            new(-.045f,0,0,0),new(.024f,0,.039f,.028f),new(.121f,0,.082f,.039f),
-            new(.209f,0,.065f,.031f),new(.298f,0,.026f,.014f),new(.336f,0,0,0)],24,18,
-            p=>dark.Lerp(white,Ease(.004f,.014f,p.Y)).Lerp(new Color("c57966"),Ease(.015f,.03f,p.Y)),true);
-        for(int i=0;i<4;i++){
-            int j=Legs+i*4;
-            float thigh=i<2?.114f:.169f;
-            roeSkin[j]=RoeLoft([new(-.37f,0,0,0),new(-.12f,0,.088f,thigh),new(.22f,0,.098f,thigh),
-                new(.54f,0,.076f,thigh*.76f),new(.9f,0,.053f,.066f),new(1.06f,0,.049f,.052f),
-                new(1.139f,0,0,0)],24,14,p=>coat.Lerp(warm,Ease(0,1,p.Z)),true);
-            roeSkin[j+1]=RoeLoft([new(-.18f,0,0,0),new(0,0,.049f,.056f),new(.57f,0,.041f,.047f),
-                new(1,0,.039f,.048f),new(1.14f,0,0,0)],20,14,p=>warm.Lerp(coat,Ease(.21f,.97f,p.Z)),true);
-            roeSkin[j+2]=RoeLoft([new(-.19f,0,0,0),new(0,0,.039f,.043f),new(.5f,0,.029f,.033f),
-                new(.92f,0,.034f,.038f),new(1.13f,0,.041f,.046f),new(1.25f,0,0,0)],18,14,
-                p=>coat.Lerp(dark,Ease(.04f,1,p.Z)),true);
+        Color Muzzle(Vector3 p){
+            float y=p.Y,z=p.Z;
+            var tint=warm.Lerp(coat,Ease(-.06f,.15f,y));
+            tint=tint.Lerp(white,.84f*Ease(-.066f,-.13f,y));
+            var cheek=Square((z+.22f)/.079f)+Square((y+.03f)/.033f);
+            tint=tint.Lerp(dark,.46f*Ease(1.38f,.04f,cheek));
+            float brow=Square((z+.111f)/.077f)+Square((y-.094f)/.024f);
+            return tint.Lerp(white,.61f*Ease(1.55f,.39f,brow));
+        }
+        // Opposite ears and matching leg segments share their static surface.
+        // Each joint retains its own transform, animated coat and hoof.
+        foreach(var loft in model.GetProperty("lofts").EnumerateArray()){
+            Func<Vector3,Color> dye=loft.GetProperty("dye").GetString() switch{
+                "flank"=>Flank,
+                "neck"=>p=>coat.Lerp(warm,.45f).Lerp(white,Ease(-.093f,-.15f,p.Y)*.88f),
+                "face"=>Muzzle,
+                "ear"=>p=>dark.Lerp(white,Ease(.004f,.014f,p.Y)).Lerp(inner,Ease(.015f,.03f,p.Y)),
+                "thigh"=>p=>coat.Lerp(warm,Ease(0,1,p.Z)),
+                "shin"=>p=>warm.Lerp(coat,Ease(.21f,.97f,p.Z)),
+                "ankle"=>p=>coat.Lerp(dark,Ease(.04f,1,p.Z)),
+                _=>throw new FormatException("Unknown roe surface")
+            };
+            var points=loft.GetProperty("sections");
+            var sections=new Vector4[points.GetArrayLength()];
+            int i=0;
+            foreach(var p in points.EnumerateArray())
+                sections[i++]=new Vector4(p[0].GetSingle(),p[1].GetSingle(),p[2].GetSingle(),p[3].GetSingle());
+            var mesh=RoeLoft(sections,loft.GetProperty("rings").GetInt32(),loft.GetProperty("sides").GetInt32(),
+                dye,loft.GetProperty("upright").GetBoolean());
+            foreach(var joint in loft.GetProperty("joints").EnumerateArray())roeSkin.Add(joint.GetInt32(),mesh);
         }
     }
 

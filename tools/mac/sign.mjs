@@ -3,6 +3,7 @@ import {spawnSync} from 'node:child_process';
 import {openSync,readSync,closeSync,realpathSync,lstatSync,readdirSync,mkdirSync,writeFileSync,unlinkSync,existsSync} from 'node:fs';
 import {basename,dirname,join,relative,resolve,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {checkDeployment} from './deployment.mjs';
 
 const [mode='audit',input='build/Ember.app',destination,option]=process.argv.slice(2);
 const host=fileURLToPath(new URL('./host.entitlements',import.meta.url));
@@ -57,6 +58,9 @@ function inventory(root){
 }
 function audit(root,distribution=false){
   const files=inventory(root);
+  const minimum=run('plutil','-extract','LSMinimumSystemVersion','raw',join(root,'Contents/Info.plist')).trim();
+  const nested=run('plutil','-extract','LSMinimumSystemVersion','raw',join(root,godot,'Contents/Info.plist')).trim();
+  checkDeployment(root,files,minimum,nested);
   let failed=0,local=0,team;
   for(const name of [...files,godot,'.']){
     const path=join(root,name);

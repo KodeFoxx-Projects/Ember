@@ -127,7 +127,7 @@ public partial class Valley
             float radius=5+(i*4.77f)%48;
             Vector2 point=i<sites.Length?sites[i].Center+Vector2.FromAngle(i*2.47f)*1.7f:
                 Vector2.FromAngle(i*2.39f)*radius;
-            if(i==0)point=new(1.7f,9.3f);
+            if(i==0&&HasResident(Resident.Butterfly))point=ResidentHome(Resident.Butterfly);
             meadow[i]=lastFlight[i]=point;
             stir[i]=0;flutters[i]=bearing[i]=i*2.39f;
         }
@@ -135,6 +135,7 @@ public partial class Valley
     }
     private void Wildlife(float dt){
         Disturbances(dt);
+        gullTime=Max(0,gullTime-dt);
         Soar();
         if(world!=2)Pollinate(dt);
         if(actor.Position.Y<.04f&&tick-lastSplash>(speed>.4f?.29f:1.55f)){
@@ -150,6 +151,24 @@ public partial class Valley
     private void Soar(){
         // Two loose formations at different altitudes. Fly along the tangent, leaning into the turn.
         for(int i=0;i<Fliers;i++){
+            if(i==0&&world==4){
+                // Reserve one existing gull. Bank from its shoreline circle
+                // into a low figure eight and glide back to the same perch.
+                float t=6.4f-gullTime,blend=Ramp(t,0,1.8f,4.4f,6.4f);
+                var home=ResidentHome(Resident.Gull);
+                var cruising=home+Vector2.FromAngle(tick*1.12f)*1.46f;
+                var arc=location+new Vector2(gullTurn*2.5f*Sin(t*2),-1.6f+.85f*Sin(4*t)).Rotated(-yaw);
+                var next=cruising.Lerp(arc,blend);
+                var delta=gullPoint-next;
+                float heading=delta.LengthSquared()<.000001f?-tick*1.12f:Atan2(delta.X,delta.Y);
+                gullPoint=next;
+                float elevation=Smooth(2.42f+.34f*Sin(1.54f*tick),1.32f+.32f*Cos(t*4),blend)+8*Shelter;
+                var gull=new Transform3D(Basis.FromEuler(new(.07f*Sin(tick),heading,.24f+.39f*Sin(t*2)*blend)),
+                    GroundAt(next,elevation));
+                swifts.SetInstanceTransform(0,gull);
+                Flutter(flock,0,gull,.2f+.39f*Sin(tick*4.7f)*(1-.73f*blend));
+                continue;
+            }
             bool near=i<7;
             float sign=near?1:-1;
             float phase=near?tick*.147f+i*.065f:2.41f-tick*.115f+i*.057f;
@@ -186,6 +205,7 @@ public partial class Valley
             hover+=greeting*(.34f+.22f*Cos(t*2.6f));
             float y=Max(0,Height(p.X,p.Y))+Smooth(hover,.36f-.23f*hide,rest);
             float size=(.65f+.14f*Sin(i*3.13f))*(1-Ease(28,34,distance));
+            if(i==0&&HasResident(Resident.Butterfly))size*=1.53f;
             var pose=new Transform3D(Basis.FromEuler(new(.17f*Sin(t*3),bearing[i],.26f*Sin(t*2.4f)))*
                 Basis.FromScale(Vector3.One*Max(.005f,size)),XZ(p,y));
             flutters[i]+=dt*Smooth(21+2.7f*Sin(t)+3*stir[i],4.7f,rest);

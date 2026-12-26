@@ -50,7 +50,7 @@ public partial class Valley
         meditationFade=MeditationBlend;
         Array.Clear(meditationMix);
         noticedDream=false;
-        breathClock=breathWave=dreamFold=0;
+        breathClock=breathWave=breathFrame=frameWave=dreamFold=0;
         MeditationLabel=LiveRest&&!demo?6:0;
         ResetBreathing();
         if(breathLights!=null)breathLights.VisibleInstanceCount=0;
@@ -82,6 +82,10 @@ public partial class Valley
             Moment.Neighbour or Moment.Above or Moment.Twilight or Moment.ValleyView;
         dreamFold=Mathf.MoveToward(dreamFold,settle?Dreaming:0,dt*(settle?.36f:.78f));
         if(GuidedBreath&&capturing&&!walkTest)AdvanceBreath(dt);
+        if(!PauseGuidance){
+            breathFrame=Mathf.MoveToward(breathFrame,GuidedBreath?1:0,dt*(GuidedBreath?.78f:1.75f));
+            if(GuidedBreath)frameWave=breathWave;
+        }
         if(BreathLight>0||GuidedBreath){
             DrawBreath();
         }else if(breathLights!=null&&breathLights.VisibleInstanceCount!=0)breathLights.VisibleInstanceCount=0;
@@ -127,17 +131,18 @@ public partial class Valley
     // still uses the shared terrain clearance, pan limits and focused depth.
     private void MeditationLens(float size,Vector3 shoulder,Vector3 face,ref Vector3 aim,ref Vector3 focus,
         ref float span,ref float rise,ref float fov,ref float swing,ref float blur,ref float near,ref float far){
-        if(meditation==Meditation.Free&&meditationFade>=MeditationBlend)return;
+        if(meditation==Meditation.Free&&meditationFade>=MeditationBlend&&breathFrame<=0)return;
         float contact=Max(Max(Wash,Perch),Max(Approach,FlakeContact));
         float calm=1-.93f*contact;
-        float quiet=BreathLight*calm;
+        float quiet=Max(BreathLight,breathFrame)*calm;
         swing*=1-.76f*quiet-.65f*ForestSound-.85f*Dreaming-.61f*Macro;
         if(quiet>0){
             aim=aim.Lerp(shoulder.Lerp(face,.32f),quiet);
             focus=focus.Lerp(face,quiet);
-            span=Smooth(span,size*(4.56f+.19f*breathWave),quiet);
-            rise=Smooth(rise,size*(.73f+.23f*breathWave),quiet);
-            fov=Smooth(fov,41,quiet);blur=Smooth(blur,.14f,quiet);
+            float drift=Sin((float)breathElapsed*.13f+take.Sweep+pattern*2.09f);
+            span=Smooth(span,size*(5.17f+.47f*drift-.32f*frameWave),quiet);
+            rise=Smooth(rise,size*(.86f+.35f*drift+.18f*frameWave),quiet);
+            fov=Smooth(fov,45-3.7f*frameWave,quiet);blur=Smooth(blur,.14f,quiet);
         }
         if(ForestSound>0){
             float listen=ForestSound*calm;
@@ -200,6 +205,7 @@ public partial class Valley
         const float dt=.05f;
         for(int i=1;i<=RegionCount;i++){
             var before=cam.Position;
+            float widest=0,tightest=180;
             float age=cueAge;
             Command(Key.Z);
             Check(MeditationIndex==i&&MeditationLabel>0&&cueAge==age&&cam.Position==before,"switch without a cut");
@@ -207,12 +213,17 @@ public partial class Valley
                 tick+=dt;zenAge+=dt;
                 UpdatePose(dt);Camera(dt);MixAudio(dt);
                 var p=cam.Position;
+                if(i==1&&frame>=100){
+                    widest=Max(widest,cam.Fov);tightest=Min(tightest,cam.Fov);
+                    Check(Abs(frameWave-Expansion)<.001f&&breathFrame>.999f,"screen light follows breath");
+                }
                 Check(p.IsFinite()&&cam.GlobalBasis.IsFinite()&&p.Y>=Max(0,Height(p.X,p.Z))+.239f,"camera clearance");
             }
             Check(MeditationLabel==0&&meditationMix[i]>.999f&&take.Kind==Moment.Listen,"settled lens");
             float distance=cam.Position.DistanceTo(lastAim);
             Check(meditation switch{
-                Meditation.Breath=>Abs(cam.Fov-41)<.01f&&breathLights?.VisibleInstanceCount>=16,
+                Meditation.Breath=>Abs(cam.Fov-(45-3.7f*Expansion))<.01f&&widest-tightest>3.1f&&
+                    tightest>=41.29f&&widest<=45.01f&&breathLights?.VisibleInstanceCount>=16,
                 Meditation.Forest=>Abs(cam.Fov-49)<.01f&&strings.VolumeDb< -24,
                 Meditation.Dream=>Abs(cam.Fov-39)<.01f&&Doze>.97f&&tone.CutoffHz<3200,
                 Meditation.Petal=>Abs(cam.Fov-34)<.01f&&distance<3.1f*Featured.Size,

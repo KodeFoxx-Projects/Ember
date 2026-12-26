@@ -4,11 +4,11 @@
 
 Mac en Windows gebruiken dezelfde C#-game, shaders, modellen, muziek en vertalingen. Het Windows-pakket bevat de x64-versies van Godot .NET en de .NET-runtime. De pakketstructuur en de uitvoerbare bestanden worden tijdens de build gecontroleerd. Zie het [ontwikkelbord](BOARD.md) voor de automatische Windows-test en de resterende speelproeven.
 
-Deze gids hoort bij **Ember 0.4 · ontwikkelbuild `20261217-0023`**. Gebruik voor de openbare bèta de [gids van 1416](https://github.com/KodeFoxx-Projects/Ember/blob/v0.4-beta.20261215-1416/docs/BUILD-Windows.md).
+Deze gids hoort bij de ontwikkelversie van **Ember 0.4**. Voor een oudere download is er de [gids van 1416](https://github.com/KodeFoxx-Projects/Ember/blob/v0.4-beta.20261215-1416/docs/BUILD-Windows.md).
 
 Start de uitgepakte 0.4-game met **`Ember.exe`**. Deze gebruikt de meegeleverde .NET-runtime en geeft extra argumenten zoals `--gpu-index 1` door aan Godot. Controleer het GPU-nummer op je eigen pc. De voorkeurssymbolen voor NVIDIA en AMD in de starter garanderen geen adapterkeuze in het aparte Godot-proces. Bij problemen met Vulkan kun je `Ember-D3D12.cmd` proberen. `Ember.cmd` blijft de directe Godot-route.
 
-**Alleen spelen?** Pak de [Windows-download](https://github.com/KodeFoxx-Projects/Ember/releases/tag/v0.4-beta.20261215-1416) volledig uit en dubbelklik op `Ember\Ember.exe`. Houd de mappen `engine`, `dotnet` en `Valley` naast het startbestand.
+**Alleen spelen?** Pak de [Windows-download](https://github.com/KodeFoxx-Projects/Ember/releases/latest) volledig uit en dubbelklik op `Ember\Ember.exe`. Houd de mappen `engine`, `dotnet` en `Valley` naast het startbestand.
 
 ## Eerste build op een pc
 
@@ -63,13 +63,31 @@ Expand-Archive -LiteralPath .\build\Ember-Windows-x64.zip -DestinationPath $test
 Start-Process -FilePath (Join-Path $testMap "Ember\Ember-Test.cmd") -Wait
 ```
 
-## Controle op Windows voor 0023
+## Controle op Windows
 
-1. Controleer op de pc de SHA-256 van de zip en start de uitgepakte `Ember.exe`. Druk op **I** voor build 20261217-0023. Voer de automatische test hieronder uit. Noteer GPU, driver, beeldscherm, resolutie, Vulkan of D3D12 en de aanbevolen stand bij [#1](https://github.com/KodeFoxx-Projects/Ember/issues/1). Meet zo mogelijk ook een geïntegreerde GPU voor [#3](https://github.com/KodeFoxx-Projects/Ember/issues/3).
+1. Controleer op de pc de SHA-256 van de zip en start de uitgepakte `Ember.exe`. Vergelijk het buildnummer onder **I** met dat van de download. Voer de automatische test hieronder uit. Noteer GPU, driver, beeldscherm, resolutie, Vulkan of D3D12 en de aanbevolen stand bij [#1](https://github.com/KodeFoxx-Projects/Ember/issues/1). Meet zo mogelijk ook een geïntegreerde GPU voor [#3](https://github.com/KodeFoxx-Projects/Ember/issues/3).
 2. Controleer in `field.log` de regels met `70 distinct paw sounds`, `30 varied calls`, `5 cave round trips`, `waterfalls`, `ice footsteps` en `eight crystal cave returns`. Vergelijk `after-rain.png` met `dry-trail.png` en bekijk `spring-4.png`, `below-map.png` en `frozen-lake.png`.
 3. Luister bij een gewone start met geluid. Kies met **R** regen en laat de bui minstens twintig seconden vallen. Schakel naar zon en wandel door de plassen. Vergelijk je voetstappen met sneeuw, ijs, zand en grotsteen. Roep meermaals met **T**, begroet een ree en blijf vervolgens een tijdje rustig staan. Loop de zeegrot in en uit en controleer of de waterval wegvalt.
 4. Test **E** bij de ingang, het geurspoor naar een ondergrondse vondst, **M → R** en de terugweg via **E**. Open via **H** een gevonden kaart en controleer de bron met **U**. Wissel van taal en ga na een herstart na of de ontdekking bewaard is. Test daarna ook de controller en de wissel terug naar toetsenbord en muis.
-5. Controleer in een gewone sessie met geluid of de [veldgids](VELDGIDS.md) 21 hoofdstukken met samen 105 kaarten telt. Reis via **G** of **R3** naar een genummerde bestemming op de kaart en daarna via de gids naar een vondst in het wortelgewelf. Ga met **E** bij het blauwe licht de mijn in. Roep met **T** en controleer de lichtreactie en de muzikale echo. Probeer **G** op de mijnkaart, **E** bij de deur terug naar het gewelf en **M → R** naar buiten.
+5. Controleer in een gewone sessie met geluid of de [veldgids](VELDGIDS.md) 23 hoofdstukken met samen 115 kaarten telt. Reis via **G** of **R3** naar een genummerde bestemming op de kaart en daarna via de gids naar een vondst in het wortelgewelf. Ga met **E** bij het blauwe licht de mijn in. Roep met **T** en controleer de lichtreactie en de muzikale echo. Probeer **G** op de mijnkaart, **E** bij de deur terug naar het gewelf en **M → R** naar buiten.
+
+### Stadsrand
+
+De veldgidsproef bevat ook de Stadsrand. Om alleen dit deel te testen, gebruik je de uitgepakte map uit de vorige stap.
+
+```powershell
+$city = (New-Item -ItemType Directory -Path (Join-Path $testMap "city-$([guid]::NewGuid())")).FullName
+Start-Process -FilePath "$testMap\Ember\Ember.exe" -Wait -ArgumentList "--resolution 1600x960 --audio-driver Dummy --log-file `"$city\engine.log`" -- --capture `"$city`" --city-test"
+Select-String -LiteralPath "$city\engine.log" -Pattern 'Stadsrand, five cards','ERROR:','WARNING:'
+```
+
+Vergelijk `city-edge.png`, `city-vista.png`, `city-map.png` en `city-guide.png`. Reis ook zelf met **M → 6** naar dit extra gebied van Koperwoud en met **M → 2** terug. Controleer hoofdstuk 22, de vijf vondsten, de terugkeer uit de grot en je profiel na herstart.
+
+### Web en telefoon
+
+Voer na een volledige build vanuit de projectmap `node tools/web.mjs` en `node tools/check.mjs --ogg` uit. Voor de browserproef gebruikt `node tools/mobile-test.mjs` het pakket `playwright-core` in `.tools/webtest/node_modules` en de bijbehorende Chromium-versie. De proef start een lokale webserver en opent ook `build/Ember.html` offline. Bekijk de staande en liggende beelden in `artifacts/mobile/`.
+
+Test op een echte telefoon met Safari op iOS en Chrome op Android. Stuur links en draai de camera rechts. Probeer **Doorlopen**, onderbreek met de kaart of een appwissel en controleer of de vos stopt. Tik op **Zitten → Samen ademen**. Luister in NL, EN en FR en controleer ritme, timer, pauze en hervatting. De automatische proef dempt het geluid. Noteer de uitkomst bij [#24](https://github.com/KodeFoxx-Projects/Ember/issues/24).
 
 ## Automatische test op een fysieke Windows-pc
 
@@ -88,19 +106,21 @@ Zoek in `engine.log` naar `Upscaler`. Op Windows blijft Ember met Forward+ bij 8
 
 De laatste stap van `Ember-Test.cmd` controleert ook het roodborstje, de route door beide deuren van de mijn en het antwoord op een eigen melodie. Vergelijk `robin-offer.png`, `robin-guide.png`, `choir.png` en `open-pass.png` in de testmap. Speel met echte audio twee keer dezelfde steen en nog twee andere. Roep en controleer of je de vier tonen in de juiste volgorde hoort.
 
-Vanaf ontwikkelbuild 1015 volgt de proef het geurspoor naar de uitgangen ook lopend. Zoek in `read.log` naar `restart at Moon Lake OK`. Bekijk `breath-in.png`, `breath-out.png` en `breath-pause.png`. De negen beelden `exercise-0-0.png` tot en met `exercise-2-2.png` tonen de drie oefeningen in het Nederlands, Engels en Frans. Test de pauzeknop daarna met een fysieke controller tijdens een uitademing.
+De proef volgt het geurspoor naar de uitgangen ook lopend. Zoek in `read.log` naar `restart at Moon Lake OK`. Bekijk `breath-in.png`, `breath-out.png` en `breath-pause.png`. De vijftien beelden `exercise-0-0.png` tot en met `exercise-2-4.png` tonen de vijf oefeningen in het Nederlands, Engels en Frans. Test de pauzeknop daarna met een fysieke controller tijdens een uitademing.
 
 Vanuit de bronmap kun je het rapport met `node tools/benchmark-report.mjs --current --standard "pad-naar-testmap"` controleren. Gebruik `--supersample` in plaats van `--standard` voor de extra proef met 150%. Geef meerdere mappen mee om de resultaten onder elkaar te zien. Laat `--current` weg voor de vergelijking met een oudere build.
 
 ## Checklist op de doelmachine
 
 1. Start `Ember\Ember.exe`. Controleer versie en buildnummer met **I**. Wissel met **O** van taal en geef je vos een naam. Controleer na herstart of beide keuzes bewaard zijn.
-2. Test in venster en met **F11** op volledig scherm. Start op het keuzescherm met **K** de benchmark, wacht op alle vijftien proeven en probeer **Advies toepassen**.
+2. Test in venster en met **F11** op volledig scherm. Start op het keuzescherm met **K** de benchmark, wacht op de drie korte proeven en probeer **Advies toepassen**.
 3. Wandel met de pijltjes, ren met **Shift** en spring met **Spatie**. Kijk of de camera soepel meedraait en of je kunt zoomen. Probeer **M**, **E**, **T** en **X** bij fruit, water en dieren. Luister ook naar de wisselende muziek.
 4. Test **P** en **Enter**. De PNG en `journal.cfg` staan in `%APPDATA%\Godot\app_userdata\Ember\`. Ga met **V** terug naar het startscherm, schakel de demo in met **D** en druk op **Enter**. Controleer met **Esc** of je eigen voortgang behouden blijft.
 5. Open `build/Ember.html` in een actuele desktopbrowser met WebGL 2 voor een afzonderlijke visuele controle van de browserversie.
 
-De gewone benchmark met **K** bewaart `%APPDATA%\Godot\app_userdata\Ember\benchmark.json` naast het dagboek. Elke volledige meting via **K** vervangt dit rapport. De tijdelijke testmap van `Ember-Test.cmd` blijft apart. Beide rapporten blijven lokaal en bevatten de build, het platform, de GPU, de resolutie, de vijftien metingen en het advies.
+Met `Ember-Benchmark.cmd` start alleen de korte meting, zonder de hele speelproef. Gebruik `Ember-Benchmark.cmd --full-benchmark` of **Shift + K** als je alle vijf eilanden wilt vergelijken.
+
+De gewone benchmark met **K** bewaart `%APPDATA%\Godot\app_userdata\Ember\benchmark.json` naast het dagboek. Elke volledige meting via **K** vervangt dit rapport. De tijdelijke testmap van `Ember-Test.cmd` blijft apart. Beide rapporten blijven lokaal en bevatten de build, het platform, de GPU, de resolutie, de drie of vijftien metingen en het advies.
 
 Wissel tijdens **K** met **Alt + Tab** naar een andere app en keer terug. De route en de meting pauzeren zolang Ember op de achtergrond staat. Zodra het venster weer actief is en een nieuw beeld heeft getekend, gaat de proef verder. De wachttijd telt niet mee in de fps. Het veld `interruptions` in het rapport telt de onderbrekingen. Laat voor een vergelijking tussen machines de benchmark één keer zonder onderbreking lopen.
 

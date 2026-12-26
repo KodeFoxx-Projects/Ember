@@ -26,7 +26,8 @@ public partial class Valley
             3=>8+11*Cos(5*a-2),
             _=>8+10*Cos(3*a-4)
         };
-        return 1.21f*(r+accent*(154-r)/(162-r))+6*Sin(7*a+.4f*world)+4*Cos(11*a-2*world);
+        float rim=1.21f*(r+accent*(154-r)/(162-r))+6*Sin(7*a+.4f*world)+4*Cos(11*a-2*world);
+        return City?rim+Min(186-rim,15)*Min(1,1+Sin(a)):rim;
     }
     private void Travel(float dt){
         if(choosing||demo||photo||zen||act>0)return;

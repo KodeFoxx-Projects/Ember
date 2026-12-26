@@ -15,8 +15,8 @@ public partial class Valley
     private bool FixedRest=>!stagedRest&&(capturing&&profileTest==null&&!guideTest&&!walkTest||reel||demo||benchmark);
     private bool LiveRest=>zen&&!FixedRest;
     private float SceneTime=>LiveRest?visitorClock:zenAge%68;
-    private float Approach=>zen?Ramp(SceneTime,4,9.3f,13.4f,17.6f):0;
-    private float Perch=>zen?Ramp(SceneTime,19,23.1f,28,32):0;
+    private float Approach=>zen?Ramp(SceneTime,4,9.3f,13.4f,17.6f)*VisitorAttention:0;
+    private float Perch=>zen?Ramp(SceneTime,19,23.1f,28,32)*VisitorAttention:0;
     private float Wash=>LiveRest?Grooming:zen?Ramp(SceneTime,14.61f,15.95f,18.42f,19.77f):exitWash*GettingUp;
     private float Lick{
         get{

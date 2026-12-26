@@ -264,6 +264,8 @@ public partial class Valley
             restRandom.NextSingle(),restRandom.NextSingle(),restBar,waiting):new Take(forced,4*restBar,.75f,1);
         arranged=forced!=Moment.None;
         if(!arranged){
+            if(take.Kind==Moment.Moth)PickFlight(ref mothArc);
+            if(take.Kind==Moment.Robin)PickFlight(ref robinArc);
             for(int i=0;i<waiting.Length;i++)waiting[i]=Math.Min(12,waiting[i]+1);
             take=take with{Duration=take.Duration+restBar*.5f*restRandom.Next(5)};
         }
@@ -293,20 +295,14 @@ public partial class Valley
         var type=take.Kind;
         float progress=Progress;
         visitorClock=VisitorTime(type,progress);
-        // Keep a guest's trajectory continuous when weather changes during a visit.
-        // On approach turn back; once settled use the normal departure path.
+        // Fade the fox's attention while the guest flies on from its current
+        // position. Rewinding the arrival would make it fly tail first.
         bool butterfly=type==Moment.Moth;
         if(butterfly||type==Moment.Robin){
             if(retreatAt<0&&Max(Rain,Shelter)>(butterfly?.28f:.48f)){
                 retreatAt=cueAge;retreatClock=visitorClock;
             }
-            if(retreatAt>=0){
-                bool inbound=retreatClock<(butterfly?9.3f:23.1f);
-                float from=inbound?retreatClock:Max(retreatClock,butterfly?13.4f:28);
-                float to=butterfly?(inbound?4:17.6f):(inbound?19:32);
-                visitorClock=Smooth(from,to,Ease(0,2.44f,cueAge-retreatAt));
-                if(cueAge>retreatAt+2.44f)visitorClock=68;
-            }
+            if(retreatAt>=0)visitorClock=retreatClock;
         }
         if(type==Moment.Water&&progress>.43f&&!ripplePlayed){
             ripplePlayed=true;Ripple(XZ(shore));
@@ -644,6 +640,13 @@ public partial class Valley
         }
         Glide(f,size,ref aim,ref focus,ref span,ref rise,ref fov,ref swing,ref blur);
         span*=size*take.Reach;rise*=size;
+        // Give the opening room to breathe, then move in for contact.
+        if(!arranged&&!Underground&&take.Kind is not (Moment.Above or Moment.ValleyView)){
+            float detail=Max(Max(Wash,Perch),Max(Approach,FlakeContact));
+            float widen=(1-detail)*(.13f+.15f*(1-middle)+.055f*Sin(take.Sweep+zenAge*.16f));
+            span*=1+widen;
+            rise+=size*widen*.64f;
+        }
         MeditationLens(size,shoulder,face,ref aim,ref focus,ref span,ref rise,ref fov,ref swing,ref blur,ref near,ref far);
         float pan=(deltaYaw+swing)*mix;
         float panSpeed=.47f-.36f*Soaring-.18f*Dreaming-.12f*Macro;
@@ -655,7 +658,7 @@ public partial class Valley
         lastAim=lastAim.Lerp(desired,Damp(take.Kind==Moment.Neighbour?3.2f:8.7f,dt));
         var offset=new Vector3(Sin(azimuth)*Cos(elevation),Sin(elevation),Cos(azimuth)*Cos(elevation))*radius;
         // A clear final angle can still pass through a rock during the orbit.
-        if(GuidedBreath&&!Underground&&radius>1.55f)
+        if(!arranged&&!Underground&&radius>1.55f&&elevation<.85f)
             offset*=BreathCameraRadius(lastAim,offset/radius,radius)/radius;
         var pos=lastAim+offset;
         // Preserve the line of sight across uneven banks, including at the ends of an orbit.

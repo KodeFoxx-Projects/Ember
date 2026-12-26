@@ -6,6 +6,7 @@ uniform float clock;
 uniform vec2 paws;
 uniform vec4 rest_focus=vec4(0.);
 uniform vec4 weather;
+uniform vec2 surface_water;
 uniform vec4 leaf_flow;
 varying float shimmer;
 varying vec3 v_color;
@@ -90,7 +91,12 @@ void fragment(){
     float glow=pow(max(0.,dot(-VIEW,(VIEW_MATRIX*vec4(sun,0.)).xyz)),3.);
     float rim=pow(1.-clamp(dot(NORMAL,VIEW),0.,1.),3.);
     float translucency=(v_motion<.5||abs(v_motion-2.)<.5)?glow*(1.-weather.w)*.24:0.;
-    ALBEDO=tint*(1.-.15*weather.z);
-    ROUGHNESS=.86-.32*weather.z;
+    float film=surface_water.x;
+    ALBEDO=tint*(1.-.24*film);
+    ROUGHNESS=.86-.32*film;
     EMISSION=tint*(.11+.11*weather.w+translucency+shimmer*1.34)+vec3(1.,.86,.62)*tint*rim*(1.-weather.w)*.09;
+    if(film>.005){
+        float bead=pow(max(0.,dot(NORMAL,normalize(VIEW+mat3(VIEW_MATRIX)*sun))),34.);
+        EMISSION+=vec3(.59,.78,1.)*film*(.1*rim+.23*bead)*(1.-.5*weather.w);
+    }
 }

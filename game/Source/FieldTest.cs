@@ -111,6 +111,7 @@ public partial class Valley
         Command(Key.X);
         zenAge=8.93f;
     }
+    private bool snowSprintSeen,snowEscapeSeen;
     private void FieldTest(){
         void Check(bool success,string thing){
             if(!success)throw new InvalidOperationException("Field test: "+thing);
@@ -128,10 +129,30 @@ public partial class Valley
                 var config=JournalConfig();friends=0;ReadConfig(config);
                 Check(FriendHere&&friends==1,"encounter persistence");
                 Enter(1);Check(!FriendHere,"independent encounters");break;
-            case 581:Shot("autumn");Enter(2);angle=yaw=0;break;
-            case 593:
-                Check(deer[0].Escape>0,"sprint startles deer");break;
-            case 608:Shot("snow-run");Check(nextPrint>2,"pawprints");break;
+            case 581:
+                Shot("autumn");Enter(2);angle=yaw=0;
+                snowSprintSeen=snowEscapeSeen=false;
+                Check(deer.Length==0&&HasResident(Resident.Hare)&&hares[0].Home==ResidentHome(Resident.Hare),"resident snow hare");
+                break;
+            case 586:
+                Check(speed<.1f&&hares[0].Point==hares[0].Home&&hares[0].Duration==0,"hare at rest before sprint");
+                break;
+            case >=587 and <608:
+                // Capture increments the frame after movement. At 40 ms per
+                // step the fox first accelerates, then the hare hesitates for
+                // 85 ms and crouches for the first 17% of its bound.
+                var snowHare=hares[0];
+                float gap=snowHare.Point.DistanceTo(location);
+                if(speed>3.6f&&gap is >=3.37f and <6.6f&&snowHare.Alert>.3f)snowSprintSeen=true;
+                if(snowSprintSeen&&snowHare.Running&&snowHare.Duration>0&&snowHare.Air>.35f){
+                    var away=(snowHare.From-location).Normalized();
+                    if((snowHare.Point-snowHare.From).Dot(away)>.2f)snowEscapeSeen=true;
+                }
+                break;
+            case 608:
+                Check(snowSprintSeen,"sprint reaches the snow hare before walking distance");
+                Check(snowEscapeSeen,"snow hare bounds away from sprinting fox");
+                Shot("snow-run");Check(nextPrint>2,"pawprints");break;
             case 622:
                 yaw=angle+3.06f;pitch=.47f;distance=zoom=4.8f;focusReady=false;break;
             case 633:
@@ -218,7 +239,7 @@ public partial class Valley
                 Shot("rest-doze");Check(Doze>.9f,"live nap");
                 Command(Key.X);Command(Key.R);WeatherStep(5.2f);
                 for(int i=0;i<165;i++){UpdateDeer(.04f);UpdateHares(.04f);}
-                Check(deer[0].Cover.Active&&!CanGreet(),"deer shelter");
+                Check(deer.Length==1&&deer[0].Cover.Active&&!CanGreet(),"valley deer shelter");
                 Check(System.Array.Exists(hares,h=>h.Cover.Active),"hare shelter");
                 Command(Key.X);StageRest(Moment.Drizzle,.45f);break;
             case 884:

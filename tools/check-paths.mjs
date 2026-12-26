@@ -1,12 +1,21 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {boundary,height,lands,onIce,pathX} from './valley.mjs';
+import {boundary as rim,height as surface,lands,onIce,pathX} from './valley.mjs';
 
 // Accept either the packed desktop header or the Three.js world from generate().
 // Use a dry half-metre grid and cardinal steps, so finding a path never depends
 // on squeezing diagonally between two trunks or crossing a lake.
 export function checkPaths(world,k){
- const name=lands[k].name,mid=400,width=2*mid+1;
+ const name=world.land.name,mid=400,width=2*mid+1;
+ const urban=name==='Stadsrand';
+ const boundary=(a,k)=>rim(a,k,urban),height=(x,z,k)=>surface(x,z,k,urban);
+ if(urban){
+  const area=city=>Array.from({length:3600},(_,i)=>rim(i*Math.PI/1800,k,city)**2).reduce((a,b)=>a+b)*Math.PI/3600;
+  assert(area(true)>1.12*area(false),'extra woodland');
+  const [x,y,z]=world.secrets[3];
+  assert(y>13&&Math.abs(height(x,z,k)-y)<.003,'elevated city lookout');
+  console.log('Stadsrand',Math.round(area(true)),'m², Koperwoud',Math.round(area(false)),'m², lookout',y,'m');
+ }
  if(k===1||k===2||k===4)
   for(let z=-190;z<=190;z++)assert(Math.abs(pathX(z,k))>200,name+' unexpected worn trail');
  if(k===2){
@@ -74,8 +83,9 @@ export function checkPaths(world,k){
 }
 
 if(import.meta.filename===process.argv[1]){
- for(const [k,land] of lands.entries()){
-  const file=readFileSync(new URL('../game/Data/land'+k+'.bin',import.meta.url));
+ for(const [i,land] of [...lands,{name:'Stadsrand'}].entries()){
+  const urban=i===lands.length,k=urban?1:i;
+  const file=readFileSync(new URL('../game/Data/land'+(urban?'-city':k)+'.bin',import.meta.url));
   const world=JSON.parse(file.subarray(4,4+file.readUInt32LE(0)));
   checkPaths(world,k);
   console.log(land.name,world.secrets.length,'secrets,',world.passages.length,'caves,',world.sites.length,'fruit sites reachable on dry land');

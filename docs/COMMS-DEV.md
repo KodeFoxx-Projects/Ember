@@ -342,3 +342,19 @@ Voor de trage frames nemen we per wereld het 95e percentiel van de frametijd en 
 De uitgepakte 1112-app herstelde de handmatige stand van 150%, taal, naam, herinneringen en drie eerdere openingen. De vier combinaties van honger en vermoeidheid, drie rustproeven van 300 spelseconden en 30 unieke portretten slaagden. In de aparte zonnige sessie zagen we slaap, de vlinder op de neus, contact tussen tong en poot en het roodborstje op de kop.
 
 De aanvullende proef gebruikte CoreAudio in stereo op 48 kHz. In een beluisterd fragment van zes seconden uit de spelmix waren de muziek en eetgeluiden hoorbaar en werden geen samples afgekapt. De automatische controllerproef controleerde onder meer de sticks, selectie en het naamveld. Er was geen fysieke controller aangesloten. Nog open zijn de batterijproef en een langere handmatige wandeling bij [#6](https://github.com/KodeFoxx-Projects/Ember/issues/6), en Bluetooth, USB, trilling en de luistertest in vijf werelden bij [#7](https://github.com/KodeFoxx-Projects/Ember/issues/7).
+
+## 26 december 2026 · Team rust en veldgids · 0.4
+
+Op Windows met Vulkan en de RTX 4080 slaagde `node tools/profile-test.mjs` op de testkopie van 0956 met de bijgewerkte spelcode en stille audio. **40 vluchten** omvatten vijf vossen, vier routes en twee bezoekers. De proef volgt de vliegrichting bij aankomst en vertrek, beide pootjes van het roodborstje op de kruin en de vlinder op de neus. Ze meet ten opzichte van de bewegende kop en houdt rekening met de kleinere fennek. Twee extra proeven onderbreken een bezoek bij weersomslag. Ook drie vrije rustproeven van 300 spelseconden, de herstart en 30 unieke portretten slaagden. Controleer op Metal nog de beweging en het contact van vleugels met lange oren.
+
+De [veldgids](VELDGIDS.md) bevat **115 kaarten in 23 hoofdstukken**. De vijf vondsten van de Stadsrand volgen na de verlaten mijn. De controle van de sleutels, de volgorde in `FieldGuide.cs`, de tekstlengtes in NL, EN en FR en alle bronverwijzingen in de gids slaagde. De vijf nieuwe bronteksten zijn afzonderlijk geraadpleegd.
+
+## 26 december 2026 · Gedeelde modellen en ontdekkingstests · 0956
+
+De [assetgids](ASSETS.md) wijst per categorie naar de bron. De lokale Windows-zip bevat alle 63 gecontroleerde bestanden. De vergelijking van de HTML vond beide generatoren, één diermodelbestand, de vijf oefeningen, beide tekstcatalogi en 51 identieke stemopnamen. De negatieve proef verwierp een gewijzigde byte. Voer de controle ook uit op de Mac-zip na uitpakken.
+
+**#31 en #33** · De zes kaarten hebben samen veertien vaste ontmoetingsplekken. De proef `--encounter-test` meldde op Vulkan dat alle ontmoetingen reageerden en vijf nieuwe kaarten opnieuw uit het profiel konden worden gelezen. De browserproef gebruikte de aanraakknop voor het ree en vond de kaart ook na herladen terug. Bij de tweede steen kan nu eerst de haas in beeld komen. Meet daarom de ontdekking van de steen ten opzichte van het aantal kaarten vlak voor aankomst. De sneeuwproef volgt de afzet, zweeffase en afstand van de haas over de hele sprint.
+
+**Rust** · De vijftien uitlegschermen en de drie veldgidsbeelden zijn bekeken. De Nederlandse instructie van 4,04 s viel buiten de inademing van 4 s. Buikadem gebruikt nu de neusaanwijzing van 2,66 s. Controleer op de echte apparaten de verstaanbaarheid, fysieke knoppen en leesbaarheid in zonlicht. De geautomatiseerde proeven draaiden zonder geluid.
+
+**Benchmark** · Dezelfde RTX 4080 met 1920 × 1061 adviseerde 100% in de korte proeven van 5,53 en 5,41 seconden en in de lange proef. De korte route vergelijkt drie schalen in één gebied. Vergelijkingen tussen eilanden vragen de lange route. Zie [#20](https://github.com/KodeFoxx-Projects/Ember/issues/20#issuecomment-8090236958).

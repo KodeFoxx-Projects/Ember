@@ -3,7 +3,8 @@
 ## Veldgids en eilanden in 0.4
 
 - Bewaar ontdekkingen als stabiele sleutels in de sectie `field`, los van de herinneringen. De vindplaats `w2c` verwijst bijvoorbeeld naar het derde punt bij het Maanmeer. Behoud de volgorde van de eerste vijf punten. Elke wereld gebruikt a t/m j voor de bovengrond, f voor de afdaling, k voor de waterkant en l t/m o onder de grond. De extra sleutels w1p t/m w1t horen bij de mijn in Koperwoud. Elk eiland ontgrendelt één meditatie bij de eerste vondst. Houd de vrije rust als beginstand.
-- De 105 kaarten staan met bronlink en NL/EN/FR-titel en tekst in `game/Data/fieldnotes.txt`. Controleer feiten bij de bron, gebruik eigen woorden en houd [de veldgids](docs/VELDGIDS.md) gelijk met het spel. De overige interface gebruikt `game/Data/locale.txt`.
+- De vijf extra vondsten van de Stadsrand gebruiken city_a t/m city_e. De vijf begroetingen gebruiken meet_deer, meet_hare, meet_moth, meet_robin en meet_gull. Behoud de volgorde en laat de bestaande herinneringen ongemoeid.
+- De 115 kaarten staan met bronlink en NL/EN/FR-titel en tekst in `game/Data/fieldnotes.txt`. Controleer feiten bij de bron, gebruik eigen woorden en houd [de veldgids](docs/VELDGIDS.md) gelijk met het spel. De overige interface gebruikt `game/Data/locale.txt`.
 - Volg na geometriewijzigingen de controles in `tools/check.mjs`, inclusief de droogtest van alle paden. Test daarna op de Mac met `bash tools/preview.sh --guide-test`. Op Windows zit deze proef ook in `Ember-Test.cmd`. Controleer de beelden van de veldgids in alle drie de talen en de wissel tussen rust en beweging op AZERTY.
 
 - Houd de kaartdiameter van 400 m gelijk in Atlas.cs, web/play.mjs en de tests. Controleer 37 fruitplekken per eiland, het ontbreken van een centraal pad in vier werelden, de ijsplaat en drijvende voorwerpen. Controleer de overeenkomst tussen InPuddle en land.gdshader na wijzigingen aan de plassen.
@@ -17,6 +18,9 @@
 4. Verfijn de 3D-modellen, vooral ogen, pupillen en oogleden. Raadpleeg per dier minimaal zes fotoreferenties én een wiki over de soort. Leg bronnen en modelkeuzes vast in de [vossenstudies](docs/FOX-STUDIES.md) en [dierenstudies](docs/ANIMAL-STUDIES.md). Controleer detail en prestaties op de drie grafische standen.
 
 ## Ontwikkeling en overdracht
+
+- Sluit opgeloste GitHub-issues na verificatie met een reactie op het ticket. Noteer wat veranderde, waarom het ticket klaar is, build of commit, geteste platformen en concreet bewijs (testopdracht met relevante logregels of meetwaarden, schermafbeelding of link naar de geslaagde CI-run). Benoem onbeproefde hardware. Houd een vereiste controle die nog ontbreekt open en werk de checklist bij.
+- Deel assets vanuit één bron tussen web, Windows en macOS. Werk bij nieuwe assets de [assetgids](docs/ASSETS.md) en de controle op de verpakte bestanden bij. Houd platformcode voor weergave en bediening apart.
 
 - De 51 opnamen in `game/Data/Guide/` en hun tekst in `lines.txt` horen bij beide desktopversies. Houd de eerste aanwijzing korter dan de bijbehorende ademfase. Controleer `node tools/check.mjs --ogg`, de veldgidsproef en de herstartproef. Laat de vrije rust zonder gesproken begeleiding. De ontwikkelmachine heeft geen spraakmodel nodig voor een build.
 - Laat de benchmark op de voorgrond staan. De meting wacht op een nieuw beeld met focus. De geautomatiseerde proef stopt na 30 seconden zonder geschikt beeld. Controleer op de Mac ook dat de log geen melding over een afwijkend textuurformaat bevat.

@@ -5,13 +5,15 @@ namespace kf.ember.game;
 
 public partial class Valley
 {
-    private enum Visit { Away, Incoming, Following, Landing, Perched, Leading, Departing, Crown }
+    private enum Visit { Away, Incoming, Following, Landing, Perched, Leading, Departing, Crown, Watching }
     private Visit visit;
     private AnimalPose songbird=null!;
-    private Vector3 landingSpot,legStart,departure,crownEntry;
+    private Vector3 landingSpot,legStart,departure,crownEntry,crownOffset;
+    private Basis launchBasis;
+    private float departureSize;
     private float visitAge,birdYaw,birdBank,birdSide,wingClock,fold,reply,chirp,still,birdSize;
     private int visits;
-    private bool BirdLanded=>visit==Visit.Perched||visit==Visit.Crown&&Perch>.998f;
+    private bool BirdLanded=>visit==Visit.Perched||visit==Visit.Crown&&Perch>=1;
     private bool BirdFollowing=>visit==Visit.Following;
     private int robinSite=-1;
     private readonly Vector3[] robinTrail=new Vector3[8];
@@ -21,7 +23,11 @@ public partial class Valley
         nearest<0&&nearPlant==null&&speed<.9f&&lift<=0&&coil<=0&&act<=0&&rest<=0&&!Meeting&&DoorPrompt==""&&
         location.DistanceSquaredTo(Spot(2))>=25&&Height(location.X,location.Y)>.41f&&!CanGreet()&&
         NearestFieldSite()>=0;
-    internal string CallHint=>CanAskRobin?"Vraag het roodborstje de weg":DeerHint;
+    internal string CallHint=>CanAskRobin?"Vraag het roodborstje de weg":NearbyResident() switch{
+        Resident.Doe=>"Begroet het ree",Resident.Hare=>"Roep de haas",
+        Resident.Butterfly=>"Lok de vlinder",Resident.Gull=>"Roep de meeuw",
+        Resident.Robin=>"Roep het roodborstje",_=>""
+    };
     private readonly SphereMesh robinShape=new(){Radius=1,Height=2,RadialSegments=18,Rings=11};
     private MeshInstance3D upperBill=null!,lowerBill=null!;
 
@@ -176,6 +182,10 @@ public partial class Valley
     }
     private void SendOff(){
         if(visit==Visit.Departing)return;
+        bool fromHead=visit==Visit.Crown;
+        launchBasis=bird.Basis.Orthonormalized();
+        departureSize=fromHead?birdSize:1;
+        if(fromHead)birdYaw=Atan2(launchBasis.Z.X,launchBasis.Z.Z);
         Vector2 side=new Vector2(Cos(angle),-Sin(angle))*birdSide;
         var path=(Forward(birdYaw)+Forward(angle)*.87f-side*.64f+WindDir*Breeze*.38f).Normalized();
         if(Shelter>.47f){
@@ -186,7 +196,8 @@ public partial class Valley
                 if(d<best&&d>3*3){path=(tree-at).Normalized();best=d;}
             }
         }
-        departure=XZ(path*5.7f,2.38f);
+        // Leave the ears along the beak before looking for cover.
+        departure=XZ((fromHead?Forward(birdYaw):path)*5.7f,2.38f);
         ChangeVisit(Visit.Departing);
     }
     private bool FindLanding(){
@@ -201,22 +212,54 @@ public partial class Valley
         }
         return false;
     }
-    private void CrownVisit(){
-        // Hold both feet at the brow, in head space, as the seated fox breathes and turns.
-        float crown=Featured.Id switch{"red"=>.248f,"gray"=>.257f,"arctic"=>.307f,_=>.29f};
-        Vector3 perch=head.ToGlobal(new(0,crown,-.126f))+Vector3.Up*(.15f*Featured.Size);
-        if(visit!=Visit.Crown){
-            birdSide=-1;
-            crownEntry=visit==Visit.Away?VisitorPosition(5.2f,3.65f,-2.14f):bird.Position;
+    private Transform3D Brow(){
+        // Interpolate the brow between the -0.207 and -0.032 skull rings
+        // in tools/valley.mjs. Tilt the foot plane down the forehead.
+        var (height,length)=Featured.Id switch{
+            "red"=>(.242f,.9225f),"gray"=>(.252f,.94f),
+            "arctic"=>(.308f,.77f),"fennec"=>(.286f,.86f),_=>(.286f,1f)
+        };
+        var at=head.ToGlobal(new(0,height,-.165f*length));
+        var right=head.GlobalBasis.X.Normalized();
+        var back=head.GlobalBasis*new Vector3(0,.3029f*height/.286f,length);
+        var up=back.Cross(right).Normalized();
+        return new(new Basis(right,up,right.Cross(up)),at);
+    }
+    private Basis CrownVisit(float dt,out Vector3 velocity){
+        float open=1-Perch;
+        var perch=Brow();
+        var arc=RouteFor(true);
+        var offset=new Basis(Vector3.Up,angle-.47f)*arc.Offset(open,SceneTime>=28,true);
+        var at=perch.Origin+perch.Basis.Y*(.18f*.84f*Featured.Size);
+        bool first=visit!=Visit.Crown;
+        if(first){
+            birdSide=arc.Side;
+            crownEntry=visit==Visit.Away?Vector3.Zero:bird.Position-at-offset;
+            if(visit==Visit.Away){
+                birdYaw=angle-.47f+arc.Side*.86f;
+                fold=Ease(.90f,.996f,Perch);birdBank=0;
+                birdSize=.84f*Featured.Size*Ease(0,.12f,Perch);
+            }
             ChangeVisit(Visit.Crown);
             reply=.51f;
         }
-        float open=1-Perch;
-        var outer=SceneTime<28?crownEntry:VisitorPosition(-6.3f,4.76f,-3.12f);
-        bird.Position=perch.Lerp(outer,open)+Vector3.Up*(Sin(open*PI)*.55f);
+        if(SceneTime<23.1f)offset+=crownEntry*Ease(.42f,1,open);
+        velocity=first||dt<=0?Vector3.Zero:(offset-crownOffset)/dt;
+        crownOffset=offset;
+        bird.Position=at+offset;
+        return perch.Basis;
     }
     private void UpdateSongbird(float dt){
-        if(visit==Visit.Away&&Perch<=0)return;
+        bool crown=Perch>0&&!VisitorStartled;
+        if(!crown&&visit is Visit.Away or Visit.Watching&&HasResident(Resident.Robin)){
+            var home=ResidentHome(Resident.Robin);
+            if(!zen&&!demo&&Shelter<.38f&&home.DistanceSquaredTo(location)<24*24){
+                if(visit==Visit.Away){ChangeVisit(Visit.Watching);fold=1;birdSide=1;}
+                flight=5;
+                bird.Position=GroundAt(home,.22f+.094f*Max(0,Sin(visitAge*2.7f)));
+            }else if(visit==Visit.Watching)SendOff();
+        }
+        if(visit==Visit.Away&&!crown)return;
         var before=bird.Position;
         visitAge+=dt;
         flight=Max(0,flight-dt);
@@ -229,9 +272,11 @@ public partial class Valley
             }
         }
         float fade=1;
-        if(Perch>0){
-            CrownVisit();
-            fade=SceneTime<28?1:Ease(0,.14f,Perch);
+        Vector3 velocity=Vector3.Zero;
+        var resting=Basis.Identity;
+        if(crown){
+            resting=CrownVisit(dt,out velocity);
+            fade=Ease(0,.12f,Perch);
         }else{
             if(visit==Visit.Crown&&zen&&SceneTime>=32){visit=Visit.Away;bird.Visible=false;return;}
             if(visit==Visit.Crown||flight<=0&&visit!=Visit.Leading||Shelter>.5f)SendOff();
@@ -277,48 +322,61 @@ public partial class Valley
             }
         }
         if(dt<=0)return;
-        Vector3 move=bird.Position-before;
-        float goal=Atan2(-move.X,-move.Z);
-        if(visit==Visit.Crown&&Perch>.86f)goal=angle-.17f;
-        else if(BirdLanded||move.LengthSquared()<Square(dt*.61f))goal=Atan2(bird.Position.X-location.X,bird.Position.Z-location.Y);
-        float turn=Mathf.AngleDifference(birdYaw,goal);
-        birdYaw=Mathf.LerpAngle(birdYaw,goal,Damp(8.7f,dt));
+        if(!crown)velocity=(bird.Position-before)/dt;
+        float last=birdYaw;
+        if(visit is Visit.Perched or Visit.Watching){
+            float goal=Atan2(bird.Position.X-location.X,bird.Position.Z-location.Y);
+            birdYaw=Mathf.LerpAngle(birdYaw,goal,Damp(8.7f,dt));
+        }else birdYaw=FlightYaw(last,velocity,dt);
+        float turn=Mathf.AngleDifference(last,birdYaw);
         birdBank=Smooth(birdBank,Math.Clamp(turn,-.51f,.51f),Damp(5,dt));
-        float close=visit==Visit.Crown?Ease(.93f,.999f,Perch):visit==Visit.Landing?Ease(.79f,1.06f,visitAge):BirdLanded?1:0;
-        fold=Smooth(fold,close,Damp(close>fold?15:19,dt));
+        float close=crown?Ease(.91f,.996f,Perch):visit==Visit.Landing?Ease(.79f,1.06f,visitAge):BirdLanded||visit==Visit.Watching?1:0;
+        fold=crown?close:Smooth(fold,close,Damp(close>fold?15:19,dt));
         wingClock+=dt*(26.7f+2.67f*Sin(tick*3.21f)+3.6f*Rain);
-        var scale=visit==Visit.Crown?.84f*Featured.Size:1;
+        var scale=crown?.84f*Featured.Size:visit==Visit.Departing?departureSize:1;
         birdSize=Mathf.MoveToward(birdSize,scale*fade,dt*2.85f);
         bird.Visible=birdSize>.002f;
-        bird.Transform=new(new Basis(Vector3.Up,birdYaw)*Basis.FromScale(Vector3.One*Max(.002f,birdSize)),bird.Position);
-        PoseSongbird(move.Y/dt);
+        var basis=new Basis(Vector3.Up,birdYaw);
+        if(crown)basis=basis.Slerp(resting,Ease(.926f,.997f,Perch));
+        if(visit==Visit.Departing)basis=launchBasis.Slerp(basis,Ease(0,.18f,visitAge));
+        bird.Transform=new(basis*Basis.FromScale(Vector3.One*Max(.002f,birdSize)),bird.Position);
+        PoseSongbird(velocity.Y);
     }
     private void PoseSongbird(float climb){
         var bones=songbird.Bone;
         float t=tick,fly=1-fold;
-        float beat=Sin(wingClock);
+        bool crown=visit==Visit.Crown;
+        float phase=crown?RouteFor(true).Phase:0;
+        float tContact=crown?SceneTime:0;
+        float catchStep=Ramp(tContact,23.01f,23.17f,23.19f,23.48f);
+        float push=Ramp(tContact,27.61f,27.89f,27.95f,28.16f);
+        float spring=catchStep+push;
+        float flare=crown?Ease(.81f,.935f,Perch):visit==Visit.Departing?1-Ease(.04f,.25f,visitAge):0;
+        float beat=Sin(wingClock+phase);
         float glide=visit is Visit.Following or Visit.Leading?.56f*Ease(.31f,.8f,Sin(t*2.1f)):0;
-        float pitch=Math.Clamp(climb*.12f,-.36f,.42f)*fly+.12f*fold;
+        float pitch=Math.Clamp(climb*.12f,-.36f,.42f)*fly+.12f*fold+
+            .31f*flare*fly-.11f*spring;
         float peck=visit==Visit.Perched?Ramp(visitAge,2,2.23f,2.29f,2.55f):0;
         float song=Sin(PI*chirp/.41f);
         float twitch=Sin(t*3.07f);
-        bones[0]=Pivot(new(0,.004f*Sin(t*6)-.025f*fly*beat,0),pitch-.24f*peck,0,birdBank*fly);
-        float glance=visit==Visit.Crown?-.24f+.18f*twitch:.47f*twitch;
+        bones[0]=Pivot(new(0,.004f*Sin(t*6)-.025f*fly*beat-.023f*spring,0),pitch-.24f*peck,0,birdBank*fly);
+        float glance=crown?birdSide*(-.24f+.27f*Sin(t*2.35f+phase)):.47f*twitch;
         bones[1]=bones[0]*Pivot(new(0,.118f-.03f*peck,-.105f),
             .055f*Sin(t*4.79f)-.7f*peck+.21f*song-.46f*pitch,fold*glance,.16f*fold*Sin(t*2.33f));
         upperBill.Transform=bones[1]*Pivot(new(0,-.009f,-.099f));
         bones[2]=upperBill.Transform*Pivot(Vector3.Zero,-song*(.24f+.21f*Sin(t*46)));
         lowerBill.Transform=bones[2];
-        bones[9]=bones[0]*Pivot(new(0,.016f,.149f),-.11f-.22f*fold+.076f*Sin(t*6),.097f*Sin(t*2)*fold);
+        bones[9]=bones[0]*Pivot(new(0,.016f,.149f),-.11f-.22f*fold+.076f*Sin(t*6)-.22f*spring,.097f*Sin(t*2)*fold);
         for(int i=0;i<2;i++){
             int s=2*i-1;
             bones[3+i]=bones[1]*Pivot(new(s*.087f,.015f,-.069f),0,s*2.22f)*new Transform3D(
                 Basis.FromScale(new(1,1-.93f*Blink(t+.83f),1)),Vector3.Zero);
-            float flap=(.19f+beat*.92f)*(1-glide);
+            float flap=Smooth((.19f+beat*.92f)*(1-glide),1.04f+.13f*beat,flare);
             bones[5+i]=bones[0]*Pivot(new(s*.109f,.039f,-.043f),-.1f,-s*(.07f+fold*1.47f),s*Smooth(flap,-.23f,fold))
                 *new Transform3D(Basis.FromScale(new(1-.32f*fold,1,1-.28f*fold)),Vector3.Zero);
-            bones[7+i]=bones[5+i]*Pivot(new(s*.168f,0,0),0,-s*.13f,s*(.42f*Sin(wingClock-.91f)-.17f)*fly);
-            bones[10+i]=Pivot(new(s*.044f,-.082f,.011f),-1.09f*fly);
+            bones[7+i]=bones[5+i]*Pivot(new(s*.168f,0,0),0,-s*.13f,s*(.42f*Sin(wingClock+phase-.91f)-.17f)*fly);
+            float extend=crown?Ease(.81f,.957f,Perch):fold;
+            bones[10+i]=Pivot(new(s*.044f,-.082f,.011f),-1.09f*(1-extend));
         }
         songbird.Apply();
     }

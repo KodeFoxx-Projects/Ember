@@ -14,8 +14,11 @@ public partial class Valley
         private int joints;
         public void Add(int joint,string color,Vector3 centre,Vector3 size,float pitch=0,float yaw=0,float roll=0){
             var basis=Basis.FromEuler(new(pitch,yaw,roll))*Basis.FromScale(size);
-            pieces.Add(new Marking(joint,new Transform3D(basis,centre),new Color(color)));
-            joints=Math.Max(joints,joint+1);
+            Add(new Marking(joint,new Transform3D(basis,centre),new Color(color)));
+        }
+        public void Add(Marking part){
+            pieces.Add(part);
+            joints=Math.Max(joints,part.Joint+1);
         }
         public AnimalPose Bind(Node3D root,Mesh mesh){
             var parts=new MultiMesh{
@@ -53,47 +56,15 @@ public partial class Valley
         public float PoseAge;
     }
     private readonly Hare[] hares=new Hare[5];
-    private AnimalModel HareCoat(){
-        var fur=new AnimalModel();
-        string back=world switch{2=>"e6e8ed",1=>"9f5931",4=>"bf8c50",_=>"996141"};
-        string side=world switch{2=>"fff7e6",1=>"cc8952",4=>"edbe7c",_=>"c88a5b"};
-        const string belly="fff2d6",ink="2b2026";
-        fur.Add(0,back,new(0,0,.053f),new(.167f,.19f,.291f),.15f);
-        fur.Add(0,side,new(0,.026f,-.076f),new(.148f,.179f,.203f),.22f);
-        fur.Add(0,belly,new(0,-.041f,-.162f),new(.127f,.147f,.128f),.14f);
-        fur.Add(1,back,Vector3.Zero,new(.137f,.144f,.166f));
-        fur.Add(1,side,new(0,-.033f,-.084f),new(.123f,.109f,.131f));
-        fur.Add(1,belly,new(0,-.071f,-.119f),new(.087f,.068f,.088f));
-        fur.Add(2,ink,new(0,0,.047f),new(.074f,.081f,.094f));
-        fur.Add(2,belly,new(0,-.017f,.064f),new(.073f,.077f,.094f));
-        fur.Add(3,"79403c",Vector3.Zero,new(.031f,.019f,.021f));
-        for(int i=0;i<2;i++){
-            int s=2*i-1;
-            fur.Add(1,belly,new(s*.046f,-.049f,-.157f),new(.047f,.05f,.058f));
-            fur.Add(1,belly,new(s*.1f,.036f,-.084f),new(.038f,.051f,.042f));
-            fur.Add(4+i,ink,Vector3.Zero,new(.033f,.034f,.037f));
-            fur.Add(4+i,"c28236",new(s*.013f,0,-.007f),new(.024f,.029f,.029f));
-            fur.Add(4+i,"241620",new(s*.023f,0,-.013f),new(.016f,.017f,.022f));
-            fur.Add(4+i,"fffce7",new(s*.034f,.011f,-.021f),Vector3.One*.007f);
-            fur.Add(6+i,ink,new(0,.19f,0),new(.055f,.202f,.038f));
-            fur.Add(6+i,back,new(0,.148f,-.006f),new(.064f,.19f,.039f));
-            fur.Add(6+i,"e19c87",new(0,.152f,-.021f),new(.035f,.138f,.029f));
-            fur.Add(8+i,side,new(0,-.074f,0),new(.048f,.124f,.05f));
-            fur.Add(8+i,belly,new(0,-.169f,-.029f),new(.044f,.034f,.075f));
-            fur.Add(10+i,back,new(0,-.037f,-.018f),new(.101f,.154f,.171f),-.38f);
-            fur.Add(10+i,side,new(s*.027f,-.072f,-.046f),new(.082f,.112f,.118f));
-            fur.Add(12+i,side,new(0,0,-.098f),new(.06f,.046f,.144f));
-            fur.Add(12+i,belly,new(0,-.006f,-.211f),new(.054f,.037f,.068f));
-        }
-        return fur;
-    }
     private void SetupHares(){
-        var coat=HareCoat();
+        var coat=new AnimalModel();
+        foreach(var part in ModelParts("hare",14))coat.Add(part);
         for(int i=0;i<hares.Length;i++){
             var centre=sites[(1+i*2)%sites.Length].Center;
             var start=centre+new Vector2(1.61f,-.92f);
             for(int n=0;n<18&&!FreeMeadow(start);n++)
                 start=centre+Vector2.FromAngle(n*2.39f)*(1.95f+n*.12f);
+            if(i==0&&HasResident(Resident.Hare))start=ResidentHome(Resident.Hare);
             var h=hares[i]=new Hare{
                 Root=Group(land),Home=start,Point=start,From=start,To=start,
                 Bearing=1.37f*i,Clock=2.4f*i,Rest=1.1f+.47f*i,Scale=.94f+.13f*Sin(i*1.7f)
@@ -143,7 +114,7 @@ public partial class Valley
             h.Hesitate=Max(0,h.Hesitate-dt);
             if(speed>2.8f||range>17||range<1.38f||zen||Shelter>.4f)h.Welcome=0;
             h.Listen=Max(0,h.Listen-dt);
-            if(calling>0&&callDuration-calling<.15f&&range<8.6f&&speed<.9f)h.Listen=2.79f;
+            if(h.Welcome>0&&calling>0&&callDuration-calling<.15f&&range<8.6f&&speed<.9f)h.Listen=2.79f;
             bool danger=h.Welcome<=0&&range<(speed>3.6f?6.6f:3.37f);
             FindRefuge(ref h.Cover,h.Point,.22f+.19f*h.Scale,dt,danger);
             if(h.Cover.Active)h.Listen=h.Welcome=0;

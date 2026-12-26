@@ -58,7 +58,10 @@ public partial class Valley
         RequireProfile(Cells()==0&&puddleWet==0,"dry soil");
         Absorb(0,.94f,0,19);Absorb(0,0,1,12);
         RequireProfile(powderDepth>.78f&&powderDepth<1,"fresh snow");
-        if(world==2)RequireProfile(FrozenAt(new(70,-54))&&Abs(Height(70,-54)-.46f)<.01f,"frozen lake");
+        if(world==2){
+            RequireProfile(FrozenAt(new(70,-54))&&Abs(Height(70,-54)-.46f)<.01f,"frozen lake");
+            CheckCoatWeather();
+        }
         GD.Print($"Ember test: {world}, wet ground {full} to {shrinking} to 0 samples, snow settles OK.");
         puddleWet=wet;powderDepth=powder;
     }

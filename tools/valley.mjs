@@ -1,4 +1,5 @@
 // Shared geometry. Positions are metres, +Y up, the fox looks down -Z.
+import {city} from './city.mjs';
 const {sin, cos, sqrt, abs, atan2, exp, hypot, min, max, PI} = Math, TAU=2*PI;
 const add=(a,b)=>a.map((v,i)=>v+b[i]), sub=(a,b)=>a.map((v,i)=>v-b[i]);
 const mul=(a,s)=>a.map(v=>v*s), mix=(a,b,t)=>add(mul(a,1-t),mul(b,t));
@@ -29,11 +30,13 @@ lands.push(
 );
 const sq=a=>a*a;
 // The map, player boundary and outer ridgeline share one irregular contour.
-export function boundary(a,k){
+export function boundary(a,k,urban=false){
  const r=113+17*sin(2*a+k*1.1)+13*sin(3*a+k*1.72)+8*cos(5*a+.6*k)+5*sin(9*a-.84*k)+2.4*cos(13*a+k);
  const accent=k===0?12*cos(2*a+.5)+5*sin(5*a):k===1?8-11*cos(2*a-.18):
   k===2?7*sin(11*a)+3*cos(18*a-.8):k===3?8+11*cos(5*a-2):8+10*cos(3*a-4);
- return 1.21*(r+accent*(154-r)/(162-r))+6*sin(7*a+.4*k)+4*cos(11*a-2*k)
+ const rim=1.21*(r+accent*(154-r)/(162-r))+6*sin(7*a+.4*k)+4*cos(11*a-2*k);
+ // Add woodland on three sides while keeping the north skyline outside the map.
+ return urban?rim+min(186-rim,15)*min(1,1+sin(a)):rim;
 }
 // Stable field-guide order. Coordinates lie in clearings, beside a path or on
 // the shore of the outlying pool. The third value is added from height().
@@ -156,9 +159,11 @@ function terrainStrokes(k){
  return result;
 }
 const relief=lands.map((_,k)=>terrainStrokes(k));
-function sculpt(y,x,z,k){
+// A level shoulder for the bench and a gentle climb above the treetops.
+const urbanRelief=[...relief[1],[41,-62,43,-66,40,.44,13.8]];
+function sculpt(y,x,z,k,urban){
  const ripple=.31*sin(x*.53+z*.27)+.14*sin(z*.49);
- for(const s of relief[k]){
+ for(const s of urban?urbanRelief:relief[k]){
   const pad=s[4]+1+max(0,(s[6]<0?y:-y)/s[5]);
   if(x<min(s[0],s[2])-pad||x>max(s[0],s[2])+pad||z<min(s[1],s[3])-pad||z>max(s[1],s[3])+pad)continue;
   const u=x-s[0],v=z-s[1],a=s[2]-s[0],b=s[3]-s[1];
@@ -169,9 +174,9 @@ function sculpt(y,x,z,k){
  const [u,v]=clearings[k][5],t=clamp((11-sqrt(sq(x-u)+sq(z-v)))/5);
  return y+(3.8-y)*t*t*(3-2*t);
 }
-function entrances(k){
+function entrances(k,urban){
  return [-2.24+.17*k,.47-.29*k].map((a,i)=>{
-  const r=boundary(a,k)-5.2;
+  const r=boundary(a,k,urban)-5.2;
   return [r*cos(a),r*sin(a),(k+(i?1:lands.length-1))%lands.length];
  });
 }
@@ -184,8 +189,8 @@ export function pathX(z,k){
  return 1000; // No worn path or clearing on this row of the map.
 }
 export function onIce(x,z,k){return k===2&&sq(x-70)+sq(z+54)<=144}
-export function height(x,z,k){
- const r=hypot(x,z),edge=r<70?0:max(0,r-boundary(atan2(z,x),k)+1);
+export function height(x,z,k,urban=false){
+ const r=hypot(x,z),edge=r<70?0:max(0,r-boundary(atan2(z,x),k,urban)+1);
  const pool=pools[k],u=x,region=k;
  if(k>=3){x=-x;k-=3}
  const lake=hypot((x-9+5*k)/(14-1.6*k),(z+11)/(12+1.4*k));
@@ -199,7 +204,7 @@ export function height(x,z,k){
   const q=sq((u-pool[0]+1.6*sin((z-pool[1])*.32))/13)+sq((z-pool[1])/9);
   y=min(y,-1.45+1.92*q+.22*rolling);
  }
- y=sculpt(y,u,z,region);
+ y=sculpt(y,u,z,region,urban);
  if(region===2&&abs(u-70)<14&&abs(z+54)<14){
   const t=clamp((hypot(u-70,z+54)-12)/2);
   y=.46+(y-.46)*t*t*(3-2*t);
@@ -605,15 +610,15 @@ function maple(color,winter,far=false){
   }
  }
 }
-function flora(k,l){
+function flora(k,l,urban){
  let inst=Array.from({length:6},()=>[]),trees=[],rocks=[];
  const reserved=(x,z)=>clearings[k].some(([a,b],i)=>sq(a-x)+sq(b-z)<(i===5?49:18))||
   orchards[k].some(([a,b])=>sq(x-a)+sq(z-b)<10.9);
  const plant=(m,x,z,s)=>{
   const spin=rand()*TAU;
   if(reserved(x,z))return;
-  inst[m].push([x,height(x,z,k),z,s,spin]);
-  if(hypot(x,z)<boundary(atan2(z,x),k)+1)trees.push([x,z,s*(m<3?.25:.41)]);
+  inst[m].push([x,height(x,z,k,urban),z,s,spin]);
+  if(hypot(x,z)<boundary(atan2(z,x),k,urban)+1)trees.push([x,z,s*(m<3?.25:.41)]);
  };
  if(!k){
   plant(0,-6,9,1.43);plant(3,6.4,8.35,1.35);plant(1,-8.7,4.2,1.15);plant(4,-11,-1,1.06);
@@ -622,7 +627,7 @@ function flora(k,l){
  plant(k===2?0:4,k<3?9-5*k:5*(k-3)-9,-13,1.03);
  for(let i=0;i<1520;i++){
   const x=range(-70,70),z=range(-70,70),r=hypot(x,z),d=abs(x-pathX(z,k));
-  if(r>72||height(x,z,k)<.42||d<2.1||l.points.some(([u,v])=>hypot(u-x,v-z)<2.6))continue;
+  if(r>72||height(x,z,k,urban)<.42||d<2.1||l.points.some(([u,v])=>hypot(u-x,v-z)<2.6))continue;
   if((z<21&&z>-21&&abs(x)<(k===1?4:6.5)+max(0,11-z)*.33)||hypot(x,z-13)<6)continue;
   const close=r<36;
   if(close&&rand()<(k===1?.39:.67))continue;
@@ -633,9 +638,9 @@ function flora(k,l){
  const centreSeed=seed;
  const free=(x,z)=>abs(x-pathX(z,k))>2.1&&!clearings[k].some(([a,b])=>sq(x-a)+sq(z-b)<27);
  for(let i=0;i<2940;i++){
-  const a=range(0,TAU),r=sqrt(range(72**2,(boundary(a,k)+8)**2));
+  const a=range(0,TAU),r=sqrt(range(72**2,(boundary(a,k,urban)+8)**2));
   const x=r*cos(a),z=r*sin(a),canopy=sin(x*.29)+sin(z*.24+.44*k)+cos((x+z)*.12);
-  if(!free(x,z)||canopy<(k===1?-1.4:k===4?.7:-.6)||height(x,z,k)<.5)continue;
+  if(!free(x,z)||canopy<(k===1?-1.4:k===4?.7:-.6)||height(x,z,k,urban)<.5)continue;
   const maple=rand()<[.23,.58,.04,.62,.14][k];
   plant((maple?3:0)+Math.floor(rand()*3),x,z,range(.68,1.66));
  }
@@ -653,7 +658,7 @@ function flora(k,l){
   }
  }
  for(let i=0;i<560;i++){
-  const x=range(-44,44),z=range(-44,44),y=height(x,z,k),s=range(.19,1.29)*(y<.65?1.27:.66);
+  const x=range(-44,44),z=range(-44,44),y=height(x,z,k,urban),s=range(.19,1.29)*(y<.65?1.27:.66);
   if(y<-.3||abs(x-pathX(z,k))<1.38||hypot(x,z-13)<3||l.points.some(([u,v])=>hypot(u-x,v-z)<1.9))continue;
   const spin=TAU*rand();
   if(reserved(x,z))continue;
@@ -661,8 +666,8 @@ function flora(k,l){
  }
  const rockSeed=seed;
  for(let i=0;i<780;i++){
-  const a=range(0,TAU),r=sqrt(range(70**2,(boundary(a,k)-1)**2));
-  const x=r*cos(a),z=r*sin(a),y=height(x,z,k),s=range(.22,.96);
+  const a=range(0,TAU),r=sqrt(range(70**2,(boundary(a,k,urban)-1)**2));
+  const x=r*cos(a),z=r*sin(a),y=height(x,z,k,urban),s=range(.22,.96);
   if(!free(x,z)||reserved(x,z)||y<-.18)continue;
   rocks.push([x,y-.16*s,z,s,TAU*rand()]);if(s>.55)trees.push([x,z,s*.75]);
  }
@@ -672,7 +677,7 @@ function flora(k,l){
  end('boulders','solid',rocks);
  let plants=[[],[],[],[],[],[]];
  for(let i=0;i<25000;i++){
-  const x=range(-43,43),z=range(-43,43),y=height(x,z,k),d=abs(x-pathX(z,k));
+  const x=range(-43,43),z=range(-43,43),y=height(x,z,k,urban),d=abs(x-pathX(z,k));
   if(y<0||d<.82||hypot(x,z)>45)continue;
   const patch=sin(x*1.41+z)+cos(z*2.1)+sin(x*.65-z*.33);
   let which=patch>1&&rand()>.21?Math.floor(4*rand()):4;
@@ -685,17 +690,17 @@ function flora(k,l){
   const a=rand()*TAU,r=sqrt(range(44**2,70**2)),x=cos(a)*r,z=sin(a)*r;
   if(abs(x-pathX(z,k))<1.6)continue;
   const patch=sin(x*.38)+sin(z*.42);
-  const y=height(x,z,k);
+  const y=height(x,z,k,urban);
   if(y>.08)plants[patch>.2?Math.floor(rand()*4):4].push([x,y-.041,z,range(.67,1.42),TAU*rand()]);
  }
  for(let i=0;i<19000;i++){
-  const a=rand()*TAU,r=sqrt(range(70**2,boundary(a,k)**2)),x=cos(a)*r,z=sin(a)*r;
+  const a=rand()*TAU,r=sqrt(range(70**2,boundary(a,k,urban)**2)),x=cos(a)*r,z=sin(a)*r;
   if(abs(x-pathX(z,k))<1.6)continue;
-  const patch=sin(x*.38)+sin(z*.42),y=height(x,z,k);
+  const patch=sin(x*.38)+sin(z*.42),y=height(x,z,k,urban);
   if(y>.08&&patch>-.6)plants[y<.39?5:patch>.52?Math.floor(rand()*4):4].push([x,y-.041,z,range(.67,1.42),TAU*rand()]);
  }
  for(const [x,z] of clearings[k])for(let i=0;i<36;i++){
-  const a=i*2.4,r=range(1.7,3.8),u=x+r*cos(a),v=z+r*sin(a),y=height(u,v,k);
+  const a=i*2.4,r=range(1.7,3.8),u=x+r*cos(a),v=z+r*sin(a),y=height(u,v,k,urban);
   if(y>.1&&abs(u-pathX(v,k))>1.3)plants[i%4].push([u,y-.05,v,range(.74,1.3),TAU*rand()]);
  }
  seed=plantSeed;
@@ -724,14 +729,14 @@ function flora(k,l){
  }
  return trees
 }
-function soil(k,l){
+function soil(k,l,urban){
  const L=264,side=2*L+1;
  const waterTiles=new Map();
  // Coarser skirt beyond the playable area hides the map edge in aerial shots.
  const axis=i=>.43*i+Math.sign(i)*(.46*max(0,abs(i)-72)+max(0,abs(i)-256)**1.9*.58);
  const paletteSeed=seed;
  function sample(x,z){
-  const y=height(x,z,k),d=abs(x-pathX(z,k))+.19*sin(z*2.86)+range(-.115,.115);
+  const y=height(x,z,k,urban),d=abs(x-pathX(z,k))+.19*sin(z*2.86)+range(-.115,.115);
   // Include adjacent cells at shorelines so a triangle crossing a tile edge
   // is covered on both sides. One plane per wet tile, no coplanar overlaps.
   if(y<.24){
@@ -787,7 +792,7 @@ function soil(k,l){
    const row=[];
    for(let j=0;j<=layers;j++){
     const t=j/layers,u=a+t*.017;
-    const r=boundary(u-PI/2,k)+8+29*t+21*(1-ring)+range(-2,2)+3*cos(40*a);
+    const r=boundary(u-PI/2,k,urban)+8+29*t+21*(1-ring)+range(-2,2)+3*cos(40*a);
     row.push([r*sin(u),-7+h*t+range(-1.1,1.1),-r*cos(u)])
    }
    cells.push(row)
@@ -804,7 +809,7 @@ function soil(k,l){
  end('alps','mountain');
  const blades=[];
  for(let i=0;i<72000;i++){
-  const x=range(-45,45),z=range(-45,45),y=height(x,z,k),d=abs(x-pathX(z,k));
+  const x=range(-45,45),z=range(-45,45),y=height(x,z,k,urban),d=abs(x-pathX(z,k));
   if(y<.08||d<.77||hypot(x,z)>46)continue;
   blades.push([x,y-.037,z,range(.39,1.32)*min(1.15,d-.34),rand()*TAU])
  }
@@ -812,13 +817,13 @@ function soil(k,l){
  for(let i=0;i<32000;i++){
   const a=rand()*TAU,r=sqrt(range(45**2,70**2)),x=cos(a)*r,z=sin(a)*r;
   if(abs(x-pathX(z,k))<1.1)continue;
-  const y=height(x,z,k);
+  const y=height(x,z,k,urban);
   if(y>.08)blades.push([x,y-.041,z,range(.61,1.51),rand()*TAU]);
  }
  for(let i=0;i<68000;i++){
-  const a=rand()*TAU,r=sqrt(range(70**2,(boundary(a,k)+1)**2)),x=cos(a)*r,z=sin(a)*r;
+  const a=rand()*TAU,r=sqrt(range(70**2,(boundary(a,k,urban)+1)**2)),x=cos(a)*r,z=sin(a)*r;
   if(abs(x-pathX(z,k))<1.1||sin(x*.36)+cos(z*.44)<-.94)continue;
-  const y=height(x,z,k);
+  const y=height(x,z,k,urban);
   if(y>.08)blades.push([x,y-.041,z,range(.61,1.51),rand()*TAU]);
  }
  seed=grassSeed;
@@ -832,36 +837,39 @@ function soil(k,l){
  end('grass','grass',blades);
  return [...waterTiles.values()]
 }
-function dens(k,l){
+function dens(k,l,urban){
  const loc=[];
  for(let i=0;i<5;i++){
   let [x,z]=l.points[i];
-  for(let a=0;a<90&&height(x,z,k)<.24;a++)z+=.15;
-  if(i===1)while(height(x,z-.12,k)>.16&&z>-6)z-=.12;
-  const y=height(x,z,k);loc.push([x,y,z]);
+  for(let a=0;a<90&&height(x,z,k,urban)<.24;a++)z+=.15;
+  if(i===1)while(height(x,z-.12,k,urban)>.16&&z>-6)z-=.12;
+  const y=height(x,z,k,urban);loc.push([x,y,z]);
   if(i===0){
    // Separate fruit instances so a cluster can be picked without stripping the leaves.
    const berries=[];
-   const fruit=[0x772052,0xe53026,0xc80e34,0xbc1545,0xf29410][k];
-   ball([0,0,0],[.078,.087,.078],fruit,9,6,.68);
-   for(let i=0;i<6;i++)ball([.056*sin(i),.027,.056*cos(i)],[.034,.041,.034],k?fruit:0xaa2053,6,4,.65);
-   ball([0,.076,0],[.04,.018,.041],0x75882f,5,4);
+   cropMesh(k,0,0);
    for(let j=0;j<16;j++){
     const a=TAU*j/16,r=.67+.057*sin(j*5),h=.49+.124*sin(7*j);
     for(let b=0;b<2;b++)berries.push([x+r*cos(a)-.107*b*sin(a),y+h+.096*b,z+r*sin(a)+.107*b*cos(a),.97-.21*b,a]);
    }
    end('fruit0','solid',berries);
+   const [bark,...foliage]=cropPalette[k];
    for(let j=0;j<15;j++){
     const a=TAU*j/15,h=.31+.116*sin(j*7);
     const p=[.43*cos(a),h,.43*sin(a)];
-    stick([0,0,0],p,.044,.023,0x502f25);
-    ball(p,[.253,.254,.242],pick([0x395438,0x66933c,0x92a440]),7,5,.3,.16);
+    stick([0,0,0],p,.044,.023,bark);
+    ball(p,[.21,.21,.21],pick(foliage),7,5,.3,.16);
     for(let b=0;b<4;b++){
-     const top=[.73*cos(a+b*.1),h+.024*b,.73*sin(a+b*.1)];
-     tri(top,add(p,[.094,.12,-.17]),add(p,[-.072,.19,.04]),0x90ae42,[0,1,0]);
+     cropLeaf(p,a+b*1.35,.17,.12+b*.035,foliage[b%3],k===4)
     }
    }
-   ball([0,.46,0],[.49,.34,.5],0x598535,10,6,.47,.12);
+   ball([0,.46,0],[.44,.34,.43],foliage[0],10,6,.47,.12);
+   trimCrown(.48,.84,k);
+   for(const [u,h,v,size] of berries){
+    const tip=[u-x,h-y+cropStem(k,0)*size,v-z],joint=[tip[0]*.63,tip[1]+.045,tip[2]*.63];
+    stick(mul(joint,.57),joint,.019,.012,bark,4);
+    stick(joint,tip,.014,.006,bark,4)
+   }
   }else if(i===4){
    ball([0,.04,-1],[2.5,1.58,2.1],l.meadow[0],14,8,.35,.08);
    ball([0,.32,1.01],[.81,.69,.36],0x211c23,12,8);
@@ -924,56 +932,165 @@ const orchards=[
   [111,96],[-42,159],[-119,76],[-121,-43],[24,-147],[117,-41]
  ]
 ];
-function orchard(k,points,obstacles){
+// Harvest pivots stay fixed in both clients. Only the geometry changes.
+// The seed stream from the original orchard must also survive: the same
+// number of jagged crowns feeds the later caves and field-guide landmarks.
+const cropPalette=[
+ [0x6a462c,0x426031,0x799533,0xbbbd42],
+ [0x63302d,0x944029,0xd66d2a,0xffbb39],
+ [0x504554,0x305764,0x507f82,0x9ebdce],
+ [0x683f46,0x48693f,0x789641,0xffb1b8],
+ [0x805646,0x426153,0x7d9955,0xb6c894]
+];
+function cropLeaf(p,a,len,rise,color,narrow=false){
+ const forward=[cos(a),0,sin(a)],edge=mul([-sin(a),0,cos(a)],len*(narrow?.13:.32));
+ const q=add(p,[len*forward[0],rise,len*forward[2]]);
+ const mid=mix(p,q,.48),spine=add(mid,[0,len*.23,0]);
+ for(const side of [-1,1]){
+  const u=add(mid,mul(edge,side)),ink=mul(tint(color),side<0?.89:1.04);
+  tri(p,u,spine,ink,[0,1,0]);tri(spine,u,q,ink,[0,1,0])
+ }
+}
+function cropStem(k,type){
+ return type===2?k===1?.26:.19:type===0&&k===3?.19:.146
+}
+// Keep the harvest ring free of broad leaves, including overhanging
+// neighbouring branches. Only the thin twigs reach the stems.
+function trimCrown(radius,height,phase){
+ const buffer=new Float32Array(data);
+ for(let i=0;i<5*n;i+=5){
+  const x=buffer[i],z=buffer[i+2],r=hypot(x,z);
+  if(r<radius*.8)continue;
+  const limit=radius*(.94+.06*sin(5*atan2(z,x)+phase))+max(0,buffer[i+1]-height);
+  if(r<=limit)continue;
+  buffer[i]=x*limit/r;buffer[i+2]=z*limit/r
+ }
+}
+function cropMesh(k,type,id){
+ const kind=type===0?['blackberry','rosehip','winterfruit','cherry','seaberry'][k]:
+  type===1?k===1?'plum':'blueberry':type===2?k===1?'pear':'apple':
+  k===1?'dogwood':k===2?'cloudberry':'raspberry';
+ const ink={
+  blackberry:0x502453,rosehip:0xf14120,winterfruit:0xc4203b,cherry:0xb70e37,seaberry:0xff9b0f,
+  blueberry:0x49459a,plum:0x813785,apple:[0xe93f1c,0,0xe94537,0xf25a4a,0xf7891c][k],
+  pear:0xdeb52f,raspberry:0xdf2840,dogwood:0xd02431,cloudberry:0xff9129
+ }[kind];
+ const phase=id*2.39+k*1.43,base=mul(tint(ink),1+.072*cos(phase)),stem=cropStem(k,type);
+ // A radial profile gives the pear its narrow neck and tucks the apple
+ // stalk into the calyx. A blush follows the skin, not the camera.
+ function profile(r,rows,lobes=0){
+  const sides=type===2?10:8;
+  const bands=rows.map(([y,w],i)=>{
+   const previous=rows[max(0,i-1)],next=rows[min(rows.length-1,i+1)];
+   const dy=next[0]-previous[0],dr=next[1]-previous[1];
+   return Array.from({length:sides},(_,j)=>{
+    const a=TAU*j/sides,x=cos(a),z=sin(a),radius=r*w*(1+lobes*cos(5*a+phase));
+    const tone=mix(base,[255,224,145],clamp(.17*y+.14*cos(a+phase)));
+    return [[radius*x,y*r,radius*z],unit([dy*x,-dr,dy*z]),mul(tone,.92+.16*y)]
+   })
+  });
+  function face(a,b,c){tri(a[0],b[0],c[0],a[2],a[1],.86,[a[1],b[1],c[1]])}
+  for(let i=1;i<bands.length;i++)for(let j=0;j<sides;j++){
+   const h=(j+1)%sides,a=bands[i-1],b=bands[i];
+   if(i>1)face(a[j],a[h],b[j]);if(i+1<bands.length)face(a[h],b[h],b[j])
+  }
+ }
+ if(kind==='pear')profile(.14,[[-1,0],[-.93,.55],[-.51,.98],[.03,.96],[.58,.62],[1.25,.4],[1.42,.22],[1.4,0]],.018);
+ else if(kind==='apple')profile(.135,[[-.81,0],[-.93,.48],[-.57,.84],[.04,1],[.54,.95],[.94,.62],[.81,.26],[.67,0]],.043);
+ else if(['blackberry','raspberry','cloudberry'].includes(kind)){
+  // Two offset rings of individually shaded drupelets.
+  const round=kind==='cloudberry';
+  for(let j=0;j<10;j++){
+   const top=j>=5,a=j*TAU/5+(top?.61:0),d=top||round?.052:.037;
+   const col=mul(base,.84+.24*sin(j*2.3+phase)+.12*top);
+   ball([d*cos(a),top?.03:-.033,d*sin(a)],[.042,.05,.042],col,5,3,.75)
+  }
+  ball([0,-.061,0],[.04,.036,.04],base,5,3,.72)
+ }else{
+  const oval=['plum','rosehip','dogwood','seaberry'].includes(kind);
+  const r=oval?.074:.089;
+  profile(r,oval?[[-1.42,0],[-1.12,.62],[-.37,1],[.44,.97],[1.13,.64],[1.36,0]]:
+    [[-.91,0],[-.68,.67],[0,1],[.59,.84],[.88,.43],[.78,0]]);
+  if(kind==='blueberry'||kind==='rosehip'){
+   const v=kind==='blueberry'?-.078:-.102;
+   for(let j=0;j<5;j++){
+    const a=j*TAU/5;
+    tri([0,v,0],[.036*cos(a),v-.017,.036*sin(a)],[.023*cos(a+.8),v,.023*sin(a+.8)],0x3e2734,[0,-1,0])
+   }
+  }
+ }
+ const start=kind==='pear'?.173:.055;
+ stick([0,start,0],[0,stem,0],.011,.006,0x593428,5);
+ cropLeaf([0,stem-.018,0],phase,.081,.017,cropPalette[k][2],k===4)
+}
+function orchard(k,points,obstacles,urban){
  const sites=[[points[0][0],points[0][2],0]];
  for(const [x,z] of orchards[k]){
-  const type=1+(sites.length-1)%3,tree=type===2,y=height(x,z,k);
+  const type=1+(sites.length-1)%3,tree=type===2,y=height(x,z,k,urban);
   const id=sites.length;sites.push([x,z,type]);obstacles.push([x,z,tree?.32:.61]);
-  const fruit=[];
+  const fruit=[],twigs=[],phase=id*2.39996+k*.87,lean=sin(phase),wind=k===4?.31:.11;
+  const [bark,dark,mid,tip]=cropPalette[k];
   if(tree){
-   stick([0,-.3,0],[.09,2.38,0],.198,.099,0x684431,10);
+   const fork=[lean*.14,.96+.09*cos(phase),cos(phase)*.086],top=[wind+lean*.11,2.47,sin(phase)*.15];
+   stick([0,-.3,0],fork,.206,.161,bark,9);
+   stick(fork,top,.16,.069,bark,8);
+   for(let j=0;j<5;j++){
+    const a=phase+j*TAU/5;
+    stick([.35*cos(a),-.068,.35*sin(a)],mix([0,0,0],fork,.4),.065,.086,bark,5)
+   }
    for(let i=0;i<7;i++){
-    const a=i*2.39,y=1.87+i*.21,u=1.12*cos(a),v=1.12*sin(a);
-    stick([0,1.08+i*.13,0],[u,y+.13,v],.093,.037,0x674137,8);
-    ball([u,y+.24,v],[.93,.55,.95],k===2?0xa9bbc0:i%2?lands[k].leaf[2]:0x648236,9,6,.45,.16);
-    for(const b of [-.39,0,.39])fruit.push([x+u+.58*cos(a+b*2),height(x,z,k)+y-.31+b*.29,z+v+.58*sin(a+b*2),1+b*.25,a]);
+    const a=i*2.39,h=1.87+i*.21,u=1.12*cos(a),v=1.12*sin(a),twist=sin(phase+i*3.1);
+    const branch=[u,h+.13,v],elbow=[u*.61+wind,h-.27,v*.58+.19*twist];
+    stick(mix(fork,top,.09+i*.105),elbow,.092,.057,bark,6);
+    stick(elbow,branch,.059,.03,bark,5);
+    const crown=[u+wind+.13*twist,h+.39+.09*twist,v+.16*cos(phase+i)];
+    const span=.84+.12*cos(phase+i*.87),rise=(k===1?.64:k===4?.34:.46)+.085*twist;
+    ball(crown,[span,rise,.83+.14*twist],i%2?mid:dark,9,6,.45,.16);
+    if(k===2)ball(add(crown,[0,rise*.73,0]),[span*.83,.14,.67],0xddebf9,7,4,.75);
+    for(let j=0;j<9;j++){
+     const t=a+j*TAU/9,p=add(crown,[.67*span*cos(t),rise*.5*cos(j*3),.54*sin(t)]);
+     cropLeaf(p,t,.43,.12+sin(phase+j)*.14,j%3?mid:tip,k===4);
+     if(k===3&&j%3===0)ball(p,[.13,.1,.132],0xffc6cd,5,3,.55)
+    }
+    for(const b of [-.39,0,.39]){
+     const q=a+b*2,size=1+b*.25,t=[u+.58*cos(q),h-.31+b*.29,v+.58*sin(q)];
+     fruit.push([x+u+.58*cos(q),y+h-.31+b*.29,z+v+.58*sin(q),size,a]);
+     twigs.push([branch,add(t,[0,cropStem(k,type)*size,0])])
+    }
    }
   }else{
    for(let j=0;j<12;j++){
-    const a=TAU*j/12,h=.39+.115*cos(7*j);
-    ball([.34*cos(a),h-.118,.34*sin(a)],[.31,.277,.304],k===2?0x527976:j%2?0x507039:0x829e40,7,5,.3,.19);
-    stick([0,-.05,0],[.58*cos(a),h+.12,.58*sin(a)],.046,.012,0x70462c,6);
-    for(const b of [0,.151])fruit.push([x+.625*cos(a+b),y+h+.096+b*.5,z+.625*sin(a+b),.82+b,a]);
+    const a=TAU*j/12,h=.39+.115*cos(7*j),vary=cos(phase+2*a);
+    const crown=[.31*cos(a)+wind*.14,h-.139+.06*vary,.31*sin(a)];
+    ball(crown,[.252,.227+.07*vary,.246],sin(a+phase)>0?mid:dark,7,5,.3,.19);
+    const fork=[.42*cos(a),h+.302,.42*sin(a)];
+    stick([0,-.05,0],fork,.044,.012,bark,5);
+    cropLeaf(fork,a+1.6,.24,.14+.14*vary,j%3?tip:mid,k===4);
+    cropLeaf(crown,a-1.6,.28,.32+.1*vary,mid,k===4);
+    if(k===2&&j%2)ball(add(crown,[0,.19,0]),[.22,.08,.19],0xddebf9,6,3,.75);
+    for(const b of [0,.151]){
+     const q=a+b,size=.82+b;
+     fruit.push([x+.625*cos(q),y+h+.096+b*.5,z+.625*sin(q),size,a]);
+     twigs.push([fork,[.625*cos(q),h+.096+b*.5+cropStem(k,type)*size,.625*sin(q)]])
+    }
    }
   }
+  trimCrown(tree?1.39:.5,tree?3.15:.86,phase);
+  for(const [joint,tip] of twigs)stick(joint,tip,tree?.024:.014,tree?.008:.006,bark,4);
   end('orchard'+id,tree?'tree':'solid',[[x,y,z,1,0]]);
-  const r=tree?.137:.095;
-  const color=[[0x5154b6,0xe6421c,0xfeaf20],[0x723374,0xffbb27,0xd02830],[0x53549f,0xeb4133,0xf9801b],[0x4851ad,0xe53940,0xfa6e92],[0x52439c,0xff8731,0xc91c41]][k][type-1];
-  if(tree){
-   for(let i=0;i<5;i++){
-    const a=i*TAU/5;
-    ball([r*.32*cos(a),.008,r*.32*sin(a)],[r*.73,r*.91,r*.73],mul(tint(color),.95+i*.02),10,7,.93);
-   }
-   ball([0,-r*.88,0],[.016,.01,.016],0x592126,7,5);
-  }else{
-   ball([0,0,0],[r,r,r],color,12,8,.89);
-   ball([0,.089,0],[.03,.01,.03],0x513343,6,4);
-  }
-  ball([-.04,r*.55,-r*.69],[r*.185,r*.132,r*.146],mix(tint(color),[255,247,205],.54),7,4);
-  stick([0,r*.78,0],[.033,r+.068,0],.012,.009,0x514326,5);
-  ball([.056,r+.018,.025],[.06,.012,.038],0x819f35,6,4);
+  cropMesh(k,type,id);
   end('fruit'+id,'solid',fruit);
  }
  return sites
 }
-function cairns(k,l,obstacles){
+function cairns(k,l,obstacles,urban,markers){
  return clearings[k].map(([x,z],i)=>{
-  const y=height(x,z,k);
+  const y=height(x,z,k,urban);
   if(i===5)return [x,y,z]; // The walk-in cavern has its own portal.
   // The target stays walkable. Put the marker beside it on the driest side.
   let best=-Infinity,base;
   for(let n=0;n<12;n++){
-   const a=atan2(z,x)+TAU*n/12,u=x+1.85*cos(a),v=z+1.85*sin(a),h=height(u,v,k);
+   const a=atan2(z,x)+TAU*n/12,u=x+1.85*cos(a),v=z+1.85*sin(a),h=height(u,v,k,urban);
    const score=cos(TAU*n/12)-abs(y-h)-max(0,.5-h)*4;
    if(score>best&&obstacles.every(([a,b,r])=>sq(a-u)+sq(b-v)>sq(r+1.1))){
     best=score;base=[u,h,v];
@@ -981,6 +1098,7 @@ function cairns(k,l,obstacles){
   }
   if(!base)throw Error('Blocked field site '+k+' / '+i);
   const [u,h,v]=base,stone=tint(l.stone),gold=0xffc64a;
+  markers[i]=base;
   obstacles.push([u,v,.56]);
   for(let j=0;j<4;j++){
    const r=.68-.099*j;
@@ -1006,9 +1124,9 @@ function cairns(k,l,obstacles){
   return [x,y,z]
  })
 }
-function caves(k,l,passages,obstacles){
+function caves(k,l,passages,obstacles,urban){
  for(const [x,z,next] of passages){
-  const y=height(x,z,k),r=hypot(x,z),u=x/r,v=z/r;
+  const y=height(x,z,k,urban),r=hypot(x,z),u=x/r,v=z/r;
   const local=(a,b,c)=>[x+v*a+u*c,y+b,z-u*a+v*c];
   // Leave the approach and the return landing open even in dense woodland.
   const inside=(a,b)=>abs((a-x)*v-(b-z)*u)<3.8&&abs((a-x)*u+(b-z)*v+2.6)<6.9;
@@ -1039,29 +1157,59 @@ function caves(k,l,passages,obstacles){
  }
  end('gate','solid');
 }
-export function generate(k){
- seed=8704+k;groups=[];begin();const l=lands[k];
- const waterTiles=soil(k,l),obstacles=flora(k,l),points=dens(k,l);
+// A second forest at the city's edge, linked to the Koperwoud survey.
+// The original island indices and 25 journal bits stay stable across releases.
+export const cityLand={...lands[1],name:'Stadsrand',time:'Schemering',sky:['253860','ef9077','ffd4a2'],
+ sun:[.49,.16,-1],fog:'937e97',meadow:[0x344c47,0x52855c,0xaab565],path:0xbe9b82,
+ bloom:[0xc3b7ff,0xfbcc51,0xfffcf4,0xe68879],leaf:[0x336760,0x799348,0xa9bd65],
+ fir:[0x122839,0x213c41,0x3e6154],stone:0x7d7380,water:0x42567a};
+// One plan per region. Desktop reads this from the same generated map
+// that Three.js builds in memory. All anchors are in metres, rounded once.
+function encounters(k,urban,secrets,obstacles,points){
+ const kinds=[['deer','hare','moth'],['hare','robin'],['hare'],['moth','robin','hare'],['gull','hare'],['robin','moth','deer']][urban?5:k];
+ const clear=(x,z)=>height(x,z,k,urban)>.41&&hypot(x,z)<boundary(atan2(z,x),k,urban)-1.4
+  &&obstacles.every(([a,b,r])=>hypot(a-x,b-z)>r+1.4)
+  &&points.every(([a,,b],i)=>hypot(a-x,b-z)>(i===2?5:i===4?3.74:1.69));
+ const round=n=>Math.round(n*1e4)/1e4;
+ return kinds.map((kind,i)=>{
+  const [x,,z]=i?secrets[i*2-1]:[0,0,13],heading=atan2(-z,-x);
+  if(i===0){
+   const [u,v]=k===0?[-2.7,10]:k===2?[0,8.8]:[2,9.7];
+   if(clear(u,v))return [kind,u,v];
+  }
+  for(const r of [3,4.5,2,6.65,7.2,7.75,8.3,8.85])for(let n=0;n<6;n++){
+   const a=heading+n*PI/3,u=round(x+r*cos(a)),v=round(z+r*sin(a));
+   if(clear(u,v))return [kind,u,v];
+  }
+  throw Error('Geen vrije plek voor '+kind+' op kaart '+k);
+ });
+}
+export function generate(k,urban=false){
+ if(urban&&k!==1)throw Error('Stadsrand requires the Koperwoud survey');
+ seed=8704+k;groups=[];begin();const l=urban?cityLand:lands[k];
+ const waterTiles=soil(k,l,urban),obstacles=flora(k,l,urban),points=dens(k,l,urban);
  if(k===2){
   const clearIce=(x,z)=>sq(x-70)+sq(z+54)>13**2;
   for(const g of groups)if(g.name==='boulders'||['tree','plant','grass'].includes(g.kind))
    g.instances=g.instances.filter(([x,,z])=>clearIce(x,z));
   for(let i=obstacles.length-1;i>=0;i--)if(!clearIce(...obstacles[i]))obstacles.splice(i,1);
  }
- const sites=orchard(k,points,obstacles);
- const passages=entrances(k);caves(k,l,passages,obstacles);
- const secrets=cairns(k,l,obstacles);
- return {land:l,passages,obstacles,points,sites,secrets,pool:pools[k],relief:relief[k],waterTiles,groups,route:tour(k,obstacles,points)}
+ const sites=orchard(k,points,obstacles,urban);
+ const passages=entrances(k,urban);caves(k,l,passages,obstacles,urban);
+ const markers=[],secrets=cairns(k,l,obstacles,urban,markers);
+ if(urban)city({tri,end,ball,height:(x,z)=>height(x,z,k,urban),obstacles,groups,secrets,sites,points,markers});
+ const residents=encounters(k,urban,secrets,obstacles,points);
+ return {land:l,passages,obstacles,points,sites,secrets,residents,pool:pools[k],relief:urban?urbanRelief:relief[k],waterTiles,groups,route:tour(k,obstacles,points,urban)}
 }
 
 // Route the demo once during world generation. Half-metre cells leave clearance for
 // the fox around stones, trunks and deep water. Shorten straight sections by sight.
-function tour(k,obstacles,points){
+function tour(k,obstacles,points,urban){
  const width=177,mid=88,count=width*width,cell=(x,z)=>round(x*2)+mid+(round(z*2)+mid)*width;
  const round=Math.round,at=i=>[(i%width-mid)*.5,(Math.floor(i/width)-mid)*.5];
  const blocked=new Uint8Array(count);
  for(let i=0;i<count;i++){
-  const [x,z]=at(i);blocked[i]=hypot(x,z)>40||height(x,z,k)<-.2;
+  const [x,z]=at(i);blocked[i]=hypot(x,z)>40||height(x,z,k,urban)<-.2;
  }
  for(const [a,b,r] of obstacles){
   if(hypot(a,b)>43)continue;

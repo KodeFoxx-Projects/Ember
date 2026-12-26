@@ -7,6 +7,8 @@ uniform float darkness;
 uniform float detail;
 uniform float clock;
 uniform vec4 weather;
+uniform vec2 surface_water;
+uniform float coat_snow;
 // Accumulated rain, fresh snow, current rainfall and the glacial island.
 uniform vec4 soil_state;
 uniform vec3 paw_splash;
@@ -134,11 +136,15 @@ void fragment(){
  }
  // CUTOUT_END
  vec3 c=v_color;
+ float bark=0.;
+ if(kind==3){
+  bark=(1.-smoothstep(.04,.09,c.g))*(1.-smoothstep(.12,.18,c.r))*smoothstep(.008,.025,c.r-c.g);
+  bark=max(bark,1.-smoothstep(1.2,2.4,local_point.y));
+ }
  if(detail>1.5){
   float near_view=1.-smoothstep(8.,30.,length(VERTEX));
   if(kind==3){
    vec2 surface=vec2(local_point.x+.71*local_point.z,local_point.y+.28*local_point.z);
-   float bark=(1.-smoothstep(.04,.09,c.g))*(1.-smoothstep(.12,.18,c.r))*smoothstep(.008,.025,c.r-c.g);
    float canopy=.53*mottling(surface*vec2(3.1,4.7))+.47*mottling(local_point.xz*4.9);
    float speck=.56*mottling(surface*vec2(13.,18.)+canopy*2.7)+.44*mottling(local_point.zy*17.);
    float grain=mottling(surface*vec2(37.,3.1)+canopy);
@@ -203,9 +209,19 @@ void fragment(){
   }
   float wet=weather.w;
   float sheen=pow(max(0.,dot(NORMAL,normalize(VIEW+(VIEW_MATRIX*vec4(sun,0.)).xyz))),18.);
-  ALBEDO=c*(1.-wet*.35);
+  ALBEDO=c*(1.-wet*.44);
   EMISSION=c*(.125-wet*.056)+vec3(1.,.56,.23)*rim*mix(.53,.16,darkness)*(.19+glow);
-  EMISSION+=wet*(.21*sheen+.09*rim)*vec3(.75,.91,1.);
+  EMISSION+=wet*(.29*sheen+.13*rim)*vec3(.75,.91,1.);
+  // Keep the deposit attached to the coat. Leave the eyes, snout and feet bare.
+  if(coat_snow>.01&&(rig==4||rig==2||rig==3&&local_point.y>.11&&local_point.z>-.30)){
+   float top=dot(NORMAL,VIEW_MATRIX[1].xyz);
+   vec2 patch=local_point.xz+local_point.y*vec2(.79,.43);
+   float grain=mottling(patch*21.)-.5;
+   if(detail>1.5)grain+=.37*(mottling(patch*88.)-.5);
+   float snow=smoothstep(.87,1.22,top+.51*grain+.72*coat_snow)*smoothstep(.01,.47,coat_snow);
+   ALBEDO=mix(ALBEDO,vec3(.79,.89,.97)*(.94+.14*grain),snow*.93);
+   EMISSION=mix(EMISSION,vec3(.09,.12,.17)*(.67+rim),snow);
+  }
   if(rig==3&&COLOR.a>.5){
    float open_eye=1.-eye_closure;
    // The lashes meet before the last glint can thin to a bright line.
@@ -268,4 +284,16 @@ void fragment(){
  } else if(kind==6){
   EMISSION=vec3(.014,.028,.05)+c*.16;
  } else {EMISSION=c*.063;}
+ if(kind>=1&&kind<=3&&max(surface_water.x,surface_water.y)>.005){
+  // Porous bark stays dark after the thin film on the leaves has dried.
+  float water=mix(surface_water.x,surface_water.y,bark);
+  float facing=clamp(dot(NORMAL,VIEW_MATRIX[1].xyz),0.,1.);
+  float film=water*mix(.53+.47*facing,.88,bark);
+  float reflection=max(0.,dot(NORMAL,normalize(VIEW+mat3(VIEW_MATRIX)*sun)));
+  float glint=pow(reflection,mix(42.,18.,bark));
+  ALBEDO*=1.-film*mix(.26,.4,bark);
+  EMISSION*=1.-film*.23;
+  EMISSION+=vec3(.59,.78,1.)*film*(.52+.48*(1.-darkness))*
+    (.12*rim+.26*glint)*mix(1.,.48,bark);
+ }
 }

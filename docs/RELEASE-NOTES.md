@@ -1,4 +1,14 @@
-# Ember 0.4 bèta · ontwikkelbuild 20261217-0023
+# Ember 0.4 bèta · ontwikkelbuild 20261226-0956
+
+## Een tram tussen de bomen
+
+Open de kaart en kies **6 · Stadsrand**, het vak met de skyline. Zoek de oude tram, het spoorviaduct en de koperen reiger. Vijf genummerde borden wijzen de nieuwe vondsten aan. Voor het panorama over de stad reis je via **Stadsontdekkingen → 4 · Het uitzichtpunt** naar de heuvel. Met **M → 2** ga je terug naar het Koperwoud.
+
+Op je telefoon stuur je links en kijk je rechts rond. Tik op **Doorlopen** voor een wandeling zonder de stick vast te houden. Zelf sturen, een menu openen of van app wisselen onderbreekt het doorlopen. **Zitten → Samen ademen** start de lichtbloem. Kijk hoe de lens en de gloed aan de rand meebewegen.
+
+De vos schudt sneeuw uit zijn vacht. Een vlinder of roodborstje kan van verschillende kanten komen aanwaaien. Je ziet nu ook meer verschil tussen fruitbomen en braamstruiken.
+
+**Wie woont hier?** Blijf even staan en roep met **T**, **B** op Xbox of **Roepen** op je telefoon. Op de zes kaarten kun je veertien ontmoetingsplekken vinden. Kijk bij de eerste begroeting van een soort in de veldgids. Het hoofdstuk **Ontmoetingen** bevat vijf geheimen met een link om verder te lezen. Probeer ook **Buikadem** en **Adem tellen** bij het volgende rustmoment.
 
 **Nieuw sinds 2355** — De meditaties hebben nu een eigen stem in drie talen. Stel het volume in met **O → Geluid → Meditatiestem**. De benchmark wacht wanneer je naar een andere app gaat. Op ondersteunde Macs neemt MetalFX Spatial het opschalen over.
 
@@ -8,10 +18,13 @@ Sinds kandidaat 1050 controleert de beeldproef op beide platforms of alle dertig
 
 ## Probeer dit op Windows en Mac
 
+- **Kijk wie er terugroept.** Bij het Maanmeer luistert een haas. In de Duinbaai komt een meeuw laag overvliegen. In de Stadsrand kan een roodborstje je verder op weg helpen. Zoek ook verder van je startplek.
+- **Meet kort met K.** De standaardproef meet drie schalen in het Koperwoud. Met **Shift + K** kun je desgewenst de vijf eilanden vergelijken.
+
 - **Laat een roodborstje de weg kiezen.** Roep met **T** of **B** op Xbox. Wacht tot het vogeltje je uitnodigt en roep nog eens. Het wacht als je onderweg iets anders wilt bekijken.
 - **Daal twee keer af.** De grotten krijgen bij een volgend bezoek een andere vorm. Onder het Koperwoud kun je de verlaten mijn in. Elders brengt een ondergronds pad je naar een ander eiland. Bij de oversteek bewaart Ember waar je bent aangekomen.
 - **Speel de klankstenen.** Volg de omcirkelde cijfers en raak een steen aan met **E** of **X** op Xbox. Roep voor een hint. Ook als de boog open is, kun je vier tonen spelen en de grot vragen ze terug te zingen.
-- **Neem een adempauze.** Ga zitten met **X** en druk op **F**, of gebruik **Y → RB** op Xbox. Volg de lichtbloem, kies een van drie ritmes en adem één minuut, vijf minuten of zo lang je wilt. **Spatie** of **A** pauzeert. **H** of **R3** toont de uitleg. Na de oefening blijft je vos zitten.
+- **Neem een adempauze.** Ga zitten met **X** en druk op **F**, of gebruik **Y → RB** op Xbox. Volg de lichtbloem, kies een van vijf ritmes en adem één minuut, vijf minuten of zo lang je wilt. **Spatie** of **A** pauzeert. **H** of **R3** toont de uitleg. Na de oefening blijft je vos zitten.
 - **Kijk van dichtbij naar de sneeuw.** Op het Maanmeer zweven de vlokken langs de camera. Tijdens het rusten kan er eentje op de snuit van je vos landen.
 - De camera in de ijsgrot houdt de eerste groep ijszuilen uit de zichtlijn wanneer je naar de waterkant kijkt.
 - **Speel je op geïntegreerde Windows-graphics?** Pas het advies van **K** toe. Als je in dezelfde sessie op dezelfde venstergrootte weer Automatisch kiest, begint de game op de geadviseerde schaal. Bij voldoende ruimte kan de kwaliteit daarna weer stijgen.
@@ -63,7 +76,7 @@ Gebruik het pakket voor jouw platform en controleer met **I** dat je de gewenste
 | --- | --- |
 | Mac met Apple Silicon | Pak de Mac-zip uit en open Ember.app. Deze bèta is ad hoc ondertekend en nog niet door Apple genotariseerd. |
 | Windows x64 | Pak de volledige zip uit en open Ember.exe. Bij problemen met Vulkan kun je Ember-D3D12.cmd gebruiken. |
-| WebGL 2 | Open het HTML-bestand in je browser. Deze lichtere versie bevat de vijf werelden, kaart, doorgangen, fruit, 68 natuurkaarten, muziek, roepjes, stapgeluiden en demo. De ondergrondse kamers, uitgebreide dieren, weerscyclus, zenmodus en benchmark horen bij de desktopgame. |
+| WebGL 2 | Open het HTML-bestand in je browser. Je kunt ook hier de Stadsrand, vijf grotten, de mijn, de klankstenen en de meditaties verkennen. De uitgebreide dierenwereld en de benchmark horen bij de desktopversies. |
 
 Op de Mac testen we nog [beeldkwaliteit op Metal](https://github.com/KodeFoxx-Projects/Ember/issues/6), [Xbox-bediening en geluid](https://github.com/KodeFoxx-Projects/Ember/issues/7) en [prestaties op M1](https://github.com/KodeFoxx-Projects/Ember/issues/3). Voor Windows volgen we de [test op een schone pc](https://github.com/KodeFoxx-Projects/Ember/issues/1).
 

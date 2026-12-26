@@ -1,6 +1,7 @@
 import {clips,foxSounds} from '../web/sound.mjs';
 import {checkPaths} from './check-paths.mjs';
 import {start} from '../web/play.mjs';
+import {stick} from '../web/touch.mjs';
 import {height,lands,foxes,boundary} from './valley.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -96,19 +97,33 @@ globalThis.document={body:{appendChild(){}},getElementById(id){if(!elements.has(
 document.querySelector=selector=>selector==='meta[name="version"]'?{content:release.tag}:null;
 Object.assign(globalThis,{localStorage:{},innerWidth:1280,innerHeight:768,devicePixelRatio:1,addEventListener(){},requestAnimationFrame(){}});
 const text=fs.readFileSync("game/Data/locale.txt","utf8");
+const patterns=JSON.parse(fs.readFileSync('game/Data/breathing.json','utf8'));
+const models=JSON.parse(fs.readFileSync('game/Data/resident-models.json','utf8'));
 const field=fs.readFileSync('game/Data/fieldnotes.txt','utf8');
 const ids=new Set();
 const guideDoc=fs.readFileSync('docs/VELDGIDS.md','utf8');
 for(const line of field.trim().split(/\r?\n/)){
  const [key,link,...labels]=line.split('\t');
- assert.match(key,/^[a-z0-9]+$/);
+ assert.match(key,/^(?:[a-z0-9]+|city_[a-e]|meet_(deer|hare|moth|robin|gull))$/);
  assert(!ids.has(key),key);ids.add(key);
  assert.equal(new URL(link).protocol,'https:');
  assert.equal(labels.length,6);
  assert(guideDoc.includes('['+labels[0]+']('+link+')'),'missing source for '+key);
  labels.forEach((value,i)=>assert(value.trim()&&value.length<=(i<3?30:210),key+' '+i));
 }
-assert.equal(ids.size,105);
+assert.equal(ids.size,115);
+assert.deepEqual([...ids].slice(110),['meet_deer','meet_hare','meet_moth','meet_robin','meet_gull']);
+assert.equal(patterns.length,5);
+for(const [title,inhale,exhale,inCue,outCue,up,down,help,url] of patterns){
+ for(const key of [title,up,down,help])assert(text.split(/\r?\n/).some(line=>line.startsWith(key+'|')),key);
+ assert.equal(new URL(url).protocol,'https:');
+ for(const [cue,phase] of [[inCue,inhale],[outCue,exhale]])for(const lang of ['nl','en','fr']){
+  const clip=fs.readFileSync(guide+lang+'-'+cue+'.ogg');
+  assert(Number(clip.readBigUInt64LE(clip.lastIndexOf('OggS')+6))/24000<phase,lang+'-'+title);
+ }
+}
+assert.deepEqual([...ids].slice(100,110),['w1p','w1q','w1r','w1s','w1t','city_a','city_b','city_c','city_d','city_e'],
+ 'preserve the mine and append Stadsrand as chapter 22');
 const desktopKeys=fs.readFileSync('game/Source/FieldGuide.cs','utf8').match(/string\[\] Notes=(\[[^;]+\]);/);
 assert.deepEqual([...ids],JSON.parse(desktopKeys[1]),'chapter and key order');
 for(const fox of foxes)assert(ids.has(fox.id));
@@ -178,7 +193,7 @@ for(let i=0;i<lands.length;i++){
  assert(peak>4000&&peak<32000);
 }
 console.log('Verified 45 distinct voice clips,',lands.length,'zen scores with harp and',translations.size,'trilingual strings');
-const boot=()=>start({shadowMap:{},domElement:{style:{}},setPixelRatio(){},setSize(){},render(scene,camera){camera.updateMatrixWorld();scene.updateMatrixWorld()}},text,release.tag,field);
+const boot=()=>start({shadowMap:{},domElement:{style:{}},setPixelRatio(){},setSize(){},render(scene,camera){camera.updateMatrixWorld();scene.updateMatrixWorld()}},text,release.tag,field,models,patterns);
 const game=boot();
 const pad={axes:[0,0,0,0],buttons:[]};
 pad.buttons[13]={pressed:true};
@@ -239,12 +254,12 @@ const el=id=>elements.get(id);
 const press=(...commands)=>commands.forEach(game.command);
 el('book').onclick();
 assert(el('menu').open);
-assert.equal(el('mapPins').children.length,53);
-assert.equal(el('worlds').children.length,lands.length);
+assert.equal(el('mapPins').children.length,54);
+assert.equal(el('worlds').children.length,lands.length+1);
 assert.equal(el('total').textContent,'0 / 25');
 assert.equal(el('entries').children.length,5);
 press('ArrowLeft');
-assert.equal(el('entries').children.length,10);
+assert.equal(el('entries').children.length,11);
 assert.equal(el('cairnTab').attributes['aria-pressed'],'true');
 press('Enter','KeyF');game.draw();
 assert.equal(game.inspect().goal,game.inspect().pin);
@@ -341,9 +356,11 @@ for(let k=0;k<lands.length;k++){
  if(k){game.command('KeyM');game.command('Digit'+(k+1))}
  game.draw();
  const {world,scene}=game.inspect();
+ assert(world.floats.length>0&&world.floats.every(p=>height(p.u,p.v,k)<-.31),'floating subjects in water');
  press('KeyM');
  assert.equal(el('mapName').textContent,world.land.name);
- assert.equal(el('mapPins').children.length,world.sites.length+4+world.passages.length+world.secrets.length+(k===2?1:0));
+ assert.equal(el('mapPins').children.length,world.sites.length+4+world.passages.length+world.secrets.length+1+(k===2?1:0));
+ assert(el('mapPins').children.some(b=>b.textContent==='≈'),'shore marker');
  if(k===2)assert(el('mapPins').children.some(b=>b.textContent==='❄'&&b.title.startsWith('Bevroren meer')));
  assert.equal(el('mapPins').children.filter(b=>b.base==='gate').length,2);
  const pixel=(x,z)=>(Math.round(320+z*640/400)*640+Math.round(320+x*640/400))*4;
@@ -438,6 +455,47 @@ for(let k=0;k<lands.length;k++){
 assert.equal(JSON.parse(localStorage.emberFox).bits,2**25-1);
 for(const key of ['blackberry','rosehip','winterfruit','cherry','seaberry','mouse'])assert(game.inspect().saved.notes.includes(key),key);
 press('KeyM');assert.equal(el('total').textContent,'25 / 25');press('Escape');
+// Keep the mobile and controller routes on the actual player state machine.
+assert.deepEqual(stick(.04,-.05),[0,0]);
+assert.deepEqual(stick(NaN,1),[0,0]);
+assert(Math.abs(Math.hypot(...stick(1,1))-1)<1e-8);
+press('KeyM','Digit1');
+const origin=game.inspect().z;
+game.pollPad(.016,{axes:[.14,-.96],buttons:[]});advance(14);game.pollPad(.016,null);
+assert(game.inspect().z<origin&&Number.isFinite(game.inspect().x));
+const {touch,rest,caves}=game.inspect();
+touch.toggleCruise();advance(18);assert(touch.forward);
+press('KeyM');assert(!touch.forward);press('Escape');
+const xbox=i=>{const buttons=[];buttons[i]={pressed:true};game.pollPad(.016,{buttons,axes:[]});game.pollPad(.016,null)};
+xbox(3);assert(rest.active&&!rest.guided,'Y sits in free rest');
+xbox(5);assert(rest.guided,'RB starts guided breathing');
+advance(240);assert.equal(el('phase').textContent,'Adem uit');assert(rest.wave>.999);
+xbox(0);const phase=rest.elapsed;advance(45);assert.equal(rest.elapsed,phase);
+press('KeyH','Escape');assert(rest.paused&&!rest.info);
+press('Space','KeyC','KeyE');assert.equal(rest.pattern,1);
+for(let i=2;i<5;i++){press('KeyE');assert.equal(rest.pattern,i);assert.equal(el('moreLink').href,patterns[i][8])}
+for(let i=0;i<1201;i++)rest.step(.05);
+assert(rest.finished&&rest.active&&!rest.guided);
+press('KeyX');assert(!rest.active);
+press('KeyM','ArrowLeft',...Array(5).fill('ArrowDown'),'KeyG','KeyE');
+assert(caves.active,'enter on foot from the atlas landing');advance(5);game.draw();
+press('KeyM','KeyR');assert(!caves.active&&game.inspect().actor.parent===game.inspect().scene);
+press('KeyM','Digit6');advance(3);game.draw();
+const urban=game.inspect();
+assert(urban.saved.city&&urban.saved.id===1);
+assert.equal(urban.world.land.name,'Stadsrand');assert.equal(urban.orchard.length,37);
+checkMeshFile('land-city',urban.scene);checkPaths(urban.world,1);
+for(let i=0;i<5;i++){
+ assert(urban.scene.getObjectByName('park-number-'+(i+1)),'numbered city discovery');
+ press('KeyM',...Array(i).fill('ArrowDown'),'KeyG');
+ // Fast travel faces the find. Walk along that bearing on the final approach.
+ game.keys.add('ArrowUp');advance(38);game.keys.clear();advance(15);
+ assert(urban.saved.notes.includes('city_'+'abcde'[i]),'city discovery '+i);
+}
+assert(JSON.parse(localStorage.emberFox).city);
+press('KeyM','Digit2');assert(!game.inspect().saved.city);
+assert.equal(game.inspect().saved.bits,(1<<25)-1);
+console.log('Analog, cruise, Y/RB, five rhythms, pause, timer, descent, Stadsrand and return verified.');
 // A 0.1 journal keeps all 15 memories, with the two new pages untouched.
 localStorage.emberFox=JSON.stringify({id:2,bits:32767,fox:'fire',language:2,quality:1,wasd:true});
 const legacy=boot();
@@ -458,7 +516,10 @@ for(const id of Object.keys(clips))assert(html.includes('"Sound/'+id+'":"data:au
 for(let i=0;i<lands.length;i++)for(const type of ['music','den','river'])assert(html.includes('"'+type+i+'":"data:audio/wav;base64,'));
 assert(!html.includes("from './play.mjs'"));assert(html.includes('start();</script>'));
 assert(html.includes('window.emberField='+JSON.stringify(field)));
+assert(html.includes('window.emberModels='+JSON.stringify(models)));
 const imports=JSON.parse(html.match(/<script type="importmap">(.*?)<\/script>/)[1]).imports;
-for(const name of ['three','three/core','world','sound'])assert(imports[name].startsWith('data:text/javascript;base64,'));
+for(const name of ['three','three/core','world','city','sound','rest','touch','motion','visitors','residents','caves','atmosphere'])assert(imports[name].startsWith('data:text/javascript;base64,'));
+assert.equal(html.split('data:audio/ogg;base64,').length-1,51);
+assert(!html.includes('<link rel="stylesheet"'),'styles must work offline');
 assert(!Buffer.from(imports.three.split(',')[1],'base64').toString().includes("'./three.core.js'"));
 console.log('Verified embedded modules, all recordings and saved progress.');

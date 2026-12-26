@@ -5,6 +5,39 @@ namespace kf.ember.game;
 
 public partial class Valley
 {
+    private void CheckCoatWeather(){
+        var old=(Rain,Snow,leafWater,barkWater,coatSnow,wetFur,shake,shakeDelay,swim,drenched,location,speed);
+        var seat=(zen,stagedRest,arranged,zenAge,meditation,take);
+        RequireProfile(forest.Count>0,"forest exists");
+        foreach(var tree in forest)RequireProfile(SkyExposure(tree)<.2f,"canopy limits precipitation");
+        location=new(0,13);
+        RequireProfile(SkyExposure(location)>.95f,"open sky on start path");
+        Rain=1;Snow=swim=drenched=speed=shake=leafWater=barkWater=coatSnow=wetFur=0;
+        WetPlants(4);CoatWeather(4);
+        RequireProfile(leafWater>barkWater&&barkWater>.8f&&wetFur>.8f,"wet leaves, trunks and coat");
+        Rain=0;WetPlants(9);CoatWeather(9);
+        RequireProfile(leafWater<barkWater&&barkWater>.36f&&wetFur is >.1f and <.5f,"gradual drying");
+        Rain=Snow=1;CoatWeather(8);
+        RequireProfile(coatSnow>.8f&&SettlePowder(0,1,0,0,1,8)<coatSnow,"moving sheds more powder");
+        RequireProfile(SettlePowder(coatSnow,0,0,1,0,1)<.01f,"water clears snow");
+        speed=6;ShakePowder(.05f);
+        RequireProfile(shake==0,"wait for a quiet moment");
+        speed=0;zen=stagedRest=true;arranged=false;zenAge=7;
+        take=new Take(Moment.Listen,22,1,1);
+        meditation=Meditation.Breath;ShakePowder(.05f);
+        RequireProfile(shake==0,"breathing stays calm");
+        meditation=Meditation.Free;ShakePowder(.05f);
+        RequireProfile(shake>0&&snowBurst.Visible&&coatSnow<.2f,"shake loose crystals from coat");
+        CoatWeather(1.4f);
+        RequireProfile(!snowBurst.Visible&&shakeDelay>15,"snow burst ends");
+        shake=shakeDelay=0;coatSnow=.9f;ShakePowder(.05f);
+        RequireProfile(shake==0&&shookAtRest,"one shake per sitting");
+        shookAtRest=false;
+        (zen,stagedRest,arranged,zenAge,meditation,take)=seat;
+        (Rain,Snow,leafWater,barkWater,coatSnow,wetFur,shake,shakeDelay,swim,drenched,location,speed)=old;
+        WetPlants(0);
+        GD.Print("Ember test: coat weather, tree cover, gradual drying, water, meditation and loose snow OK.");
+    }
     private void CheckClimate(){
         static void Check(bool success,string what){
             if(!success)throw new InvalidOperationException("Climate test: "+what);

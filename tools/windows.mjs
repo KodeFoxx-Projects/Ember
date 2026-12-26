@@ -19,16 +19,19 @@ const quick=process.argv.includes('--quick');
 if(quick){
  assert(win&&!compileOnly,'Use --quick on Windows after a full local build.');
  // Reuse only an up-to-date desktop and browser asset set for C# and shader edits.
- const inputs=['versions.json','tools/geometry.mjs','tools/valley.mjs','tools/score.mjs','tools/desktop-tools.mjs'];
- const newest=Math.max(...inputs.map(f=>fs.statSync(f).mtimeMs));
+ const newest=(...sources)=>Math.max(...['versions.json','tools/desktop-tools.mjs',...sources].map(f=>fs.statSync(f).mtimeMs));
+ const geometry=newest('tools/geometry.mjs','tools/valley.mjs'), audio=newest('tools/score.mjs');
  const generated=['foxes.bin'];
+ const cityFile='game/Data/land-city.bin';
+ assert(fs.existsSync(cityFile)&&fs.statSync(cityFile).mtimeMs>=Math.max(geometry,fs.statSync('tools/city.mjs').mtimeMs),
+  'Missing or stale city. Run node tools/geometry.mjs.');
  for(let w=0;w<5;w++){
   generated.push('land'+w+'.bin','music'+w+'.ogg');
   for(const name of ['dawn','night','dusk','storm','zen','echo','harp'])generated.push('Sound/'+name+w+'.ogg');
  }
  for(const f of generated){
   const file=path.join('game/Data',f);
-  assert(fs.existsSync(file)&&fs.statSync(file).mtimeMs>=newest&&fs.statSync(file).size>0,
+  assert(fs.existsSync(file)&&fs.statSync(file).mtimeMs>=(f.endsWith('.bin')?geometry:audio)&&fs.statSync(file).size>0,
    'Missing or stale '+file+'. Run node tools/windows.mjs --locked first.');
  }
 }
@@ -105,6 +108,14 @@ copy(path.join(stage,'Ember.exe'),path.join(out,'Ember.exe'));
 fs.writeFileSync(path.join(out,'Ember-D3D12.cmd'),'@echo off\r\nstart "" "%~dp0Ember.exe" --rendering-driver d3d12\r\n');
 // Portable test entry point, isolated from the player's journal. No SDK or shell addons.
 const testLaunch=start.at(-1).replace('start ""','start "" /wait');
+fs.writeFileSync(path.join(out,'Ember-Benchmark.cmd'),[...start.slice(0,-1),
+ 'set "REPORT=%TEMP%\\Ember-benchmark-%RANDOM%-%RANDOM%"',
+ 'mkdir "%REPORT%" || exit /b 1',
+ testLaunch+' --log-file "%REPORT%\\engine.log" --resolution 1920x1152 --audio-driver Dummy -- --capture "%REPORT%" --benchmark-only %*',
+ 'if errorlevel 1 exit /b 1',
+ 'if not exist "%REPORT%\\benchmark.json" exit /b 1',
+ 'echo "%REPORT%\\benchmark.json"'
+].join('\r\n')+'\r\n');
 const profileChecks=['write','read'].flatMap(mode=>[
  testLaunch+' --log-file "%REPORT%\\'+mode+'.log" --resolution 900x720 --audio-driver Dummy -- --capture "%REPORT%" --'+mode+'-profile',
  'if errorlevel 1 goto failed',
@@ -131,6 +142,10 @@ const test=[...start.slice(0,-1),
  'if errorlevel 1 goto failed',
  'findstr /c:"ERROR:" /c:"Leaked instance" "%REPORT%\\field.log" >nul && goto failed',
  'findstr /c:"50 landmarks, 12 fruits" "%REPORT%\\field.log" >nul || goto failed',
+ 'findstr /c:"Stadsrand, five cards" "%REPORT%\\field.log" >nul || goto failed',
+ 'findstr /c:"coat weather, tree cover" "%REPORT%\\field.log" >nul || goto failed',
+ 'findstr /c:"Stadsrand journal and position across a restart OK" "%REPORT%\\read.log" >nul || goto failed',
+ 'findstr /c:"5 foxes, 4 paths per visitor" "%REPORT%\\read.log" >nul || goto failed',
  'findstr /c:"mine, 5 mineral" "%REPORT%\\field.log" >nul || goto failed',
  'findstr /c:"70 distinct paw sounds" "%REPORT%\\field.log" >nul || goto failed',
  'findstr /c:"waterfalls" "%REPORT%\\field.log" >nul || goto failed',
@@ -140,7 +155,7 @@ const test=[...start.slice(0,-1),
  'findstr /c:"four-note echo, interruption, pause and mute OK" "%REPORT%\\field.log" >nul || goto failed',
  'findstr /c:"two-door scent OK" "%REPORT%\\field.log" >nul || goto failed',
  'findstr /c:"full timers, pause, resume and exercise selection OK" "%REPORT%\\field.log" >nul || goto failed',
- 'findstr /c:"nine exercise screens in NL, EN and FR OK" "%REPORT%\\field.log" >nul || goto failed',
+ 'findstr /c:"fifteen exercise screens in NL, EN and FR OK" "%REPORT%\\field.log" >nul || goto failed',
  'findstr /c:"follow scent on foot and quick travel to five passages OK" "%REPORT%\\field.log" >nul || goto failed',
  'findstr /c:"cave crossing, autosave and restart at Moon Lake OK" "%REPORT%\\read.log" >nul || goto failed',
  'findstr /c:"fresh process and 30 portraits OK" "%REPORT%\\read.log" >nul || goto failed',

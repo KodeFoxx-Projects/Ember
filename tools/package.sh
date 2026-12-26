@@ -11,7 +11,10 @@ mkdir -p "$bin" "$res/dotnet/shared" "$base/MacOS"
 cp tools/mac/Info.plist "$base/"
 cp build/Ember.icns "$res/"
 cp build/Ember.icns "$game/"
-clang -Wall -O2 tools/mac/launcher.c -o "$base/MacOS/Ember"
+# A runner may use a newer OS than the player. Keep LC_BUILD_VERSION
+# at the advertised deployment target, independent of the runner's SDK.
+minimum="$(plutil -extract LSMinimumSystemVersion raw "$base/Info.plist")"
+clang -arch arm64 -mmacosx-version-min="$minimum" -Wall -O2 tools/mac/launcher.c -o "$base/MacOS/Ember"
 # execv makes the nested application the running app in the Dock and Cmd-Tab.
 # Verify upstream first. Brand and sign only the staged copy of the engine.
 runtime="$res/Godot_mono.app"
