@@ -23,7 +23,8 @@ document.body.appendChild(canvas.domElement);
 const cam=new T.PerspectiveCamera(54,1,.045,240);
 const mobile=globalThis.matchMedia?.('(pointer:coarse)').matches;
 const weather={amount:0,wet:0,rain:0,snow:0,swim:0};
-const moisture={value:0};
+const moisture={value:0},orchardView={value:vec()};
+let pickingCamera=null;
 let forecast=0,updateWeather,wildlife;
 function forecastName(){
  return tr(['Automatisch',saved.id===2?'Lichte sneeuw':'Motregen',saved.id===2?'Dichte sneeuw':'Regenbui','Zonlicht'][forecast])
@@ -203,11 +204,15 @@ function meshData(g){
   mat.onBeforeCompile=shader=>{
   wet(shader);
   shader.uniforms.foxPos={value:actor.position};
-  shader.vertexShader='uniform vec3 foxPos;\n'+shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
-   vec2 ray=foxPos.xz-cameraPosition.xz;
+  shader.uniforms.cropView=orchardView;
+  shader.uniforms.crownWidth={value:Number(g.name.at(-1))>=3?4.65:2.48};
+  shader.vertexShader='uniform vec3 foxPos,cropView; uniform float crownWidth;\n'+shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+   vec2 ray=mix(foxPos.xz,cropView.xy,cropView.z)-cameraPosition.xz;
    vec2 delta=modelMatrix[3].xz+instanceMatrix[3].xz-cameraPosition.xz;
    float t=dot(delta,ray)/max(dot(ray,ray),.01);
-   if(t<.93 && length(delta-ray*clamp(t,0.,1.))<2.1*length(instanceMatrix[0].xyz))transformed.y-=120.;
+   float width=mix(2.1,crownWidth,cropView.z);
+   // A trunk just behind the midpoint can still put a bough across the fox.
+   if(t<.93+.26*cropView.z && length(delta-ray*clamp(t,0.,1.))<width*length(instanceMatrix[0].xyz))transformed.y-=120.;
   `);
   };
  }
@@ -405,6 +410,7 @@ function drift(){
  }
 }
 function load(id){
+ pickingCamera=null;orchardView.value.set(0,0,0);
  rest.underground=false;
  Object.assign(weather,{amount:id===2?.55:0,wet:0,rain:0,snow:0,swim:0});moisture.value=0;
  halt();stand();caves.close();document.body.classList?.remove('underground');
@@ -452,8 +458,11 @@ function load(id){
  world.groups=null;
  actor=new T.Group();scene.add(actor);body=null;
  glow=new T.PointLight(0xff5d13,1.1,2.3);glow.position.set(0,.32,1.23);
- applyFox(max(0,selected()));updateFruit();
+ applyFox(max(0,selected()));
  x=yaw=lift=vy=vx=vz=step=age=trace=act=until=0;z=13;pitch=.09;face=-.95;distance=5.24;action=closest=goal=-1;
+ // Even a stationary branch uses the facing vector. Initialise it before
+ // the first upload, otherwise the cached instance transforms contain NaN.
+ updateFruit();
  save();
  $('name').textContent=tr(area.name);$('hour').textContent=tr(area.time.toUpperCase());
  keys.clear();audio('music'+id,.33);
@@ -521,6 +530,7 @@ function leave(confirm){
  }else if(!confirm&&returnJournal)menu()
 }
 function portrait(dt){
+ pickingCamera=null;orchardView.value.set(0,0,0);
  menuAge+=dt;
  let t=menuAge,scale=foxes[preview].scale;
  actor.position.set(0,floor(0,13),13);actor.rotation.y=2.18+.19*sin(t*.61)+spin;
@@ -747,6 +757,7 @@ function interact(){
   const tree=site.kind===2;
   act=tree?3.2:1.55;action=site.id?5:0;trace=until=0;
   face=atan2(x-site.x,z-site.z);
+  if(!reduced&&pickingCamera?.site!==site)pickingCamera=harvestAngle(site,false);
   forage={site,first:nearest,last:nearest+(tree?0:1),duration:act,tree,start:distanceTo(site)};
   for(let i=forage.first;i<=forage.last;i++)site.ripe[i]=fruitClock+158+24*site.kind+18*sin(fruitClock*2);
   site.redraw=0;
@@ -966,6 +977,28 @@ function track(id){
  if(pin>=0)audio('bell0',.29,false);
  keys.clear();$('menu').close()
 }
+// Present the harvest from the open side. This changes neither the fox's
+// facing nor the basis for walking. Sample both sides only at the start of
+// the shot, never while the player is steering the camera.
+function harvestAngle(site,arrival){
+ const tree=site.kind===2;
+ let best=-Infinity,angle=0;
+ for(const turn of [1.18,-1.18,.86,-.86,1.52,-1.52]){
+  const a=face+turn,r=(tree?6.25:3.85)*max(1,.79/cam.aspect);
+  const u=(x+site.x)*.5+r*sin(a),v=(z+site.z)*.5+r*cos(a);
+  let score=-.4*abs(abs(turn)-1.3)-.12*abs(wrap(a-yaw))-max(0,floor(u,v)-site.y-.4);
+  for(const other of orchard){
+   if(other===site)continue;
+   const d=(u-other.x)**2+(v-other.z)**2;
+   if(d<9)score-=(9-d)*(other.kind===2?2:.4);
+  }
+  if(score>best){best=score;angle=a}
+ }
+ // The arrival is a cut under the travel veil. Match the compass and
+ // camera-relative controls to it. An ordinary pick keeps the user's yaw.
+ if(arrival)yaw=angle;
+ return {site,arrival,angle,yaw,pitch,distance,weight:arrival?1:0};
+}
 function fastTravel(id){
  if(!ready(id))return;
  const p=point(id),tab=tabOf(id),gate=tab===2;
@@ -986,6 +1019,7 @@ function fastTravel(id){
   }
   forage=null;resetPaws();keys.clear();running=false;
   x=u;z=v;face=yaw=lookout?.34:atan2(x-p.x,z-p.z);pitch=lookout?-.075:.12;
+  pickingCamera=id===0||tab===1?harvestAngle(id===0?orchard[0]:p,true):null;
   vx=vz=vy=lift=step=act=until=trace=0;
   action=closest=nearCrop=pin=goal=-1;
   $('menu').close();audio('bell0',.26,false);
@@ -1457,6 +1491,25 @@ function draw(){
   if(along>0&&abs(side)<3.1)zoom=min(zoom,max(1.48,(along-sqrt(3.1**2-side**2))/cos(pitch)));
  }
  cam.position.copy(focus).addScaledVector(vec(sin(yaw)*cos(pitch),sin(pitch),cos(yaw)*cos(pitch)),zoom);
+ if(rest.active||photo||auto)pickingCamera=null;
+ const shot=pickingCamera;
+ if(shot){
+  const manual=shot.yaw!==yaw||shot.pitch!==pitch||shot.distance!==distance||hypot(vx,vz)>.03||lift>0;
+  if(manual&&shot.release==null){shot.release=age;shot.from=shot.weight}
+  if(shot.release!=null)shot.weight=reduced?0:shot.from*(1-ramp(age-shot.release,0,.26));
+  else if(!shot.arrival)shot.weight=forage?.site===shot.site?ramp(forage.duration-act,0,.4)*ramp(act,0,.39):0;
+  if(!shot.weight&&(manual||shot.release!=null||forage?.site!==shot.site))pickingCamera=null;
+ }
+ orchardView.value.set(0,0,0);
+ if(pickingCamera&&shot.weight>0){
+  const site=shot.site,tree=site.kind===2;
+  const w=shot.weight,a=shot.angle+(yaw-shot.yaw);
+  const target=vec((x+site.x)*.5,(actor.position.y+site.y)*.5+(tree?1.25:.84),(z+site.z)*.5);
+  orchardView.value.set(target.x,target.z,w);
+  const r=(tree?6.25:3.85)*max(1,.79/cam.aspect);
+  const camera=target.clone().add(vec(sin(a)*r,(tree?.48:1.04)+r*(pitch-shot.pitch),cos(a)*r));
+  focus.lerp(target,w);cam.position.lerp(camera,w);
+ }
  cam.position.y=max(cam.position.y,max(.1,floor(cam.position.x,cam.position.z))+.27);
  cam.lookAt(focus);sky.position.copy(cam.position);
  followSun(x,z);

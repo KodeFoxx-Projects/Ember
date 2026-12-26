@@ -6,9 +6,13 @@
 
 ## Stand van 0.4
 
-**Browserproef 1208** · De drie korte routes in 3840 × 2160 op de RTX 4080 bleven rond 60 fps. De browser deed mediaan 249, 154 en 168 tekenopdrachten voor Zonvallei, Koperwoud en Stadsrand. De modellen hebben meer driehoeken. Het aantal tekenopdrachten bleef gelijk aan [de vorige webproef](WEB-1144.md).
+**Bètabuild 20261226-1224** · [Webcamera en eerste start](https://github.com/KodeFoxx-Projects/Ember/issues/37). De eerste wereld berekende de beweging van de takken voordat de richting van de vos bekend was. De ongeldige posities bleven in de browser staan. De nieuwe controle onderzoekt de eerste kaart nog vóór de demo en test de camera met gewone en verminderde beweging. De uitgepakte Windows-app doorliep de Stadsrandproef op Vulkan met een RTX 4080. De gekoppelde oogstgegevens en de desktopgame zijn sinds 1208 gelijk gebleven.
 
-**Bètabuild 20261226-1208** · [Oogst per gebied](VELDGIDS.md#fruit-herkennen). De gedeelde kaart bepaalt nu per plek de soort, het model, de aanwijzing en de veldgidskaart. Vergelijk bij [#36](https://github.com/KodeFoxx-Projects/Ember/issues/36) de silhouetten, hergroei en alle 222 plekken. De Windows- en Mac-app lezen dezelfde zes kaarten als de webgenerator.
+**Browserproef 1224** · Drie korte wandelingen in het lokale HTML-bestand op de RTX 4080 met een tekenbuffer van 3840 × 2160. Alle drie kwamen uit op 60 fps en 16,8 ms voor het 95e percentiel. Geen van de bemonsterde stappen duurde langer dan 25 ms. De mediaan bedroeg 157, 154 en 168 tekenopdrachten in de Zonvallei, het Koperwoud en de Stadsrand. De twee wereldwissels duurden afzonderlijk 1.037 en 1.253 ms. De snelle proef meet geen langdurige belasting. De eerder gemelde zware haperingen zijn op deze pc niet gereproduceerd.
+
+**Browserproef 1208** · De drie korte routes in 3840 × 2160 op de RTX 4080 bleven rond 60 fps. De browser deed mediaan 249, 154 en 168 tekenopdrachten voor Zonvallei, Koperwoud en Stadsrand. Vergelijk de eerste route voorzichtig met [de vorige webproef](WEB-1144.md). De ongeldige posities bij de eerste start beïnvloedden ook de selectie van zichtbare modellen.
+
+**Bètabuild 20261226-1208** · [Oogst per gebied](VELDGIDS.md#fruit-herkennen). De gedeelde kaart bepaalt nu per plek de soort, het model, de aanwijzing en de veldgidskaart. De [pakketcontrole van #36](https://github.com/KodeFoxx-Projects/Ember/issues/36#issuecomment-8091748889) bevestigt 222 plekken en 63 bestanden per uitgepakt archief. De Windows- en Mac-app lezen dezelfde zes kaarten als de webgenerator.
 
 **Bèta 1156** is [gepubliceerd met vier bestanden](https://github.com/KodeFoxx-Projects/Ember/releases/tag/v0.4-beta.20261226-1156). De twee uitgepakte desktoparchieven slaagden elk voor alle 63 bronvergelijkingen. De arm64-controle is geslaagd. Test de app nog via Finder op de Mac met de foutmelding. Het [resultaat van de Windows-metingen](https://github.com/KodeFoxx-Projects/Ember/issues/20) onderscheidt het advies van K en de automatische resolutie.
 

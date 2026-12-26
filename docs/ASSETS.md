@@ -8,6 +8,8 @@ In [valley.mjs](../tools/valley.mjs) kiest `cropKind` de vrucht per vindplaats. 
 
 Controleer na een wijziging eerst `node tools/geometry.mjs`, `node tools/web.mjs` en `node tools/check.mjs --ogg`. De laatste proef vergelijkt de steeltjes met de takken en de soort en positie met de pakketgegevens. Met `node tools/orchard-visual.mjs` krijg je in `artifacts/orchard` drie vergelijkingsbladen. Controleer ook twee exemplaren van dezelfde soort in hetzelfde gebied. De proef gebruikt de echte modelgegevens en een neutrale belichting.
 
+Speel daarna met `node tools/harvest-camera-test.mjs` het lokale HTML-bestand in Chromium. De proef gebruikt dezelfde browser als de telefoonproef. Bekijk de 18 beelden in `artifacts/orchard/play`. Per wereld zie je de eerste struik, de plukactie en de dichtstbijzijnde fruitboom vanaf die struik. Controleer of takken en aanwijzingen de snuit vrijlaten. Beoordeel de Zonvallei direct na de start. Een nieuwe reis naar dezelfde wereld kon een fout bij het opbouwen van de eerste kaart maskeren.
+
 ## Waar wijzig je iets?
 
 | Onderdeel | Bron | Toepassing |

@@ -1,5 +1,11 @@
 # Wijzigingen in Ember
 
+## 0.4 · Bèta 20261226-1224
+
+- In de browser zie je de fruitbomen, struiken en vruchten al bij de eerste start. Eerder kon de eerste wereld onzichtbare planten bevatten tot je plukte of terugkeerde.
+- Bij aankomst via de kaart staan de vos en de oogst naast elkaar in beeld. Bij het plukken kun je de camera altijd overnemen. Met verminderde beweging blijft de camera bij een gewone plukactie op zijn plek.
+- De [speelproef](tools/harvest-camera-test.mjs) volgt het pad van de eerste struik naar een fruitboom in elk van de zes gebieden.
+
 ## 0.4 · Bèta 20261226-1208
 
 - Twaalf soorten fruit met verschillende groeivormen op zes kaarten. De 150 struiken en 72 bomen houden hun vindplaatsen en alle 5.160 oogstposities.

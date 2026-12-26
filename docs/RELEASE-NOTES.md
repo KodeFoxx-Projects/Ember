@@ -1,4 +1,8 @@
-# Ember 0.4 bèta · 20261226-1208
+# Ember 0.4 bèta · 20261226-1224
+
+## De eerste appelboom
+
+Open de kaart met **M**, reis met **G** naar de eerste herinnering en proef de bramen. Ga daarna in **Fruit** naar een appelboom. In de browser staat de boom er nu ook bij de eerste start. Je ziet van opzij hoe je vos plukt. Als je zelf draait, volgt de camera je meteen. Bij verminderde beweging blijft de gewone volgcamera tijdens het plukken staan.
 
 ## Langs de bramen naar de stad
 

@@ -1,14 +1,12 @@
 # Ember 0.4 · GitHub-issues
 
-**26 december 2026 · 16 van 34 afgesloten (47,1%) · 18 open.** Dit percentage telt afgesloten GitHub-issues. Een geslaagde deelproef telt pas mee als het hele issue is afgerond.
+**26 december 2026 · 18 van 35 afgesloten (51,4%) · 17 open.** Dit percentage telt afgesloten GitHub-issues. Een geslaagde deelproef telt pas mee als het hele issue is afgerond.
 
-GitHub heeft voor deze issues geen mijlpaal. Het team telt #6 t/m #36 voor 0.4, inclusief de releaseworkflow, plus de drie openstaande taken #1 t/m #3 uit eerdere versies. Vóór de meldingen over de tweede Mac, aanraakbediening en platformverschillen was de stand 8 van 20 (40%). De twee oudere, al afgeronde taken [#4](https://github.com/KodeFoxx-Projects/Ember/issues/4) (webkaart en fruit) en [#5](https://github.com/KodeFoxx-Projects/Ember/issues/5) (ontwikkelbord 0.2) vallen buiten de telling.
+GitHub heeft voor deze issues geen mijlpaal. Het team telt #6 t/m #37 voor 0.4, inclusief de releaseworkflow, plus de drie openstaande taken #1 t/m #3 uit eerdere versies. Vóór de meldingen over de tweede Mac, aanraakbediening en platformverschillen was de stand 8 van 20 (40%). De twee oudere, al afgeronde taken [#4](https://github.com/KodeFoxx-Projects/Ember/issues/4) (webkaart en fruit) en [#5](https://github.com/KodeFoxx-Projects/Ember/issues/5) (ontwikkelbord 0.2) vallen buiten de telling.
 
 [Actuele open issues](https://github.com/KodeFoxx-Projects/Ember/issues?q=is%3Aissue%20is%3Aopen) · [Testresultaten per build](BOARD.md) · [Windows](BUILD-Windows.md) · [Mac](BUILD-macOS.md)
 
 ## Open · dezelfde route op elk platform
-
-- [ ] [#36](https://github.com/KodeFoxx-Projects/Ember/issues/36) **Fruitmodellen per gebied.** Controleer de uitgepakte Mac-zip van 1208. [De eerste drie proeven](https://github.com/KodeFoxx-Projects/Ember/issues/36#issuecomment-8091594095) zijn geslaagd.
 
 - [ ] [#33](https://github.com/KodeFoxx-Projects/Ember/issues/33) **Geheimen en ademritmes.** Controleer het hoofdstuk Ontmoetingen, de nieuwe oefeningen en alle bronteksten op Mac en telefoon.
 - [ ] [#31](https://github.com/KodeFoxx-Projects/Ember/issues/31) **Dieren per gebied.** Vergelijk de reacties bij naderen, wachten, roepen en opnieuw bezoeken op de vijf eilanden en in de Stadsrand. Controleer droog weer, schuilen, de veldgids en toetsenbord, Xbox en touch.
@@ -38,6 +36,9 @@ Gebruik de [vijfminutenproef](../BIBLE.md). Laat de speler eerst zelf ontdekken 
 - [ ] [#22](https://github.com/KodeFoxx-Projects/Ember/issues/22) Speelt de speler verder zodra de boog opengaat? Luister naar de echo van vier tonen, ook met twee gelijke tonen.
 
 ## Afgesloten voor 0.4
+
+- [x] [#37](https://github.com/KodeFoxx-Projects/Ember/issues/37#issuecomment-8091885747) Eerste start in de browser, zijaanzicht bij het plukken en 18 beelden van zes routes in 1224.
+- [x] [#36](https://github.com/KodeFoxx-Projects/Ember/issues/36#issuecomment-8091748889) Oogst per gebied, 222 plekken, 5.160 vruchten en de pakketcontrole van 1208.
 
 - [x] [#32](https://github.com/KodeFoxx-Projects/Ember/issues/32#issuecomment-8091482375) Gedeelde assets, negatieve proef en 63 bestanden per uitgepakt archief in bèta 1156.
 

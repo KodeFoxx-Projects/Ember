@@ -245,8 +245,23 @@ for(let i=0;i<lands.length;i++){
  assert(peak>4000&&peak<32000);
 }
 console.log('Verified 45 distinct voice clips,',lands.length,'zen scores with harp and',translations.size,'trilingual strings');
-const boot=()=>start({shadowMap:{},domElement:{style:{}},setPixelRatio(){},setSize(){},render(scene,camera){camera.updateMatrixWorld();scene.updateMatrixWorld()}},text,release.tag,field,models,patterns);
+let renderedCamera;
+const boot=()=>start({shadowMap:{},domElement:{style:{}},setPixelRatio(){},setSize(){},render(scene,camera){renderedCamera=camera;camera.updateMatrixWorld();scene.updateMatrixWorld()}},text,release.tag,field,models,patterns);
+function cameraOffset(client,site){
+ client.draw();
+ const {yaw,actor}=client.inspect(),delta=renderedCamera.position.clone().sub(actor.position);
+ const behind=site?Math.atan2(actor.position.x-site.x,actor.position.z-site.z):yaw;
+ const turn=Math.atan2(delta.x,delta.z)-behind;
+ return Math.abs(Math.atan2(Math.sin(turn),Math.cos(turn)));
+}
 const game=boot();
+// The first world used to cache non-finite transforms until a harvest
+// or a second load repaired them. Check before the demo changes areas.
+for(const site of game.inspect().orchard){
+ for(const mesh of [site.plant,site.mesh].filter(Boolean)){
+  assert(mesh.instanceMatrix.array.every(Number.isFinite),'finite first-load crop '+site.id);
+ }
+}
 const pad={axes:[0,0,0,0],buttons:[]};
 pad.buttons[13]={pressed:true};
 game.pollPad(.016,pad);game.pollPad(.016,pad);
@@ -350,7 +365,11 @@ game.keys.add('KeyL');advance(20);game.keys.clear();
 game.keys.add('ArrowUp');game.keys.add('ArrowRight');advance(72);game.keys.clear();advance(18);
 assert.equal(game.inspect().nearCrop,1);assert.equal(game.inspect().pin,-1);
 const homeMatrices=patch.mesh.instanceMatrix.array.slice();
-press('KeyE');advance(120);game.draw();
+press('KeyE');advance(36);
+assert(cameraOffset(game,patch)>.65,'show a side angle when picking on foot');
+game.keys.add('KeyL');advance(2);game.draw();advance(18);game.keys.clear();
+assert(cameraOffset(game)<.001,'manual turn takes back the camera during the pick');
+advance(64);game.draw();
 assert.equal(game.inspect().score,0);
 assert.notDeepEqual(homeMatrices,patch.mesh.instanceMatrix.array);
 for(let i=1;i<patch.ripe.length/2;i++){press('KeyE');advance(100)}
@@ -557,7 +576,9 @@ assert.equal(game.inspect().saved.bits,(1<<25)-1);
 console.log('Analog, cruise, Y/RB, five rhythms, pause, timer, descent, Stadsrand and return verified.');
 // A 0.1 journal keeps all 15 memories, with the two new pages untouched.
 localStorage.emberFox=JSON.stringify({id:2,bits:32767,fox:'fire',language:2,quality:1,wasd:true});
+globalThis.matchMedia=query=>({matches:query.includes('prefers-reduced-motion')});
 const legacy=boot();
+delete globalThis.matchMedia;
 assert.equal(legacy.inspect().score,5);
 legacy.command('Enter');legacy.command('KeyM');legacy.command('Digit4');
 assert.equal(legacy.inspect().score,0);
@@ -569,6 +590,15 @@ assert.equal(el('noteBody').textContent,'Entre dans la grotte pour continuer ton
 legacy.command('ArrowDown');legacy.command('Enter');legacy.draw();
 assert(el('bearing').lastChild.textContent.startsWith('Grotte · Baie des dunes'));
 for(const [key,value] of Object.entries({bits:32767,fox:'fire',language:2,quality:1,wasd:true}))assert.equal(JSON.parse(localStorage.emberFox)[key],value);
+legacy.travel(0);
+legacy.keys.add('KeyW');legacy.keys.add('KeyD');
+for(let i=0;i<90;i++){if(i===72)legacy.keys.clear();legacy.walk(1/60)}
+assert.equal(legacy.inspect().nearCrop,1);
+legacy.command('KeyE');
+for(let i=0;i<36;i++)legacy.walk(1/60);
+assert(legacy.inspect().orchard[1].ripe.some(t=>t>legacy.inspect().fruitClock));
+assert(cameraOffset(legacy)<.001,'reduced motion keeps the follow camera when picking');
+console.log('First-load crop transforms, side view, manual override and reduced motion verified.');
 const html=fs.readFileSync('build/Ember.html','utf8');
 assert.equal((html.match(/data:audio\/wav;base64,/g)||[]).length,8+lands.length*3+Object.keys(clips).length);
 for(const id of Object.keys(clips))assert(html.includes('"Sound/'+id+'":"data:audio/wav;base64,'),id);

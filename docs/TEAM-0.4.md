@@ -1,25 +1,24 @@
 # Ember 0.4 · Team en voortgang
 
-**16/34 issues gesloten (47,1%) · 18 open · 63/98 GitHub-vakjes afgevinkt (64,3%)**
+**18/35 issues gesloten (51,4%) · 17 open · 67/101 GitHub-vakjes afgevinkt (66,3%)**
 
-Momentopname vóór de pakketcontrole op GitHub op 26 december 2026 voor build **20261226-1208**. [Bekijk de actuele issues op GitHub](https://github.com/KodeFoxx-Projects/Ember/issues) of open de [testlijst per platform](ISSUES-0.4.md) en de [gedeelde assets](ASSETS.md).
+Momentopname vóór de pakketcontrole op GitHub op 26 december 2026 voor build **20261226-1224**. [Bekijk de actuele issues op GitHub](https://github.com/KodeFoxx-Projects/Ember/issues) of open de [testlijst per platform](ISSUES-0.4.md) en de [gedeelde assets](ASSETS.md).
 
 ## Werkverdeling
 
 | Agent | Team | Werk | Status |
 | --- | --- | --- | --- |
-| `root` | Leiding en integratie | Fruitmodellen, soorten per gebied, gekoppelde teksten en hergroei, integratie en release | Overdracht |
+| `root` | Leiding en integratie | #36 en #37 Oogst, webcamera, eerste start, tests en release | Overdracht |
 | `team_grotten` | Beeldvergelijking | #36 Vergelijkingsbladen van de modellen uit zes gebieden | Opgeleverd |
 | `team_animatie` | Boomgaard | #36 Verschillende stamvormen, takken en seizoenskronen | Opgeleverd |
 | `team_issues` | Bramen en struiken | #36 Ranken, bloesems en de geleide stadsbraam | Opgeleverd |
 
-**Eerstvolgende controle** · Controleer de oogst in beide uitgepakte archieven en bekijk de bomen op Metal bij drie kwaliteitsstanden. Zie [de proef voor de oogst](ASSETS.md#oogst-per-gebied).
+**Eerstvolgende controle** · Bekijk de bomen op Metal bij drie kwaliteitsstanden en test de Stadsrand op een echte telefoon. Zie [de proef voor de oogst](ASSETS.md#oogst-per-gebied).
 
 ## Open werk
 
 | Issue | Afgevinkt |
 | --- | ---: |
-| [#36 · Herkenbare fruitsoorten en meerdere groeivormen per boom en struik](https://github.com/KodeFoxx-Projects/Ember/issues/36) | 3/4 (75,0%) |
 | [#33 · Diergeheimen in de veldgids en meer begeleide ademritmes](https://github.com/KodeFoxx-Projects/Ember/issues/33) | 3/4 (75,0%) |
 | [#31 · Eigen dieren per gebied en afwisselende begroetingen](https://github.com/KodeFoxx-Projects/Ember/issues/31) | 3/4 (75,0%) |
 | [#29 · Grote bosrand met uitzicht op de stad](https://github.com/KodeFoxx-Projects/Ember/issues/29) | 0/3 (0,0%) |
@@ -38,4 +37,4 @@ Momentopname vóór de pakketcontrole op GitHub op 26 december 2026 voor build *
 | [#2 · macOS · distributie met Developer ID en notarisatie](https://github.com/KodeFoxx-Projects/Ember/issues/2) | 2/5 (40,0%) |
 | [#1 · Windows x64 · speeltest en benchmark op echte hardware](https://github.com/KodeFoxx-Projects/Ember/issues/1) | 4/7 (57,1%) |
 
-De telling voor 0.4 omvat #1 tot en met #3 en #6 tot en met #36. De eerdere tickets #4 en #5 tellen alleen voor de hele repository mee. Een vakje telt zodra het in de GitHub-beschrijving is afgevinkt. Een issue telt pas na sluiting. Tests zonder vakje staan in de reacties. De twee percentages meten dus verschillende dingen.
+De telling voor 0.4 omvat #1 tot en met #3 en #6 tot en met #37. De eerdere tickets #4 en #5 tellen alleen voor de hele repository mee. Een vakje telt zodra het in de GitHub-beschrijving is afgevinkt. Een issue telt pas na sluiting. Tests zonder vakje staan in de reacties. De twee percentages meten dus verschillende dingen.
