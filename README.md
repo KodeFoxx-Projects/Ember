@@ -89,7 +89,7 @@ De muziek verandert met het licht en de regen. Op elk eiland kun je een **medita
 | [Mac met Apple Silicon · 223 MB](https://github.com/KodeFoxx-Projects/Ember/releases/download/v0.4-beta.20261215-1416/Ember-0.4-beta-20261215-1416-macOS-arm64.zip) | Open **Ember.app** op macOS 15 of hoger. De [starter van 1416](https://github.com/KodeFoxx-Projects/Ember/issues/23) vereist dit ook al vermeldt de app macOS 14. De app is lokaal ondertekend en nog niet door Apple genotariseerd. |
 | [Browser met WebGL 2 · 71 MB](https://github.com/KodeFoxx-Projects/Ember/releases/download/v0.4-beta.20261215-1416/Ember-0.4-beta-20261215-1416-Web.html) | Open het gedownloade HTML-bestand in je desktopbrowser en klik voor geluid. |
 
-**Met een Xbox-controller in de browser** kun je in build 1144 vanaf de voskeuze spelen. Geef het spelvenster focus en druk op een knop. **View** opent de kaart. **Y → RB** start een adempauze tijdens je wandeling. [Alle browserknoppen](docs/MANUAL.md#spelen-met-een-controller-in-de-browser).
+**Met een Xbox-controller in de browser** kun je in bèta 1156 vanaf de voskeuze spelen. Geef het spelvenster focus en druk op een knop. **View** opent de kaart. **Y → RB** start een adempauze tijdens je wandeling. [Alle browserknoppen](docs/MANUAL.md#spelen-met-een-controller-in-de-browser).
 
 **Een eerste spoor.** Kies je vos en druk op **Enter** of **A**. Druk in de Zonvallei op **F** of **RB** om de bramen te ruiken. Volg het gouden spoor en pluk een bes met **E** of de Xbox-knop **X**. Je eerste herinnering staat nu in je dagboek.
 

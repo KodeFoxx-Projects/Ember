@@ -1,6 +1,8 @@
 # Wijzigingen in Ember
 
-## 0.4 · Bèta 20261226-1144
+## 0.4 · Bèta 20261226-1156
+
+De GitHub-bundel voert de rendertest uit zodra Three.js geïnstalleerd is. De eerste poging met 1144 stopte vóór publicatie. Beide builds gebruiken dezelfde spelcode.
 
 - De webversie herkent een standaardcontroller tijdens het spelen. Aanwijzingen wisselen per scherm tussen Xbox, aanraking en toetsenbord. Na loskoppelen of focusverlies blijft de vos staan.
 - Gedeelde vegetatiebuffers en een afzonderlijke selectie voor de schaduw van bomen beperken het tekenwerk. De kaart en het geurspoor gebruiken het hoogteraster van het terrein. De 3D-resolutie kan automatisch mee veranderen met de beeldtijd.

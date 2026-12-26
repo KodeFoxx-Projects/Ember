@@ -38,7 +38,6 @@ jobs:
         run: |
           node tools/geometry.mjs
           node tools/check-paths.mjs
-          node tools/renderer-test.mjs
           node tools/mac/deployment-test.mjs
           node tools/score.mjs
           git diff --exit-code
@@ -68,6 +67,7 @@ jobs:
             *) exit 1 ;;
           esac
           bash tools/build.sh --locked
+          node tools/renderer-test.mjs
           node tools/caves-test.mjs
           node tools/motion-test.mjs
           node tools/residents-test.mjs
