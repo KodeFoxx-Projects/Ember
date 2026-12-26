@@ -41,6 +41,7 @@ public partial class Valley : Node3D
             encounterTest=args.Length>2&&args[2]=="--encounter-test";
             landscapeTest=args.Length>2&&args[2]=="--landscape-test";
             walkTest=args.Length>2&&args[2]=="--walk-test";
+            travelTest=args.Length>2&&args[2]=="--travel-test";
             if(walkTest){
                 measureFirst=Array.IndexOf(args,"--measure")>=0;
                 copperOnly=Array.IndexOf(args,"--copper")>=0;
@@ -352,7 +353,8 @@ public partial class Valley : Node3D
         MixAudio(dt);RefreshHud();
         if(capturing){
             try{
-                if(encounterTest)EncounterFrame();
+                if(travelTest)TravelFrame();
+                else if(encounterTest)EncounterFrame();
                 else if(walkTest)WalkFrame();
                 else if(landscapeTest)LandscapeFrame();
                 else if(guideTest)GuideFrame();

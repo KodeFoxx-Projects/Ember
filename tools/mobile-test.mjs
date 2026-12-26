@@ -67,6 +67,14 @@ try{
   const cdp=await page.context().newCDPSession(page);
   const event=(type,...points)=>cdp.send('Input.dispatchTouchEvent',{type:'touch'+type,touchPoints:points.map(([x,y],id)=>({x,y,id:id+1}))});
   const state=()=>page.evaluate(()=>{const a=window.game?.inspect();return a?[a.x,a.z,a.yaw]:null});
+  // A tap may start a cold survey. Move as soon as the map actually closes,
+  // checking that the visible and persisted destinations agree first.
+  const arrived=key=>page.waitForFunction(k=>{
+   const el=id=>document.getElementById(id);
+   const save=JSON.parse(localStorage.emberFox);
+   return !el('menu').open&&el('journey').hidden&&(save.city?6:save.id+1)===k&&
+    el('name').textContent===el('destination'+k).children[1].textContent;
+  },key,{timeout:8000});
   await page.goto(local?pathToFileURL(resolve('build/Ember.html')).href:'http://127.0.0.1:'+server.address().port+'/web/index.html');
   await page.locator('#boot').waitFor({state:'hidden'});
   await shot('start');await tap('play');await shot('walk');
@@ -92,6 +100,7 @@ try{
   await tap('cruise');await tap('atlas');
   assert.equal(await page.getAttribute('#cruise','aria-pressed'),'false');
   await checkDestinations(1);await shot('map');await tap('destination6');
+  await arrived(6);
   // Walk from the city spawn (0,13) to the trellis (4,8) by touch alone.
   await event('Start',[x,y]);await event('Move',[x+44,y-55]);
   try{await page.locator('#use').waitFor({state:'visible',timeout:8000})}
@@ -123,6 +132,7 @@ try{
   await shot('hill');await tap('atlas');
   await page.setViewportSize({width:844,height:390});await page.waitForTimeout(180);
   await checkDestinations(6);await shot('city-map-wide');await tap('destination1');
+  await arrived(1);
   await tap('atlas');await checkDestinations(1);await tap('close');
   await page.setViewportSize({width:390,height:844});await page.waitForTimeout(180);
   await tap('cruise');await page.evaluate(()=>window.dispatchEvent(new Event('blur')));
@@ -147,11 +157,13 @@ try{
    await tap('atlas');await shot('underground');await page.keyboard.press('r');
    assert(!await page.evaluate(()=>game.inspect().caves.active));
    await page.evaluate(()=>{game.command('KeyM');game.command('Digit6')});
+   await arrived(6);
    assert(await page.evaluate(()=>game.inspect().saved.city));
    await page.waitForTimeout(650);await shot('city');
    await page.evaluate(()=>{game.command('KeyR');game.command('KeyR')});
    await page.waitForTimeout(1300);await shot('rain');
    await page.evaluate(()=>{game.command('KeyM');game.command('Digit3')});
+   await arrived(3);
    await page.waitForTimeout(950);await shot('snow');
   }
   await page.reload();

@@ -2,6 +2,10 @@ import fs from 'node:fs';
 import {clips} from '../web/sound.mjs';
 const read=p=>fs.readFileSync(p,'utf8');
 const moduleUri=code=>'data:text/javascript;base64,'+Buffer.from(code).toString('base64');
+// A file:// worker has an opaque origin and no access to the page import
+// map. Inline these three files in dependency order, with no module fetches.
+const worker="'use strict';\n"+['tools/city.mjs','tools/valley.mjs','web/worldworker.mjs']
+ .map(path=>read(path).replace(/^import .* from '.*';\r?$/gm,'').replace(/^export /gm,'')).join('\n');
 const imports={
  'three/core':moduleUri(read('web/vendor/three.core.js')),
  three:moduleUri(read('web/vendor/three.module.js').replaceAll("'./three.core.js'","'three/core'")),
@@ -34,7 +38,7 @@ const play=read('web/play.mjs').replace("'./vendor/three.module.js'", "'three'")
  .replace(/'\.\/(\w+)\.mjs'/g,(_,name)=>{
    imports[name]??=moduleUri(read('web/'+name+'.mjs'));return "'"+name+"'";
  });
-const html=read('web/index.html').replace('<head>','<head><meta name="version" content="'+JSON.parse(read('game/Data/release.json')).tag+'">').replace('<!-- importmap -->',()=>'<script type="importmap">'+JSON.stringify({imports})+'</script>')
+const html=read('web/index.html').replace('<head>','<head><meta name="version" content="'+JSON.parse(read('game/Data/release.json')).tag+'">').replace('<!-- importmap -->',()=>'<script type="importmap">'+JSON.stringify({imports})+'</script><script>window.emberWorldWorker='+JSON.stringify(worker)+'</script>')
  .replace(/<link rel="stylesheet" href="(\w+)\.css">/g,(_,name)=>'<style>'+read('web/'+name+'.css')+'</style>')
  .replace(/<script type="module">import .*<\/script>/,()=>'<script>window.emberCatalog='+JSON.stringify(catalog)+';window.emberField='+JSON.stringify(field)+';window.emberModels='+JSON.stringify(models)+';window.emberPatterns='+JSON.stringify(patterns)+';window.tracks='+JSON.stringify(tracks)+'</script><script type="module">'+play+'\nstart();</script>')
  .replace('</body>',()=>'<!-- '+read('web/vendor/LICENSE')+' -->\n</body>');

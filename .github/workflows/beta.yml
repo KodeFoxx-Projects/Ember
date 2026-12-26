@@ -37,6 +37,7 @@ jobs:
       - name: Check generated assets
         run: |
           node tools/geometry.mjs
+          node tools/generation-test.mjs
           node tools/check-paths.mjs
           node tools/mac/deployment-test.mjs
           node tools/score.mjs

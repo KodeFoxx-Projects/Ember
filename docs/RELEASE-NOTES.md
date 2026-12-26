@@ -1,4 +1,13 @@
-# Ember 0.4 bèta · 20261226-1339
+# Ember 0.4 bèta · 20261226-1653
+
+## Sneller onderweg
+
+Open de kaart met **M**, reis naar **2 · Koperwoud** en kies daarna **6 · Stadsrand**. Ga even terug naar de plek waar je bessen plukte. De bomen en het terrein staan eerder klaar, terwijl het spel per gebied je oogst en herinneringen bijhoudt.
+
+- **Web** bereidt volgende bestemmingen op de achtergrond voor. Ook de losse HTML werkt offline. Bij zeven reizen in Chrome op de test-pc daalde de mediaan van 695 naar 98 ms. Een telefoon bewaart minder kaarten. Een nog onbekende bestemming kan langer duren.
+- **Windows en Mac** hergebruiken maximaal drie landschappen. Bewoners, weer, geluid en interacties worden bij aankomst opnieuw ingesteld. De snelheidsmeting is op Windows uitgevoerd.
+
+[Zo test je dezelfde reis](https://github.com/KodeFoxx-Projects/Ember/blob/main/docs/REIZEN-1653.md)
 
 ## Een avond in de Stadsrand
 

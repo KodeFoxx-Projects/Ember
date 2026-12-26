@@ -36,6 +36,14 @@ for(const name of guide){
  same(id,file(source,'Guide/'+name),Buffer.from(tracks[id].slice(prefix.length),'base64'));
 }
 const map=JSON.parse(html.match(/<script type="importmap">(.*?)<\/script>/)[1]).imports;
+// Verify the self-contained file:// generator alongside the main graph.
+const worker=JSON.parse(html.match(/<script>window\.emberWorldWorker=(.*?)<\/script>/)[1]);
+for(const path of ['tools/city.mjs','tools/valley.mjs','web/worldworker.mjs']){
+ const source=fs.readFileSync(path,'utf8').replace(/^import .* from '.*';\r?$/gm,'').replace(/^export /gm,'');
+ assert(worker.includes(source),'Incomplete embedded worker: '+path);
+}
+assert(!/^import /m.test(worker),'worker cannot load external dependencies offline');
+new Function(worker); // Compile without running the worker in Node.
 for(const name of ['world','city']){
  const code=fs.readFileSync(name==='world'?'tools/valley.mjs':'tools/city.mjs','utf8');
  same(name,Buffer.from(code.replace("'./city.mjs'","'city'")),Buffer.from(map[name].split(',')[1],'base64'));

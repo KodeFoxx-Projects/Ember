@@ -1,8 +1,8 @@
 // Shared geometry. Positions are metres, +Y up, the fox looks down -Z.
 import {city} from './city.mjs';
 const {sin, cos, sqrt, abs, atan2, exp, hypot, min, max, PI} = Math, TAU=2*PI;
-const add=(a,b)=>a.map((v,i)=>v+b[i]), sub=(a,b)=>a.map((v,i)=>v-b[i]);
-const mul=(a,s)=>a.map(v=>v*s), mix=(a,b,t)=>add(mul(a,1-t),mul(b,t));
+const add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
+const mul=(a,s)=>[a[0]*s,a[1]*s,a[2]*s],mix=(a,b,t)=>[a[0]*(1-t)+b[0]*t,a[1]*(1-t)+b[1]*t,a[2]*(1-t)+b[2]*t];
 const cross=([x,y,z],[i,j,k])=>[y*k-z*j,z*i-x*k,x*j-y*i], unit=a=>mul(a,1/(hypot(...a)||1));
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2], clamp=t=>min(1,max(0,t));
 const tint=c=>typeof c==='number'?[c>>16,(c>>8)&255,c&255]:c;
@@ -161,9 +161,25 @@ function terrainStrokes(k){
 const relief=lands.map((_,k)=>terrainStrokes(k));
 // A level shoulder for the bench and a gentle climb above the treetops.
 const urbanRelief=[...relief[1],[41,-62,43,-66,40,.44,13.8]];
+// Bucket strokes by their widest possible influence. Keep the original order
+// and the exact per-height test in sculpt, including intersecting river banks.
+function strokeGrid(strokes){
+ const grid=Array.from({length:32*32},()=>[]);
+ for(const s of strokes){
+  const pad=s[4]+1+(s[6]<0?16:6)/s[5];
+  const cell=x=>Math.floor(x/16)+16;
+  for(let z=max(0,cell(min(s[1],s[3])-pad));z<=min(31,cell(max(s[1],s[3])+pad));z++)
+   for(let x=max(0,cell(min(s[0],s[2])-pad));x<=min(31,cell(max(s[0],s[2])+pad));x++)
+    grid[z*32+x].push(s);
+ }
+ return grid;
+}
+const grids=relief.map(strokeGrid),urbanGrid=strokeGrid(urbanRelief);
 function sculpt(y,x,z,k,urban){
- const ripple=.31*sin(x*.53+z*.27)+.14*sin(z*.49);
- for(const s of urban?urbanRelief:relief[k]){
+ const local=abs(x)<256&&abs(z)<256&&y>=-6&&y<=16;
+ const strokes=local?(urban?urbanGrid:grids[k])[(Math.floor(z/16)+16)*32+Math.floor(x/16)+16]:urban?urbanRelief:relief[k];
+ const ripple=strokes.length ? .31*sin(x*.53+z*.27)+.14*sin(z*.49) : 0;
+ for(const s of strokes){
   const pad=s[4]+1+max(0,(s[6]<0?y:-y)/s[5]);
   if(x<min(s[0],s[2])-pad||x>max(s[0],s[2])+pad||z<min(s[1],s[3])-pad||z>max(s[1],s[3])+pad)continue;
   const u=x-s[0],v=z-s[1],a=s[2]-s[0],b=s[3]-s[1];
@@ -212,13 +228,19 @@ export function height(x,z,k,urban=false){
  return y+min(13,edge*edge*.265);
 }
 // A stream of coloured vertices. The fourth colour channel encodes wind weight.
-let data,n,groups;
-function begin(){data=new ArrayBuffer(16384);n=0}
+let data,n,groups,positions,packed;
+function begin(size=16384){
+ data=new ArrayBuffer(size);n=0;
+ positions=new Float32Array(data);packed=new Uint8ClampedArray(data);
+}
 function vertex(p,col,normal,w=0){
- if(n*20+20>data.byteLength){const b=new ArrayBuffer(data.byteLength*2);new Uint8Array(b).set(new Uint8Array(data));data=b}
- const pos=new Float32Array(data,n*20,3),v=new Uint8ClampedArray(data,n*20+12,8);
- for(let i=0;i<3;i++){pos[i]=p[i];v[i]=normal[i]*127+128;v[4+i]=col[i]}
- v[7]=w*255;n++;
+ if(n*20+20>data.byteLength){
+  const prev=packed,count=n;
+  begin(data.byteLength*2);packed.set(prev);n=count;
+ }
+ const pos=n*5,v=n*20+12;
+ for(let i=0;i<3;i++){positions[pos+i]=p[i];packed[v+i]=normal[i]*127+128;packed[v+4+i]=col[i]}
+ packed[v+7]=w*255;n++;
 }
 // Weld only identical packed vertices. Normals, wind and rig tags are part of the key.
 function weld(){
@@ -736,6 +758,10 @@ function visualSurface(xyz,side){
  const axis=new Float32Array(side),y=new Float32Array(side*side);
  for(let i=0;i<side;i++)axis[i]=xyz[i*5];
  for(let i=0;i<y.length;i++)y[i]=xyz[i*5+1];
+ return surfaceFromGrid(axis,y);
+}
+function surfaceFromGrid(axis,y){
+ const side=axis.length;
  function coordinate(value){
   // Spacing increases at the foothills and again at the outside skirt.
   let lo=0,hi=side-1;
@@ -753,6 +779,7 @@ function visualSurface(xyz,side){
   return y[a+side+1]*(x+z-1)+b*(1-z)+c*(1-x);
  }
  return {
+  axis,y,
   height:(x,z)=>sample(coordinate(x),coordinate(z)),
   map(n,extent){
    // Both map axes use the same positions, including one extra shade sample.
@@ -765,6 +792,8 @@ function visualSurface(xyz,side){
 function soil(k,l,urban){
  const L=264,side=2*L+1;
  const waterTiles=new Map();
+ begin(side*side*20);
+ const palette=l.meadow.map(tint),path=tint(l.path),stone=tint(l.stone);
  // Coarser skirt beyond the playable area hides the map edge in aerial shots.
  const axis=i=>.43*i+Math.sign(i)*(.46*max(0,abs(i)-72)+max(0,abs(i)-256)**1.9*.58);
  const paletteSeed=seed;
@@ -778,15 +807,15 @@ function soil(k,l,urban){
      waterTiles.set(32*a+b,[32*a+16,32*b+16]);
   }
   const variation=clamp(.42+.24*cos(z*.8+x*.365)+.28*sin(x*.344-z*.51)+range(-.11,.11));
-  let c=mix(tint(l.meadow[0]),tint(l.meadow[1]),variation);
-  c=mix(c,tint(l.meadow[2]),clamp(.27+.25*sin(x*.9+z)+.17*cos(z*.57)));
-  c=mix(c,tint(l.path),max(clamp((1.28-d)*3.2),clamp((.36-y)*4)));
+  let c=mix(palette[0],palette[1],variation);
+  c=mix(c,palette[2],clamp(.27+.25*sin(x*.9+z)+.17*cos(z*.57)));
+  c=mix(c,path,max(clamp((1.28-d)*3.2),clamp((.36-y)*4)));
   if(onIce(x,z,k))c=mix([91,157,195],[189,228,251],.29+.29*variation+.32*clamp((hypot(x-70,z+54)-9)/3));
-  if(y>4)c=mix(c,tint(l.stone),clamp((y-4)/8));
-  return [[x,y,z],mul(c,range(.94,1.05)),[0,1,0]]
+  if(y>4)c=mix(c,stone,clamp((y-4)/8));
+  vertex([x,y,z],mul(c,range(.94,1.05)),[0,1,0]);
  }
  const positions=Float64Array.from({length:side},(_,i)=>axis(i-L));
- for(let j=0;j<side;j++)for(let i=0;i<side;i++)vertex(...sample(positions[i],positions[j]));
+ for(let j=0;j<side;j++)for(let i=0;i<side;i++)sample(positions[i],positions[j]);
  // Compute centred normals directly from the shared height samples, so a
  // browser never has to evaluate another four heights per grid point.
  const xyz=new Float32Array(data),grid=new Uint8Array(data);
@@ -1523,7 +1552,7 @@ function encounters(k,urban,secrets,obstacles,points){
 }
 export function generate(k,urban=false){
  if(urban&&k!==1)throw Error('Stadsrand requires the Koperwoud survey');
- seed=8704+k;groups=[];begin();const l=urban?cityLand:lands[k];
+ seed=8704+k;groups=[];const l=urban?cityLand:lands[k];
  const {waterTiles,surface}=soil(k,l,urban),obstacles=flora(k,l,urban),points=dens(k,l,urban);
  if(k===2){
   const clearIce=(x,z)=>sq(x-70)+sq(z+54)>13**2;
@@ -1536,14 +1565,40 @@ export function generate(k,urban=false){
  const markers=[],secrets=cairns(k,l,obstacles,urban,markers);
  const lanterns=urban?city({tri,end,ball,height:(x,z)=>height(x,z,k,urban),obstacles,groups,secrets,sites,points,markers}):undefined;
  const residents=encounters(k,urban,secrets,obstacles,points);
- let route;
  const crops=sites.map(([,,type],i)=>cropKind(k,type,i,urban));
  const cropLabels=crops.map((kind,i)=>i?harvestLabels[kind]:l.points[0][3]);
- const world={land:l,crops,cropLabels,passages,obstacles,points,sites,secrets,residents,lanterns,pool:pools[k],relief:urban?urbanRelief:relief[k],waterTiles,groups,
-  get route(){return route??=tour(k,obstacles,points,urban)}
- };
+ const world={land:l,crops,cropLabels,passages,obstacles,points,sites,secrets,residents,lanterns,pool:pools[k],relief:urban?urbanRelief:relief[k],waterTiles,groups};
+ groups=null; // Allow collection of uncompressed instances after packing.
+ return finishWorld(world,k,urban,surface);
+}
+function finishWorld(world,k,urban,surface){
+ let route;
+ Object.defineProperty(world,'route',{enumerable:true,get(){return route??=tour(k,world.obstacles,world.points,urban)}});
  // Keep the visual cache out of the shared desktop .bin header.
  return Object.defineProperty(world,'surface',{value:surface});
+}
+
+// Transfer ownership of the generated buffers once. Structured cloning would
+// otherwise evaluate the lazy demo route and copy ~160,000 grass arrays.
+export function packWorld(source){
+ const urban=source.land===cityLand,k=urban?1:lands.indexOf(source.land);
+ const {axis,y}=source.surface,buffers=new Set([axis.buffer,y.buffer]),scene={};
+ for(const key of Object.keys(source))if(key!=='route'&&key!=='groups')scene[key]=source[key];
+ scene.groups=source.groups.map(group=>{
+  buffers.add(group.bytes.buffer);
+  if(group.indices)buffers.add(group.indices.buffer);
+  if(group.far)buffers.add(group.far.bytes.buffer);
+  if(group.kind!=='grass'&&group.kind!=='plant')return group;
+  const instances=new Float64Array(group.instances.length*5);
+  for(let i=0;i<group.instances.length;i++)instances.set(group.instances[i],i*5);
+  buffers.add(instances.buffer);
+  return {...group,instances};
+ });
+ return {world:{scene,axis,y,k,urban},buffers:[...buffers]};
+}
+export function unpackWorld({scene,axis,y,k,urban}){
+ // Each visit has its own runtime properties. The packet and grid stay read-only.
+ return finishWorld({...scene,land:urban?cityLand:lands[k]},k,urban,surfaceFromGrid(axis,y));
 }
 
 // Route the demo on first use or during desktop packaging. Half-metre cells leave clearance for

@@ -1,5 +1,11 @@
 # Wijzigingen in Ember
 
+## 0.4 · Bèta 20261226-1653
+
+- De webversie bereidt kaartgegevens op de achtergrond voor, ook in het losse HTML-bestand. De browser bouwt gras en bloemen in de buurt van de vos op en gebruikt die gegevens opnieuw tijdens het lopen.
+- Windows en Mac bewaren maximaal drie landschappen en pakken de geometrie parallel uit. Koperwoud en Stadsrand behouden elk hun eigen vindplaatsen en oogst.
+- [De reisproef](docs/REIZEN-1653.md) controleert de bestemming, het eerste beeld, de bediening en het profiel. Ook de terugval bij een geblokkeerde achtergrondwerker is getest.
+
 ## 0.4 · Bèta 20261226-1339
 
 - In de Stadsrand zie je een verlicht reuzenrad, lampen onder het viaduct en de stoelen van lijn 8. Vier gedeelde omgevingsgeluiden reageren op afstand, kijkrichting, weer en rust.

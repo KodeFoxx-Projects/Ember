@@ -6,6 +6,10 @@
 
 ## Stand van 0.4
 
+**Bètabuild 20261226-1653** · [Wereldwissels #38](https://github.com/KodeFoxx-Projects/Ember/issues/38#issuecomment-8097265822). In de lokale HTML ging de mediaan op zeven kaartreizen van 695 naar 98 ms. Windows ging in de tweede ronde voor de verwerking vóór het tekenen van gemiddeld 239 naar 92 ms. [Het verslag](REIZEN-1653.md) scheidt de meetmethoden en beschrijft de proef op andere hardware. [#34](https://github.com/KodeFoxx-Projects/Ember/issues/34) blijft de melding over haperen tijdens het spelen volgen.
+
+**Eerdere metingen**
+
 **Bètabuild 20261226-1339** · [Stadsrand](https://github.com/KodeFoxx-Projects/Ember/issues/29#issuecomment-8093508222) kreeg een verlicht reuzenrad, een nieuwe avondsfeer en vier gedeelde geluiden. De Windows-app doorliep de herstartproef met 30 portretten en de stadsroute. De veldgidsproef meet [de schrikreactie nu vóór de begroeting](https://github.com/KodeFoxx-Projects/Ember/issues/31#issuecomment-8093788105). Chrome herkende de vijf ontdekkingen en de terugweg. Voor [webprestaties](WEB-1339.md) is [#34](https://github.com/KodeFoxx-Projects/Ember/issues/34) heropend. Vergelijk de kaart, beeldtijd en softwareweergave via **I**. De controles op Mac en telefoon blijven open.
 
 **Bètabuild 20261226-1234** · [Bramen plukken op een telefoon](https://github.com/KodeFoxx-Projects/Ember/issues/24#issuecomment-8091983048). De tekst bleef vrij van de aanraakknoppen bij 390 × 844, 320 × 568, 568 × 320 en 844 × 390 in Chromium. De veldgidskaart werd opgeslagen na een wandeling met de virtuele stick via HTTP en in het losse bestand. De fysieke telefoons blijven open. Windows x64 doorliep opnieuw de Stadsrandproef.

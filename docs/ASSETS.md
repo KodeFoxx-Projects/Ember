@@ -2,6 +2,10 @@
 
 Wie de oren van de haas wil veranderen, werkt in [resident-models.json](../game/Data/resident-models.json). De Windows- en Mac-app lezen dat bestand rechtstreeks. De browser leest dezelfde data via de webserver of uit de offline HTML. Er is geen tweede tekening van de haas om bij te houden.
 
+## Dezelfde wereld bij vertrek en terugkeer
+
+De [terreingenerator](../tools/valley.mjs) levert de geometrie voor de desktopbestanden en de twee webpaden. De [achtergrondwerker](../web/worldworker.mjs) geeft kaartgegevens door aan de browser met overdraagbare buffers. De HTML-bundel sluit dezelfde broncode in. Ontbreekt de Worker, dan draait de generator op de hoofdthread. Spelersgegevens en levende objecten horen niet bij deze gegevens. De [reisproef](REIZEN-1653.md) beschrijft wat je controleert na een wijziging. Gebruik ook `node tools/generation-test.mjs` en `node tools/renderer-test.mjs`.
+
 ## De Stadsrand horen en zien
 
 [De stadsgenerator](../tools/city.mjs) plaatst het reuzenrad, de lampen van het viaduct en het interieur van lijn 8. Windows en Mac krijgen de geometrie in `land-city.bin`. De webversie draait dezelfde generator. Godot gebruikt zes plaatselijke lichtbronnen. Three.js berekent de belichting op de grond vooraf en past die met de schemering aan.

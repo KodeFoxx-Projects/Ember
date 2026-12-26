@@ -1,24 +1,25 @@
 # Ember 0.4 · Team en voortgang
 
-**17/35 issues gesloten (48,6%) · 18 open · 71/105 GitHub-vakjes afgevinkt (67,6%)**
+**17/36 issues gesloten (47,2%) · 19 open · 74/109 GitHub-vakjes afgevinkt (67,9%)**
 
-Momentopname vóór de pakketcontrole op GitHub op 26 december 2026 voor build **20261226-1339**. [Bekijk de actuele issues op GitHub](https://github.com/KodeFoxx-Projects/Ember/issues) of open de [testlijst per platform](ISSUES-0.4.md) en de [gedeelde assets](ASSETS.md).
+Momentopname vóór de pakketcontrole op GitHub op 26 december 2026 voor build **20261226-1653**. [Bekijk de actuele issues op GitHub](https://github.com/KodeFoxx-Projects/Ember/issues) of open de [testlijst per platform](ISSUES-0.4.md) en de [gedeelde assets](ASSETS.md).
 
 ## Werkverdeling
 
 | Agent | Team | Werk | Status |
 | --- | --- | --- | --- |
-| `root` | Leiding en webprestaties | #34 Resolutie, trage adapters, meetpaneel, integratie en bèta | Overdracht |
-| `stadsrand_licht` | Stadslicht | #29 Reuzenrad, lampen, tram en sterrennacht | Opgeleverd |
-| `stadsrand_klank` | Stadsgeluiden | #29 Vier gedeelde geluiden met plaatselijke stereomix | Opgeleverd |
-| `web_frametijd` | Terrein en metingen | #34 Minder detail op afstand en meetroute door drie gebieden | Opgeleverd |
+| `root` | Leiding en webintegratie | #38 Achtergrondwerk, geheugen, #24 aanraakbediening, #34 webprestaties en release | Overdracht |
+| `terrein_generator` | Terreingenerator | #38 Kaartgegevens in één keer overdragen en exact dezelfde modellen behouden | Opgeleverd |
+| `web_reisproef` | Webreisproef | #38 Eerste beeld, opslag, lopen en sturen op zeven reizen | Opgeleverd |
+| `desktop_reizen` | Desktopreizen | #38 Laatste drie landschappen, parallel uitpakken en Windows-proef | Opgeleverd |
 
-**Eerstvolgende controle** · Vergelijk [de webmeting](WEB-1339.md) met de browser waarin het spel hapert. Controleer het nachtelijke uitzicht en luister bij het viaduct op Apple Silicon en op een echte telefoon.
+**Eerstvolgende controle** · Na de pakketcontrole bij [#38](https://github.com/KodeFoxx-Projects/Ember/issues/38) volgt de [reisproef op Apple Silicon en een telefoon](REIZEN-1653.md). Controleer ook de browser waarin de zware haperingen optraden bij #34.
 
 ## Open werk
 
 | Issue | Afgevinkt |
 | --- | ---: |
+| [#38 · Wereldwissels versnellen op Windows en web](https://github.com/KodeFoxx-Projects/Ember/issues/38) | 3/4 (75,0%) |
 | [#34 · Webversie hapert tijdens lopen en rondkijken](https://github.com/KodeFoxx-Projects/Ember/issues/34) | 6/7 (85,7%) |
 | [#33 · Diergeheimen in de veldgids en meer begeleide ademritmes](https://github.com/KodeFoxx-Projects/Ember/issues/33) | 3/4 (75,0%) |
 | [#31 · Eigen dieren per gebied en afwisselende begroetingen](https://github.com/KodeFoxx-Projects/Ember/issues/31) | 3/4 (75,0%) |
@@ -38,4 +39,4 @@ Momentopname vóór de pakketcontrole op GitHub op 26 december 2026 voor build *
 | [#2 · macOS · distributie met Developer ID en notarisatie](https://github.com/KodeFoxx-Projects/Ember/issues/2) | 2/5 (40,0%) |
 | [#1 · Windows x64 · speeltest en benchmark op echte hardware](https://github.com/KodeFoxx-Projects/Ember/issues/1) | 4/7 (57,1%) |
 
-De telling voor 0.4 omvat #1 tot en met #3 en #6 tot en met #37. De eerdere tickets #4 en #5 tellen alleen voor de hele repository mee. Een vakje telt zodra het in de GitHub-beschrijving is afgevinkt. Een issue telt pas na sluiting. Tests zonder vakje staan in de reacties. De twee percentages meten dus verschillende dingen.
+De telling voor 0.4 omvat #1 tot en met #3 en #6 tot en met #38. De eerdere tickets #4 en #5 tellen alleen voor de hele repository mee. Een vakje telt zodra het in de GitHub-beschrijving is afgevinkt. Een issue telt pas na sluiting. Tests zonder vakje staan in de reacties. De twee percentages meten dus verschillende dingen.

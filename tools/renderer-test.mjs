@@ -63,4 +63,18 @@ cam.rotation.y=0;check(-6);assert.equal(far.count,1);
 light.castShadow=false;plants.update(cam,0,0,.4);
 assert(!shadow.visible&&!far.visible&&near.visible);
 light.castShadow=true;check(-6);
+// Cross a cell boundary and teleport to a previously distant patch.
+// The wind-expanded bounds and matrices must still match ordinary input.
+const patch=new T.Scene(),foliage=vegetation(T,patch,light);
+const samples=[[0,0,-6,1,0],[0,0,-50,1,0],[0,0,-170,1,.6]];
+foliage.add(new T.BoxGeometry(),null,mat,samples,true);
+foliage.add(new T.BoxGeometry(),null,mat,Float64Array.from(samples.flat()),true);
+for(const [z,count] of [[0,1],[-5,2],[-10,1],[-166,1],[0,1]]){
+ cam.position.z=z;foliage.update(cam,0,z);
+ const [a,b]=patch.children;
+ assert.equal(a.count,count,'matrix coverage at '+z);
+ assert.equal(b.count,a.count);
+ assert.deepEqual(b.instanceMatrix.array.subarray(0,count*16),a.instanceMatrix.array.subarray(0,count*16));
+ if(z===-166)assert.equal(a.instanceMatrix.array[14],-170);
+}
 console.log('Adaptive and fixed resolution, stalls, recovery, camera, trees, LOD, shadow and buffer reuse OK');

@@ -10,12 +10,12 @@
 </p>
 
 <p align="center">
-  <strong><a href="https://github.com/KodeFoxx-Projects/Ember/releases/download/v0.4-beta.20261226-1339/Ember-0.4-beta-20261226-1339-Windows-x64.zip">Download voor Windows</a></strong>　·　
-  <strong><a href="https://github.com/KodeFoxx-Projects/Ember/releases/download/v0.4-beta.20261226-1339/Ember-0.4-beta-20261226-1339-macOS-arm64.zip">Download voor Mac</a></strong>　·　
-  <strong><a href="https://github.com/KodeFoxx-Projects/Ember/releases/download/v0.4-beta.20261226-1339/Ember-0.4-beta-20261226-1339-Web.html">Download de webversie</a></strong>
+  <strong><a href="https://github.com/KodeFoxx-Projects/Ember/releases/download/v0.4-beta.20261226-1653/Ember-0.4-beta-20261226-1653-Windows-x64.zip">Download voor Windows</a></strong>　·　
+  <strong><a href="https://github.com/KodeFoxx-Projects/Ember/releases/download/v0.4-beta.20261226-1653/Ember-0.4-beta-20261226-1653-macOS-arm64.zip">Download voor Mac</a></strong>　·　
+  <strong><a href="https://github.com/KodeFoxx-Projects/Ember/releases/download/v0.4-beta.20261226-1653/Ember-0.4-beta-20261226-1653-Web.html">Download de webversie</a></strong>
 </p>
 
-[![Een vlinder landt op de neus van de rode vos tussen de bloesems](docs/media/blossom.jpg)](https://github.com/KodeFoxx-Projects/Ember/releases/tag/v0.4-beta.20261226-1339)
+[![Een vlinder landt op de neus van de rode vos tussen de bloesems](docs/media/blossom.jpg)](https://github.com/KodeFoxx-Projects/Ember/releases/tag/v0.4-beta.20261226-1653)
 
 **Ember is een rustig 3D-avontuur voor één speler.** Geef je vos een naam en verken op je eigen tempo vijf eilanden. Volg een ree het bos in of zoek een zonnige plek aan het water. Ook als je gaat zitten en de controller neerlegt, gaat het leven om je heen door.
 
@@ -83,13 +83,15 @@ De muziek verandert met het licht en de regen. Op elk eiland kun je een **medita
 
 ## Je eerste wandeling
 
-**In bèta 1339** kun je op Windows, Mac en web de vijf eilanden en de Stadsrand bezoeken. Volg ondergrondse paden, proef twaalf soorten fruit en vul je veldgids met 115 kaarten. Kies Nederlands, Engels of Frans.
+**In bèta 1653** kun je op Windows, Mac en web de vijf eilanden en de Stadsrand bezoeken. Volg ondergrondse paden, proef twaalf soorten fruit en vul je veldgids met 115 kaarten. Kies Nederlands, Engels of Frans.
 
 | Speel Ember 0.4 | Zo begin je |
 | --- | --- |
-| [Windows x64](https://github.com/KodeFoxx-Projects/Ember/releases/download/v0.4-beta.20261226-1339/Ember-0.4-beta-20261226-1339-Windows-x64.zip) | Pak de hele zip uit en open **Ember.exe**. |
-| [Mac met Apple Silicon](https://github.com/KodeFoxx-Projects/Ember/releases/download/v0.4-beta.20261226-1339/Ember-0.4-beta-20261226-1339-macOS-arm64.zip) | Open **Ember.app** op macOS 15 of hoger. De [startproef op een oudere Mac](https://github.com/KodeFoxx-Projects/Ember/issues/23) loopt nog. De app is lokaal ondertekend en nog niet door Apple genotariseerd. |
-| [Browser met WebGL 2](https://github.com/KodeFoxx-Projects/Ember/releases/download/v0.4-beta.20261226-1339/Ember-0.4-beta-20261226-1339-Web.html) | Open het gedownloade HTML-bestand in je desktopbrowser en klik voor geluid. |
+| [Windows x64](https://github.com/KodeFoxx-Projects/Ember/releases/download/v0.4-beta.20261226-1653/Ember-0.4-beta-20261226-1653-Windows-x64.zip) | Pak de hele zip uit en open **Ember.exe**. |
+| [Mac met Apple Silicon](https://github.com/KodeFoxx-Projects/Ember/releases/download/v0.4-beta.20261226-1653/Ember-0.4-beta-20261226-1653-macOS-arm64.zip) | Open **Ember.app** op macOS 15 of hoger. De [startproef op een oudere Mac](https://github.com/KodeFoxx-Projects/Ember/issues/23) loopt nog. De app is lokaal ondertekend en nog niet door Apple genotariseerd. |
+| [Browser met WebGL 2](https://github.com/KodeFoxx-Projects/Ember/releases/download/v0.4-beta.20261226-1653/Ember-0.4-beta-20261226-1653-Web.html) | Open het gedownloade HTML-bestand in je desktopbrowser en klik voor geluid. |
+
+**Van het bos naar de stad.** Probeer **M → 2**, dan **M → 6** en terug. Ember houdt de laatste landschappen bij de hand. In Chrome duurde een kaartreis op onze test-pc meestal ongeveer een tiende van een seconde. [Bekijk de proef en de tijden per wereld](docs/REIZEN-1653.md).
 
 **Hapert de webversie?** Kies de automatische beeldkwaliteit en druk na een stukje rennen op **I**. Je ziet de snelheid, resolutie en grafische kaart. Bij *Softwareweergave* kan het helpen om hardwareversnelling in je browser in te schakelen en de browser opnieuw te starten. [Deel je meting bij #34](https://github.com/KodeFoxx-Projects/Ember/issues/34).
 
@@ -115,7 +117,7 @@ De [assetgids](docs/ASSETS.md) toont waar je een model één keer wijzigt, hoe d
 <details>
 <summary><strong>Over de release, de broncode en de makers</strong></summary>
 
-De [nieuwste bèta](https://github.com/KodeFoxx-Projects/Ember/releases/tag/v0.4-beta.20261226-1339) is build **20261226-1339**. De [vorige uitgave van 1347](https://github.com/KodeFoxx-Projects/Ember/releases/tag/v0.4-beta.20261215-1347) blijft beschikbaar. Je kunt de downloads controleren met [SHA256SUMS.txt](https://github.com/KodeFoxx-Projects/Ember/releases/download/v0.4-beta.20261226-1339/SHA256SUMS.txt). Met **I** lees je [het verhaal van Yves](docs/media/about.jpg) en zie je je buildnummer. Met **K** vergelijk je op het startscherm de [beeldkwaliteit op je eigen computer](docs/MANUAL.md#benchmark).
+De [nieuwste bèta](https://github.com/KodeFoxx-Projects/Ember/releases/tag/v0.4-beta.20261226-1653) is build **20261226-1653**. De [vorige uitgave van 1347](https://github.com/KodeFoxx-Projects/Ember/releases/tag/v0.4-beta.20261215-1347) blijft beschikbaar. Je kunt de downloads controleren met [SHA256SUMS.txt](https://github.com/KodeFoxx-Projects/Ember/releases/download/v0.4-beta.20261226-1653/SHA256SUMS.txt). Met **I** lees je [het verhaal van Yves](docs/media/about.jpg) en zie je je buildnummer. Met **K** vergelijk je op het startscherm de [beeldkwaliteit op je eigen computer](docs/MANUAL.md#benchmark).
 
 **Zelf bouwen** · [Windows](docs/BUILD-Windows.md) · [macOS](docs/BUILD-macOS.md) · [Ondertekening](docs/SIGNING.md) · [Releaseprocedure](docs/RELEASING.md)
 

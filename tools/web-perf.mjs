@@ -121,15 +121,17 @@ try{
    for(const [phase,button] of [['map','m'],['travel',String(key)]]){
     const start=performance.now();
     await page.keyboard.press(button);
-    await page.evaluate(()=>new Promise((resolve,reject)=>{
+    await page.evaluate(({phase,key})=>new Promise((resolve,reject)=>{
      let frames=0;
      const timer=setTimeout(()=>reject(Error('30 s without foreground transition frames')),30000);
      function tick(){
-      if(!document.hidden&&document.hasFocus()&&++frames===2){clearTimeout(timer);resolve()}
+      const menu=document.getElementById('menu');
+      const arrived=phase==='map'?menu.open:!menu.open&&document.getElementById('name').textContent===document.getElementById('destination'+key).children[1].textContent;
+      if(arrived&&!document.hidden&&document.hasFocus()&&++frames===2){clearTimeout(timer);resolve()}
       else requestAnimationFrame(tick);
      }
      requestAnimationFrame(tick);
-    }));
+    }),{phase,key});
     transitions[phase]=Math.round(performance.now()-start);
    }
   }

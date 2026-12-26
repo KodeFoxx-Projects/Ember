@@ -206,43 +206,64 @@ public partial class Valley
         if(group.GetProperty("kind").GetString()=="ground")grid=indices;
         return indices;
     }
-    private ArrayMesh ReadMesh(byte[] raw,string kind,int[]? indices=null){
+    private readonly record struct Surface(Vector3[] Points,Vector3[] Normals,Color[] Colors);
+    private static Surface Unpack(byte[] raw,bool indexed){
         var size=raw.Length/20;var xyz=new Vector3[size];var normal=new Vector3[size];var color=new Color[size];
         for(int i=0;i<size;i++){
-            int b=i*20,j=indices==null?(i/3)*3+2-i%3:i;
+            int b=i*20,j=indexed?i:(i/3)*3+2-i%3;
             xyz[j]=new(BitConverter.ToSingle(raw,b),BitConverter.ToSingle(raw,b+4),BitConverter.ToSingle(raw,b+8));
             normal[j]=new Vector3(raw[b+12]-128,raw[b+13]-128,raw[b+14]-128).Normalized();
             color[j]=Color.Color8(raw[b+16],raw[b+17],raw[b+18],raw[b+19]);
         }
+        return new(xyz,normal,color);
+    }
+    private ArrayMesh ReadMesh(byte[] raw,string kind,int[]? indices=null)=>BuildMesh(Unpack(raw,indices!=null),kind,indices);
+    private ArrayMesh BuildMesh(Surface surface,string kind,int[]? indices){
         using var arr=new Godot.Collections.Array();arr.Resize((int)Mesh.ArrayType.Max);
         if(indices!=null)arr[(int)Mesh.ArrayType.Index]=indices;
-        arr[(int)Mesh.ArrayType.Vertex]=xyz;arr[(int)Mesh.ArrayType.Normal]=normal;arr[(int)Mesh.ArrayType.Color]=color;
+        arr[(int)Mesh.ArrayType.Vertex]=surface.Points;arr[(int)Mesh.ArrayType.Normal]=surface.Normals;arr[(int)Mesh.ArrayType.Color]=surface.Colors;
         var mesh=new ArrayMesh();
         mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles,arr);
         mesh.SurfaceSetMaterial(0,kind=="citylight"?CityWindows:materials[kind=="citysky"?"solid":kind]);
         return mesh;
     }
-    private void Populate(JsonElement group,ArrayMesh mesh,ArrayMesh? far,FileAccess file){
-        string kind=group.GetProperty("kind").GetString()!, name=group.GetProperty("name").GetString()!;
-
+    // Keep at most the current scenery and two recent destinations. Only
+    // immutable geometry is detached. Each visit still owns its fruit,
+    // characters, weather, water, camera, lights and collision grid.
+    private sealed class Scenery(int index){
+        public readonly int Index=index;
+        public readonly Node3D Root=new();
+        public readonly List<(int group,ArrayMesh mesh)> Crops=[];
+        public Vector2[] Trees=[];
+    }
+    private readonly List<Scenery> landscapes=[];
+    private const int LandscapeLimit=3;
+    public override void _ExitTree(){
+        // The active landscape is owned by land. Detached nodes need an owner
+        // to release them even if the player exits through the window manager.
+        foreach(var entry in landscapes)
+            if(entry.Root.GetParent()==null)entry.Root.Free();
+        landscapes.Clear();
+    }
+    private void PlaceCrop(JsonElement group,ArrayMesh mesh,string name){
         var instances=group.GetProperty("instances");
         if(name.StartsWith("fruit")){
             var site=sites[int.Parse(name[5..])];
             site.Fruit=Instances(mesh,instances.GetArrayLength());
             site.Homes=instances.EnumerateArray().Select(p=>new Transform3D(
                 new Basis(Vector3.Up,p[4].GetSingle()).Scaled(Vector3.One*p[3].GetSingle()),V(p))).ToArray();
-            return;
-        }
-        if(name.StartsWith("orchard")){
+        }else{
             var site=sites[int.Parse(name[7..])];
             var p=V(instances[0]);
             site.Plant=new MeshInstance3D{Mesh=mesh,Position=p,MaterialOverride=materials["solid"]};
             land.AddChild(site.Plant);
-            return;
         }
-        int packed=group.TryGetProperty("instanceCount",out var number)?number.GetInt32():0;
-        if(packed==0&&instances.GetArrayLength()==0){
-            land.AddChild(new MeshInstance3D{Mesh=mesh,Name=name,CastShadow=kind is "ground" or "mountain" or "citysky" or "citylight"?GeometryInstance3D.ShadowCastingSetting.Off:GeometryInstance3D.ShadowCastingSetting.On});return;
+    }
+    private void Populate(Node3D root,JsonElement group,ArrayMesh mesh,ArrayMesh? far,byte[] raw){
+        string kind=group.GetProperty("kind").GetString()!, name=group.GetProperty("name").GetString()!;
+        var instances=group.GetProperty("instances");
+        if(raw.Length==0&&instances.GetArrayLength()==0){
+            root.AddChild(new MeshInstance3D{Mesh=mesh,Name=name,CastShadow=kind is "ground" or "mountain" or "citysky" or "citylight"?GeometryInstance3D.ShadowCastingSetting.Off:GeometryInstance3D.ShadowCastingSetting.On});return;
         }
         // Split vegetation into cells so distant grass and off-camera trees can be culled.
         bool small=kind is "grass" or "plant";
@@ -254,25 +275,35 @@ public partial class Valley
             if(!cells.TryGetValue(cell,out var transforms))cells[cell]=transforms=[];
             transforms.Add(new Transform3D(new Basis(Vector3.Up,angle).Scaled(Vector3.One*scale),p));
         }
-        if(packed>0){
-            var raw=file.GetBuffer(packed*20);
-            for(int i=0;i<packed*20;i+=20)
+        if(raw.Length>0){
+            for(int i=0;i<raw.Length;i+=20)
                 Place(new(BitConverter.ToSingle(raw,i),BitConverter.ToSingle(raw,i+4),BitConverter.ToSingle(raw,i+8)),
                     BitConverter.ToSingle(raw,i+12),BitConverter.ToSingle(raw,i+16));
         }else foreach(var instance in instances.EnumerateArray())Place(V(instance),instance[3].GetSingle(),instance[4].GetSingle());
         foreach(var batch in cells.Values){
             var geo=new MultiMesh{TransformFormat=MultiMesh.TransformFormatEnum.Transform3D,Mesh=mesh,InstanceCount=batch.Count};
-            for(int i=0;i<batch.Count;i++)geo.SetInstanceTransform(i,batch[i]);
+            // One interop call for a patch of grass instead of hundreds.
+            if(batch.Count>=16){
+                var buffer=new float[batch.Count*12];
+                int k=0;
+                foreach(var transform in batch){
+                    var b=transform.Basis;var p=transform.Origin;
+                    buffer[k++]=b.X.X;buffer[k++]=b.Y.X;buffer[k++]=b.Z.X;buffer[k++]=p.X;
+                    buffer[k++]=b.X.Y;buffer[k++]=b.Y.Y;buffer[k++]=b.Z.Y;buffer[k++]=p.Y;
+                    buffer[k++]=b.X.Z;buffer[k++]=b.Y.Z;buffer[k++]=b.Z.Z;buffer[k++]=p.Z;
+                }
+                geo.Buffer=buffer;
+            }else for(int i=0;i<batch.Count;i++)geo.SetInstanceTransform(i,batch[i]);
             bool skyline=kind is "citysky" or "citylight";
             var near=new MultiMeshInstance3D{Multimesh=geo,VisibilityRangeEnd=skyline?510:small?30:kind=="tree"?94:68,CastShadow=small||skyline?GeometryInstance3D.ShadowCastingSetting.Off:GeometryInstance3D.ShadowCastingSetting.On};
-            land.AddChild(near);
+            root.AddChild(near);
             if(far!=null){
                 var distant=new MultiMesh{TransformFormat=MultiMesh.TransformFormatEnum.Transform3D,Mesh=far,InstanceCount=batch.Count};
                 for(int i=0;i<batch.Count;i++)distant.SetInstanceTransform(i,batch[i]);
                 // Match both range origins even when the coarse silhouette is smaller.
                 var bounds=geo.GetAabb().Merge(distant.GetAabb());
                 near.CustomAabb=bounds;near.VisibilityRangeEnd=36;
-                land.AddChild(new MultiMeshInstance3D{Multimesh=distant,CustomAabb=bounds,VisibilityRangeBegin=36,
+                root.AddChild(new MultiMeshInstance3D{Multimesh=distant,CustomAabb=bounds,VisibilityRangeBegin=36,
                     VisibilityRangeEnd=94,CastShadow=GeometryInstance3D.ShadowCastingSetting.Off});
             }
         }
@@ -282,6 +313,7 @@ public partial class Valley
         parent.AddChild(node);return node;
     }
     private void LoadLand(int id){
+        if(landscapes.Count>0)land.RemoveChild(landscapes[^1].Root);
         if(land!=null){RemoveChild(land);land.QueueFree();}
         world=id;land=new Node3D();AddChild(land);
         forest.Clear();atlas=null;obstacles.Clear();
@@ -324,15 +356,7 @@ public partial class Valley
             }
         }
         if(foxParts.Count==0)ReadFoxes();
-        int[]? grid=null;
-        foreach(var group in data.GetProperty("groups").EnumerateArray()){
-            string kind=group.GetProperty("kind").GetString()!;
-            var bytes=ReadVertices(file,group);
-            var mesh=ReadMesh(bytes,kind,ReadIndices(file,group,ref grid));
-            var far=group.TryGetProperty("farCount",out var count)?ReadMesh(file.GetBuffer(count.GetInt32()*20),kind):null;
-            Populate(group,mesh,far,file);
-        }
-        if(file.GetPosition()!=file.GetLength())throw new InvalidOperationException("Unexpected terrain payload");
+        AttachScenery(file,data.GetProperty("groups"),City?RegionCount:id);
         actor=new Node3D();land.AddChild(actor);coat=Part("body",actor);
         tail=Part("tail",coat,new(0,.757f,.425f));head=Part("head",coat,new(0,1.085f,-.656f));
         glow=new OmniLight3D{LightColor=new Color("ff5d13"),OmniRange=2.3f,Position=new(0,.32f,1.23f)};
@@ -342,5 +366,71 @@ public partial class Valley
         for(int i=0;i<4;i++)Rig(feet[i],i<2?1:5);
         Rig(tail,2);Rig(head,3);Rig(coat,4);
         ApplyFox(fox);
+    }
+    // Read the file sequentially on the main thread. Only managed byte
+    // buffers and value types enter the parallel decompression step.
+    private sealed class PackedSurface{
+        private readonly int size;
+        private readonly bool compressed;
+        private readonly byte[] source;
+        public readonly int[]? Indices;
+        public readonly byte[]? Far;
+        public readonly byte[] Instances;
+        public Surface Decoded;
+        public PackedSurface(FileAccess file,JsonElement group,ref int[]? grid){
+            size=group.GetProperty("count").GetInt32()*20;
+            compressed=group.TryGetProperty("compressedBytes",out var bytes);
+            source=file.GetBuffer(compressed?bytes.GetInt32():size);
+            Indices=ReadIndices(file,group,ref grid);
+            Far=group.TryGetProperty("farCount",out var far)?file.GetBuffer(far.GetInt32()*20):null;
+            Instances=group.TryGetProperty("instanceCount",out var n)?file.GetBuffer(n.GetInt32()*20):[];
+        }
+        public void Decode(){
+            var raw=source;
+            if(compressed){
+                raw=new byte[size];
+                using var input=new System.IO.MemoryStream(source,false);
+                using var stream=new System.IO.Compression.ZLibStream(input,System.IO.Compression.CompressionMode.Decompress);
+                stream.ReadExactly(raw);
+                if(stream.ReadByte()!=-1)throw new InvalidOperationException("Bad vertex buffer");
+            }
+            if(raw.Length!=size)throw new InvalidOperationException("Truncated vertex buffer");
+            Decoded=Unpack(raw,Indices!=null);
+        }
+    }
+    private void AttachScenery(FileAccess file,JsonElement groups,int index){
+        var scenery=landscapes.Find(item=>item.Index==index);
+        if(scenery!=null){
+            landscapes.Remove(scenery);
+            forest.AddRange(scenery.Trees);
+        }else{
+            if(landscapes.Count==LandscapeLimit){
+                landscapes[0].Root.Free();
+                landscapes.RemoveAt(0);
+            }
+            scenery=new Scenery(index);
+            int[]? grid=null;
+            var packed=new PackedSurface[groups.GetArrayLength()];
+            for(int i=0;i<packed.Length;i++)packed[i]=new(file,groups[i],ref grid);
+            if(file.GetPosition()!=file.GetLength())throw new InvalidOperationException("Unexpected terrain payload");
+            System.Threading.Tasks.Parallel.For(0,packed.Length,i=>packed[i].Decode());
+            for(int i=0;i<packed.Length;i++){
+                var group=groups[i];
+                string kind=group.GetProperty("kind").GetString()!;
+                string name=group.GetProperty("name").GetString()!;
+                var item=packed[i];
+                var mesh=BuildMesh(item.Decoded,kind,item.Indices);
+                var far=item.Far!=null?ReadMesh(item.Far,kind):null;
+                if(name.StartsWith("fruit")||name.StartsWith("orchard"))scenery.Crops.Add((i,mesh));
+                else Populate(scenery.Root,group,mesh,far,item.Instances);
+            }
+            scenery.Trees=forest.ToArray();
+        }
+        landscapes.Add(scenery);
+        land.AddChild(scenery.Root);
+        foreach(var (i,mesh) in scenery.Crops){
+            var group=groups[i];
+            PlaceCrop(group,mesh,group.GetProperty("name").GetString()!);
+        }
     }
 }

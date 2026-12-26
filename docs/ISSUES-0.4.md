@@ -1,12 +1,14 @@
 # Ember 0.4 · GitHub-issues
 
-**26 december 2026 · 17 van 35 afgesloten (48,6%) · 18 open.** Dit percentage telt afgesloten GitHub-issues. Een geslaagde deelproef telt pas mee als het hele issue is afgerond.
+**26 december 2026 · vóór publicatie van 1653 · 17 van 36 afgesloten (47,2%) · 19 open.** Dit percentage telt afgesloten GitHub-issues. Een geslaagde deelproef telt pas mee als het hele issue is afgerond.
 
-GitHub heeft voor deze issues geen mijlpaal. Het team telt #6 t/m #37 voor 0.4, inclusief de releaseworkflow, plus de drie openstaande taken #1 t/m #3 uit eerdere versies. Vóór de meldingen over de tweede Mac, aanraakbediening en platformverschillen was de stand 8 van 20 (40%). De twee oudere, al afgeronde taken [#4](https://github.com/KodeFoxx-Projects/Ember/issues/4) (webkaart en fruit) en [#5](https://github.com/KodeFoxx-Projects/Ember/issues/5) (ontwikkelbord 0.2) vallen buiten de telling.
+GitHub heeft voor deze issues geen mijlpaal. Het team telt #6 t/m #38 voor 0.4, inclusief de releaseworkflow, plus de drie openstaande taken #1 t/m #3 uit eerdere versies. Vóór de meldingen over de tweede Mac, aanraakbediening en platformverschillen was de stand 8 van 20 (40%). De twee oudere, al afgeronde taken [#4](https://github.com/KodeFoxx-Projects/Ember/issues/4) (webkaart en fruit) en [#5](https://github.com/KodeFoxx-Projects/Ember/issues/5) (ontwikkelbord 0.2) vallen buiten de telling.
 
 [Actuele open issues](https://github.com/KodeFoxx-Projects/Ember/issues?q=is%3Aissue%20is%3Aopen) · [Testresultaten per build](BOARD.md) · [Windows](BUILD-Windows.md) · [Mac](BUILD-macOS.md)
 
 ## Open · dezelfde route op elk platform
+
+- [ ] [#38](https://github.com/KodeFoxx-Projects/Ember/issues/38) **Wereldwissels.** De [Windows- en webmetingen](REIZEN-1653.md) zijn klaar. De laatste controle betreft de drie openbare downloads. [Meetgegevens vóór publicatie](https://github.com/KodeFoxx-Projects/Ember/issues/38#issuecomment-8097265822).
 
 - [ ] [#33](https://github.com/KodeFoxx-Projects/Ember/issues/33) **Geheimen en ademritmes.** Controleer het hoofdstuk Ontmoetingen, de nieuwe oefeningen en alle bronteksten op Mac en telefoon.
 - [ ] [#31](https://github.com/KodeFoxx-Projects/Ember/issues/31) **Dieren per gebied.** [In de vijf grotten zijn naderen en roepen apart getest](https://github.com/KodeFoxx-Projects/Ember/issues/31#issuecomment-8093788105). Vergelijk de reacties bij naderen, wachten, roepen en opnieuw bezoeken op de vijf eilanden en in de Stadsrand. Controleer droog weer, schuilen, de veldgids en toetsenbord, Xbox en touch.

@@ -10,7 +10,8 @@ import {residents} from './residents.mjs';
 import {createCaves} from './caves.mjs';
 import {createRest} from './rest.mjs';
 import {precipitation,breathScreen,lampPools} from './atmosphere.mjs';
-import {generate,lands,cityLand,height,pathX,onIce,boundary,foxes,generateFoxes} from '../tools/valley.mjs';
+import {generate,packWorld,unpackWorld,lands,cityLand,height,pathX,onIce,boundary,foxes,generateFoxes} from '../tools/valley.mjs';
+import {worldShelf} from './worlds.mjs';
 function renderer(){
  // Prefer hardware MSAA. If the browser can only offer a slow context,
  // request single-sample rendering before allocating the back buffer.
@@ -144,6 +145,8 @@ fieldBook.oncancel=e=>e.preventDefault();
 // Site 0 doubles as the first memory and must never be scored twice.
 let pin=-1,selectedPin=0,nearCrop=-1,forage=null,fruitClock=0,orchard=[],gates=[],cairns=[],terrainId=-1;
 const destinations=[...lands,cityLand],cityId=lands.length;
+const shelf=worldShelf({cityId,generate,packWorld,unpackWorld,light:mobile||software});
+let travelling=false;
 const harvests=destinations.map(()=>[]);
 const locationId=()=>saved.city?cityId:saved.id;
 const distanceTo=p=>hypot(x-p.x,z-p.z);
@@ -453,7 +456,8 @@ function drift(){
   if(!auto&&!discoveries.has(key)&&distanceTo(piece.position)<3.5)learn(key);
  }
 }
-function load(id){
+function load(id,survey=shelf.here(id)){
+ const destination=id;
  pickingCamera=null;orchardView.value.set(0,0,0);
  rest.underground=false;
  Object.assign(weather,{amount:id===2?.55:0,wet:0,rain:0,snow:0,swim:0});moisture.value=0;
@@ -473,7 +477,7 @@ function load(id){
  saved.city=id===cityId;if(saved.city)id=1;
  if(!saved.city&&forecast===4)forecast=0;
  saved.id=id;
- world=generate(id,saved.city);area=world.land;scene=new T.Scene();swish??={value:0};swish.value=0;
+ world=survey;area=world.land;scene=new T.Scene();swish??={value:0};swish.value=0;
  // Keep source order and include the entire collision radius in every
  // overlapping eight-metre cell, including the margin around the paws.
  world.collision=new Map();
@@ -515,6 +519,7 @@ function load(id){
  save();
  $('name').textContent=tr(area.name);$('hour').textContent=tr(area.time.toUpperCase());
  keys.clear();audio('music'+id,.33);
+ shelf.arrived(destination);
 }
 // The same actor is posed for the portrait, exploration and the automatic tour.
 let choosing=false,preview=0,spin=0,menuAge=0,showDemo=false,auto=null,canResume=false,returnJournal=false;
@@ -735,6 +740,7 @@ function robinTarget(){
  return cairns.filter(p=>p.key&&!p.water&&!discoveries.has(p.key)).sort((a,b)=>distanceTo(a)-distanceTo(b))[0];
 }
 function command(key){
+ if(travelling)return;
  if(!modal()&&rest.active){
   if(rest.handle(key))return;
   if(key==='KeyX'||key==='Escape'){stand();return}
@@ -864,15 +870,31 @@ function updateFruit(){
   site.mesh.instanceMatrix.needsUpdate=true;
  }
 }
-function travel(id){$('menu').close();load(id)}
+function changeWorld(id,arrive){
+ if(travelling)return;
+ halt();travelling=true;
+ const menu=$('menu'),banner=$('journey');
+ banner.textContent=tr('Reizen')+' · '+tr(destinations[id].name);
+ banner.hidden=false;
+ if(menu.open){menu.inert=true;menu.setAttribute('data-trip',banner.textContent);menu.setAttribute('aria-busy','true')}
+ shelf.visit(id,data=>{
+  if(menu.open){menu.inert=false;menu.setAttribute('aria-busy','false');menu.close()}
+  load(id,data);
+  arrive?.();
+  travelling=false;banner.hidden=true;
+  if(suspended)for(const a of Object.values(sounds))a.pause();
+ });
+}
+function travel(id){changeWorld(id)}
 function cross(gate){
  const source=saved.id;
- load(gate.destination);
- const exit=gates.find(g=>g.destination===source);
- const inset=1-5.5/hypot(exit.x,exit.z);
- x=exit.x*inset;z=exit.z*inset;face=yaw=atan2(exit.x,exit.z);
- say=area.name;until=2.3;audio('bell0',.26,false);
- $('veil').animate?.([{opacity:1},{opacity:0}],{duration:820,easing:'ease-out'});
+ changeWorld(gate.destination,()=>{
+  const exit=gates.find(g=>g.destination===source);
+  const inset=1-5.5/hypot(exit.x,exit.z);
+  x=exit.x*inset;z=exit.z*inset;face=yaw=atan2(exit.x,exit.z);
+  say=area.name;until=2.3;audio('bell0',.26,false);
+  $('veil').animate?.([{opacity:1},{opacity:0}],{duration:480,easing:'ease-out'});
+ });
 }
 // Terrain is static in each world. Draw it once on opening, and keep the interactive
 // pins as focusable HTML controls at the same north-up coordinates as on desktop.
@@ -1109,6 +1131,7 @@ function menu(){
   if(i===cityId){b.setAttribute('data-city','true');b.setAttribute('aria-label',name.textContent+' · '+tr('Stadsontdekkingen')+' '+n+'/5')}
   b.append(key,name,count);
   if(i===locationId()){b.className='active';b.setAttribute('aria-current','location')}
+  b.onpointerenter=b.onfocus=()=>shelf.anticipate(i);
   b.onclick=()=>travel(i);return b
  }));
  destinationKeys();
@@ -1231,7 +1254,7 @@ const renderBreath=breathScreen(T,canvas,reduced);
 const caves=createCaves({T,cam,canvas,lands,learn,tr,audio,notes,language:()=>saved.language,
  controls:()=>padActive?'pad':touch.enabled?'touch':'keyboard',
  has:key=>discoveries.has(key),leave:outside,command,orient:angle=>{yaw=angle;pitch=.12}});
-function modal(){return fieldBook.open||about.open||$('settings').open||$('menu').open}
+function modal(){return travelling||fieldBook.open||about.open||$('settings').open||$('menu').open}
 const touch=touchInput({$,surface:canvas.domElement,tr,command,
  playing:()=>!choosing&&!auto&&!photo&&!rest.active&&!caves.paused&&!modal(),
  look(dx,dy,finger){
@@ -1255,7 +1278,7 @@ function suspend(){
  if(rest.guided){rest.paused=true;rest.labels()}
 }
 addEventListener('blur',suspend);addEventListener('pagehide',suspend);
-function resume(){if(!document.hidden&&document.hasFocus?.()!==false)suspended=false}
+function resume(){if(!document.hidden&&document.hasFocus?.()!==false){if(suspended)shelf.resume();suspended=false}}
 for(const event of ['focus','pageshow','pointerdown','keydown'])addEventListener(event,resume);
 addEventListener('visibilitychange',()=>document.hidden?suspend():resume());
 function nearEntrance(){return !caves.active&&distanceTo(cairns[5])<4.2}
@@ -1269,7 +1292,7 @@ function descend(){
 }
 function outside(id){
  halt();stand();rest.underground=false;document.body.classList?.remove('underground');
- if(id!=null){load(id);return}
+ if(id!=null){changeWorld(id);return}
  ({x,z,face,yaw,distance,pitch}=entrance);lift=vy=0;
 }
 function sit(){
@@ -1514,7 +1537,8 @@ function walk(dt){
   const radius=max(1,hypot(x,z)/boundary(atan2(z,x),saved.id,saved.city));
   x/=radius;z/=radius;
   const gate=gates.find(g=>distanceTo(g)<=2);
-  if(gate)cross(gate);
+  if(gate){cross(gate);return}
+  for(const g of gates)if(distanceTo(g)<21)shelf.anticipate(g.destination);
   for(const p of cairns)if(p.key&&!discoveries.has(p.key)&&distanceTo(p)<3){learn(p.key);audio('bell3',.21,false)}
   if(pin>=0&&tabOf(pin)!==2&&distanceTo(point(pin))<(pin===4?3.4:tabOf(pin)===3?3:2.14)){pin=goal=-1;trace=0}
  }
@@ -1622,6 +1646,7 @@ function draw(){
 }
 const resumeCity=saved.id===1&&saved.city===true;
 const position=saved.cityPosition;
+shelf.start(resumeCity?cityId:saved.id);
 load(resumeCity?cityId:saved.id);
 if(resumeCity&&Array.isArray(position)){
  const [a,b]=position;
